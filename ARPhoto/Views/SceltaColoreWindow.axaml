@@ -1,0 +1,30 @@
+<Window x:Class="ARPhoto.Views.SceltaColoreWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   Title="{loc:T colore.titolo}"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <!--  Scelta di un colore (per ora: colore personale del tavolo). Il pannello Colore della fase 4 avrà la versione completa  -->
+   <StackPanel Margin="16" Spacing="14">
+      <ColorView x:Name="Selettore"
+         IsAlphaEnabled="False"
+         IsAlphaVisible="False" />
+      <StackPanel HorizontalAlignment="Right"
+         Orientation="Horizontal"
+         Spacing="8">
+         <Button MinWidth="90"
+            Classes="Primary"
+            Click="Conferma_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </StackPanel>
+</Window>

@@ -1,0 +1,187 @@
+<Window x:Class="ARPhoto.Views.OpzioniFormatoWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:sv="using:ARPhoto.Servizi.Salvataggio"
+   x:DataType="sv:OpzioniFormato"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.OpzioniFormato" />
+   </Design.DataContext>
+   <!--
+      Opzioni di un formato prima di salvare: i riquadri (Compressione, Ordine dei byte...) con le loro scelte,
+      caselle e numeri; sotto il peso del file che ne viene, ricalcolato a ogni cambio
+   -->
+   <Window.Styles>
+      <Style Selector="ComboBox.voci ComboBoxItem" x:DataType="sv:VoceScelta">
+         <Setter Property="IsEnabled" Value="{Binding Attiva}" />
+         <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
+      </Style>
+      <Style Selector="Border.gruppo">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
+         <Setter Property="CornerRadius" Value="4" />
+         <Setter Property="Padding" Value="12,8,12,10" />
+      </Style>
+   </Window.Styles>
+   <Grid Margin="18" RowDefinitions="*,Auto,Auto,Auto">
+      <ScrollViewer x:Name="Scorrimento"
+         MaxHeight="700"
+         HorizontalScrollBarVisibility="Disabled">
+         <ItemsControl Width="480" ItemsSource="{Binding Gruppi}">
+            <ItemsControl.ItemsPanel>
+               <ItemsPanelTemplate>
+                  <StackPanel Spacing="12" />
+               </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+               <DataTemplate x:DataType="sv:GruppoOpzioni">
+                  <Border Classes="gruppo" Grid.IsSharedSizeScope="True">
+                     <StackPanel Spacing="8">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Titolo}" />
+                        <ItemsControl ItemsSource="{Binding Opzioni}">
+                           <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                 <StackPanel Spacing="8" />
+                              </ItemsPanelTemplate>
+                           </ItemsControl.ItemsPanel>
+                           <ItemsControl.DataTemplates>
+                              <!--  Scelta: pulsanti di opzione o elenco a discesa  -->
+                              <DataTemplate x:DataType="sv:OpzioneScelta">
+                                 <StackPanel IsEnabled="{Binding Attiva}"
+                                    Spacing="4"
+                                    ToolTip.Tip="{Binding Suggerimento}">
+                                    <Grid ColumnSpacing="10" IsVisible="{Binding ComeElenco}">
+                                       <Grid.ColumnDefinitions>
+                                          <ColumnDefinition Width="Auto" SharedSizeGroup="etichetta" />
+                                          <ColumnDefinition Width="*" />
+                                       </Grid.ColumnDefinitions>
+                                       <TextBlock VerticalAlignment="Center" Text="{Binding Titolo}" />
+                                       <ComboBox Grid.Column="1"
+                                          HorizontalAlignment="Stretch"
+                                          Classes="voci"
+                                          ItemsSource="{Binding Voci}"
+                                          SelectedItem="{Binding Scelta}" />
+                                    </Grid>
+                                    <ItemsControl IsVisible="{Binding !ComeElenco}" ItemsSource="{Binding Voci}">
+                                       <ItemsControl.ItemTemplate>
+                                          <DataTemplate x:DataType="sv:VoceScelta">
+                                             <RadioButton Margin="0,2"
+                                                Content="{Binding Titolo}"
+                                                GroupName="{Binding Gruppo}"
+                                                IsChecked="{Binding Selezionata}"
+                                                IsEnabled="{Binding Attiva}"
+                                                ToolTip.Tip="{Binding Suggerimento}" />
+                                          </DataTemplate>
+                                       </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                 </StackPanel>
+                              </DataTemplate>
+                              <DataTemplate x:DataType="sv:OpzioneCasella">
+                                 <CheckBox Content="{Binding Titolo}"
+                                    IsChecked="{Binding Selezionata}"
+                                    IsEnabled="{Binding Attiva}"
+                                    ToolTip.Tip="{Binding Suggerimento}" />
+                              </DataTemplate>
+                              <DataTemplate x:DataType="sv:OpzioneTesto">
+                                 <StackPanel IsEnabled="{Binding Attiva}" Spacing="4">
+                                    <TextBlock Text="{Binding Titolo}" />
+                                    <TextBox AcceptsReturn="True"
+                                       Height="54"
+                                       Text="{Binding Testo}"
+                                       TextWrapping="Wrap" />
+                                 </StackPanel>
+                              </DataTemplate>
+                              <!--  Numero: livelli pronti, campo e cursore  -->
+                              <DataTemplate x:DataType="sv:OpzioneNumero">
+                                 <StackPanel IsEnabled="{Binding Attiva}"
+                                    Spacing="2"
+                                    ToolTip.Tip="{Binding Suggerimento}">
+                                    <Grid ColumnSpacing="10">
+                                       <Grid.ColumnDefinitions>
+                                          <ColumnDefinition Width="Auto" SharedSizeGroup="etichetta" />
+                                          <ColumnDefinition Width="*" />
+                                          <ColumnDefinition Width="Auto" />
+                                          <ColumnDefinition Width="Auto" />
+                                       </Grid.ColumnDefinitions>
+                                       <TextBlock VerticalAlignment="Center" Text="{Binding Titolo}" />
+                                       <ComboBox Grid.Column="1"
+                                          HorizontalAlignment="Stretch"
+                                          IsVisible="{Binding HaLivelli}"
+                                          ItemsSource="{Binding Livelli}"
+                                          PlaceholderText="{loc:T formati.qualita.personalizzata}"
+                                          SelectedItem="{Binding Livello}" />
+                                       <NumericUpDown Grid.Column="2"
+                                          Width="110"
+                                          FormatString="0"
+                                          Increment="1"
+                                          Maximum="{Binding Massimo}"
+                                          Minimum="{Binding Minimo}"
+                                          Value="{Binding NumeroCampo}" />
+                                       <TextBlock Grid.Column="3"
+                                          VerticalAlignment="Center"
+                                          IsVisible="{Binding Unita, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                          Text="{Binding Unita}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding HaLivelli}" Spacing="0">
+                                       <Slider IsSnapToTickEnabled="True"
+                                          Maximum="{Binding Massimo}"
+                                          Minimum="{Binding Minimo}"
+                                          TickFrequency="1"
+                                          Value="{Binding NumeroCursore}" />
+                                       <Grid ColumnDefinitions="*,*">
+                                          <TextBlock Classes="secondario"
+                                             FontSize="11"
+                                             Text="{Binding EtichettaMinimo}" />
+                                          <TextBlock Grid.Column="1"
+                                             HorizontalAlignment="Right"
+                                             Classes="secondario"
+                                             FontSize="11"
+                                             Text="{Binding EtichettaMassimo}" />
+                                       </Grid>
+                                    </StackPanel>
+                                 </StackPanel>
+                              </DataTemplate>
+                           </ItemsControl.DataTemplates>
+                        </ItemsControl>
+                     </StackPanel>
+                  </Border>
+               </DataTemplate>
+            </ItemsControl.ItemTemplate>
+         </ItemsControl>
+      </ScrollViewer>
+      <TextBlock Grid.Row="1"
+         Width="480"
+         Margin="0,12,0,0"
+         Classes="secondario"
+         IsVisible="{Binding HaAvviso}"
+         Text="{Binding Avviso}"
+         TextWrapping="Wrap" />
+      <TextBlock x:Name="Peso"
+         Grid.Row="2"
+         Margin="0,10,0,0"
+         Classes="secondario" />
+      <StackPanel Grid.Row="3"
+         Margin="0,14,0,0"
+         HorizontalAlignment="Right"
+         Orientation="Horizontal"
+         Spacing="8">
+         <Button MinWidth="90"
+            Classes="Primary"
+            Click="Conferma_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </Grid>
+</Window>

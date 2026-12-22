@@ -1,0 +1,1636 @@
+<div align="center">
+
+<br><br>
+
+<img src="immagini/logo.png" width="96" alt="ARPhoto">
+
+# ARPhoto
+
+## Manuale del programmatore
+
+*Architettura, codice delle funzioni e processo di sviluppo*
+
+<br>
+
+**Versione 0.1.0** · Edizione di dicembre 2026<br>
+Avalonia 12 · .NET 10 · C# 14
+
+<br><br>
+
+</div>
+
+---
+
+<div align="center">
+
+*ARPhoto — Manuale del programmatore*<br>
+Prima edizione, dicembre 2026<br>
+Riferita alla versione 0.1.0 dell'applicazione
+
+</div>
+
+> [!IMPORTANT]
+> **Questo manuale si aggiorna insieme al codice.** Ogni funzione nuova o cambiata aggiorna, nello stesso lavoro, questo manuale e il *Manuale dell'utente* (vedi [capitolo 13](#13-tenere-aggiornati-i-manuali)). Un manuale che descrive un codice che non c'è più è peggio di nessun manuale.
+
+<div style="page-break-after: always;"></div>
+
+## Indice
+
+**Parte I — Fondamenta**
+1. [Introduzione](#1-introduzione)
+2. [Ambiente di sviluppo](#2-ambiente-di-sviluppo)
+3. [Architettura](#3-architettura)
+
+**Parte II — I meccanismi comuni**
+
+4. [Il catalogo delle funzioni](#4-il-catalogo-delle-funzioni)
+5. [Dall'input al comando](#5-dallinput-al-comando)
+6. [Il multilingua](#6-il-multilingua)
+7. [Il modello del documento](#7-il-modello-del-documento)
+8. [Impostazioni, log e servizi](#8-impostazioni-log-e-servizi)
+
+**Parte III — Le funzioni realizzate**
+
+9. [Le funzioni, una per una](#9-le-funzioni-una-per-una)
+
+**Parte IV — Il metodo**
+
+10. [Il processo per realizzare una funzione](#10-il-processo-per-realizzare-una-funzione)
+11. [Esempio completo: Mostra in Esplora file](#11-esempio-completo-mostra-in-esplora-file)
+12. [Regole e stile del codice](#12-regole-e-stile-del-codice)
+13. [Tenere aggiornati i manuali](#13-tenere-aggiornati-i-manuali)
+
+**Appendici**
+- [A. Mappa dei file](#appendice-a--mappa-dei-file)
+- [B. Prefissi delle chiavi di traduzione](#appendice-b--prefissi-delle-chiavi-di-traduzione)
+- [C. Insidie note di Avalonia e Dock](#appendice-c--insidie-note-di-avalonia-e-dock)
+- [D. Cronologia delle edizioni](#appendice-d--cronologia-delle-edizioni)
+
+<div style="page-break-after: always;"></div>
+
+# Parte I — Fondamenta
+
+## 1. Introduzione
+
+ARPhoto è un editor di immagini desktop scritto in C# con **Avalonia 12** su **.NET 10**. Lo scopo è doppio: offrire gli strumenti di un editor professionale e ospitare funzioni personali create su misura.
+
+Tre idee guidano tutto il codice:
+
+1. **Il catalogo prima di tutto.** Ogni funzione esiste fin dall'inizio come voce del catalogo, con un ID stabile in stile comando (`file.new`, `view.zoomIn`, `tool.hand`). Menu, strumenti, scorciatoie e roadmap si generano da lì; realizzare una funzione vuol dire cambiarne lo stato e aggiungere il suo ramo di esecuzione.
+2. **Una funzione per volta.** Si lavora seguendo la roadmap, una funzione per sessione, provando ogni volta l'app dal vivo.
+3. **Nessun testo fisso.** Ogni testo visibile passa dal sistema multilingua.
+
+Questo manuale spiega l'architettura, descrive il codice di ogni funzione realizzata con esempi e insegna il processo per aggiungerne di nuove.
+
+### 1.1 A chi è rivolto
+
+A chi deve modificare o estendere ARPhoto: si presume la conoscenza di C#, di XAML e del modello MVVM. Le particolarità di Avalonia 12, di Dock e di Skia che contano qui sono spiegate dove servono.
+
+### 1.2 Convenzioni
+
+- I percorsi dei file sono relativi alla radice del repository: [ARPhoto/Modello/Documento.cs](../ARPhoto/Modello/Documento.cs).
+- Gli esempi di codice sono estratti dal sorgente; a volte sono accorciati, e i tagli sono segnati con `//...`.
+- I riquadri **Regola** indicano obblighi del progetto, non consigli.
+
+<div style="page-break-after: always;"></div>
+
+## 2. Ambiente di sviluppo
+
+### 2.1 Requisiti
+
+| Strumento | Versione |
+|---|---|
+| .NET SDK | 10 |
+| IDE | Visual Studio 2026 con l'estensione *Avalonia for Visual Studio* (anteprima XAML), oppure Rider |
+| Git | Branch di lavoro `develop`, principale `master` |
+
+### 2.2 Comandi
+
+```powershell
+dotnet build ARPhoto.sln
+dotnet run --project ARPhoto
+ARPhoto\bin\Debug\net10.0\ARPhoto.exe --esporta-lingua en
+```
+
+L'ultimo comando salva `Lingue\en.da-tradurre.json` con i testi che mancano alla lingua inglese e si chiude senza aprire la finestra: è il controllo da fare dopo aver aggiunto testi.
+
+> [!NOTE]
+> Non ci sono test automatici: dopo ogni modifica all'interfaccia si avvia l'app e si controlla la sua finestra.
+
+### 2.3 Pacchetti
+
+| Pacchetto | Uso |
+|---|---|
+| `Avalonia`, `Avalonia.Desktop`, `Avalonia.Fonts.Inter` 12.1 | Interfaccia |
+| `Semi.Avalonia`, `Semi.Avalonia.ColorPicker`, `Semi.Avalonia.Dock` | Tema grafico |
+| `Dock.Avalonia`, `Dock.Model.Mvvm` | Pannelli agganciabili e schede dei documenti |
+| `Material.Icons.Avalonia` | Icone (`MaterialIconKind`) |
+| `CommunityToolkit.Mvvm` | `ObservableObject`, `[ObservableProperty]`, `[RelayCommand]` |
+| `Microsoft.Extensions.Hosting` | Host .NET: configurazione e servizi |
+| `Serilog.*` | Log su file e nel debugger |
+| `MetadataExtractor` | Lettura di EXIF, JFIF, PNG, BMP (risoluzione) |
+| SkiaSharp (con Avalonia) | Pixel, decodifica e codifica delle immagini |
+
+Nel progetto i **binding compilati** sono attivi di default (`AvaloniaUseCompiledBindingsByDefault`): ogni View deve dichiarare `x:DataType`, e un binding sbagliato è un errore di compilazione.
+
+<div style="page-break-after: always;"></div>
+
+## 3. Architettura
+
+### 3.1 Vista d'insieme
+
+```mermaid
+flowchart TB
+   subgraph Avvio
+      P[Program.Main] --> H[Host .NET<br>servizi, Serilog]
+      P --> A[App]
+   end
+   A --> MW[MainWindow]
+   MW -- DataContext --> VM[MainWindowViewModel]
+   VM --> CAT[CatalogoFunzioni<br>CatalogoComandi]
+   VM --> F[ARPhotoDockFactory]
+   F --> DVM[DocumentoViewModel]
+   F --> PVM[PannelloViewModel]
+   DVM --> DOC[Modello: Documento, Livello]
+   VM --> SRV[Servizi: LetturaImmagini,<br>SalvataggioImmagini, FileRecenti,<br>Miniature, Impostazioni]
+   SRV --> DOC
+   L[Lingua] -.testi.-> MW
+   L -.testi.-> VM
+   L -.testi.-> CAT
+```
+
+| Strato | Cartella | Responsabilità |
+|---|---|---|
+| **Modello** | `Modello/` | Il documento indipendente dall'interfaccia: pixel, livelli, misure. |
+| **Servizi** | `Servizi/` | Lettura e scrittura dei file, impostazioni, recenti, miniature. Nessuna dipendenza dalle View. |
+| **Catalogo** | `Catalogo/` | L'elenco di tutte le funzioni, con ID, fase, stato, icona e scorciatoia. |
+| **ViewModel** | `ViewModels/` | Stato e logica dell'interfaccia; comunicano con le finestre attraverso **eventi**. |
+| **View** | `Views/` | XAML e codice delle finestre: input del mouse e della tastiera, finestre di dialogo. |
+| **Localizzazione** | `Localizzazione/` | Testi tradotti. |
+
+### 3.2 L'avvio
+
+[Program.cs](../ARPhoto/Program.cs) crea l'**Host .NET** con i servizi, avvia Serilog e poi Avalonia:
+
+```csharp
+private static IHost CreaHost(string[] args) => Host.CreateDefaultBuilder(args)
+   .UseContentRoot(AppContext.BaseDirectory)
+   .UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration))
+   .ConfigureServices(services =>
+   {
+      _ = services.AddSingleton<ImpostazioniService>();
+      _ = services.AddSingleton<FileRecentiService>();
+      _ = services.AddSingleton<ARPhotoDockFactory>();
+      _ = services.AddSingleton<MainWindowViewModel>();
+   })
+   .Build();
+```
+
+[App.axaml.cs](../ARPhoto/App.axaml.cs), in `OnFrameworkInitializationCompleted`:
+
+1. intercetta gli errori dell'interfaccia (quelli interni di Dock non chiudono l'app);
+2. imposta **lingua** e **tema** dell'ultima sessione (la prima volta: la lingua di Windows);
+3. traduce i testi di Dock e li ritraduce a ogni cambio di lingua;
+4. con `--esporta-lingua xx` salva i testi da tradurre e si chiude;
+5. altrimenti crea `MainWindow` con il `MainWindowViewModel` preso dai servizi, e apre i file passati sulla riga di comando appena la finestra è pronta.
+
+> [!NOTE]
+> Il previewer XAML dell'IDE non passa da `Program.Main`: `App.Host` è nullo e non si crea nessuna finestra. Per questo le View prendono i dati di esempio da [Anteprima/DatiAnteprima.cs](../ARPhoto/Anteprima/DatiAnteprima.cs).
+
+### 3.3 ViewModel e View: chi fa cosa
+
+Il ViewModel non conosce le finestre. Quando serve una finestra di dialogo, alza un **evento** e la View risponde:
+
+```csharp
+//MainWindowViewModel.Salvataggio.cs
+public event Func<RichiestaSalvataggio, Task<SceltaSalvataggio?>>? RichiestaFileDaSalvare;
+public event Func<OpzioniFormato, Func<OpzioniFormato, byte[]>, Task<bool>>? RichiestaOpzioniFormato;
+public event Func<DocumentoViewModel, bool, Task<RispostaChiusura>>? RichiestaConfermaChiusura;
+```
+
+| Evento | Finestra che lo gestisce |
+|---|---|
+| `Avviso` | Avviso a comparsa (titolo, testo) |
+| `RichiestaFileDaAprire` | Scelta dei file di Windows |
+| `RichiestaFileDaSalvare` | Salva con nome di Windows |
+| `RichiestaOpzioniFormato` | `Views/OpzioniFormatoWindow` |
+| `RichiestaConfermaChiusura` | `Views/DomandaChiusuraWindow` |
+| `RichiestaNuovoDocumento` | `Views/NuovoDocumentoWindow` |
+| `RichiestaColore` | `Views/SceltaColoreWindow` |
+| `RichiestaChiusura` | Chiusura della finestra principale |
+
+Così la logica (quando chiedere, cosa fare della risposta) resta nel ViewModel, e la View si limita a mostrare.
+
+### 3.4 Il ViewLocator
+
+[ViewLocator.cs](../ARPhoto/ViewLocator.cs) trova la View di un ViewModel **per convenzione di nome**:
+
+```
+ARPhoto.ViewModels.Documenti.DocumentoViewModel  →  ARPhoto.Views.Documenti.DocumentoView
+ARPhoto.ViewModels.Pannelli.RoadmapViewModel     →  ARPhoto.Views.Pannelli.RoadmapView
+```
+
+Un pannello senza View propria usa `PannelloView`, che mostra descrizione, contenuti previsti e fase.
+
+### 3.5 Pannelli e documenti: Dock
+
+[ViewModels/Dock/ARPhotoDockFactory.cs](../ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs) costruisce l'area di lavoro *Essenziali*: documenti al centro, tre zone a destra (`DestraAlto`, `DestraMedio`, `DestraBasso`) e la colonna a scomparsa (`Laterale`). Ogni pannello ricorda la sua zona: chiuso e riaperto dal menu Finestra, torna lì.
+
+```csharp
+PannelloViewModel livelli = Pannello("livelli", "Livelli", MaterialIconKind.LayersOutline, ZonaBasso, 2,
+   "Elenco dei livelli del documento: il cuore del fotoritocco.",
+   "Miniatura, nome, visibilità, gruppi", "Filtro per tipo, metodo di fusione, opacità e riempimento", /*...*/);
+```
+
+La factory espone ciò che serve al resto dell'app: `DocumentoAttivo`, `Documenti`, `AggiungiDocumento`, `NuovoDocumento`, `TrovaDocumento`, `AttivaDocumento`, `Chiudi`, `MostraPannello`, `PannelloAperto` e l'evento `DocumentiCambiati`.
+
+> [!IMPORTANT]
+> **Regola.** I documenti si chiudono sempre con `MainWindowViewModel.ChiudiDocumenti`, che chiede delle modifiche non salvate; mai con `CloseDockable` diretto. I pannelli extra non vanno nella colonna laterale (pinnata e a scomparsa): `MostraPannello` li mette nella zona centrale di destra.
+
+<div style="page-break-after: always;"></div>
+
+# Parte II — I meccanismi comuni
+
+## 4. Il catalogo delle funzioni
+
+### 4.1 La classe Funzione
+
+[Catalogo/Funzione.cs](../ARPhoto/Catalogo/Funzione.cs):
+
+```csharp
+public sealed class Funzione : ObservableObject
+{
+   public required string Id { get; init; }            //"file.new": comando e chiave di traduzione
+   public required string TitoloBase { get; init; }    //Titolo italiano scritto nel catalogo
+   public string Titolo => Lingua.Istanza.T(Id, TitoloBase);
+   public string Percorso => string.Join(" › ", Gruppi.Select(g => g.Titolo));
+   public MaterialIconKind? Icona { get; init; }
+   public string? Scorciatoia { get; init; }           //Formato di Avalonia: "Ctrl+Shift+S"
+   public int Fase { get; init; }
+   public StatoFunzione Stato { get; set; }            //DaAnalizzare, InSviluppo, Completata
+   //...
+}
+```
+
+L'`Id` fa tre lavori: è il nome del comando, la chiave della traduzione del titolo e il riferimento stabile per scorciatoie, script e (nella fase 10) il server MCP.
+
+### 4.2 Come si scrive il catalogo
+
+[Catalogo/CatalogoFunzioni.cs](../ARPhoto/Catalogo/CatalogoFunzioni.cs) costruisce i menu con quattro piccoli costruttori:
+
+| Costruttore | Produce |
+|---|---|
+| `F(id, titolo, fase, scorciatoia, icona, stato)` | Una funzione |
+| `G(titolo, [icona], voci...)` | Un menu o sottomenu |
+| `L(prefisso, fase, titoli...)` | Un elenco di funzioni della stessa fase, con l'ID ricavato dal titolo (`"-"` = separatore) |
+| `S` | Un separatore |
+
+```csharp
+private static GruppoCatalogo MenuFile() => G("File",
+   F("file.new", "Nuovo…", 2, "Ctrl+N", MaterialIconKind.FilePlusOutline, stato: StatoFunzione.Completata),
+   F("file.open", "Apri…", 2, "Ctrl+O", MaterialIconKind.FolderOpenOutline, StatoFunzione.Completata),
+   G(GruppoRecenti, MaterialIconKind.History, F("file.recent.clear", "Cancella elenco file recenti", 2, stato: StatoFunzione.Completata)),
+   S,
+   F("file.save", "Salva", 2, "Ctrl+S", MaterialIconKind.ContentSaveOutline, stato: StatoFunzione.Completata),
+   F("file.revealInExplorer", "Mostra in Esplora file", 2),
+   //...
+```
+
+Gli ID dei menu e dei sottomenu si calcolano dai titoli con `Slug` (senza accenti, in *camelCase*): **File › Esporta** diventa `menu.file.esporta`. Sono anche le loro chiavi di traduzione.
+
+### 4.3 Menu, strumenti e comandi
+
+| Elenco | Dove | Contenuto |
+|---|---|---|
+| `CatalogoFunzioni.Menu` | `CatalogoFunzioni.cs` | La barra dei menu |
+| `CatalogoFunzioni.Strumenti` | `CatalogoFunzioni.cs` | I gruppi della barra degli strumenti (ID `tool.*`) |
+| `CatalogoFunzioni.Comandi` | [CatalogoComandi.cs](../ARPhoto/Catalogo/CatalogoComandi.cs) | I comandi fuori dai menu: menu ☰ dei pannelli, tastiera, gesti, script |
+| `CatalogoFunzioni.Tutte` | calcolato | Tutto, senza doppioni; `Trova(id)` cerca per ID |
+
+> [!IMPORTANT]
+> **Regola.** Un ID compare una volta sola. Se è già in un menu o tra gli strumenti, non va ripetuto in `CatalogoComandi`: il costruttore statico tiene la prima occorrenza.
+
+### 4.4 Lo stato e il suo effetto
+
+| Stato | Menu | Scelta |
+|---|---|---|
+| `DaAnalizzare`, `InSviluppo` | Suggerimento *Arriva con la Fase N* | Avviso "Non ancora realizzata" |
+| `Completata` | Nessun suggerimento | Esegue il suo ramo |
+
+Il pannello Roadmap (`ViewModels/Pannelli/RoadmapViewModel`) conta le funzioni per fase e stato direttamente dal catalogo.
+
+Le opzioni delle finestre legate a una funzione futura usano `OpzioneElenco`, che si spegne da sola finché la funzione non è completata:
+
+```csharp
+public sealed class OpzioneElenco(string testo, string? idFunzione = null)
+{
+   public string Testo { get; } = testo;
+   public bool Disponibile { get; } = idFunzione is null;
+   public string? Suggerimento { get; } = NonRealizzata(idFunzione);   //"Non ancora realizzata: arriva con la Fase N"
+}
+```
+
+<div style="page-break-after: always;"></div>
+
+## 5. Dall'input al comando
+
+### 5.1 Il percorso
+
+```mermaid
+sequenceDiagram
+   participant U as Utente
+   participant W as MainWindow
+   participant VM as MainWindowViewModel
+   participant P as Parte di area<br>(Vista, ModoSchermo...)
+   U->>W: clic sul menu / Ctrl+S / tasto H
+   W->>VM: EseguiCommand(funzione)
+   VM->>P: EseguiModoSchermo / EseguiVista
+   alt la parte gestisce l'ID
+      P-->>VM: true
+   else
+      VM->>VM: switch (funzione.Id)
+      VM-->>U: oppure avviso "Non ancora realizzata"
+   end
+```
+
+### 5.2 Esegui
+
+Il cuore è `MainWindowViewModel.Esegui` in [ViewModels/MainWindowViewModel.cs](../ARPhoto/ViewModels/MainWindowViewModel.cs):
+
+```csharp
+[RelayCommand]
+private void Esegui(Funzione? funzione)
+{
+   if (funzione is null) { return; }
+
+   Log.Debug("Comando {Comando}", funzione.Id);
+   if (EseguiModoSchermo(funzione) || EseguiVista(funzione))
+   {
+      return;
+   }
+
+   switch (funzione.Id)
+   {
+      case "file.new":
+         _ = NuovoConFinestra();
+         return;
+      case "file.save":
+         _ = SalvaAttivo(conNome: false);
+         return;
+      //...
+   }
+
+   if (funzione.Id.StartsWith("window.panel.", StringComparison.Ordinal)) { /* mostra il pannello */ }
+   if (funzione.Id.StartsWith("tool.", StringComparison.Ordinal)) { SelezionaVariante(funzione); return; }
+
+   //Funzione ancora da realizzare: si dice quando arriva
+   Avviso?.Invoke(funzione.Titolo, Lingua.Istanza.F("avviso.daRealizzare", funzione.FaseRoadmap.TitoloCompleto));
+}
+```
+
+Ogni **area** ha il suo file parziale con un metodo `EseguiArea(Funzione) : bool` che restituisce `true` se l'ID è suo:
+
+| File | Area |
+|---|---|
+| `MainWindowViewModel.cs` | File, Aiuto, Finestra, strumenti |
+| `MainWindowViewModel.Vista.cs` | Zoom e spostamento della vista (`EseguiVista`) |
+| `MainWindowViewModel.ModoSchermo.cs` | Modi schermo, Tab, colore del tavolo (`EseguiModoSchermo`) |
+| `MainWindowViewModel.Nuovo.cs` | File › Nuovo |
+| `MainWindowViewModel.Salvataggio.cs` | Salva, Salva con nome, chiusura |
+
+### 5.3 I menu
+
+`CostruisciMenu` trasforma il catalogo in `VoceMenu` (titolo, icona, scorciatoia, comando, suggerimento, spunta). Due gruppi si riempiono a parte: **Apri recenti** (`VociRecenti`) e **Lingua** (dalle lingue disponibili). Prima di aprire un menu, `AggiornaSpunte` mette le spunte sui pannelli aperti, sulle barre visibili e sul modo schermo.
+
+### 5.4 Le scorciatoie
+
+[Views/MainWindow.axaml.cs](../ARPhoto/Views/MainWindow.axaml.cs) legge le scorciatoie dal catalogo con `Convertitori.ParseGesto` e le divide in due elenchi:
+
+- **con modificatori o tasti funzione** (`Ctrl+S`, `F12`): valgono sempre;
+- **tasti della vista senza modificatori** (`F`, `Tab`, `Esc`): valgono solo quando il fuoco non è in un campo di testo.
+
+Le lettere singole degli strumenti passano da `TastoStrumento(tasto, shift)`: sceglie il gruppo con quel tasto e, con Shift, la variante successiva. La barra spaziatrice tenuta accende `ManoTemporanea`. I numeri senza modificatori, fuori dai campi di testo, vanno a `TastoOpacita(cifra)` (§ 9.18).
+
+La barra `/` nel catalogo è `Divide`, il tasto del tastierino. `Corrisponde` accetta anche `Oem2`, che la scrive sulle tastiere americane: senza Ctrl solo se il tasto scrive davvero `/`, con Ctrl sempre, perché in quel caso il sistema non dice quale carattere sarebbe.
+
+**Invio nelle finestre di dialogo.** Una casella o una scelta con il fuoco userebbe Invio per cambiare, invece di confermare. [Views/InvioConferma.cs](../ARPhoto/Views/InvioConferma.cs), attivato una volta da `App`, lo passa al pulsante predefinito: a una finestra nuova basta `IsDefault="True"` sul suo OK, senza altro codice.
+
+<div style="page-break-after: always;"></div>
+
+## 6. Il multilingua
+
+### 6.1 Lingua
+
+[Localizzazione/Lingua.cs](../ARPhoto/Localizzazione/Lingua.cs) è un singleton con i testi della lingua scelta, cambiabile mentre l'app è aperta:
+
+```csharp
+public string T(string chiave, string? predefinito = null) =>
+   _testi.TryGetValue(chiave, out string? testo) ? testo
+   : _italiano.TryGetValue(chiave, out string? italiano) ? italiano
+   : predefinito ?? chiave;
+
+public string F(string chiave, params object?[] valori) => string.Format(CultureInfo.CurrentCulture, T(chiave), valori);
+```
+
+Ordine di ricaduta: **lingua scelta → italiano → testo base nel codice**. I file sono JSON piatti (chiave → testo): quelli inclusi (`Lingue/it.json`, `Lingue/en.json`, risorse Avalonia) e quelli nella cartella `Lingue` accanto all'exe, che hanno la precedenza.
+
+### 6.2 Nello XAML e nel codice
+
+```xml
+<TextBlock Text="{loc:T home.benvenuto}" />
+```
+
+```csharp
+Messaggio = Lingua.Istanza.T("salva.nienteDaSalvare", "Nessuna modifica da salvare");
+Messaggio = Lingua.Istanza.F("salva.fatto", nomeFile);   //"salva.fatto": "Salvato {0}"
+```
+
+`TExtension` ([Localizzazione/TExtension.cs](../ARPhoto/Localizzazione/TExtension.cs)) crea un binding all'indicizzatore `Lingua.Istanza[chiave]`: quando la lingua cambia, `Lingua` avvisa `Item[]` e tutti i testi XAML si aggiornano. I testi calcolati nel codice si aggiornano ascoltando l'evento `Lingua.Istanza.Cambiata`.
+
+### 6.3 Le chiavi per ID
+
+Funzioni, menu, strumenti, pannelli e fasi non hanno chiavi scritte a mano: si traducono per ID (vedi [Appendice B](#appendice-b--prefissi-delle-chiavi-di-traduzione)). Per tradurre in inglese *File › Nuovo…* basta, in `en.json`:
+
+```json
+"file.new": "New…",
+"menu.file": "File"
+```
+
+### 6.4 Controllare cosa manca
+
+[Localizzazione/EsportaTesti.cs](../ARPhoto/Localizzazione/EsportaTesti.cs) raccoglie tutti i testi italiani (file, catalogo, pannelli, Dock, predefiniti) e salva in `Lingue\xx.da-tradurre.json` quelli che la lingua non ha. Lo si lancia con `--esporta-lingua en` o da **Aiuto › Esporta testi da tradurre**.
+
+> [!IMPORTANT]
+> **Regola.** Nessun testo visibile scritto fisso. Ogni testo nuovo va in `it.json` **e** in `en.json`; dopo, `--esporta-lingua en` non deve trovare niente di nuovo.
+
+<div style="page-break-after: always;"></div>
+
+## 7. Il modello del documento
+
+### 7.1 Documento, stato e livelli
+
+[Modello/Documento.cs](../ARPhoto/Modello/Documento.cs), [Modello/StatoDocumento.cs](../ARPhoto/Modello/StatoDocumento.cs) e [Modello/Livello.cs](../ARPhoto/Modello/Livello.cs) non sanno nulla dell'interfaccia.
+
+Il contenuto del documento è uno **stato immutabile**: dimensioni, risoluzione, pila dei livelli e livelli selezionati. Un'operazione non cambia lo stato attuale, ne crea uno nuovo; i livelli che non tocca restano **gli stessi oggetti**, con le stesse bitmap. Così la cronologia tiene molti stati spendendo memoria solo per i pixel cambiati.
+
+```csharp
+public sealed class StatoDocumento
+{
+   public int Larghezza { get; }
+   public int Altezza { get; }
+   public double Risoluzione { get; }                     //Pixel per pollice
+   public IReadOnlyList<Livello> Livelli { get; }         //Dal basso verso l'alto
+   public IReadOnlyList<int> Selezionati { get; }         //Posti dei livelli selezionati, dal basso; anche nessuno
+   public int IndiceAttivo { get; }                       //Il più alto dei selezionati, -1 = nessuno
+   public StatoDocumento ConLivello(Livello livello);     //Uno stato nuovo con un livello in più, che diventa l'attivo
+   public StatoDocumento ConLivelli(IReadOnlyList<Livello> livelli);   //Selezione agli stessi posti; o un indice, o più
+   public StatoDocumento ConSelezionati(IEnumerable<int> indici);      //Stessi livelli, altra selezione
+   public bool StessoContenuto(StatoDocumento? altro);    //Uguali a meno della selezione
+   public SKBitmap Miniatura(int lato);                   //Per il pannello Cronologia
+}
+
+public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
+{
+   public bool Visibile { get; init; } = true;
+   public double Opacita { get; init; } = 1;
+   public MetodoFusione Metodo { get; init; }             //Come si mescola con i livelli sotto
+   public bool Ritaglio { get; init; }                    //Si vede solo dov'è il primo livello non ritagliato sotto
+   public ColoreLivello Colore { get; init; }             //Etichetta nel pannello
+}
+
+public sealed class Documento : IDisposable
+{
+   public StatoDocumento Stato { get; }                   //Si cambia solo con Esegui o dalla cronologia
+   public Cronologia Cronologia { get; }
+   public event Action? Cambiato;                         //Lo stato è cambiato (operazione, annulla, ripeti)
+   public event Action? AttivoCambiato;                   //È cambiata solo la selezione dei livelli
+   public int Larghezza => Stato.Larghezza;               //Larghezza, Altezza, Livelli... vengono dallo stato
+   public string? Percorso { get; set; }                  //null per un documento nuovo mai salvato
+   public bool Modificato { get; set; }                   //Con la cronologia: lo stato è diverso da quello salvato
+   public void Esegui(string nome, string? idFunzione, Func<StatoDocumento, StatoDocumento> operazione,
+      IReadOnlyList<int>? livelli = null, bool continua = false);   //livelli e continua: § 7.5, una riga per più modifiche di seguito
+   public void SelezionaLivello(int indice);              //Nessuno stato nuovo, il documento non risulta modificato
+   public void SelezionaLivelli(IEnumerable<int> indici); //Più livelli, o nessuno
+   public void EseguiSenzaCronologia(Func<StatoDocumento, StatoDocumento> operazione);   //Cambia lo stato attuale senza una riga
+}
+```
+
+> [!IMPORTANT]
+> **Le bitmap di uno stato non si modificano mai sul posto**: le condividono altri stati e le istantanee. Un'operazione disegna su bitmap nuove (`StatoDocumento.NuovaBitmap`) e restituisce lo stato nuovo; la cronologia diventa proprietaria delle bitmap e libera quelle che nessuno usa più.
+
+> [!NOTE]
+> Tutti i pixel sono **BGRA a 8 bit con alfa premoltiplicato**: è il formato nativo di Skia e di `WriteableBitmap` su Windows, quindi non servono conversioni per mostrarli.
+
+`Modificato` dopo l'avvio della cronologia non è più un campo: vale `!Stato.StessoContenuto(_salvato)`: conta il contenuto, non la selezione. Annullando fino allo stato salvato l'asterisco sparisce; impostandolo a `false` (al salvataggio) lo stato attuale diventa quello salvato.
+
+### 7.2 Comporre l'immagine
+
+`ComponiSu` disegna i livelli visibili, dal basso, con metodo di fusione, opacità e ritaglio: lo usano sia la vista sia il salvataggio. Il lavoro è in [Modello/Fusione.cs](../ARPhoto/Modello/Fusione.cs):
+
+- `Componi` divide l'immagine in strisce di 256 righe composte in parallelo direttamente nella memoria del risultato (21 megapixel: circa 10-170 ms per due livelli, secondo il metodo).
+- `Disegna` disegna la pila su una tela; con un rettangolo la riduce (miniature). Un livello non ritagliato e i ritagliati sopra di lui si uniscono in un gruppo (`SaveLayer`), che entra nell'immagine con metodo e opacità del fondo. Fondo nascosto: sparisce tutto il gruppo.
+- Ogni metodo è una formula SkSL (`Formula`) su colori non premoltiplicati, `b` sotto e `s` sopra. `Fusore` la compila la prima volta in uno `SKBlender`, in due versioni: libera e ritagliata (l'alfa resta quella di sotto).
+
+```csharp
+MetodoFusione.Moltiplica => "b * s",
+MetodoFusione.LuceLineare => "b + 2.0 * meta(s) - 1.0",   //meta() porta il grigio 128 esattamente a metà
+```
+
+*Dissolvi* non è una formula sui colori: uno shader sceglie quali punti restano, sempre gli stessi nello stesso posto.
+
+> [!IMPORTANT]
+> Le formule sono state verificate con un documento di prova con i 27 metodi, liberi e ritagliati, con trasparenze diverse: lo scarto massimo dai valori attesi è di 3 su 255 (*Dissolvi* escluso, i puntini sono casuali). Dieci metodi sono stati verificati anche su tutte le coppie di grigi: massimo 1. Chi tocca una formula ripete la verifica.
+
+### 7.3 Un documento nuovo
+
+```csharp
+//Sfondo bianco
+Documento d = Documento.Nuovo(1920, 1080, 72, "Sfondo");
+//Trasparente: niente Sfondo, un livello normale vuoto
+Documento t = Documento.Nuovo(1920, 1080, 72, "Livello 1", SKColors.Transparent);
+```
+
+Se la memoria non basta (`GetPixels() == IntPtr.Zero`), `Nuovo` lancia `OutOfMemoryException`, che `MainWindowViewModel.Crea` trasforma in un avviso tradotto.
+
+### 7.4 Misure e formati
+
+- [Modello/Misure.cs](../ARPhoto/Modello/Misure.cs): conversioni fra pixel e unità di stampa (pollici, cm, mm, punti, pica) a una risoluzione, decimali da mostrare per unità, memoria di un livello, limiti (`LatoMassimo = 30000`, `MemoriaMassima = 2 GB`).
+- [Modello/FormatoDocumento.cs](../ARPhoto/Modello/FormatoDocumento.cs): il `record` che descrive un documento nuovo (misure nell'unità, risoluzione, sfondo, colore personale). È anche quello che si salva nelle impostazioni.
+
+```csharp
+FormatoDocumento a5 = new() { Larghezza = 148, Altezza = 210, Unita = UnitaMisura.Millimetri, Risoluzione = 300 };
+int px = a5.LarghezzaPixel;                 //1748
+double cm = Misure.Converti(1748, UnitaMisura.Pixel, UnitaMisura.Centimetri, 300);   //14,8
+```
+
+### 7.5 La cronologia
+
+[Modello/Cronologia.cs](../ARPhoto/Modello/Cronologia.cs) tiene per ogni documento gli **stati** (`StatoCronologia`: nome, ID della funzione, stato, ora, memoria nuova) e le **istantanee** (`Istantanea`: nome, stato, ora). `Selezionato` è la voce attuale, uno stato o un'istantanea.
+
+| Membro | Cosa fa |
+|---|---|
+| `Avvia(primoStato, id, nomeIstantanea)` | Primo stato (*Apri*, *Nuovo*) e, se l'opzione è accesa, la prima istantanea |
+| `Esegui(nome, id, nuovo)` | Registra uno stato: in modo lineare toglie prima quelli dopo l'attuale; poi limiti e pulizia |
+| `ChiudiRiga()` | La prossima operazione avrà una riga sua, anche se potrebbe continuare l'ultima |
+| `VaiA(voce)` | Porta il documento a uno stato o a un'istantanea |
+| `Annulla()`, `Ripeti()`, `AlternaUltimo()` | Passo indietro, avanti, alternanza fra gli ultimi due (`PuoAnnullare`, `NomeDaAnnullare`...) |
+| `NuovaIstantanea(nome, origine, da)` | Istantanea del documento intero, dei livelli uniti o del livello attivo (`OrigineIstantanea`) |
+| `Elimina(voce)`, `Cancella()`, `Svuota()` | Elimina una voce (in modo lineare anche quelle dopo); cancella gli stati lasciando l'attuale (annullabile); svuota senza ritorno (*Elimina dalla memoria*) |
+| `ApplicaLimiti()` | Rispetta numero di stati e memoria dopo un cambio delle opzioni |
+| `Cambiata` | Evento per il pannello e i menu |
+
+Le opzioni sono statiche (`Cronologia.Opzioni`, una `OpzioniCronologia` presa dalle impostazioni): valgono per tutti i documenti. I limiti tolgono gli stati più vecchi, mai l'attuale né le istantanee; `MemoriaMassimaMB = 0` vuol dire automatica (un quarto della memoria del computer, almeno 512 MB).
+
+**Una riga per più modifiche di seguito:** un'operazione che dice su quali `livelli` lavora può essere continuata. La successiva, con `continua: true`, cambia quella riga invece di aggiungerne una, se è della stessa funzione sugli stessi livelli e in mezzo non c'è stato altro (un'operazione, Annulla, un'istantanea). La riga dello stato salvato non si cambia mai, perché ci si deve poter tornare. Oggi la usa l'opacità (§ 9.18).
+
+**La pulizia delle bitmap** (`Libera`) è un conteggio per raggiungibilità: si segnano le bitmap usate dallo stato del documento, dagli stati e dalle istantanee, e si liberano tutte le altre fra quelle che la cronologia conosce. Una bitmap condivisa da più stati si libera solo quando sparisce l'ultimo.
+
+> [!NOTE]
+> Il modello non dipende da Avalonia: i nomi tradotti (*Istantanea 1*) arrivano da `Cronologia.Testo`, una `Func<string, string, string>` che l'interfaccia imposta a `Lingua.Istanza.T`.
+
+<div style="page-break-after: always;"></div>
+
+## 8. Impostazioni, log e servizi
+
+### 8.1 ImpostazioniService
+
+[Servizi/ImpostazioniService.cs](../ARPhoto/Servizi/ImpostazioniService.cs) legge e scrive `%APPDATA%\ARPhoto\impostazioni.json` (gli enum come testo, grazie a `JsonStringEnumConverter`). Un file illeggibile non blocca l'app: si riparte dalle impostazioni predefinite e si scrive un avviso nel log.
+
+| Proprietà | Contenuto |
+|---|---|
+| `Lingua`, `TemaScuro` | Lingua (vuota = di Windows) e tema |
+| `ModoSchermo`, `ColoriTavolo`, `ColoriTavoloPersonali` | Modo schermo e colore del tavolo per ogni modo |
+| `UltimaCartella` | Da dove ripartono Apri e Salva con nome |
+| `OpzioniFormati` | Le ultime opzioni scelte per ogni formato di salvataggio (chiave → valore) |
+| `UltimoNuovo`, `FormatiRecenti`, `PredefinitiPersonali`, `PreferitiNuovo` | Finestra Nuovo |
+| `Recenti` | File recenti con l'ora di apertura |
+
+Per aggiungere un'impostazione: una proprietà con valore predefinito in `Impostazioni`, poi `_impostazioni.Impostazioni.X = ...; _impostazioni.Salva();` dove cambia.
+
+### 8.2 Log
+
+Serilog è configurato da `appsettings.json`; i file vanno in `Logs\` accanto all'exe. Si usa la classe statica `Log` con modelli di messaggio, mai con stringhe interpolate:
+
+```csharp
+Log.Information("Aperto {File} ({Larghezza} × {Altezza})", percorso, documento.Larghezza, documento.Altezza);
+Log.Warning(ex, "Non salvato {File}", percorso);
+```
+
+### 8.3 Lavori lunghi
+
+Leggere e scrivere immagini si fa **fuori dal thread dell'interfaccia**, con `Task.Run`, e il risultato torna al ViewModel con `await`:
+
+```csharp
+Documento documento = await Task.Run(() => LetturaImmagini.Leggi(percorso));
+await Task.Run(() => SalvataggioImmagini.Salva(documento.Documento, percorso, scritto, qualita));
+```
+
+### 8.4 Gli errori
+
+I servizi lanciano eccezioni proprie con il **messaggio già tradotto** (`ImmagineNonLeggibileException`, `ImmagineNonSalvataException`); il ViewModel le cattura e le mostra con `Avviso`. Le eccezioni di sistema (`IOException`, `UnauthorizedAccessException`, `OutOfMemoryException`…) si convertono nel servizio, con un testo che spiega all'utente cosa è successo.
+
+<div style="page-break-after: always;"></div>
+
+# Parte III — Le funzioni realizzate
+
+## 9. Le funzioni, una per una
+
+Per ogni funzione: gli ID del catalogo, i file coinvolti, come funziona e un esempio di codice. L'ordine segue la storia del progetto.
+
+### 9.1 Telaio dell'app (fase 0)
+
+**ID:** `file.close`, `file.closeAll`, `file.closeOthers`, `file.exit`, `help.home`, `help.roadmap`, `help.about`, `help.exportLanguage`, `view.theme`, `window.options`, `window.tools`, `window.workspace.*`, `window.panel.*`.
+
+**File:** `Views/MainWindow.axaml(.cs)`, `ViewModels/MainWindowViewModel.cs`, `ViewModels/Dock/ARPhotoDockFactory.cs`, `Views/HomeView.axaml`, `ViewModels/Pannelli/*`, `Views/Pannelli/*`, `Styles/*`.
+
+- La finestra ha la **barra del titolo disegnata da ARPhoto**, con il menu dentro. Avalonia 12 disegna il proprio titolo sopra il menu: è nascosto con uno stile su `WindowDrawnDecorations` in `Styles/Stili.axaml`.
+- Per trascinare la finestra, la barra ha `chrome:WindowDecorationProperties.ElementRole="TitleBar"`; i controlli che ci stanno sopra (menu, pulsanti) hanno `ElementRole="User"`, altrimenti non ricevono i clic.
+- La **Home** (`HomeVisibile`) copre l'area di lavoro all'avvio e quando si chiude l'ultimo documento.
+- Il **tema** si alterna con `Application.RequestedThemeVariant` e si salva in `TemaScuro`.
+
+```xml
+<!--  Schema semplificato: la barra del titolo trascina la finestra, il menu sopra riceve i clic  -->
+<Border chrome:WindowDecorationProperties.ElementRole="TitleBar">
+   <Menu chrome:WindowDecorationProperties.ElementRole="User" ItemsSource="{Binding Menu}" />
+</Border>
+```
+
+### 9.2 Vista › Modo schermo (fase 0)
+
+**ID:** `view.screenMode.standard`, `.fullWithMenu`, `.full`, `.next` (F), `.previous` (Shift+F), `.exit` (Esc), `view.togglePanels` (Tab), `view.pasteboard.*`.
+
+**File:** `ViewModels/MainWindowViewModel.ModoSchermo.cs`, enum `Enums/ModoSchermo.cs` e `Enums/ColoreTavolo.cs`.
+
+Lo stato è fatto di due valori: `ModoSchermo` e `PannelliInvertiti` (il Tab). Tutto ciò che si vede ne deriva con proprietà calcolate:
+
+```csharp
+public bool SoloDocumento => (ModoSchermo == ModoSchermo.Intero) != PannelliInvertiti;
+public bool BarraOpzioniMostrata => OpzioniVisibili && !SoloDocumento;
+public bool SchedeNascoste => ModoSchermo == ModoSchermo.InteroConMenu && _factory.NumeroDocumenti == 1;
+```
+
+Il colore del tavolo si salva **per modo**; la finestra lo applica sostituendo la risorsa `SfondoTavolo` (`ColoreTavoloAttuale`, null = colore del tema). Il pulsante a doppia freccia di Avalonia 12 metteva la finestra a schermo intero da sé: `MainWindow.OnPropertyChanged` su `WindowState` chiama `FinestraASchermoIntero`, che riallinea il modo.
+
+### 9.3 File › Apri… (fase 2)
+
+**ID:** `file.open`.
+
+**File:** `Servizi/LetturaImmagini.cs`, `MainWindowViewModel.ApriFile`, `MainWindow.axaml.cs` (finestra di scelta, trascinamento).
+
+```mermaid
+flowchart LR
+   A[ApriFile percorsi] --> B{già aperto?}
+   B -- sì --> C[AttivaDocumento]
+   B -- no --> D[Task.Run LetturaImmagini.Leggi]
+   D --> E[SKCodec decodifica BGRA]
+   E --> F{orientamento EXIF?}
+   F -- sì --> G[Raddrizza, Modificato = true]
+   F -- no --> H[LeggiRisoluzione]
+   G --> H --> I[Documento + Livello]
+   I --> J[AggiungiDocumento, recenti]
+   D -- errore --> K[elenco errori → un solo avviso]
+```
+
+Punti chiave di `LetturaImmagini.Leggi`:
+
+```csharp
+bool conAlfa = origine.AlphaType != SKAlphaType.Opaque;
+SKImageInfo formato = new(origine.Width, origine.Height, SKColorType.Bgra8888, conAlfa ? SKAlphaType.Premul : SKAlphaType.Opaque);
+//...
+string nome = conAlfa ? Lingua.Istanza.F("livello.nome", 1) : Lingua.Istanza.T("livello.sfondo", "Sfondo");
+Documento documento = new(pixel.Width, pixel.Height, LeggiRisoluzione(percorso))
+{
+   Percorso = Path.GetFullPath(percorso),
+   Modificato = raddrizzata
+};
+documento.AggiungiLivello(new Livello(nome, pixel, sfondo: !conAlfa));
+```
+
+- `Raddrizza` usa una matrice per ognuno degli otto orientamenti EXIF.
+- `LeggiRisoluzione` prova nell'ordine EXIF, JFIF, PNG (pHYs), BMP; altrimenti 72 ppi. I valori in pixel per metro si arrotondano a un decimale (150 ppi = 5906 ppm = 150,01 ppi).
+- Formati: `LetturaImmagini.Formati` (PNG, JPEG, BMP, GIF, WebP), usato anche per i filtri della finestra Apri.
+
+### 9.4 File › Apri recenti e Recenti della Home (fase 2)
+
+**ID:** `file.recent.clear`, `file.recent.open`, `file.recent.showInFolder`, `file.recent.remove`.
+
+**File:** `Servizi/FileRecentiService.cs`, `Servizi/MiniatureService.cs`, `ViewModels/RecenteViewModel.cs`, `MainWindowViewModel.VociRecenti`.
+
+- `FileRecentiService` tiene al massimo 20 file (`Massimo`), il più recente per primo, e alza `Cambiato`. `MainWindowViewModel.AggiornaRecenti` riallinea le schede della Home **riusando** quelle che hanno già la miniatura.
+- `MiniatureService.Miniatura(percorso)` produce un PNG di 320 px in `%LOCALAPPDATA%\ARPhoto\Miniature`, con il nome ricavato dal percorso e rifatto se il file è cambiato. Usa `LetturaImmagini.LeggiRimpicciolita`, che decodifica i JPG già ridotti (molto più veloce). `TieniSolo` cancella le miniature dei file usciti dall'elenco.
+- Nel sottomenu i nomi con il trattino basso vanno raddoppiati, altrimenti diventano tasti di accesso:
+
+```csharp
+string nome = Path.GetFileName(percorso).Replace("_", "__", StringComparison.Ordinal);
+Titolo = (i < 10 ? "_" : string.Empty) + i.ToString(CultureInfo.InvariantCulture) + "  " + nome,
+```
+
+### 9.5 Vista › Zoom e spostamento (fase 2)
+
+**ID:** `view.zoomIn`, `view.zoomOut`, `view.zoomInKeypad`, `view.zoomOutKeypad`, `view.fitOnScreen`, `view.fillScreen`, `view.actualPixels`, `view.zoom200`, `view.printSize`, `view.panTemporary`, `view.panMiddleButton`, `view.zoomWheel`, `view.setZoom`, `tool.hand`, `tool.zoom`.
+
+**File:** `ViewModels/Documenti/DocumentoViewModel.cs`, `Views/Documenti/DocumentoView.axaml(.cs)`, `Views/Documenti/CursoriVista.cs`, `ViewModels/MainWindowViewModel.Vista.cs`.
+
+**Il modello della vista.** La vista è descritta da due cose: lo **zoom** e il **punto del documento che sta al centro del tavolo** (`CentroX`, `CentroY`). Non dipende dalla finestra: la View comunica spazio e scala dello schermo con `ImpostaVista`, e tutto il resto si calcola.
+
+```csharp
+public double Fattore => Zoom / _scala;                                   //DIP per pixel del documento
+public double SinistraVista => AlPixel(_vista.Width / 2 - CentroX * Fattore);
+public double AltoVista => AlPixel(_vista.Height / 2 - CentroY * Fattore);
+```
+
+Al 100% un pixel del documento è un pixel **fisico** dello schermo (per questo si divide per la scala), e l'angolo del quadro è allineato ai pixel perché resti nitido.
+
+**Zoom tenendo fermo un punto.**
+
+```csharp
+public void ImpostaZoom(double zoom, Point? punto = null)
+{
+   zoom = Math.Clamp(zoom, ZoomMinimo, ZoomMassimo);
+   Point p = punto ?? new Point(_vista.Width / 2, _vista.Height / 2);
+
+   //Il punto del documento sotto p resta sotto p anche dopo lo zoom
+   double fattoreNuovo = zoom / _scala;
+   double docX = CentroX + (p.X - _vista.Width / 2) / Fattore;
+   double docY = CentroY + (p.Y - _vista.Height / 2) / Fattore;
+   CentroX = docX - (p.X - _vista.Width / 2) / fattoreNuovo;
+   CentroY = docY - (p.Y - _vista.Height / 2) / fattoreNuovo;
+   Zoom = zoom;
+   Limita();
+   NotificaVista();
+}
+```
+
+**Passi.** `PassiZoom` va da 0,01 a 64; `PassoZoom` cerca il passo successivo con un margine dell'uno per mille, così da 76,92% (adatta) si va a 100% e da 100% a 150%.
+
+**Limiti.** `Limita` tiene in vista almeno `ParteSempreInVista` (100 punti) del quadro per lato.
+
+**Barre di scorrimento.** Il valore della barra è calcolato dal centro; quando il massimo cambia, Avalonia taglia il valore e lo rimanda indietro: mentre si avvisano i cambi, `_avvisando` fa ignorare quei ritorni. Inoltre si avvisano **prima** i massimi e **poi** le posizioni.
+
+**Input.** `DocumentoView` gestisce rotellina (scorre, Shift orizzontale, Ctrl/Alt zoom sotto il puntatore, frazioni del touchpad = zoom continuo), trascinamento con la Mano, barra spaziatrice o tasto centrale, e lo strumento Zoom (clic = passo, trascinamento = zoom continuo). I cursori sono disegnati dalle icone in `CursoriVista`.
+
+**Barra di stato.** `ImpostaZoomDaTesto` applica il valore scritto (`DocumentoViewModel.LeggiZoom` accetta "150", "66,7 %", "200%" nella cultura corrente o invariante); `VociZoom` costruisce il menu degli zoom pronti dal catalogo.
+
+### 9.6 File › Salva e Salva con nome (fase 2)
+
+**ID:** `file.save`, `file.saveAs`; per le opzioni non ancora realizzate `file.format.tiffLayers` e `file.format.pdfAdvanced` (gruppo *Formati di file* in `CatalogoComandi`), oltre a funzioni già nel catalogo (`file.info`, `edit.colorSettings`, `file.print`, `tool.pen`, `tools.defaultColors`, `image.mode.bitmap`, `image.mode.coloreIndicizzato`, `image.mode.tabellaColori`, `file.automate.batch`, `file.import.pdf`).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/FormatoSalvataggio.cs` | I 21 formati |
+| `Servizi/SalvataggioImmagini.cs` | `FormatoFile` (chiave, estensioni, opzioni, scrittura) e l'elenco `Formati` nell'ordine del menu; `FormatoDa`, `Salva` (file temporaneo poi spostato), `Codifica` (in memoria, anche per la stima del peso) |
+| `Servizi/Salvataggio/OpzioniFormato.cs` | Il modello generico delle opzioni: `OpzioneScelta` (con `VoceScelta`), `OpzioneCasella`, `OpzioneTesto`, `OpzioneNumero` (livelli, campo, cursore), `GruppoOpzioni`, `OpzioniFormato` (avviso, `Valori`, `Applica`, `Istantanea`) |
+| `Servizi/Salvataggio/Opz.cs` | Scorciatoie per costruirle: `Scelta`, `Elenco`, `Casella`, `Qualita`, `Compressione`, `Mascherino`, `Metadati`, `Velocita` |
+| `Servizi/Salvataggio/ImmagineDaSalvare.cs` | I livelli uniti una volta sola in RGBA non premoltiplicato, con `Rgb(fondo)`, `Rgba4`, `Magick`, `Ridotta` |
+| `Servizi/Salvataggio/FormatoPng.cs` | PNG scritto in proprio e in parallelo: filtro adattivo riga per riga, compressione a blocchi di 2 MB cuciti in un solo flusso zlib, Adam7 |
+| `Servizi/Salvataggio/FormatiMagick.cs` | JPEG, MPO, JPS, WebP, TIFF, JPEG 2000, JPEG XL, AVIF con Magick.NET |
+| `Servizi/Salvataggio/FormatiSemplici.cs` | BMP, Targa, PCX, PNM/PAM/PFM, Pixar, Scitex CT, IFF scritti byte per byte |
+| `Servizi/Salvataggio/FormatoGif.cs`, `FormatoPsd.cs`, `FormatoEps.cs`, `FormatoPdf.cs` | GIF (tavolozze, retinature, LZW propri), PSD/PSB a livelli, EPS (PostScript livello 2, anteprima TIFF), PDF (scrittore proprio, SMask, miniatura) |
+| `Views/OpzioniFormatoWindow` | La finestra generica: un DataTemplate per tipo di opzione, il peso stimato |
+| `ViewModels/MainWindowViewModel.Salvataggio.cs` | Il flusso |
+
+**Il flusso** (`MainWindowViewModel.Salva`):
+
+1. Se il documento viene da un file in un formato scrivibile e non si è chiesto *con nome*, si riscrive lo stesso file; altrimenti si chiede il file con `RichiestaFileDaSalvare` (vince l'estensione scritta).
+2. In `Task.Run` si uniscono i livelli (`ImmagineDaSalvare.Da`) e si creano le opzioni del formato.
+3. Le opzioni prendono i valori salvati (`Impostazioni.OpzioniFormati[formato]`, tranne quelle legate a funzioni non realizzate) e si mostrano con `RichiestaOpzioniFormato`; confermando, si salvano i nuovi valori.
+4. Si scrive con una `Istantanea()` delle opzioni, fuori dal thread dell'interfaccia; un errore diventa un avviso e `Salva` restituisce `false`.
+5. `documento.SalvatoIn(percorso)` aggiorna nome, percorso e asterisco; il file va nei recenti. Per il PDF con *Apri dopo* il file si apre col programma predefinito.
+
+**Un formato nuovo** si aggiunge con una voce in `SalvataggioImmagini.Formati`:
+
+```csharp
+new() { Formato = FormatoSalvataggio.Targa, Chiave = "targa", NomeBase = "Targa", Estensioni = ["tga", "vda", "icb", "vst"],
+   Opzioni = FormatiSemplici.OpzioniTarga, Scrivi = FormatiSemplici.ScriviTarga },
+```
+
+e le sue opzioni con le scorciatoie di `Opz` (le chiavi dei testi hanno il prefisso `formati.`):
+
+```csharp
+public static OpzioniFormato OpzioniTarga(ImmagineDaSalvare immagine, string percorso) => new("Targa",
+[
+   new(T("tga.risoluzione", "Bit per pixel"),
+      Scelta("bit", T("tga.risoluzione", "Bit per pixel"), immagine.Trasparente ? "32" : "24",
+         V("16", "tga.16", "16 bit/pixel (5 bit per canale)"),
+         V("24", "tga.24", "24 bit/pixel"),
+         V("32", "tga.32", "32 bit/pixel (con trasparenza)")),
+      Casella("rle", T("bmp.rle", "Comprimi (RLE)"), false))
+]);
+```
+
+Lo scrittore riceve l'immagine e un'istantanea delle opzioni (`null` per i formati senza finestra) e restituisce i byte del file: `opzioni?.Scelta("bit")`, `opzioni?.Casella("rle")`.
+
+Un'opzione o una voce che aspetta un'altra funzione si lega al suo ID (`Funzione = "file.info"`, o il terzo argomento di `V`): resta spenta con il suggerimento *Non ancora realizzata* e si accende da sola quando la funzione diventa `Completata`. `AttivaSe` spegne un'opzione secondo le altre (la qualità solo con la compressione JPEG, BigTIFF solo senza piramide).
+
+**Il peso stimato:** la finestra chiama `SalvataggioImmagini.Codifica` con un'istantanea delle opzioni 300 ms dopo l'ultimo cambio, una codifica alla volta.
+
+> [!NOTE]
+> Magick.NET (pacchetto `Magick.NET-Q8-x64`) serve solo per i formati che Skia non scrive. Insidie: `Interlace` si imposta su `Settings`; la quantizzazione in Lab lascia i pixel in Lab (poi `ColorSpace = sRGB`); la qualità del JPEG 2000 è in decibel (`DecibelJpeg2000`); lo zlib al livello 9 del PNG è lentissimo sulle immagini grandi (≈70 s su 21 megapixel): per questo il PNG ha uno scrittore proprio.
+
+### 9.7 Chiusura con le modifiche non salvate (fase 2)
+
+**File:** `MainWindowViewModel.Salvataggio.cs` (`ChiudiDocumenti`, `ChiudiPerUscire`), `DocumentoViewModel.OnClose`, `Views/DomandaChiusuraWindow`, `MainWindow.OnClosing`, `Enums/RispostaChiusura.cs`.
+
+La crocetta della scheda passa da Dock, che chiede a `OnClose` se si può chiudere. Se ci sono modifiche, la chiusura si **ferma** e si rimanda al ViewModel:
+
+```csharp
+public override bool OnClose()
+{
+   if (Documento.Modificato && !ChiusuraConfermata && ChiusuraDaConfermare is not null)
+   {
+      ChiusuraDaConfermare(this);     //→ factory → MainWindowViewModel.ChiudiDocumenti([this])
+      return false;
+   }
+
+   return base.OnClose();
+}
+```
+
+`ChiudiDocumenti` chiede un documento alla volta (portandolo in primo piano), rispetta Annulla, Salva (se il salvataggio fallisce si ferma), Non salvare e Non salvare nessuno; poi imposta `ChiusuraConfermata = true` e chiude. `_chiusuraInCorso` impedisce due domande insieme. Alla chiusura dell'app, `MainWindow.OnClosing` ferma la chiusura, chiama `ChiudiPerUscire` e, se va a buon fine, richiude.
+
+### 9.8 File › Nuovo… (fase 2)
+
+**ID:** `file.new`.
+
+**File:** `Views/NuovoDocumentoWindow.axaml(.cs)`, `ViewModels/NuovoDocumentoViewModel.cs`, `ViewModels/PredefinitoDocumento.cs`, `ViewModels/MainWindowViewModel.Nuovo.cs`, `Modello/FormatoDocumento.cs`, `Modello/Misure.cs`, enum `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`.
+
+**Il flusso:**
+
+```csharp
+//MainWindowViewModel.Nuovo.cs
+FormatoDocumento iniziale = _impostazioni.Impostazioni.UltimoNuovo ?? Predefiniti[0].Formato;
+NuovoDocumentoViewModel finestra = new(iniziale, _factory.ProssimoSenzaTitolo, recenti, personali, preferiti, documentiAperti)
+{
+   ScegliImmagini = async () => await RichiestaFileDaAprire(_impostazioni.Impostazioni.UltimaCartella)
+};
+
+FormatoDocumento? formato = await RichiestaNuovoDocumento(finestra);
+//Recenti, personali e preferiti si salvano anche se si chiude senza creare
+//formato null + ImmaginiDaAprire → si aprono le immagini (Parti da un'immagine)
+Crea(formato, finestra.Nome);
+```
+
+`Crea` mette il formato in cima ai recenti (al massimo `MassimoRecenti = 14`, senza doppioni secondo `StessoDocumento`) e lo ricorda come `UltimoNuovo`.
+
+**I formati inclusi** sono in `PredefinitiDocumento` (`Rapidi`, `Stampa`, `Social`, `Web`, `ArteDigitale`, `Video`), con chiavi di traduzione `predefinito.*`. Per aggiungerne uno:
+
+```csharp
+new("stampa.a2", "A2", 420, 594, UnitaMisura.Millimetri, 300, MaterialIconKind.FileDocumentOutline, "A"),
+//chiave, nome italiano, larghezza, altezza, unità, ppi, icona, sigla della serie (facoltativa)
+```
+
+e la sua traduzione `"predefinito.stampa.a2": "A2"` in `en.json`.
+
+**Il ViewModel della finestra** espone le categorie (`CategoriaPredefiniti`, con le intestazioni non selezionabili), la ricerca, le schede (`PredefinitoDocumento` con `Tipo` Incluso/Recente/Personale/Preferito/Aperto), le impostazioni (con `Larghezza`/`Altezza` in `decimal?`, l'unità, la risoluzione, il vincolo delle proporzioni), il riepilogo (`TestoPixel`, `TestoStampa`) e l'`Errore` che spegne **Crea**. Le opzioni non ancora realizzate sono `OpzioneElenco` legate agli ID `layer.new.artboard`, `image.mode.*`, `edit.fillBackground`, `edit.assignProfile`, `view.pixelAspectRatioCorrection`: quando quelle funzioni saranno `Completata`, si accenderanno da sole.
+
+**Il nome proposto.** `ARPhotoDockFactory.ProssimoSenzaTitolo` propone *Senza titolo-N*; il contatore avanza solo se il documento usa davvero quel nome.
+
+### 9.9 Annulla, Ripeti e il pannello Cronologia (fase 2)
+
+**ID:** `edit.undo` (Ctrl+Z), `edit.redo` (Ctrl+Shift+Z), `edit.toggleLast` (Ctrl+Alt+Z), `edit.purge.cronologia`, `edit.purge.tutto`, `window.panel.cronologia`; nel gruppo *Pannello Cronologia* di `CatalogoComandi`: `history.stepForward`, `history.stepBackward`, `history.newSnapshot`, `history.renameSnapshot`, `history.deleteState`, `history.deleteSnapshot`, `history.clear`, `history.newDocument`, `history.selectState`, `history.selectSnapshot`, `history.options`. Non ancora realizzate: `history.setSource` (pennello storia, fase 4), `edit.purge.appunti` (fase 3), `edit.purge.cacheVideo` (fase 9); l'opzione sulla visibilità dei livelli è quella usata da `layer.hideLayers` (§ 9.10).
+
+Per avere qualcosa da annullare sono arrivate anche le prime operazioni sull'immagine, **Immagine › Rotazione immagine**: `image.rotation.180`, `image.rotation.90InSensoOrario`, `image.rotation.90InSensoAntiorario`, `image.rotation.riflettiQuadroOrizzontale`, `image.rotation.riflettiQuadroVerticale` (`image.rotation.arbitraria` resta per la fase 3).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/StatoDocumento.cs`, `Modello/Livello.cs` | Lo stato immutabile e i livelli (§ 7.1) |
+| `Modello/Cronologia.cs` | Stati, istantanee, annulla e ripeti, limiti, pulizia delle bitmap (§ 7.5) |
+| `Modello/OpzioniCronologia.cs` | Le opzioni, salvate in `Impostazioni.Cronologia` |
+| `Modello/RotazioneImmagine.cs` | Rotazioni e riflessioni di tutti i livelli, in parallelo |
+| `Enums/OrigineIstantanea.cs` | Documento intero, livelli uniti, livello attivo |
+| `ViewModels/MainWindowViewModel.Cronologia.cs` | I comandi (`EseguiCronologia`), le finestre, i titoli dei menu *Annulla X* / *Ripeti X* |
+| `ViewModels/Pannelli/CronologiaViewModel.cs` | Il pannello: righe (`VoceCronologia`), miniature, riepilogo, rinomina, menu ☰ e contestuale |
+| `Views/Pannelli/CronologiaView.axaml(.cs)` | Le righe, i pulsanti in fondo, il clic destro, il doppio clic per rinominare |
+| `Views/OpzioniCronologiaWindow`, `Views/NuovaIstantaneaWindow`, `Views/ConfermaWindow` | Opzioni cronologia, Nuova istantanea, la conferma di *Elimina dalla memoria* (e di Elimina livello, § 9.12) |
+
+**Una modifica al documento** passa sempre da `Documento.Esegui`. Dal ViewModel si usa `Modifica`, che trasforma la mancanza di memoria in un avviso:
+
+```csharp
+//MainWindowViewModel.Cronologia.cs
+Modifica(documento, Lingua.Istanza.T("cronologia.ruotaOrario", "Rotazione 90° orario"), funzione.Id,
+   s => RotazioneImmagine.Applica(s, TipoRotazione.Orario90));
+```
+
+L'operazione riceve lo stato attuale e ne restituisce uno nuovo, con bitmap nuove per i soli livelli che cambia:
+
+```csharp
+public static StatoDocumento Applica(StatoDocumento stato, TipoRotazione tipo)
+{
+   bool scambia = tipo is TipoRotazione.Orario90 or TipoRotazione.Antiorario90;
+   int larghezza = scambia ? stato.Altezza : stato.Larghezza;
+   int altezza = scambia ? stato.Larghezza : stato.Altezza;
+   Livello[] ruotati = new Livello[stato.Livelli.Count];
+   //Ruota disegna su una bitmap nuova (StatoDocumento.NuovaBitmap) con Translate/RotateDegrees/Scale e BlendMode.Src
+   _ = Parallel.For(0, ruotati.Length, i => ruotati[i] = stato.Livelli[i] with { Pixel = Ruota(stato.Livelli[i].Pixel, tipo, larghezza, altezza) });
+   return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati);
+}
+```
+
+**Il flusso dello schermo:**
+
+1. `DocumentoViewModel` avvia la cronologia alla creazione (*Nuovo* o *Apri*, con l'istantanea che porta il nome del documento) e ascolta `Documento.Cambiato`: se le dimensioni cambiano rifà la `WriteableBitmap` e ricentra la vista, poi ricompone l'immagine e lancia `ContenutoCambiato`.
+2. `MainWindowViewModel.SeguiDocumentoAttivo` ascolta `ContenutoCambiato` per le dimensioni nella barra di stato e il titolo; `AggiornaDocumenti` passa il documento attivo al pannello (`_factory.Cronologia.Documento`).
+3. Il pannello ascolta `Cronologia.Cambiata` e rifà le righe; le miniature delle istantanee (PNG di 80 pixel) restano in una cache per istantanea.
+4. `AggiornaSpunte` chiama `AggiornaVociCronologia`, che scrive *Annulla Rotazione 90° orario* nel titolo della voce e accende o spegne Annulla, Ripeti e Passo avanti/indietro (`VoceMenu.Titolo` e `Attiva` ora notificano).
+
+**Il pannello** chiama i comandi del catalogo con `Comando(id)`, così tastiera, menu ☰ e pulsanti fanno la stessa cosa. Il pulsante della macchina fotografica legge Alt nel `PointerPressed` in tunnel (il `Click` non porta i tasti): con Alt la finestra di Nuova istantanea si apre o si salta al contrario dell'opzione. Il clic destro seleziona la riga e apre il menu ancorato alla View, non alla riga, perché la selezione rifà le righe.
+
+> [!TIP]
+> Con il fuoco in un campo di testo (la rinomina di un'istantanea), `MainWindow.Finestra_KeyDown` lascia Ctrl+Z, Ctrl+Shift+Z e Ctrl+Alt+Z al campo.
+
+### 9.10 Il pannello Livelli (fase 2)
+
+**ID:** `window.panel.livelli` (F7), `layer.select`, `layer.selectAbove`, `layer.selectBelow`, `layer.selectTop`, `layer.selectBottom`, `layer.hideLayers` (Ctrl+,), `layer.showLayers`, `layer.showOnly`, `layer.panelOptions`. Nuovi nel catalogo ma da realizzare: `layer.filter`, `layer.cleanup`, `layer.setBlendMode`, `layer.setFill`. I controlli del pannello legati a funzioni non realizzate si vedono spenti.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/VisibilitaLivelli.cs` | `Imposta` (mostra o nasconde più livelli), `Solo`, `SoloQuesti` |
+| `Modello/MiniaturaLivello.cs` | La miniatura di un livello, intero o ritagliato sul contenuto |
+| `Enums/DimensioneMiniatura.cs`, `Enums/ContenutoMiniatura.cs` | Le scelte di Opzioni pannello |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | I comandi (`EseguiLivelli`), la visibilità, le voci di menu accese o spente |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | Le righe (`RigaLivello`), i pulsanti (`PulsanteLivelli`), il trascinamento sugli occhi, i menu |
+| `ViewModels/Pannelli/OpzioniPannelloLivelli.cs` | Le opzioni, salvate in `Impostazioni.PannelloLivelli` |
+| `Views/Pannelli/LivelliView.axaml(.cs)` | Le righe, l'occhio, i menu contestuali, le frecce |
+| `Views/OpzioniLivelliWindow.axaml(.cs)` | La finestra Opzioni pannello |
+
+**La selezione** (§ 9.16) si cambia con `Documento.SelezionaLivello` o `SelezionaLivelli`, non con `Esegui`: sostituisce lo stato selezionato nella cronologia (`Cronologia.Sostituisci`) senza aggiungere una riga e lancia solo `AttivoCambiato`, così l'immagine non si ricompone.
+
+**La visibilità** è un'operazione normale, a meno che *Rendi annullabili le modifiche alla visibilità dei livelli* sia spenta:
+
+```csharp
+//MainWindowViewModel.Livelli.cs
+if (Cronologia.Opzioni.VisibilitaAnnullabile)
+{
+   Modifica(documento, nome, idFunzione, operazione);
+}
+else
+{
+   documento.Documento.EseguiSenzaCronologia(operazione);
+}
+```
+
+**Il trascinamento sugli occhi:** `PremiOcchio` decide cosa diventano i livelli (il contrario del primo), `PassaSuOcchio` aggiorna solo le righe, `RilasciaOcchio` cambia il documento in una sola operazione. Se la cattura del puntatore si perde, gli occhi tornano com'erano. La View cattura il puntatore sull'occhio premuto e trova la riga sotto dall'altezza delle righe.
+
+**Mostra solo questo livello** ricorda la visibilità di prima in `DocumentoViewModel.VisibilitaPrima`: la seconda volta gli altri tornano com'erano; senza ricordo si mostrano tutti.
+
+**Le miniature** stanno in una `ConditionalWeakTable<SKBitmap, Bitmap>`: la chiave è la bitmap del livello, che non cambia mai, quindi valgono anche annullando o cambiando scheda e spariscono con i pixel. Le righe si rifanno solo se cambiano pixel, nomi o numero dei livelli.
+
+**Accendere un controllo spento:** quando la sua funzione diventa `Completata`, `PulsanteLivelli.Attivo` e `PannelloViewModel.Voce` lo accendono da soli. Gli elenchi del filtro e del metodo di fusione e il riempimento vanno invece collegati a mano (per il riempimento si riprende l'opacità, § 9.18), e così le caselle di `OpzioniLivelliWindow` (`Spegni`).
+
+### 9.11 Nuovo livello (fase 2)
+
+**ID:** `layer.new.layer` (Ctrl+Shift+N, con la finestra), `layer.new.layerQuick` (Ctrl+Alt+Shift+N, senza).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/NuovoLivello.cs` | `OpzioniNuovoLivello`, `Aggiungi`, il posto nella pila, il nome proposto |
+| `Modello/Fusione.cs` | Metodi di fusione, ritaglio, colori neutri (§ 7.2) |
+| `Enums/MetodoFusione.cs`, `Enums/ColoreLivello.cs` | I 27 metodi e gli 11 colori |
+| `ViewModels/NomiLivelli.cs` | Nomi tradotti e tinte delle etichette |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `AggiungiLivello(conFinestra, sotto)` |
+| `Views/NuovoLivelloWindow.axaml(.cs)` | La finestra |
+
+```csharp
+//Un livello nuovo da codice, in una sola riga della cronologia
+Modifica(documento, "Nuovo livello", "layer.new.layer",
+   s => NuovoLivello.Aggiungi(s, new OpzioniNuovoLivello("Luci") { Metodo = MetodoFusione.Sovrapponi, RiempiNeutro = true, Ritaglio = true }));
+```
+
+**Il posto** (`Posto`): sopra il più alto dei selezionati, in cima se non ce ne sono, o sotto il più basso con `Sotto` (mai sotto lo Sfondo). Se il livello subito sopra è ritagliato, anche il nuovo lo diventa (`DentroRitaglio`): altrimenti i ritagliati cambierebbero fondo. La finestra in quel caso accende e blocca la casella.
+
+**Il pulsante +** del pannello legge Alt e Ctrl da `ConAlt` e `ConCtrl`, che la View scrive nel `PointerPressed` in tunnel.
+
+**PSD e PSB:** `FormatoPsd` scrive il codice del metodo (`mul `, `over`...), il ritaglio e l'etichetta (blocco `lclr`).
+
+### 9.12 Elimina livello e livelli nascosti (fase 2)
+
+**ID:** `layer.delete` e `layer.deleteHidden` (con la conferma), `layer.deleteQuick` (Canc e Backspace, senza).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/EliminaLivelli.cs` | `Elimina`, `Nascosti`, `Possibile`, `PossibileNascosti` |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `EliminaConDomanda(nascosti)`, `Elimina(indici, nascosti)`, i testi delle domande |
+| `ViewModels/RispostaConferma.cs`, `Views/ConfermaWindow` | `ChiediSpegnibile`: la conferma con *Non chiedere più* |
+| `ViewModels/Pannelli/OpzioniPannelloLivelli.cs` | `ChiediElimina`, `ChiediEliminaNascosti` |
+| `Views/Pannelli/LivelliView.axaml.cs` | Il trascinamento di una riga sul cestino |
+
+```csharp
+//Senza conferma, in una sola riga della cronologia
+Modifica(documento, "Elimina livello", "layer.delete", s => EliminaLivelli.Elimina(s, s.Selezionati));
+```
+
+**Le regole** (verificate su 20 casi): resta sempre almeno un livello; se vanno via tutti i selezionati lo diventa il primo rimasto sotto il più alto di loro, o sopra se era in fondo; chi era ritagliato su un livello eliminato torna libero; `Nascosti` comprende i livelli ritagliati su uno nascosto. Se non si può fare, `Elimina` restituisce lo stesso stato e non nasce nessuna operazione.
+
+**I blocchi:** se anche uno solo dei livelli indicati ha `Tutto` (`Bloccati`), non se ne elimina nessuno e `MotivoNoElimina` ne dice il nome (§ 9.19).
+
+**Il tasto Canc** ha un gesto senza modificatori: `MainWindow` lo tiene fra i `_tastiVista`, che non valgono mentre si scrive in un campo né sulla Home. Quando arriveranno le selezioni, con una selezione attiva Canc dovrà cancellarne il contenuto (`edit.clear`) e non il livello.
+
+**Il trascinamento:** la riga premuta cattura il puntatore; oltre 6 punti di spostamento comincia il trascinamento e torna la selezione di prima. `SulCestino` confronta la posizione con il contenitore di `LivelliViewModel.Cestino`; `PulsanteLivelli.Bersaglio` lo colora. Lo spostamento nella pila è al § 9.17.
+
+**Accendere un pulsante secondo il documento:** `PulsanteLivelli` ha una condizione facoltativa (`possibile`), riletta da `AggiornaAttivo`.
+
+### 9.13 Duplica livello e Copia livelli nel documento (fase 2)
+
+**ID:** `layer.duplicate` e `layer.copyToDocument` (con la finestra). `layer.new.viaCopy` (Ctrl+J) è *In sviluppo*: copia tutto il livello; quando ci saranno le selezioni dovrà copiare solo la parte selezionata.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/DuplicaLivelli.cs` | `Duplica` (stesso documento), `CopiaIn` (un altro), `InDocumentoNuovo`, `Scelti` (i livelli pronti da copiare), `NomeCopia`; tutti accettano più livelli |
+| `ViewModels/DuplicaLivello.cs` | `RichiestaDuplica` e `SceltaDuplica`: cosa riceve e cosa restituisce la finestra |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `Duplica` (subito), `DuplicaConFinestra`, `DuplicaInNuovo`, `NomiCopie` secondo la destinazione |
+| `ViewModels/Dock/ARPhotoDockFactory.cs` | `NomeNuovo`: il nome scritto o il prossimo *Senza titolo* |
+| `Views/DuplicaLivelloWindow.axaml(.cs)` | La finestra, la stessa per i due comandi |
+| `Views/Pannelli/LivelliView.axaml.cs` | La riga trascinata sul pulsante **+** (`SuNuovo`) |
+
+```csharp
+//Copia dei livelli selezionati di un documento in un altro: l'operazione sta nella cronologia di chi la riceve
+StatoDocumento stato = origine.Documento.Stato;
+IReadOnlyList<Livello> livelli = DuplicaLivelli.Scelti(stato, stato.Selezionati);
+Modifica(destinazione, "Duplica livelli", "layer.duplicate", s => DuplicaLivelli.CopiaIn(s, livelli, [.. livelli.Select(l => l.Nome)], alCentro: true));
+```
+
+**Le bitmap:** nello stesso documento la copia usa la stessa bitmap dell'originale, quindi non occupa memoria finché uno dei due non cambia. Fra documenti diversi i pixel si copiano sempre: ogni `Cronologia` libera le proprie bitmap, e una in comune sparirebbe sotto l'altro documento. La bitmap nuova è grande quanto la destinazione, perciò quello che esce dai bordi si perde.
+
+**Il nome:** `NomeCopia` riconosce il suffisso (`duplica.suffisso`, nella lingua dell'app) con un eventuale numero e prende il primo libero dopo quello: "A copia 5" → "A copia 6". In un altro documento il nome resta uguale, tranne lo Sfondo dove uno Sfondo c'è già. Con `OpzioniPannelloLivelli.AggiungiCopia` spenta resta sempre uguale.
+
+**Il ritaglio:** la copia tiene il suo. Duplicando o inserendo un livello sotto dei ritagliati, questi restano ritagliati, e un livello arrivato da un altro documento in mezzo a loro entra nel gruppo (`NuovoLivello.DentroRitaglio`).
+
+### 9.14 Rinomina livello (fase 2)
+
+**ID:** `layer.rename` (F2).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/RinominaLivelli.cs` | `Possibile` (non lo Sfondo) e `Rinomina`: toglie a capo e spazi ai bordi; vuoto o uguale restituisce lo stesso stato |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `RinominaAttivo`: mostra il pannello e apre il campo; sullo Sfondo lo spiega nella barra di stato |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | `IniziaRinomina`, `FinisciRinomina`, `ConfermaRinomina`, `RinominaVicino` (Tab e Shift+Tab) |
+| `Views/Pannelli/LivelliView.axaml(.cs)` | Il campo nella riga, il doppio clic, i tasti, il clic fuori |
+
+```csharp
+//Un nome nuovo da codice: una riga nella cronologia, o niente se il nome è vuoto o uguale
+Modifica(documento, "Rinomina livello", "layer.rename", s => RinominaLivelli.Rinomina(s, s.IndiceAttivo, "Luci"));
+```
+
+**Il nome in sospeso** non si perde e non finisce nel documento sbagliato: `ConfermaRinomina` parte prima di ogni comando (`MainWindowViewModel.Esegui`), prima di chiudere documenti, quando il pannello passa a un altro documento e a ogni clic fuori dal campo (`Finestra_PointerPressed`, in tunnel sulla finestra: il tavolo e le barre non prendono il fuoco). `Rinomina` riceve il documento della riga, non quello attivo.
+
+**Il fuoco:** il campo lo prende con priorità `Background`, perché un menu che si chiude lo rimette dov'era. Se si apre il menu del campo (Taglia, Copia, Incolla) il fuoco si perde ma la rinomina continua.
+
+**Le righe** non si rifanno per un nome cambiato (`Aggiorna` ignora `Nome` nel confronto): il pannello non perde il punto in cui si è, e Tab può passare alla riga vicina.
+
+**Il doppio clic** vale solo sul testo del nome, che per questo è largo quanto le sue lettere: quello sul resto della riga è libero per le Opzioni di fusione. Sullo Sfondo vale tutta la riga e apre Livello da sfondo (§ 9.15).
+
+### 9.15 Sfondo da livello e Livello da sfondo (fase 2)
+
+**ID:** `layer.new.backgroundFromLayer`, `layer.new.layerFromBackground`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/SfondoLivello.cs` | `PuoDiventareSfondo`, `DaLivello`; `HaSfondo`, `DaSfondo`, `NomeProposto` ("Livello 0" o il primo numero libero) |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `SfondoDaLivello`, `LivelloDaSfondo(conFinestra)`, voci del menu accese o spente |
+| `Views/NuovoLivelloWindow.axaml(.cs)` | `ChiediDaSfondo`: la finestra di Nuovo livello senza colore neutro e posizione, con il ritaglio spento |
+| `Views/Pannelli/LivelliView.axaml(.cs)` | Doppio clic sulla riga dello Sfondo (con Alt senza finestra), lucchetto come pulsante |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | `LivelloDaSfondo`; prima voce di `VociLivello` quando lo Sfondo è attivo |
+
+```csharp
+//Il livello attivo in fondo alla pila, con le trasparenze riempite di bianco
+Modifica(documento, "Sfondo da livello", "layer.new.backgroundFromLayer", s => SfondoLivello.DaLivello(s, "Sfondo", SKColors.White));
+```
+
+**I pixel:** `DaLivello` compone il livello su una bitmap piena del colore con `Fusione.Componi`, così opacità e metodo danno lo stesso risultato che si vede sul quadro. Un livello già opaco e normale tiene la sua bitmap. `DaSfondo` non tocca mai i pixel.
+
+**Il colore** oggi è sempre bianco: quando ci saranno i colori degli strumenti (fase 4) `SfondoDaLivello` passerà quello di sfondo, e andrà cambiato anche il messaggio `livelli.sfondo.riempito`.
+
+**La pila:** i ritagliati sul livello attivo scendono con lui; se è lui a essere ritagliato, si libera e gli altri del gruppo restano sul loro fondo.
+
+**Il suggerimento del lucchetto** sta sotto la riga: a sinistra la coprirebbe e ne prenderebbe il doppio clic.
+
+### 9.16 Selezione di più livelli (fase 2)
+
+**ID:** `layer.addAboveToSelection` (Alt+Shift+]), `layer.addBelowToSelection` (Alt+Shift+[), `select.allLayers` (Ctrl+Alt+A), `select.deselectLayers`. I comandi di prima (`layer.selectAbove`, `layer.duplicate`, `layer.delete`, `layer.hideLayers`…) lavorano ora su tutti i selezionati.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/SelezioneLivelli.cs` | `Alterna`, `Intervallo`, `Tutti`, `Vicino`, `Estendi`: danno i posti da selezionare, senza toccare il documento |
+| `Modello/StatoDocumento.cs` | `Selezionati`; `IndiceAttivo` ne è il più alto |
+| `Modello/Documento.cs` | `SelezionaLivelli`: come `SelezionaLivello`, senza una riga in cronologia |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `Selezionati`, `MotivoNoElimina`, titoli al plurale delle voci |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | `Seleziona`, `Alterna`, `SelezionaFinoA` (con l'ancora di Shift), `Deseleziona`, `SegnaTrascinate`; `RigaLivello.Attivo`, `Unico`, `Trascinata` |
+| `Views/Pannelli/LivelliView.axaml(.cs)` | Clic con Ctrl e Shift, clic nel vuoto, trascinamento del gruppo, Shift+frecce |
+
+```csharp
+//Una funzione nuova sui livelli selezionati: può non essercene nessuno
+Modifica(documento, "Etichetta rossa", "layer.setLabelColor", s => s.ConLivelli(
+   [.. s.Livelli.Select((l, i) => s.Selezionati.Contains(i) ? l with { Colore = ColoreLivello.Rosso } : l)]));
+```
+
+> [!IMPORTANT]
+> **Un comando nuovo sui livelli usa `Selezionati`**, non `IndiceAttivo`, e la sua voce di menu si spegne se è vuoto. `IndiceAttivo` serve solo a ciò che riguarda un livello alla volta (Rinomina, Sfondo da livello), e può essere -1.
+
+**L'ancora** di Shift è l'ultima riga scelta senza Shift; se non è più selezionata si parte dal livello attivo. Quando la pila cambia si dimentica.
+
+**Il clic su una riga di un gruppo** la lascia sola al rilascio, non alla pressione: fino a quel momento può diventare un trascinamento di tutto il gruppo.
+
+**Le copie di più livelli** vanno insieme sopra il più alto. Se così finissero in mezzo a un gruppo di ritaglio altrui, si mettono sopra il gruppo.
+
+**L'annullamento:** la selezione sta nello stato, quindi Annulla e Ripeti riportano quella dello stato in cui si torna.
+
+### 9.17 Disponi e trascinamento delle righe (fase 2)
+
+**ID:** `layer.arrange.portaInPrimoPiano` (Ctrl+Shift+]), `.portaAvanti` (Ctrl+]), `.portaIndietro` (Ctrl+[), `.portaInFondo` (Ctrl+Shift+[), `.inverti`; `layer.moveTo` per lo spostamento con il mouse (come comando mostra il pannello).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/Disposizione.cs` | `PrimoPiano`, `Avanti`, `Indietro`, `InFondo`, `Inverti` |
+| `Modello/DisponiLivelli.cs` | `Disponi`, `Sposta`, `Copia`, `Possibile`, `Spostabili`; le regole del ritaglio stanno in `Metti` |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `Disponi`, `Riordina`, `MotivoNoDisponi`, voci del menu accese o spente |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | `ProvaPosto` e `FermaAnteprima`, `InTrascinamento` |
+| `ViewModels/Documenti/DocumentoViewModel.cs` | `MostraAnteprima`: il quadro mostra uno stato che non è ancora del documento |
+| `Views/Pannelli/LivelliView.axaml(.cs)` | Linea (`Indicatore`), riquadro (`Fantasma`), scorrimento ai bordi, Alt ed Esc |
+
+**Un posto** è lo spazio fra due livelli, contato dal basso: 0 sotto tutti, `Livelli.Count` in cima.
+
+```csharp
+//Un livello sopra gli altri; lo stesso stato, senza righe in cronologia, se non cambia niente
+StatoDocumento nuovo = DisponiLivelli.Sposta(stato, stato.Selezionati, stato.Livelli.Count);
+```
+
+**Le regole** (verificate su 134 casi):
+
+- I livelli indicati si riuniscono nel loro ordine e diventano i selezionati. Avanti va sopra il vicino del più alto, Indietro sotto quello del più basso.
+- Chi arriva fra un fondo e i suoi ritagliati, o fra due ritagliati, entra nel ritaglio. Chi era ritagliato lo resta solo se è ancora sopra il suo fondo.
+- Se si sposta un fondo, i suoi ritagliati rimasti fermi si liberano.
+- Inverti scambia i posti e ognuno porta con sé il suo ritaglio.
+- Lo Sfondo non si muove; il posto 0 diventa 1 se c'è lui.
+
+**Le differenze volute** (10 casi): un gruppo sparso si riunisce sempre, anche se è già in cima o in fondo; un fondo messo fra i suoi ex ritagliati resta libero; Inverti non lascia un ritagliato in fondo alla pila; sotto lo Sfondo si finisce subito sopra di lui, invece che niente.
+
+**L'anteprima** è un'immagine sola, senza passare dal documento:
+
+```csharp
+//Il quadro mostra lo stato di prova; null torna a quello vero
+documento.MostraAnteprima(DisponiLivelli.Sposta(documento.Documento.Stato, indici, posto));
+```
+
+`ProvaPosto` restituisce `null` se lì non cambia niente (la linea non compare), altrimenti se il livello entrerebbe ritagliato (la linea rientra). La composizione va in coda con priorità `Background` e conta solo l'ultimo posto, così il trascinamento resta fluido. `DocumentoCambiato` toglie da sé l'anteprima.
+
+> [!IMPORTANT]
+> `MostraAnteprima` serve a ogni comando che si vede prima di confermarlo. Chi la accende la spegne anche quando si annulla; le bitmap dello stato di prova devono essere quelle del documento, perché la cronologia non le conosce e non le libera.
+
+**I tasti durante il trascinamento** si ascoltano dalla finestra, in discesa: Alt sposta il fuoco sul menu, e il pannello non riceverebbe più Esc. Finché `InTrascinamento` è vero, Esc non esce dallo schermo intero (`PuoUscireDaSchermoIntero`).
+
+**Il doppio clic:** dopo Ctrl+clic o Shift+clic il clic seguente conta come primo, altrimenti selezionare e subito trascinare aprirebbe la rinomina.
+
+### 9.18 Opacità dei livelli (fase 2)
+
+**ID:** `layer.setOpacity` (come comando porta nel campo del pannello). I tasti numerici non sono nel catalogo: li legge la finestra.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/OpacitaLivelli.cs` | `Imposta`, `Modificabili` (i selezionati senza lo Sfondo e senza quelli con il blocco `Tutto`), `Valore`, `Comune`, `Leggi` (il testo scritto), `DaCifre` |
+| `Modello/Cronologia.cs`, `Documento.cs` | La riga che continua (§ 7.5) |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `ImpostaOpacita`, `TastoOpacita`, `MotivoNoOpacita`, gli strumenti di pittura |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | `CampoOpacita`, `CursoreOpacita`, `ProvaOpacita`, `PassoOpacita`, `ConfermaOpacita`, `AnnullaOpacita`, `ConfermaInSospeso` |
+| `Views/Pannelli/LivelliView.axaml(.cs)` | Campo, etichetta che si trascina, tendina con il cursore |
+| `Views/MainWindow.axaml.cs` | `Cifra`: i numeri della tastiera e del tastierino |
+
+**Prova, poi conferma.** Cursore, frecce, rotella ed etichetta chiamano `ProvaOpacita`: il valore sta in `_provaOpacita` e si vede con `MostraAnteprima`, ma il documento non cambia. `ConfermaOpacita` fa una sola operazione con il valore in prova o quello scritto; `AnnullaOpacita` torna indietro.
+
+```csharp
+//Da un controllo nuovo del pannello: si prova quanto serve, si conferma una volta
+vm.ProvaOpacita(65);
+vm.ConfermaOpacita();
+```
+
+> [!IMPORTANT]
+> Quello che si sta scrivendo nel pannello va confermato prima di ogni altra cosa: lo fa `ConfermaInSospeso` (nome e opacità), chiamato da `Esegui`, da `ChiudiDocumenti`, dal clic altrove e dal cambio di scheda. Un campo nuovo del pannello va aggiunto lì.
+
+**Le regole:**
+
+- Tutti i selezionati prendono lo stesso valore; con valori diversi si parte dal più alto.
+- Frecce ±1 e Shift ±10 partono dal numero scritto, anche se non è confermato; la rotella vale solo con il fuoco nel campo.
+- Una cifra vale le decine, due entro 700 ms il numero intero; con tre contano le ultime due.
+- Dal pannello le modifiche di seguito sugli stessi livelli sono una riga di cronologia; ogni numero da tastiera ha la sua, e la seconda cifra corregge quella della prima (`ChiudiRiga` alla prima cifra).
+- Con gli strumenti di `_strumentiPittura` i numeri non toccano il livello: quando gli strumenti arriveranno (fase 4) vanno passati a loro.
+
+**Le differenze volute:** nessuna finestra di errore per un valore fuori misura, solo un messaggio nella barra di stato; il campo resta acceso anche con un livello nascosto; lo Sfondo non diventa da solo un livello quando si premono i numeri; Esc non lascia una riga in cronologia; con opacità diverse c'è un trattino invece del valore del più alto.
+
+**Ctrl+Z nel campo:** il campo non ha un annullamento suo (`IsUndoEnabled="False"`), che rimetterebbe testi vecchi: `AnnullaNelCampo` toglie ciò che è in sospeso o chiama `edit.undo`.
+
+**Il suggerimento** è di tutto il gruppo (`GruppoOpacita`) e sta alla sua sinistra: messo sul solo campo coprirebbe l'etichetta e ne prenderebbe i clic.
+
+### 9.19 Blocca livelli (fase 2)
+
+**ID:** `layer.lockLayers` (la finestra), `layer.toggleLockAll` (Ctrl+/), `layer.toggleLock` (/), `layer.toggleLockTransparency`, `layer.toggleLockImage`, `layer.toggleLockPosition`, `layer.toggleLockNesting`, `layer.unlock` (il lucchetto della riga).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/BlocchiLivello.cs` | `[Flags]`: `Trasparenza` 1, `Immagine` 2, `Posizione` 4, `Annidamento` 8, `Tutto` 16 |
+| `Modello/BlocchiLivelli.cs` | `Vale`, `Di`, `Comune`, `ComuneProprio`, `Imposta`, `Commuta`, `CommutaUltimi`, `Sblocca` |
+| `Modello/Livello.cs` | `Blocchi`, i blocchi scritti nel livello |
+| `Modello/EliminaLivelli.cs`, `OpacitaLivelli.cs`, `DuplicaLivelli.cs` | Rispettano `Tutto`; `senzaBlocchi` per Ctrl+J su un livello |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `ComandiBlocco`, `CambiaBlocchi`, `BloccaConFinestra`, `MotivoNoBlocchi`, `_ultimiBlocchi` |
+| `ViewModels/NomiLivelli.cs` | Nomi, spiegazioni e icone dei blocchi |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | I cinque pulsanti (`PulsanteLivelli` con `Acceso` e `Misto`), `RigaLivello.Lucchetto` |
+| `Views/BloccaLivelliWindow.axaml(.cs)` | La finestra, con caselle a tre stati |
+| `Servizi/Salvataggio/FormatoPsd.cs` | Il blocco `lspf` di PSD e PSB |
+
+> [!IMPORTANT]
+> **Uno strumento nuovo chiede prima `BlocchiLivelli.Vale`**, non guarda `Livello.Blocchi`: solo `Vale` sa che `Tutto` comprende gli altri, che `Immagine` comprende la trasparenza e che lo Sfondo ha blocchi suoi.
+
+```csharp
+//Prima di dipingere
+if (BlocchiLivelli.Vale(livello, BlocchiLivello.Immagine))
+{
+   return; //E un messaggio che dice perché
+}
+
+//Si dipinge, ma solo dove il livello non è vuoto
+bool soloSulPieno = BlocchiLivelli.Vale(livello, BlocchiLivello.Trasparenza);
+```
+
+**Che cosa ferma ogni blocco.** Le regole vengono da circa 240 casi provati. Quelle con (*) servono alle funzioni future:
+
+| Blocco | Ferma | Lascia fare |
+|---|---|---|
+| `Trasparenza` | (*) Riempire o dipingere dove è vuoto; i filtri non escono dai bordi | Cancellare e filtrare i pixel che ci sono |
+| `Immagine` | (*) Pittura, riempimento dei pixel, cancellazione, filtri, regolazioni distruttive, Unisci sotto verso quel livello | Opacità, metodo, spostamento |
+| `Posizione` | (*) Sposta e trasforma | Unisci sotto |
+| `Annidamento` | (*) Entrare o uscire da soli da tavole e cornici | Tutto il resto |
+| `Tutto` | Elimina (anche fra i nascosti), opacità; (*) riempimento, metodo di fusione, stili, maschere, unisci sotto, oggetti avanzati, e ciò che fermano gli altri | Vedi sotto |
+
+Nessun blocco ferma nome, etichetta, visibilità, ordine, ritaglio, copie, gruppi, Sfondo da livello, rotazione e misure di tutta l'immagine, Unisci visibili, Unisci livelli selezionati, Unisci immagine.
+
+**I blocchi si sommano.** `Tutto` è un bit a parte: i parziali restano scritti sotto e tornano quando si toglie. `Comune` dice se un blocco vale per tutti (`true`), nessuno (`false`) o alcuni (`null`, il pulsante con il bordo); `ComuneProprio` conta solo quelli messi apposta e serve alla finestra.
+
+**Il tasto /** toglie tutto e ricorda in `_ultimiBlocchi` i blocchi del livello più alto; la volta dopo li rimette. Il ricordo vale fino alla chiusura dell'app.
+
+**PSD e PSB:** `lspf` è un intero a 32 bit: 1 trasparenza, 2 immagine, 4 posizione, 8 annidamento, `0x80000000` tutto; lo Sfondo ha 13. Il bit 0 dei flag del livello segna la trasparenza protetta. Verificato byte per byte.
+
+**Le scelte:** un pulsante cambia solo il suo blocco e lascia gli altri di ogni livello; i blocchi diversi si vedono; l'opacità di una selezione mista cambia i livelli liberi invece di fermarsi; con lo Sfondo selezionato insieme ad altri i blocchi vanno agli altri; Ctrl+/ non perde i parziali; un messaggio nella barra di stato invece di una finestra di errore; nessuna riga in cronologia se non cambia niente.
+
+**Invio nella finestra** conferma anche con il fuoco su una casella, come in tutte le altre (§ 5.4).
+
+<div style="page-break-after: always;"></div>
+
+# Parte IV — Il metodo
+
+## 10. Il processo per realizzare una funzione
+
+Ogni funzione si realizza in una **sessione di lavoro nuova**, seguendo sempre gli stessi passi.
+
+```mermaid
+flowchart TB
+   A[1. Scegliere<br>la prossima funzione] --> B[2. Studiare<br>opzioni e comportamento]
+   B --> C[3. Progettare<br>modello, servizio, ViewModel, View]
+   C --> D[4. Catalogo<br>stato InSviluppo → Completata]
+   D --> E[5. Codice<br>ramo in Esegui o nel servizio]
+   E --> F[6. Testi<br>it.json + en.json]
+   F --> G[7. Compilare e provare<br>app dal vivo]
+   G --> H[8. Manuali<br>utente + programmatore]
+   H --> I[9. Note di lavoro]
+   I --> J[10. Commit su develop<br>quando richiesto]
+```
+
+| Passo | Cosa fare | Dove |
+|---|---|---|
+| **1. Scegliere** | Scegliere la prossima funzione dal catalogo, seguendo le fasi. | Aiuto › Roadmap funzioni |
+| **2. Studiare** | Elencare tutte le opzioni della funzione e i casi particolari; decidere cosa fare **in più** (colori recenti, ricerca, modelli locali…). | note locali |
+| **3. Progettare** | Decidere dove va ogni parte: dati nel `Modello/`, file e calcoli in `Servizi/`, logica in un parziale di `MainWindowViewModel` o in un ViewModel proprio, finestra in `Views/`. Enum usati da più parti in `Enums/`. | — |
+| **4. Catalogo** | Trovare l'ID (o aggiungerlo, una volta sola); a lavoro finito stato `Completata`. Comandi nuovi fuori dai menu in `CatalogoComandi`. | `Catalogo/` |
+| **5. Codice** | Ramo in `Esegui` o nel metodo `EseguiArea` della parte; finestre attraverso eventi; lavori lunghi in `Task.Run`; errori con eccezioni dal messaggio tradotto. | `ViewModels/`, `Servizi/` |
+| **6. Testi** | Ogni testo in `it.json` e `en.json`; poi `--esporta-lingua en` non deve trovare nulla. | `Lingue/` |
+| **7. Provare** | `dotnet build`, avviare l'app, controllare la finestra e i casi limite. Le immagini di prova non si modificano: si salvano solo copie. | — |
+| **8. Manuali** | Aggiornare entrambi i manuali, con le immagini nuove ([capitolo 13](#13-tenere-aggiornati-i-manuali)). | `Manuali/` |
+| **9. Storico** | Annotare cosa è stato fatto e qual è la prossima funzione. | note locali, fuori dal repository |
+| **10. Commit** | Solo quando richiesto, su `develop`, senza righe di attribuzione. | git |
+
+### 10.1 Lista di controllo
+
+- [ ] L'ID esiste una volta sola nel catalogo, con la fase giusta e stato `Completata`.
+- [ ] Il comando parte da menu, scorciatoia e (se c'è) pulsante.
+- [ ] Nessun testo fisso; `it.json` e `en.json` aggiornati; `--esporta-lingua en` pulito.
+- [ ] Nessun nome di altri programmi nell'app, nei testi o nei commenti.
+- [ ] Le View nuove hanno `x:DataType` e un ViewModel di esempio in `DatiAnteprima`.
+- [ ] I lavori lunghi non bloccano l'interfaccia.
+- [ ] Gli errori arrivano all'utente in un avviso chiaro e nel log.
+- [ ] App provata dal vivo.
+- [ ] Manuale utente e manuale del programmatore aggiornati.
+- [ ] Note di lavoro aggiornate.
+
+<div style="page-break-after: always;"></div>
+
+## 11. Esempio completo: Mostra in Esplora file
+
+Per vedere il processo dall'inizio alla fine, prendiamo una funzione semplice ancora da fare: **File › Mostra in Esplora file** (`file.revealInExplorer`, fase 2). Deve aprire Esplora file nella cartella del documento attivo, con il file selezionato.
+
+> [!NOTE]
+> Questo capitolo è un **esempio di metodo**: il codice mostrato non è ancora nell'applicazione. Quando la funzione verrà realizzata davvero, il capitolo diventerà la sua sezione nel [capitolo 9](#9-le-funzioni-una-per-una).
+
+### Passo 1 — Il catalogo
+
+La voce esiste già, `DaAnalizzare`:
+
+```csharp
+F("file.revealInExplorer", "Mostra in Esplora file", 2),
+```
+
+A lavoro finito diventa:
+
+```csharp
+F("file.revealInExplorer", "Mostra in Esplora file", 2, icona: MaterialIconKind.FolderSearchOutline, stato: StatoFunzione.Completata),
+```
+
+### Passo 2 — Il codice
+
+La logica esiste già per le schede dei recenti (`MostraNellaCartella`): si estrae in un metodo che riceve il percorso, e lo si usa da entrambe le parti.
+
+```csharp
+/// <summary>Esplora file nella cartella del file, con il file selezionato (o solo la cartella, se il file non c'è più)</summary>
+private static void MostraInEsplora(string percorso)
+{
+   try
+   {
+      string? cartella = Path.GetDirectoryName(percorso);
+      if (File.Exists(percorso))
+      {
+         _ = System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{percorso}\"");
+      }
+      else if (Directory.Exists(cartella))
+      {
+         _ = System.Diagnostics.Process.Start("explorer.exe", $"\"{cartella}\"");
+      }
+   }
+   catch (System.ComponentModel.Win32Exception ex)
+   {
+      Log.Warning(ex, "Esplora file non avviato per {File}", percorso);
+   }
+}
+```
+
+Il ramo in `Esegui`: un documento mai salvato non ha un file da mostrare, e lo si dice.
+
+```csharp
+case "file.revealInExplorer":
+   if (_factory.DocumentoAttivo?.Percorso is string percorso)
+   {
+      MostraInEsplora(percorso);
+   }
+   else
+   {
+      Messaggio = Lingua.Istanza.T("esplora.nonSalvato", "Il documento non è ancora stato salvato");
+   }
+
+   return;
+```
+
+### Passo 3 — I testi
+
+`it.json`:
+
+```json
+"esplora.nonSalvato": "Il documento non è ancora stato salvato"
+```
+
+`en.json` (il titolo `file.revealInExplorer` c'è già, come per tutte le voci del catalogo):
+
+```json
+"esplora.nonSalvato": "The document has not been saved yet"
+```
+
+### Passo 4 — Prova
+
+1. `dotnet build ARPhoto.sln`, poi avviare l'app.
+2. Aprire un'immagine, scegliere **File › Mostra in Esplora file**: si apre la cartella con il file selezionato.
+3. Creare un documento nuovo e ripetere: la barra di stato dice che non è salvato.
+4. Cambiare lingua in inglese e controllare il menu.
+5. `--esporta-lingua en`: nessun testo nuovo da tradurre.
+
+### Passo 5 — Manuali e storico
+
+- **Manuale dell'utente**, capitolo *Aprire le immagini* o *Salvare*: un paragrafo sul comando, la sua posizione nel menu e il caso del documento non salvato.
+- **Manuale del programmatore**, capitolo 9: la sezione della funzione con ID, file e codice.
+- **Note di lavoro**: cosa è stato fatto e la prossima funzione.
+
+<div style="page-break-after: always;"></div>
+
+## 12. Regole e stile del codice
+
+### 12.1 Regole del progetto
+
+| Regola | Perché |
+|---|---|
+| **Nessun riferimento ad altri programmi dentro l'app** (testi, lingue, commenti, catalogo). | ARPhoto è un prodotto a sé. |
+| **Ogni funzione nasce nel catalogo**, con ID in stile comando, fase e stato. | Menu, scorciatoie, roadmap e (in futuro) script e MCP si generano da lì. |
+| **Multilingua obbligatorio.** | Le lingue si aggiungono senza ricompilare. |
+| **Migliorare rispetto agli originali**: in ogni area qualcosa in più. | È la ragione d'essere del progetto. |
+| **I documenti si chiudono con `ChiudiDocumenti`.** | È l'unico punto che chiede delle modifiche. |
+| **I lavori lunghi fuori dal thread dell'interfaccia.** | L'app non deve mai bloccarsi. |
+| **Ogni modifica al documento passa da `Documento.Esegui`** e crea uno `StatoDocumento` nuovo; le bitmap di uno stato non si toccano mai sul posto. | Annulla, Ripeti e le istantanee condividono quelle bitmap. |
+
+### 12.2 Stile
+
+- Indentazione di **3 spazi**.
+- **Nomi e commenti in italiano**: `Documento`, `ImpostaZoom`, `_avvisando`.
+- Commenti `//Testo`, senza spazio dopo `//`.
+- `/// <summary>` su classi e membri pubblici.
+- Campi privati con `_`, proprietà osservabili con `[ObservableProperty] public partial T Nome { get; set; }`, comandi con `[RelayCommand]`.
+- Valori di ritorno ignorati in modo esplicito: `_ = Directory.CreateDirectory(...)`.
+- Un enum usato da più parti in `Enums/` (namespace `ARPhoto.Enums`, un file per enum); un enum di una sola area resta lì.
+
+```csharp
+/// <summary>Zoom pronti del menu accanto al campo della barra di stato</summary>
+[RelayCommand]
+private void ZoomPronto(double zoom) => _factory.DocumentoAttivo?.ImpostaZoom(zoom);
+
+//Il documento attivo cambia: si segue il suo zoom
+private void SeguiDocumentoAttivo()
+{
+   //...
+}
+```
+
+### 12.3 XAML
+
+- Ogni View con `x:DataType` e, per l'anteprima dell'IDE, un ViewModel di esempio:
+
+```xml
+<Design.DataContext>
+   <x:Static Member="ant:DatiAnteprima.Finestra" />
+</Design.DataContext>
+```
+
+- Risorse e classi di stile comuni in `Styles/Stili.axaml`; testi di Dock in `Styles/DockItaliano.axaml` (tradotti con le chiavi `dock.*`).
+- Nessun testo fisso: `{loc:T chiave}`.
+
+<div style="page-break-after: always;"></div>
+
+## 13. Tenere aggiornati i manuali
+
+I manuali stanno in `Manuali/`:
+
+| File | Pubblico | Contenuto |
+|---|---|---|
+| `Manuale-utente.md` | Chi usa ARPhoto | Ogni opzione delle funzioni realizzate, con immagini e tabelle |
+| `Manuale-programmatore.md` | Chi sviluppa ARPhoto | Architettura, codice delle funzioni, processo |
+| `immagini/` | — | Le catture delle finestre usate da entrambi |
+
+### 13.1 Quando
+
+**A ogni variazione dell'applicazione**, nello stesso lavoro della modifica: funzione nuova, opzione cambiata, scorciatoia spostata, testo rinominato, comportamento corretto. Si aggiornano **entrambi** i manuali.
+
+### 13.2 Cosa
+
+| Cambiamento | Manuale dell'utente | Manuale del programmatore |
+|---|---|---|
+| Funzione nuova | Sezione nel capitolo dell'area; scorciatoie nell'Appendice A; formati e limiti nelle appendici | Sezione nel capitolo 9 (ID, file, flusso, codice); mappa dei file |
+| Opzione cambiata | Tabella delle opzioni, immagine | Codice di esempio, se cambia |
+| Servizio o cartella nuova | Appendice D se l'utente lo vede | Capitoli 3 e 8, Appendice A |
+| Regola nuova | — | Capitolo 12 |
+| Sempre | Cronologia delle edizioni, versione in copertina | Cronologia delle edizioni, versione in copertina |
+
+### 13.3 Le immagini
+
+- Si cattura **solo la finestra di ARPhoto** (con PrintWindow), mai il desktop: le finestre a comparsa (menu, tendine, dialoghi) sono finestre a parte dello stesso processo e si compongono sopra la principale.
+- La finestra si porta a una dimensione fissa (2400 × 2000 pixel fisici) prima delle catture, così le immagini restano coerenti fra un'edizione e l'altra.
+- Le immagini intere si riducono a 1600 pixel di larghezza; menu e dialoghi si ritagliano sulla loro finestra.
+- Nomi in italiano, con il trattino: `nuovo-stampa.png`, `opzioni-jpeg.png` (una per formato: `opzioni-<chiave>.png`).
+- Le immagini di prova non si modificano mai: per i salvataggi si usano copie.
+- Nelle figure si usano solo **disegni di prova fatti apposta** (il paesaggio a cinque livelli), mai foto o lavori di altri, e non devono vedersi nomi di persone o cartelle personali.
+
+### 13.4 Impaginazione
+
+I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti e capitoli numerati, figure numerate con didascalia, riquadri `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, tabelle per opzioni e scorciatoie, appendici. I salti pagina (`page-break-after`) servono per l'esportazione in PDF.
+
+<div style="page-break-after: always;"></div>
+
+# Appendici
+
+## Appendice A — Mappa dei file
+
+| Percorso | Contenuto |
+|---|---|
+| `ARPhoto/Program.cs` | Avvio, Host, Serilog |
+| `ARPhoto/App.axaml(.cs)` | Lingua e tema all'avvio, testi di Dock, `--esporta-lingua`, finestra principale |
+| `ARPhoto/ViewLocator.cs` | ViewModel → View per nome |
+| `ARPhoto/Anteprima/DatiAnteprima.cs` | ViewModel di esempio per l'anteprima XAML |
+| `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
+| `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
+| `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello` |
+| `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
+| `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
+| `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
+| `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
+| `ARPhoto/Servizi/Salvataggio/` | Opzioni dei formati e scrittori (Magick.NET e propri) |
+| `ARPhoto/Servizi/FileRecentiService.cs` | Elenco dei recenti |
+| `ARPhoto/Servizi/MiniatureService.cs` | Miniature dei recenti |
+| `ARPhoto/Servizi/LogAvalonia.cs` | Messaggi di Avalonia nel log |
+| `ARPhoto/Styles/` | `Stili.axaml`, `DockItaliano.axaml` |
+| `ARPhoto/ViewModels/MainWindowViewModel*.cs` | Finestra principale, per area |
+| `ARPhoto/ViewModels/NuovoDocumentoViewModel.cs`, `PredefinitoDocumento.cs` | Finestra Nuovo e formati inclusi |
+| `ARPhoto/ViewModels/RecenteViewModel.cs`, `VoceMenu.cs`, `GruppoStrumentiViewModel.cs` | Schede dei recenti, voci di menu, gruppi di strumenti |
+| `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
+| `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori e dei blocchi dei livelli, tinte e icone |
+| `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
+| `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista |
+| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel`, `OpzioniPannelloLivelli` |
+| `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle e scelte |
+| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `Documenti/`, `Pannelli/`) |
+| `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
+| `README.md` | Presentazione del progetto |
+| `LICENSE` | Licenza: MIT con Commons Clause |
+
+## Appendice B — Prefissi delle chiavi di traduzione
+
+| Chiave | Per |
+|---|---|
+| `<id funzione>` (`file.new`) | Titolo della funzione |
+| `menu.<slug>` (`menu.file.esporta`) | Menu e sottomenu |
+| `toolgroup.<slug>` | Gruppi di strumenti |
+| `comandi.<slug>` | Gruppi di comandi fuori dai menu |
+| `pannello.<id>`, `.descrizione`, `.cN` | Titolo, descrizione e contenuti di un pannello |
+| `fase.N.titolo`, `fase.N.descrizione` | Fasi della roadmap |
+| `dock.<chiave risorsa>` | Testi di Dock |
+| `predefinito.<chiave>` | Formati inclusi della finestra Nuovo |
+| `nuovo.categoria.<chiave>` | Categorie della finestra Nuovo |
+| `stato.<StatoFunzione>` | Stati delle funzioni |
+| `opzioni.<id strumento>` | Testo della barra delle opzioni |
+| `formati.<chiave>` | Opzioni dei formati di salvataggio |
+| `salva.formato.<chiave>` | Nomi dei formati nella finestra Salva con nome |
+| `cronologia.<chiave>` | Nomi delle operazioni, pannello Cronologia, Opzioni cronologia, Nuova istantanea |
+| `livelli.<chiave>` | Pannello Livelli e Opzioni pannello |
+| `nuovoLivello.<chiave>` | Finestra Nuovo livello |
+| `duplica.<chiave>` | Finestra Duplica livello, suffisso delle copie |
+| `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
+| `blocco.<blocco>`, `bloccaLivelli.<chiave>` | Nomi e spiegazioni dei blocchi, finestra Blocca livelli |
+| `_nome` | Nome della lingua nel menu |
+
+## Appendice C — Insidie note di Avalonia e Dock
+
+| Problema | Soluzione |
+|---|---|
+| Il compilatore XAML sostituisce un `ResourceInclude` con il dizionario già caricato, e i valori dei dizionari XAML sono differiti. | Leggere i valori con `TryGetResource`, non enumerando il dizionario (vedi `EsportaTesti.Stringhe`). |
+| Avalonia 12 disegna il titolo della finestra sopra il menu. | Stile su `WindowDrawnDecorations` in `Stili.axaml`. |
+| La barra del titolo con uno sfondo non trascina più la finestra. | `ElementRole="TitleBar"` sulla barra, `ElementRole="User"` sui controlli sopra. |
+| Il pulsante a doppia freccia di Avalonia 12 mette a schermo intero senza passare dai modi. | `MainWindow.OnPropertyChanged` su `WindowState` → `FinestraASchermoIntero`. |
+| Le barre di scorrimento a due vie rimandano indietro il valore tagliato quando il massimo cambia. | `_avvisando` in `DocumentoViewModel`; avvisare prima i massimi, poi i valori. |
+| Le tendine e i suggerimenti sono finestre a parte; portare in primo piano la principale chiude i riquadri a comparsa. | Nelle prove automatiche, mandare tasti e clic ai menu aperti senza cambiare primo piano. |
+| Un errore interno di Dock (trascinando una scheda) chiuderebbe l'app. | `App` lo segna come gestito se la traccia contiene ` Dock.`. |
+| Alt premuto da solo porta il fuoco sul menu: i tasti seguenti non arrivano più al controllo che trascina. | Ascoltarli dalla finestra con `RoutingStrategies.Tunnel` (vedi `LivelliView`). |
+| Invio su una `CheckBox` con il fuoco la cambia, invece di premere il pulsante predefinito. | Risolto per tutte le finestre da `InvioConferma` (§ 5.4). Vale anche per i `RadioButton`. |
+| Il trattino basso in un titolo di menu diventa tasto di accesso. | Raddoppiarlo (`__`). |
+
+## Appendice D — Cronologia delle edizioni
+
+| Edizione | Novità del manuale |
+|---|---|
+| Dicembre 2026 | README del progetto; figure con soli disegni di prova (§ 13.3); processo e regole senza file locali (capitoli 10 e 12). |
+| Dicembre 2026 | Invio nelle finestre di dialogo: `InvioConferma` (§ 5.4), mappa dei file. |
+| Dicembre 2026 | Blocca livelli: § 9.19, `BlocchiLivelli.Vale` per gli strumenti futuri, la barra / fra le scorciatoie (§ 5.4), §§ 9.12 e 9.18 aggiornati, mappa dei file, prefissi `blocco.` e `bloccaLivelli.`, insidia di Invio sulle caselle. |
+| Dicembre 2026 | Opacità dei livelli: § 9.18, la riga di cronologia che continua (§ 7.5), `ConfermaInSospeso`, numeri da tastiera (§ 5.4), mappa dei file. |
+| Dicembre 2026 | Disponi e trascinamento delle righe: § 9.17, `MostraAnteprima`, mappa dei file, insidia di Alt. |
+| Dicembre 2026 | Selezione di più livelli: § 9.16, `Selezionati` e `SelezionaLivelli` (§ 7.1), §§ 9.10–9.15 aggiornati, mappa dei file. |
+| Dicembre 2026 | Sfondo da livello e Livello da sfondo: § 9.15, mappa dei file, prefisso `livelloDaSfondo.`. |
+| Dicembre 2026 | Rinomina livello: § 9.14, mappa dei file. |
+| Dicembre 2026 | Duplica livello e Copia livelli nel documento: § 9.13, mappa dei file, prefisso `duplica.`. |
+| Dicembre 2026 | Elimina livello e livelli nascosti: § 9.12, mappa dei file. |
+| Dicembre 2026 | Nuovo livello: § 9.11, metodi di fusione e ritaglio (§ 7.2), mappa dei file, prefissi `nuovoLivello.`, `fusione.`, `coloreLivello.`. |
+| Dicembre 2026 | Pannello Livelli: § 9.10, `SelezionaLivello` ed `EseguiSenzaCronologia` (§ 7.1), mappa dei file, prefisso `livelli.`. |
+| Dicembre 2026 | Annulla, Ripeti e Cronologia: stato immutabile e cronologia (§ 7.1, 7.5), § 9.9, regola di `Documento.Esegui`, mappa dei file, prefisso `cronologia.`. |
+| Dicembre 2026 | PNG scritto in proprio e in parallelo (`FormatoPng`). |
+| Dicembre 2026 | Salva con nome in 21 formati: § 9.6 riscritto (modello delle opzioni, scrittori, Magick.NET), mappa dei file, prefissi `formati.` e `salva.formato.`. |
+| Dicembre 2026 | Prima edizione: architettura, catalogo, comandi, multilingua, modello, servizi; telaio, modo schermo, Apri, Apri recenti, zoom e vista, Salva, chiusura, Nuovo; processo di sviluppo con esempio completo; regole e manutenzione dei manuali. |
+
+<br>
+
+<div align="center">
+
+— *Fine del Manuale del programmatore* —
+
+</div>

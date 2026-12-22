@@ -1,0 +1,429 @@
+using System.Buffers.Binary;
+using System.Runtime.InteropServices;
+using System.Text;
+using ARPhoto.Enums;
+using ARPhoto.Modello;
+using SkiaSharp;
+using static ARPhoto.Servizi.Salvataggio.Opz;
+
+namespace ARPhoto.Servizi.Salvataggio;
+
+/// <summary>
+/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza e blocchi, il livello di sfondo,
+/// la risoluzione e, per la massima compatibilità, l'immagine unita che leggono i programmi senza livelli
+/// </summary>
+internal static class FormatoPsd
+{
+   public static OpzioniFormato Opzioni(ImmagineDaSalvare immagine, string percorso, bool grande) => new(grande ? "PSB" : "PSD",
+   [
+      new(T("psd.opzioni", "Opzioni"),
+         Casella("compatibilita", T("psd.compatibilita", "Massimizza la compatibilità (include l'immagine unita)"), true),
+         Scelta("compressione", T("psd.compressione", "Compressione"), "rle",
+            V("rle", "psd.rle", "RLE (file più piccolo)"),
+            V("nessuna", "psd.nessuna", "Nessuna (salvataggio più veloce)")))
+   ]);
+
+   public static byte[] Scrivi(ImmagineDaSalvare immagine, OpzioniFormato? opzioni, bool grande)
+   {
+      int l = immagine.Larghezza;
+      int a = immagine.Altezza;
+      int limite = grande ? 300_000 : 30_000;
+      if (l > limite || a > limite)
+      {
+         throw new ImmagineNonSalvataException(grande
+            ? T("psb.troppoGrande", "un PSB non supera i 300.000 pixel per lato")
+            : T("psd.troppoGrande", "un PSD non supera i 30.000 pixel per lato: usa il formato per documenti grandi (PSB)"));
+      }
+
+      bool rle = opzioni?.Scelta("compressione") != "nessuna";
+      bool compatibile = opzioni is null || opzioni.Casella("compatibilita");
+      Documento documento = immagine.Documento;
+      bool trasparente = immagine.Trasparente || documento.Livelli.FirstOrDefault() is not { Sfondo: true };
+      using MemoryStream file = new();
+      Scrittore s = new(file);
+
+      //Intestazione
+      s.Byte("8BPS"u8);
+      s.U16(grande ? (ushort)2 : (ushort)1);
+      s.Byte(new byte[6]);
+      s.U16(trasparente ? (ushort)4 : (ushort)3);
+      s.U32((uint)a);
+      s.U32((uint)l);
+      s.U16(8);
+      s.U16(3);
+
+      //Dati del metodo colore: nessuno per l'RGB
+      s.U32(0);
+
+      //Risorse: risoluzione e informazioni sulla versione (c'è l'immagine unita vera?)
+      using MemoryStream risorse = new();
+      Scrittore r = new(risorse);
+      byte[] risoluzione = new byte[16];
+      uint fisso = (uint)Math.Round(immagine.Ppi * 65536);
+      BinaryPrimitives.WriteUInt32BigEndian(risoluzione, fisso);
+      BinaryPrimitives.WriteUInt16BigEndian(risoluzione.AsSpan(4), 1);
+      BinaryPrimitives.WriteUInt16BigEndian(risoluzione.AsSpan(6), 1);
+      BinaryPrimitives.WriteUInt32BigEndian(risoluzione.AsSpan(8), fisso);
+      BinaryPrimitives.WriteUInt16BigEndian(risoluzione.AsSpan(12), 1);
+      BinaryPrimitives.WriteUInt16BigEndian(risoluzione.AsSpan(14), 1);
+      Risorsa(r, 0x03ED, risoluzione);
+      using (MemoryStream versione = new())
+      {
+         Scrittore v = new(versione);
+         v.U32(1);
+         v.Byte([compatibile ? (byte)1 : (byte)0]);
+         v.Unicode("ARPhoto");
+         v.Unicode("ARPhoto");
+         v.U32(1);
+         Risorsa(r, 0x0421, versione.ToArray());
+      }
+
+      s.U32((uint)risorse.Length);
+      s.Byte(risorse.ToArray());
+
+      //Livelli
+      using MemoryStream livelli = new();
+      Scrittore lv = new(livelli);
+      List<(Livello Livello, byte[][] Canali, short[] Id)> dati = [];
+      foreach (Livello livello in documento.Livelli)
+      {
+         byte[] rgba = Rgba(livello.Pixel);
+         bool sfondo = livello.Sfondo;
+         short[] id = sfondo ? [0, 1, 2] : [-1, 0, 1, 2];
+         byte[][] canali = [.. id.Select(c => Canale(rgba, l, a, c == -1 ? 3 : c, rle, grande))];
+         dati.Add((livello, canali, id));
+      }
+
+      lv.U16(unchecked((ushort)(short)(trasparente ? -dati.Count : dati.Count)));
+      foreach ((Livello livello, byte[][] canali, short[] id) in dati)
+      {
+         lv.U32(0);
+         lv.U32(0);
+         lv.U32((uint)a);
+         lv.U32((uint)l);
+         lv.U16((ushort)id.Length);
+         for (int i = 0; i < id.Length; i++)
+         {
+            lv.U16(unchecked((ushort)id[i]));
+            lv.Lunghezza(canali[i].Length, grande);
+         }
+
+         lv.Byte("8BIM"u8);
+         lv.Byte(Encoding.ASCII.GetBytes(Metodo(livello.Metodo)));
+         lv.Byte([(byte)Math.Clamp(Math.Round(livello.Opacita * 255), 0, 255), (byte)(livello.Ritaglio ? 1 : 0),
+            (byte)((BlocchiLivelli.Vale(livello, BlocchiLivello.Trasparenza) ? 0x01 : 0) | (livello.Visibile ? 0 : 0x02)), 0]);
+
+         using MemoryStream extra = new();
+         Scrittore e = new(extra);
+         e.U32(0);
+         e.U32(0);
+         byte[] nome = Encoding.Latin1.GetBytes(livello.Nome.Length > 255 ? livello.Nome[..255] : livello.Nome);
+         int lunghezzaNome = (1 + nome.Length + 3) / 4 * 4;
+         byte[] pascal = new byte[lunghezzaNome];
+         pascal[0] = (byte)nome.Length;
+         nome.CopyTo(pascal, 1);
+         e.Byte(pascal);
+         using (MemoryStream unicode = new())
+         {
+            Scrittore u = new(unicode);
+            u.Unicode(livello.Nome);
+            while (unicode.Length % 4 != 0)
+            {
+               unicode.WriteByte(0);
+            }
+
+            e.Byte("8BIMluni"u8);
+            e.U32((uint)unicode.Length);
+            e.Byte(unicode.ToArray());
+         }
+
+         //Colore dell'etichetta
+         e.Byte("8BIMlclr"u8);
+         e.U32(8);
+         e.U16((ushort)Etichetta(livello.Colore));
+         e.Byte(new byte[6]);
+
+         //Blocchi: un bit per ognuno, quello di Tutto è il più alto
+         BlocchiLivello blocchi = BlocchiLivelli.Di(livello);
+         e.Byte("8BIMlspf"u8);
+         e.U32(4);
+         e.U32((uint)(blocchi & ~BlocchiLivello.Tutto) | (blocchi.HasFlag(BlocchiLivello.Tutto) ? 0x80000000 : 0));
+
+         lv.U32((uint)extra.Length);
+         lv.Byte(extra.ToArray());
+      }
+
+      foreach ((_, byte[][] canali, _) in dati)
+      {
+         foreach (byte[] canale in canali)
+         {
+            lv.Byte(canale);
+         }
+      }
+
+      while (livelli.Length % 4 != 0)
+      {
+         livelli.WriteByte(0);
+      }
+
+      long sezioneLivelli = (grande ? 8 : 4) + livelli.Length + 4;
+      s.Lunghezza(sezioneLivelli, grande);
+      s.Lunghezza(livelli.Length, grande);
+      s.Byte(livelli.ToArray());
+      s.U32(0);
+
+      //Immagine unita (o bianca, senza la massima compatibilità)
+      byte[] unita = compatibile ? immagine.Rgba : Bianca(l, a);
+      int canaliUniti = trasparente ? 4 : 3;
+      if (rle)
+      {
+         s.U16(1);
+         List<byte[]> righe = [];
+         for (int c = 0; c < canaliUniti; c++)
+         {
+            for (int y = 0; y < a; y++)
+            {
+               righe.Add(PackBits(Riga(unita, l, y, c)));
+            }
+         }
+
+         foreach (byte[] riga in righe)
+         {
+            if (grande)
+            {
+               s.U32((uint)riga.Length);
+            }
+            else
+            {
+               s.U16((ushort)riga.Length);
+            }
+         }
+
+         foreach (byte[] riga in righe)
+         {
+            s.Byte(riga);
+         }
+      }
+      else
+      {
+         s.U16(0);
+         for (int c = 0; c < canaliUniti; c++)
+         {
+            for (int y = 0; y < a; y++)
+            {
+               s.Byte(Riga(unita, l, y, c));
+            }
+         }
+      }
+
+      return file.ToArray();
+   }
+
+   //Pixel del livello non premoltiplicati, RGBA
+   private static byte[] Rgba(SKBitmap pixel)
+   {
+      SKImageInfo info = new(pixel.Width, pixel.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
+      using SKBitmap diritta = new(info);
+      using (SKPixmap origine = pixel.PeekPixels())
+      using (SKPixmap destinazione = diritta.PeekPixels())
+      {
+         _ = origine.ReadPixels(destinazione);
+      }
+
+      byte[] rgba = new byte[info.BytesSize];
+      Marshal.Copy(diritta.GetPixels(), rgba, 0, rgba.Length);
+      return rgba;
+   }
+
+   private static byte[] Bianca(int l, int a)
+   {
+      byte[] bianca = new byte[l * a * 4];
+      Array.Fill(bianca, (byte)255);
+      return bianca;
+   }
+
+   private static byte[] Riga(byte[] rgba, int l, int y, int canale)
+   {
+      byte[] riga = new byte[l];
+      int inizio = y * l * 4 + canale;
+      for (int x = 0; x < l; x++)
+      {
+         riga[x] = rgba[inizio + x * 4];
+      }
+
+      return riga;
+   }
+
+   //Dati di un canale di un livello: compressione (2 byte), poi le righe (con la tabella delle lunghezze se RLE)
+   private static byte[] Canale(byte[] rgba, int l, int a, int canale, bool rle, bool grande)
+   {
+      using MemoryStream dati = new();
+      Scrittore s = new(dati);
+      s.U16(rle ? (ushort)1 : (ushort)0);
+      if (!rle)
+      {
+         for (int y = 0; y < a; y++)
+         {
+            s.Byte(Riga(rgba, l, y, canale));
+         }
+
+         return dati.ToArray();
+      }
+
+      byte[][] righe = new byte[a][];
+      for (int y = 0; y < a; y++)
+      {
+         righe[y] = PackBits(Riga(rgba, l, y, canale));
+      }
+
+      foreach (byte[] riga in righe)
+      {
+         if (grande)
+         {
+            s.U32((uint)riga.Length);
+         }
+         else
+         {
+            s.U16((ushort)riga.Length);
+         }
+      }
+
+      foreach (byte[] riga in righe)
+      {
+         s.Byte(riga);
+      }
+
+      return dati.ToArray();
+   }
+
+   /// <summary>PackBits: n da 0 a 127 = n + 1 byte copiati; da -1 a -127 = il byte seguente ripetuto 1 - n volte</summary>
+   public static byte[] PackBits(byte[] riga)
+   {
+      using MemoryStream file = new(riga.Length / 2 + 16);
+      int x = 0;
+      while (x < riga.Length)
+      {
+         int uguali = 1;
+         while (x + uguali < riga.Length && uguali < 128 && riga[x + uguali] == riga[x])
+         {
+            uguali++;
+         }
+
+         if (uguali >= 2)
+         {
+            file.WriteByte((byte)(sbyte)(1 - uguali));
+            file.WriteByte(riga[x]);
+            x += uguali;
+            continue;
+         }
+
+         int diversi = 1;
+         while (x + diversi < riga.Length && diversi < 128 && !(x + diversi + 1 < riga.Length && riga[x + diversi] == riga[x + diversi + 1]))
+         {
+            diversi++;
+         }
+
+         file.WriteByte((byte)(diversi - 1));
+         file.Write(riga, x, diversi);
+         x += diversi;
+      }
+
+      return file.ToArray();
+   }
+
+   private static void Risorsa(Scrittore s, ushort id, byte[] dati)
+   {
+      s.Byte("8BIM"u8);
+      s.U16(id);
+      s.U16(0);
+      s.U32((uint)dati.Length);
+      s.Byte(dati);
+      if (dati.Length % 2 != 0)
+      {
+         s.Byte([0]);
+      }
+   }
+
+   //Scrittura big endian
+   private sealed class Scrittore(Stream file)
+   {
+      public void Byte(ReadOnlySpan<byte> dati) => file.Write(dati);
+
+      public void U16(ushort valore)
+      {
+         Span<byte> b = stackalloc byte[2];
+         BinaryPrimitives.WriteUInt16BigEndian(b, valore);
+         file.Write(b);
+      }
+
+      public void U32(uint valore)
+      {
+         Span<byte> b = stackalloc byte[4];
+         BinaryPrimitives.WriteUInt32BigEndian(b, valore);
+         file.Write(b);
+      }
+
+      //Lunghezza a 4 byte nel PSD, a 8 nel PSB
+      public void Lunghezza(long valore, bool grande)
+      {
+         Span<byte> b = stackalloc byte[8];
+         BinaryPrimitives.WriteUInt64BigEndian(b, (ulong)valore);
+         file.Write(grande ? b : b[4..]);
+      }
+
+      //Stringa Unicode: numero di caratteri (4 byte) e UTF-16 big endian
+      public void Unicode(string testo)
+      {
+         U32((uint)testo.Length);
+         file.Write(Encoding.BigEndianUnicode.GetBytes(testo));
+      }
+   }
+
+   //Codice di quattro lettere del metodo di fusione nel file
+   private static string Metodo(MetodoFusione metodo) => metodo switch
+   {
+      MetodoFusione.Dissolvi => "diss",
+      MetodoFusione.Scurisci => "dark",
+      MetodoFusione.Moltiplica => "mul ",
+      MetodoFusione.ColoreBrucia => "idiv",
+      MetodoFusione.LineareBrucia => "lbrn",
+      MetodoFusione.ColorePiuScuro => "dkCl",
+      MetodoFusione.Schiarisci => "lite",
+      MetodoFusione.Scolora => "scrn",
+      MetodoFusione.ColoreScherma => "div ",
+      MetodoFusione.LineareScherma => "lddg",
+      MetodoFusione.ColorePiuChiaro => "lgCl",
+      MetodoFusione.Sovrapponi => "over",
+      MetodoFusione.LuceSoffusa => "sLit",
+      MetodoFusione.LuceIntensa => "hLit",
+      MetodoFusione.LuceVivida => "vLit",
+      MetodoFusione.LuceLineare => "lLit",
+      MetodoFusione.LucePuntiforme => "pLit",
+      MetodoFusione.MiscelaDura => "hMix",
+      MetodoFusione.Differenza => "diff",
+      MetodoFusione.Esclusione => "smud",
+      MetodoFusione.Sottrai => "fsub",
+      MetodoFusione.Dividi => "fdiv",
+      MetodoFusione.Tonalita => "hue ",
+      MetodoFusione.Saturazione => "sat ",
+      MetodoFusione.Colore => "colr",
+      MetodoFusione.Luminosita => "lum ",
+      _ => "norm"
+   };
+
+   private static int Etichetta(ColoreLivello colore) => colore switch
+   {
+      ColoreLivello.Rosso => 1,
+      ColoreLivello.Arancione => 2,
+      ColoreLivello.Giallo => 3,
+      ColoreLivello.Verde => 4,
+      ColoreLivello.Blu => 5,
+      ColoreLivello.Viola => 6,
+      ColoreLivello.Grigio => 7,
+      ColoreLivello.VerdeAcqua => 8,
+      ColoreLivello.Indaco => 9,
+      ColoreLivello.Magenta => 10,
+      ColoreLivello.Fucsia => 11,
+      _ => 0
+   };
+}

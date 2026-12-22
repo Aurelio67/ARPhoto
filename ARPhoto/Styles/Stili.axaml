@@ -1,0 +1,172 @@
+<Styles xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:doc="using:ARPhoto.Views.Documenti"
+   xmlns:docvm="using:ARPhoto.ViewModels.Documenti"
+   xmlns:dock="using:Dock.Avalonia.Controls">
+   <!--  Stili comuni di ARPhoto: aspetto compatto da editor di immagini (barre sottili, icone piccole, tavolo scuro)  -->
+
+   <Styles.Resources>
+      <ResourceDictionary>
+         <ResourceDictionary.ThemeDictionaries>
+            <!--  Tavolo di lavoro attorno al quadro: grigio scuro, più chiaro nel tema chiaro  -->
+            <ResourceDictionary x:Key="Dark">
+               <SolidColorBrush x:Key="SfondoTavolo" Color="#262626" />
+               <SolidColorBrush x:Key="SfondoBarre" Color="#323232" />
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="Light">
+               <SolidColorBrush x:Key="SfondoTavolo" Color="#C8C8C8" />
+               <SolidColorBrush x:Key="SfondoBarre" Color="#EDEDED" />
+            </ResourceDictionary>
+         </ResourceDictionary.ThemeDictionaries>
+
+         <!--  Zone trasparenti del documento: scacchiera bianca e grigio chiaro a quadretti di 8 pixel dello schermo  -->
+         <DrawingBrush x:Key="ScacchieraTrasparenza"
+            DestinationRect="0,0,16,16"
+            TileMode="Tile">
+            <DrawingBrush.Drawing>
+               <DrawingGroup>
+                  <GeometryDrawing Brush="White" Geometry="M0,0 H16 V16 H0 Z" />
+                  <GeometryDrawing Brush="#CCCCCC" Geometry="M0,0 H8 V8 H0 Z M8,8 H16 V16 H8 Z" />
+               </DrawingGroup>
+            </DrawingBrush.Drawing>
+         </DrawingBrush>
+      </ResourceDictionary>
+   </Styles.Resources>
+
+   <!--  Icona di tutte le finestre dell'app (principale, dialoghi, pannelli staccati)  -->
+   <Style Selector=":is(Window)">
+      <Setter Property="Icon" Value="/Assets/ARPhoto.ico" />
+   </Style>
+
+   <!--  Documento: tavolo di lavoro attorno al quadro (la finestra sostituisce SfondoTavolo col colore scelto per il modo schermo)  -->
+   <Style Selector="doc|DocumentoView">
+      <Setter Property="Background" Value="{DynamicResource SfondoTavolo}" />
+   </Style>
+
+   <!--  Scheda di un documento: il suggerimento dice il percorso completo del file  -->
+   <Style x:DataType="docvm:DocumentoViewModel" Selector="dock|DocumentTabStripItem">
+      <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
+   </Style>
+
+   <!--  Modo a schermo intero con il menu e un documento solo: niente riga delle schede (vedi SchedeNascoste)  -->
+   <Style Selector="dock|DockControl.senzaSchede dock|DocumentTabStrip">
+      <Setter Property="IsVisible" Value="False" />
+   </Style>
+
+   <!--  Pulsante icona delle barre  -->
+   <Style Selector="Button.icona">
+      <Setter Property="Theme" Value="{DynamicResource BorderlessButton}" />
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+   </Style>
+   <Style Selector="Button.icona mi|MaterialIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+   </Style>
+
+   <!--  Strumento in uso  -->
+   <Style Selector="Button.icona.attivo">
+      <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+   </Style>
+
+   <!--  Testi secondari (descrizioni, barra di stato)  -->
+   <Style Selector="TextBlock.secondario">
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}" />
+   </Style>
+   <Style Selector="TextBlock.stato">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}" />
+   </Style>
+
+   <!--  Campo dello zoom nella barra di stato: piccolo, si vede come campo solo passandoci sopra o scrivendo  -->
+   <Style Selector="TextBox.campoZoom">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+   </Style>
+   <Style Selector="TextBox.campoZoom:pointerover, TextBox.campoZoom:focus">
+      <Setter Property="BorderThickness" Value="1" />
+   </Style>
+   <Style Selector="Button.zoomPronti">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}" />
+   </Style>
+
+   <!--  Separatori verticali e orizzontali delle barre  -->
+   <Style Selector="Border.separatore">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Margin" Value="6,6" />
+      <Setter Property="Background" Value="{DynamicResource SemiColorBorder}" />
+   </Style>
+   <Style Selector="Border.separatoreOrizzontale">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Margin" Value="6,4" />
+      <Setter Property="Background" Value="{DynamicResource SemiColorBorder}" />
+   </Style>
+
+   <!--  Menu principale compatto nella barra del titolo  -->
+   <Style Selector="Menu.principale > MenuItem">
+      <Setter Property="Padding" Value="9,4" />
+      <Setter Property="FontSize" Value="13" />
+   </Style>
+
+   <!--  Schede della schermata Home (formati per un nuovo documento)  -->
+   <Style Selector="Button.scheda">
+      <Setter Property="Width" Value="168" />
+      <Setter Property="Height" Value="150" />
+      <Setter Property="Padding" Value="10" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+   </Style>
+   <Style Selector="Button.scheda:pointerover /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+   </Style>
+
+   <!--  File recenti della Home: alte quanto il contenuto; attenuate se il file non c'è più  -->
+   <Style Selector="Button.scheda.recente">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+   </Style>
+   <Style Selector="Button.scheda.mancante">
+      <Setter Property="Opacity" Value="0.6" />
+   </Style>
+   <Style Selector="TextBlock.secondario.avvisoMancante, TextBlock.avvisoMancante">
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+   </Style>
+
+   <!--  Il titolo lo mostra la barra di ARPhoto (al centro): quello disegnato da Avalonia finirebbe sotto il menu  -->
+   <Style Selector="WindowDrawnDecorations /template/ TextBlock">
+      <Setter Property="IsVisible" Value="False" />
+   </Style>
+
+   <!--  Schede della Home: testi nel colore normale, non in quello dei pulsanti  -->
+   <Style Selector="Button.scheda">
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+   </Style>
+</Styles>

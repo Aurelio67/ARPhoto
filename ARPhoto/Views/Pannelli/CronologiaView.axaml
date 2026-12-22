@@ -1,0 +1,178 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.CronologiaView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:CronologiaViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Cronologia" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Border.riga">
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="Padding" Value="4,0,8,0" />
+         <Setter Property="Cursor" Value="Hand" />
+      </Style>
+      <Style Selector="Border.riga:pointerover">
+         <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+      </Style>
+      <Style Selector="Border.riga.corrente">
+         <Setter Property="Background" Value="{DynamicResource SemiColorFill2}" />
+      </Style>
+      <!--  Stati annullati: la prossima operazione li cancella  -->
+      <Style Selector="Border.riga.annullato TextBlock.nome">
+         <Setter Property="FontStyle" Value="Italic" />
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText3}" />
+      </Style>
+      <Style Selector="Border.riga.annullato mi|MaterialIcon.icona">
+         <Setter Property="Opacity" Value="0.45" />
+      </Style>
+      <!--  Colonna della sorgente del pennello storia: arriva con il pennello  -->
+      <Style Selector="Border.sorgente">
+         <Setter Property="Width" Value="14" />
+         <Setter Property="Height" Value="14" />
+         <Setter Property="BorderThickness" Value="1" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="CornerRadius" Value="2" />
+         <Setter Property="Opacity" Value="0.5" />
+         <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+   </UserControl.Styles>
+
+   <DockPanel>
+      <!--  In basso: memoria e pulsanti (nuovo documento, istantanea, elimina) più il menu del pannello  -->
+      <Border DockPanel.Dock="Bottom"
+         Padding="8,4"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="0,1,0,0">
+         <Grid ColumnDefinitions="*,Auto">
+            <TextBlock VerticalAlignment="Center"
+               Classes="secondario"
+               FontSize="11"
+               Text="{Binding Riepilogo}"
+               TextTrimming="CharacterEllipsis"
+               ToolTip.Tip="{Binding Riepilogo}" />
+            <StackPanel Grid.Column="1"
+               Orientation="Horizontal"
+               Spacing="2">
+               <Button Classes="icona"
+                  Command="{Binding NuovoDocumentoDalloStatoCommand}"
+                  IsEnabled="{Binding HaDocumento}"
+                  ToolTip.Tip="{Binding TitoloNuovoDocumento}">
+                  <mi:MaterialIcon Kind="FilePlusOutline" />
+               </Button>
+               <Button Classes="icona"
+                  Click="Istantanea_Click"
+                  IsEnabled="{Binding HaDocumento}"
+                  ToolTip.Tip="{Binding TitoloNuovaIstantanea}">
+                  <mi:MaterialIcon Kind="CameraOutline" />
+               </Button>
+               <Button Classes="icona"
+                  Command="{Binding EliminaSelezionatoCommand}"
+                  IsEnabled="{Binding PuoEliminare}"
+                  ToolTip.Tip="{Binding TitoloElimina}">
+                  <mi:MaterialIcon Kind="DeleteOutline" />
+               </Button>
+               <Button Classes="icona"
+                  Click="Menu_Click"
+                  ToolTip.Tip="{Binding TitoloMenu}">
+                  <mi:MaterialIcon Kind="Menu" />
+               </Button>
+            </StackPanel>
+         </Grid>
+      </Border>
+
+      <Panel>
+         <TextBlock Margin="12"
+            Classes="secondario"
+            FontSize="12"
+            IsVisible="{Binding !HaDocumento}"
+            Text="{Binding TestoNessunDocumento}"
+            TextWrapping="Wrap" />
+
+         <ScrollViewer x:Name="Scorrimento" IsVisible="{Binding HaDocumento}">
+            <StackPanel>
+               <!--  Istantanee: miniatura e nome (doppio clic per rinominare)  -->
+               <ItemsControl ItemsSource="{Binding Istantanee}">
+                  <ItemsControl.ItemTemplate>
+                     <DataTemplate x:DataType="vm:VoceCronologia">
+                        <Border Height="48"
+                           Classes="riga"
+                           Classes.corrente="{Binding Corrente}"
+                           PointerPressed="Riga_PointerPressed"
+                           ToolTip.Tip="{Binding Suggerimento}">
+                           <Grid ColumnDefinitions="22,48,*">
+                              <Border Classes="sorgente" ToolTip.Tip="{Binding $parent[UserControl].((vm:CronologiaViewModel)DataContext).TestoSorgente}" />
+                              <Border Grid.Column="1"
+                                 Width="40"
+                                 Height="40"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Center"
+                                 BorderBrush="{DynamicResource SemiColorBorder}"
+                                 BorderThickness="1">
+                                 <Image Source="{Binding Miniatura}" Stretch="Uniform" />
+                              </Border>
+                              <TextBlock Grid.Column="2"
+                                 VerticalAlignment="Center"
+                                 Classes="nome"
+                                 FontSize="12"
+                                 IsVisible="{Binding !InModifica}"
+                                 Text="{Binding Nome}"
+                                 TextTrimming="CharacterEllipsis" />
+                              <TextBox Grid.Column="2"
+                                 VerticalAlignment="Center"
+                                 AttachedToVisualTree="Nome_AttachedToVisualTree"
+                                 FontSize="12"
+                                 IsVisible="{Binding InModifica}"
+                                 KeyDown="Nome_KeyDown"
+                                 LostFocus="Nome_LostFocus"
+                                 Text="{Binding NomeNuovo}" />
+                           </Grid>
+                        </Border>
+                     </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+               </ItemsControl>
+
+               <Border Height="1"
+                  Margin="0,2"
+                  Background="{DynamicResource SemiColorBorder}"
+                  IsVisible="{Binding HaIstantanee}" />
+
+               <!--  Stati dal più vecchio: icona dell'operazione e nome  -->
+               <ItemsControl ItemsSource="{Binding Stati}">
+                  <ItemsControl.ItemTemplate>
+                     <DataTemplate x:DataType="vm:VoceCronologia">
+                        <Border Height="28"
+                           Classes="riga"
+                           Classes.annullato="{Binding Annullato}"
+                           Classes.corrente="{Binding Corrente}"
+                           PointerPressed="Riga_PointerPressed"
+                           ToolTip.Tip="{Binding Suggerimento}">
+                           <Grid ColumnDefinitions="22,48,*">
+                              <Border Classes="sorgente" ToolTip.Tip="{Binding $parent[UserControl].((vm:CronologiaViewModel)DataContext).TestoSorgente}" />
+                              <mi:MaterialIcon Grid.Column="1"
+                                 Width="16"
+                                 Height="16"
+                                 Margin="12,0,0,0"
+                                 HorizontalAlignment="Left"
+                                 Classes="icona"
+                                 Kind="{Binding Icona}" />
+                              <TextBlock Grid.Column="2"
+                                 VerticalAlignment="Center"
+                                 Classes="nome"
+                                 FontSize="12"
+                                 Text="{Binding Nome}"
+                                 TextTrimming="CharacterEllipsis" />
+                           </Grid>
+                        </Border>
+                     </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+               </ItemsControl>
+            </StackPanel>
+         </ScrollViewer>
+      </Panel>
+   </DockPanel>
+</UserControl>

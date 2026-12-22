@@ -1,0 +1,90 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.RoadmapView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   xmlns:cat="using:ARPhoto.Catalogo"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   x:DataType="vm:RoadmapViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Roadmap" />
+   </Design.DataContext>
+
+   <!--  Tutte le funzioni del catalogo per fase: con il loro stato  -->
+   <DockPanel Margin="8">
+      <StackPanel DockPanel.Dock="Top" Spacing="6">
+         <TextBox Text="{Binding Filtro}" PlaceholderText="{loc:T roadmap.cerca}">
+            <TextBox.InnerLeftContent>
+               <mi:MaterialIcon Width="16"
+                  Height="16"
+                  Margin="6,0,0,0"
+                  Kind="Magnify" />
+            </TextBox.InnerLeftContent>
+         </TextBox>
+         <TextBlock Classes="secondario"
+            FontSize="11"
+            Text="{Binding Riepilogo}"
+            TextWrapping="Wrap" />
+      </StackPanel>
+
+      <ScrollViewer Margin="0,6,0,0">
+         <ItemsControl ItemsSource="{Binding Fasi}">
+            <ItemsControl.ItemTemplate>
+               <DataTemplate x:DataType="vm:FaseConFunzioni">
+                  <Expander Margin="0,0,0,6"
+                     HorizontalAlignment="Stretch"
+                     IsExpanded="False">
+                     <Expander.Header>
+                        <Grid ColumnDefinitions="*,Auto">
+                           <StackPanel>
+                              <TextBlock FontSize="12"
+                                 FontWeight="SemiBold"
+                                 Text="{Binding Fase.TitoloCompleto}"
+                                 TextTrimming="CharacterEllipsis" />
+                              <ProgressBar Height="3"
+                                 Margin="0,4,0,0"
+                                 Maximum="100"
+                                 Value="{Binding Avanzamento}" />
+                           </StackPanel>
+                           <TextBlock Grid.Column="1"
+                              Margin="8,0,0,0"
+                              VerticalAlignment="Center"
+                              Classes="secondario"
+                              FontSize="11"
+                              Text="{Binding Conteggio}" />
+                        </Grid>
+                     </Expander.Header>
+                     <StackPanel Spacing="2">
+                        <TextBlock Margin="0,0,0,6"
+                           Classes="secondario"
+                           FontSize="11"
+                           Text="{Binding Fase.Descrizione}"
+                           TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Funzioni}">
+                           <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="cat:Funzione">
+                                 <Grid Margin="0,2" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                       <TextBlock FontSize="12" Text="{Binding Titolo}" TextTrimming="CharacterEllipsis" />
+                                       <TextBlock Classes="secondario" FontSize="10" Text="{Binding Percorso}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1"
+                                       Margin="6,0,0,0"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Right">
+                                       <TextBlock HorizontalAlignment="Right" FontSize="10" Text="{Binding TestoStato}" />
+                                    </StackPanel>
+                                 </Grid>
+                              </DataTemplate>
+                           </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                     </StackPanel>
+                  </Expander>
+               </DataTemplate>
+            </ItemsControl.ItemTemplate>
+         </ItemsControl>
+      </ScrollViewer>
+   </DockPanel>
+</UserControl>

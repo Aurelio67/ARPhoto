@@ -1,0 +1,40 @@
+<Window x:Class="ARPhoto.Views.BloccaLivelliWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   Title="{loc:T bloccaLivelli.titolo}"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Grid Margin="20"
+      ColumnDefinitions="260,Auto"
+      ColumnSpacing="24">
+      <StackPanel Spacing="8">
+         <TextBlock x:Name="Quali"
+            Margin="0,0,0,4"
+            FontWeight="SemiBold"
+            TextTrimming="CharacterEllipsis" />
+         <!--  Le caselle dei blocchi, una per riga con la sua icona: le crea il codice  -->
+         <StackPanel x:Name="Caselle" Spacing="8" />
+         <TextBlock x:Name="Note"
+            Margin="0,4,0,0"
+            Classes="secondario"
+            FontSize="12"
+            TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="8">
+         <Button MinWidth="90"
+            Click="Ok_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </Grid>
+</Window>

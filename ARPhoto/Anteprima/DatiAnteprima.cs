@@ -1,0 +1,96 @@
+﻿using ARPhoto.Localizzazione;
+using ARPhoto.Enums;
+using ARPhoto.Modello;
+using ARPhoto.Servizi;
+using ARPhoto.Servizi.Salvataggio;
+using ARPhoto.ViewModels;
+using ARPhoto.ViewModels.Dock;
+using ARPhoto.ViewModels.Documenti;
+using ARPhoto.ViewModels.Pannelli;
+
+namespace ARPhoto.Anteprima;
+
+/// <summary>
+/// Dati di esempio per l'anteprima XAML dell'IDE (Design.DataContext nelle View).
+/// L'anteprima non passa da Program.Main: niente Host, quindi i ViewModel si creano qui a mano.
+/// Il compilatore XAML toglie le proprietà Design.* dall'applicazione vera: questa classe si usa solo nell'anteprima.
+/// </summary>
+public static class DatiAnteprima
+{
+   /// <summary>Finestra principale con un documento aperto, così si vede l'area di lavoro e non la Home</summary>
+   public static MainWindowViewModel Finestra
+   {
+      get
+      {
+         MainWindowViewModel vm = NuovaFinestra();
+         vm.NuovoDocumentoCommand.Execute(vm.Predefiniti[0]);
+         return vm;
+      }
+   }
+
+   /// <summary>Finestra senza documenti: la Home</summary>
+   public static MainWindowViewModel Home => NuovaFinestra();
+
+   public static DocumentoViewModel Documento => DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 1920, 1080, 72);
+
+   /// <summary>Finestra Nuovo con qualche recente e un predefinito personale</summary>
+   public static NuovoDocumentoViewModel NuovoDocumento => new(PredefinitiDocumento.Rapidi[0].Formato, Lingua.Istanza.F("documento.senzaTitolo", 1),
+      [PredefinitiDocumento.Rapidi[0].Formato, PredefinitiDocumento.Stampa[0].Formato with { Sfondo = Enums.ContenutoSfondo.Trasparente }],
+      [PredefinitiDocumento.Social[1].Formato with { Nome = "Locandina negozio" }], [], []);
+
+   /// <summary>Un pannello segnaposto con descrizione e contenuti previsti</summary>
+   /// <summary>Opzioni TIFF di un documento di esempio (finestra delle opzioni dei formati)</summary>
+   public static OpzioniFormato OpzioniFormato =>
+      SalvataggioImmagini.Di(Enums.FormatoSalvataggio.Tiff).Opzioni!(ImmagineDaSalvare.Da(Documento.Documento), "esempio.tif");
+
+   public static PannelloViewModel Pannello => PannelloDellaDisposizione("canali");
+
+   public static RoadmapViewModel Roadmap => (RoadmapViewModel)PannelloDellaDisposizione("roadmap");
+
+   /// <summary>Cronologia di un documento di esempio con un'istantanea e qualche operazione, una annullata</summary>
+   public static CronologiaViewModel Cronologia
+   {
+      get
+      {
+         CronologiaViewModel cronologia = (CronologiaViewModel)PannelloDellaDisposizione("cronologia");
+         DocumentoViewModel documento = DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 640, 480, 72);
+         documento.Documento.Esegui("Rotazione 180°", "image.rotation.180", s => RotazioneImmagine.Applica(s, TipoRotazione.Ruota180));
+         documento.Documento.Esegui("Rifletti quadro orizzontale", "image.rotation.riflettiQuadroOrizzontale", s => RotazioneImmagine.Applica(s, TipoRotazione.RiflettiOrizzontale));
+         documento.Documento.Cronologia.Annulla();
+         cronologia.Documento = documento;
+         return cronologia;
+      }
+   }
+
+   /// <summary>Pannello Livelli di un documento di esempio con tre livelli, uno nascosto</summary>
+   public static LivelliViewModel Livelli
+   {
+      get
+      {
+         LivelliViewModel livelli = (LivelliViewModel)PannelloDellaDisposizione("livelli");
+         DocumentoViewModel documento = DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 640, 480, 72);
+         documento.Documento.Esegui("Livelli", null, s => s
+            .ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 1), StatoDocumento.NuovaBitmap(640, 480), false) { Visibile = false })
+            .ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 2), StatoDocumento.NuovaBitmap(640, 480), false) { Opacita = 0.6, Blocchi = BlocchiLivello.Posizione }));
+         livelli.Documento = documento;
+         return livelli;
+      }
+   }
+
+   /// <summary>Opzioni della cronologia predefinite (finestra Opzioni cronologia)</summary>
+   public static OpzioniCronologia OpzioniCronologia => new();
+
+   /// <summary>I pannelli nascono con la disposizione, con icona, titolo e contenuti</summary>
+   private static PannelloViewModel PannelloDellaDisposizione(string id)
+   {
+      ARPhotoDockFactory factory = new();
+      _ = factory.CreateLayout();
+      return factory.Pannelli.First(p => p.Id == id);
+   }
+
+   private static MainWindowViewModel NuovaFinestra()
+   {
+      ImpostazioniService impostazioni = new();
+      return new MainWindowViewModel(impostazioni, new ARPhotoDockFactory(), new FileRecentiService(impostazioni));
+   }
+}

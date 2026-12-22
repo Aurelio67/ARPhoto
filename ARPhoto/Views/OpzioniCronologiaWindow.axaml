@@ -1,0 +1,79 @@
+<Window x:Class="ARPhoto.Views.OpzioniCronologiaWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mod="using:ARPhoto.Modello"
+   Title="{loc:T cronologia.opzioni.titolo}"
+   x:DataType="mod:OpzioniCronologia"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.OpzioniCronologia" />
+   </Design.DataContext>
+
+   <!--  Le cinque caselle, più i limiti a portata di mano  -->
+   <Grid Margin="20"
+      ColumnDefinitions="*,Auto"
+      ColumnSpacing="24">
+      <StackPanel Spacing="10">
+         <CheckBox Content="{loc:T cronologia.opzioni.primaIstantanea}" IsChecked="{Binding PrimaIstantaneaAutomatica}" />
+         <CheckBox Content="{loc:T cronologia.opzioni.istantaneaSalvataggio}" IsChecked="{Binding IstantaneaAlSalvataggio}" />
+         <CheckBox Content="{loc:T cronologia.opzioni.nonLineare}"
+            IsChecked="{Binding NonLineare}"
+            ToolTip.Tip="{loc:T cronologia.opzioni.nonLineare.suggerimento}" />
+         <CheckBox Content="{loc:T cronologia.opzioni.chiediNome}" IsChecked="{Binding ChiediNomeIstantanea}" />
+         <CheckBox Content="{loc:T cronologia.opzioni.visibilita}" IsChecked="{Binding VisibilitaAnnullabile}" />
+
+         <Border Height="1"
+            Margin="0,6"
+            Background="{DynamicResource SemiColorBorder}" />
+
+         <Grid ColumnDefinitions="Auto,140"
+            ColumnSpacing="12"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="8">
+            <TextBlock VerticalAlignment="Center" Text="{loc:T cronologia.opzioni.stati}" />
+            <NumericUpDown Grid.Column="1"
+               FormatString="0"
+               Increment="10"
+               Maximum="1000"
+               Minimum="1"
+               Value="{Binding StatiMassimi}" />
+            <TextBlock Grid.Row="1"
+               VerticalAlignment="Center"
+               Text="{loc:T cronologia.opzioni.memoria}" />
+            <NumericUpDown Grid.Row="1"
+               Grid.Column="1"
+               FormatString="0"
+               Increment="512"
+               Maximum="1048576"
+               Minimum="0"
+               Value="{Binding MemoriaMassimaMB}" />
+         </Grid>
+         <TextBlock x:Name="SpiegaMemoria"
+            MaxWidth="420"
+            HorizontalAlignment="Left"
+            Classes="secondario"
+            FontSize="11"
+            TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Spacing="8">
+         <Button MinWidth="90"
+            Click="Ok_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </Grid>
+</Window>

@@ -1,0 +1,45 @@
+<Window x:Class="ARPhoto.Views.ConfermaWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   Title="ARPhoto"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <!--  Domanda prima di un'operazione; la casella c'è solo per le domande che si possono spegnere  -->
+   <StackPanel MaxWidth="520"
+      Margin="20"
+      Spacing="18">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+         <mi:MaterialIcon Width="36"
+            Height="36"
+            VerticalAlignment="Top"
+            Foreground="{DynamicResource SemiColorWarning}"
+            Kind="AlertOutline" />
+         <TextBlock x:Name="Testo"
+            Grid.Column="1"
+            VerticalAlignment="Center"
+            TextWrapping="Wrap" />
+      </Grid>
+      <CheckBox x:Name="NonChiederePiu"
+         Content="{loc:T conferma.nonChiedere}"
+         IsVisible="False" />
+      <StackPanel HorizontalAlignment="Right"
+         Orientation="Horizontal"
+         Spacing="8">
+         <Button MinWidth="90"
+            Click="Ok_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </StackPanel>
+</Window>

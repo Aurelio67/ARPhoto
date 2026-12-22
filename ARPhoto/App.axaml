@@ -1,0 +1,33 @@
+<Application x:Class="ARPhoto.App"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:local="using:ARPhoto"
+   xmlns:semi="using:Semi.Avalonia"
+   xmlns:semiDock="using:Semi.Avalonia.Dock"
+   xmlns:semiColore="using:Semi.Avalonia.ColorPicker"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   RequestedThemeVariant="Dark">
+   <!--  Le View dei documenti e dei pannelli vengono trovate per convenzione dal ViewModel (vedi ViewLocator)  -->
+   <Application.DataTemplates>
+      <local:ViewLocator />
+   </Application.DataTemplates>
+
+   <Application.Resources>
+      <ResourceDictionary>
+         <ResourceDictionary.MergedDictionaries>
+            <!--  Testi dei pannelli agganciabili in italiano (il tema Dock ha solo cinese e inglese)  -->
+            <ResourceInclude Source="avares://ARPhoto/Styles/DockItaliano.axaml" />
+         </ResourceDictionary.MergedDictionaries>
+         <!--  I menu del tema sono alti al massimo ~300 punti e scorrono: qui si vedono interi  -->
+         <x:Double x:Key="MenuFlyoutMaxHeight">1600</x:Double>
+      </ResourceDictionary>
+   </Application.Resources>
+
+   <Application.Styles>
+      <semi:SemiTheme Locale="it-IT" />
+      <semiDock:DockSemiTheme />
+      <semiColore:ColorPickerSemiTheme />
+      <mi:MaterialIconStyles />
+      <StyleInclude Source="avares://ARPhoto/Styles/Stili.axaml" />
+   </Application.Styles>
+</Application>

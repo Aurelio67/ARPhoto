@@ -1,0 +1,107 @@
+using SkiaSharp;
+
+namespace ARPhoto.Modello;
+
+/// <summary>
+/// Il documento in un momento preciso: dimensioni, risoluzione, livelli e livelli selezionati. Non cambia mai:
+/// ogni operazione ne crea uno nuovo, che riusa le bitmap dei livelli che non ha toccato.
+/// Gli stati e le istantanee della cronologia sono riferimenti a questi oggetti.
+/// </summary>
+public sealed class StatoDocumento
+{
+   /// <summary>Stato con un solo livello selezionato (-1 = nessuno)</summary>
+   public StatoDocumento(int larghezza, int altezza, double risoluzione, IReadOnlyList<Livello> livelli, int indiceAttivo)
+      : this(larghezza, altezza, risoluzione, livelli, indiceAttivo < 0 ? [] : [Math.Min(indiceAttivo, livelli.Count - 1)])
+   {
+   }
+
+   public StatoDocumento(int larghezza, int altezza, double risoluzione, IReadOnlyList<Livello> livelli, IEnumerable<int> selezionati)
+   {
+      Larghezza = larghezza;
+      Altezza = altezza;
+      Risoluzione = risoluzione;
+      Livelli = livelli;
+      Selezionati = [.. selezionati.Where(i => i >= 0 && i < livelli.Count).Distinct().Order()];
+   }
+
+   public int Larghezza { get; }
+
+   public int Altezza { get; }
+
+   /// <summary>Pixel per pollice</summary>
+   public double Risoluzione { get; }
+
+   /// <summary>Pila dei livelli dal basso verso l'alto</summary>
+   public IReadOnlyList<Livello> Livelli { get; }
+
+   /// <summary>Posti dei livelli selezionati, dal basso; può non essercene nessuno</summary>
+   public IReadOnlyList<int> Selezionati { get; }
+
+   /// <summary>Il livello attivo: quello selezionato o, se sono più di uno, il più alto (-1 = nessuno)</summary>
+   public int IndiceAttivo => Selezionati.Count > 0 ? Selezionati[^1] : -1;
+
+   public Livello? LivelloAttivo => IndiceAttivo >= 0 ? Livelli[IndiceAttivo] : null;
+
+   /// <summary>Le bitmap usate da questo stato</summary>
+   public IEnumerable<SKBitmap> Bitmap => Livelli.Select(l => l.Pixel);
+
+   /// <summary>Lo stesso documento con un livello in più in cima, che diventa quello attivo</summary>
+   public StatoDocumento ConLivello(Livello livello) => new(Larghezza, Altezza, Risoluzione, [.. Livelli, livello], Livelli.Count);
+
+   /// <summary>Lo stesso documento con altri livelli selezionati</summary>
+   public StatoDocumento ConSelezionati(IEnumerable<int> indici) => new(Larghezza, Altezza, Risoluzione, Livelli, indici);
+
+   /// <summary>Lo stesso documento con un'altra pila di livelli (stesso numero o no); la selezione resta agli stessi posti</summary>
+   public StatoDocumento ConLivelli(IReadOnlyList<Livello> livelli) => new(Larghezza, Altezza, Risoluzione, livelli, Selezionati);
+
+   /// <summary>Lo stesso documento con un'altra pila di livelli e un solo livello selezionato</summary>
+   public StatoDocumento ConLivelli(IReadOnlyList<Livello> livelli, int attivo) => new(Larghezza, Altezza, Risoluzione, livelli, attivo);
+
+   /// <summary>Lo stesso documento con un'altra pila di livelli e altri livelli selezionati</summary>
+   public StatoDocumento ConLivelli(IReadOnlyList<Livello> livelli, IEnumerable<int> selezionati) => new(Larghezza, Altezza, Risoluzione, livelli, selezionati);
+
+   /// <summary>I due stati hanno la stessa immagine e gli stessi livelli: la selezione non conta, scegliere altri livelli non è una modifica da salvare</summary>
+   public bool StessoContenuto(StatoDocumento? altro) => altro is not null
+      && (ReferenceEquals(this, altro)
+         || (Larghezza == altro.Larghezza && Altezza == altro.Altezza && Risoluzione == altro.Risoluzione && Livelli.SequenceEqual(altro.Livelli)));
+
+   /// <summary>Immagine finale su una bitmap grande quanto il documento: i livelli visibili uno sopra l'altro, dal basso, con metodo di fusione, opacità e ritaglio</summary>
+   public void ComponiSu(SKBitmap risultato) => Fusione.Componi(Livelli, risultato);
+
+   /// <summary>
+   /// Miniatura con il lato lungo di <paramref name="lato"/> pixel: i livelli si disegnano già ridotti,
+   /// senza comporre prima l'immagine intera
+   /// </summary>
+   public SKBitmap Miniatura(int lato)
+   {
+      double scala = Math.Min(1, (double)lato / Math.Max(Larghezza, Altezza));
+      int w = Math.Max(1, (int)Math.Round(Larghezza * scala));
+      int h = Math.Max(1, (int)Math.Round(Altezza * scala));
+      SKBitmap miniatura = new(new SKImageInfo(w, h, SKColorType.Bgra8888, SKAlphaType.Premul));
+      using SKCanvas tela = new(miniatura);
+      tela.Clear(SKColors.Transparent);
+      Fusione.Disegna(tela, Livelli, SKRect.Create(w, h));
+      return miniatura;
+   }
+
+   /// <summary>I livelli visibili uniti in una bitmap nuova (istantanea "Livelli uniti", nuovo documento)</summary>
+   public SKBitmap Unisci()
+   {
+      SKBitmap unita = NuovaBitmap(Larghezza, Altezza);
+      ComponiSu(unita);
+      return unita;
+   }
+
+   /// <summary>Bitmap vuota (trasparente) nel formato dei livelli; OutOfMemoryException se non c'è memoria</summary>
+   public static SKBitmap NuovaBitmap(int larghezza, int altezza)
+   {
+      SKBitmap bitmap = new(new SKImageInfo(larghezza, altezza, SKColorType.Bgra8888, SKAlphaType.Premul));
+      if (bitmap.GetPixels() == IntPtr.Zero)
+      {
+         bitmap.Dispose();
+         throw new OutOfMemoryException($"Memoria insufficiente per {larghezza} × {altezza} pixel");
+      }
+
+      return bitmap;
+   }
+}

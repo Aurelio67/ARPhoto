@@ -1,0 +1,70 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using ARPhoto.Catalogo;
+using ARPhoto.Enums;
+using ARPhoto.Localizzazione;
+using ARPhoto.ViewModels.Pannelli;
+
+namespace ARPhoto.Views;
+
+/// <summary>Opzioni pannello Livelli: grandezza e contenuto delle miniature, e le opzioni delle funzioni che arriveranno (spente)</summary>
+public partial class OpzioniLivelliWindow : Window
+{
+   public OpzioniLivelliWindow()
+   {
+      InitializeComponent();
+   }
+
+   public static async Task<OpzioniPannelloLivelli?> Mostra(Window proprietaria, OpzioniPannelloLivelli attuali)
+   {
+      OpzioniLivelliWindow finestra = new();
+      RadioButton dimensione = attuali.Miniature switch
+      {
+         DimensioneMiniatura.Nessuna => finestra.Nessuna,
+         DimensioneMiniatura.Media => finestra.Media,
+         DimensioneMiniatura.Grande => finestra.Grande,
+         _ => finestra.Piccola
+      };
+      dimensione.IsChecked = true;
+      (attuali.Contenuto == ContenutoMiniatura.LimitiLivello ? finestra.Limiti : finestra.Intero).IsChecked = true;
+
+      finestra.ChiediElimina.IsChecked = attuali.ChiediElimina;
+      finestra.ChiediEliminaNascosti.IsChecked = attuali.ChiediEliminaNascosti;
+      finestra.AggiungiCopia.IsChecked = attuali.AggiungiCopia;
+      finestra.AnteprimaRiordino.IsChecked = attuali.AnteprimaRiordino;
+
+      Spegni(finestra.MaschereRiempimento, "layer.newFillLayer.tintaUnita");
+      Spegni(finestra.EspandiEffetti, "layer.layerStyle.ombraEsterna");
+      Spegni(finestra.SegniMaschere, "layer.layerMask.mostraTutto");
+
+      return await finestra.ShowDialog<bool>(proprietaria) ? finestra.Scelte() : null;
+   }
+
+   //Chi realizza la funzione aggiunge l'opzione a OpzioniPannelloLivelli e toglie la riga da qui sopra
+   private static void Spegni(CheckBox casella, string idFunzione)
+   {
+      casella.IsEnabled = false;
+      ToolTip.SetShowOnDisabled(casella, true);
+      if (CatalogoFunzioni.Trova(idFunzione) is Funzione funzione)
+      {
+         ToolTip.SetTip(casella, Lingua.Istanza.F("avviso.daRealizzare", funzione.FaseRoadmap.TitoloCompleto));
+      }
+   }
+
+   private OpzioniPannelloLivelli Scelte() => new()
+   {
+      Miniature = Nessuna.IsChecked == true ? DimensioneMiniatura.Nessuna
+         : Media.IsChecked == true ? DimensioneMiniatura.Media
+         : Grande.IsChecked == true ? DimensioneMiniatura.Grande
+         : DimensioneMiniatura.Piccola,
+      Contenuto = Limiti.IsChecked == true ? ContenutoMiniatura.LimitiLivello : ContenutoMiniatura.DocumentoIntero,
+      ChiediElimina = ChiediElimina.IsChecked == true,
+      ChiediEliminaNascosti = ChiediEliminaNascosti.IsChecked == true,
+      AggiungiCopia = AggiungiCopia.IsChecked == true,
+      AnteprimaRiordino = AnteprimaRiordino.IsChecked == true
+   };
+
+   private void Ok_Click(object? sender, RoutedEventArgs e) => Close(true);
+
+   private void Annulla_Click(object? sender, RoutedEventArgs e) => Close(false);
+}

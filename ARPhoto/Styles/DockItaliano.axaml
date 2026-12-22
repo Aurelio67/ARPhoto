@@ -1,0 +1,53 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+   <!--
+      Testi dei pannelli agganciabili (menu ▾ dei pannelli, schede dei progetti) in italiano.
+      Semi.Avalonia.Dock ha solo cinese e inglese e senza italiano mostrava il cinese:
+      le risorse dell'applicazione hanno la precedenza su quelle del tema.
+   -->
+   <x:String x:Key="DragPreviewControlDockString">Aggancia</x:String>
+   <x:String x:Key="DragPreviewControlFloatString">Finestra separata</x:String>
+   <x:String x:Key="DragPreviewControlNoneString">Nessuno</x:String>
+
+   <x:String x:Key="DocumentTabStripItemFloatString">_Finestra separata</x:String>
+   <x:String x:Key="DocumentTabStripItemFloatAllString">Tutte in finestre separate</x:String>
+   <x:String x:Key="DocumentTabStripItemCloseString">_Chiudi</x:String>
+   <x:String x:Key="DocumentTabStripItemCloseOtherTabsString">Chiudi le altre schede</x:String>
+   <x:String x:Key="DocumentTabStripItemCloseAllTabsString">Chiudi tutte le schede</x:String>
+   <x:String x:Key="DocumentTabStripItemCloseTabsLeftString">Chiudi le schede a _sinistra</x:String>
+   <x:String x:Key="DocumentTabStripItemCloseTabsRightString">Chiudi le schede a _destra</x:String>
+   <x:String x:Key="DocumentTabStripItemCloseTabsAboveString">Chiudi le schede sopra</x:String>
+   <x:String x:Key="DocumentTabStripItemCloseTabsBelowString">Chiudi le schede sotto</x:String>
+   <x:String x:Key="DocumentTabStripItemNewHorizontalDockString">Nuovo gruppo orizzontale</x:String>
+   <x:String x:Key="DocumentTabStripItemNewVerticalDockString">Nuovo gruppo verticale</x:String>
+   <x:String x:Key="DocumentTabStripItemTabLayoutString">Posizione delle schede</x:String>
+   <x:String x:Key="DocumentTabStripItemTabLayoutLeftString">Schede a _sinistra</x:String>
+   <x:String x:Key="DocumentTabStripItemTabLayoutTopString">Schede in _alto</x:String>
+   <x:String x:Key="DocumentTabStripItemTabLayoutRightString">Schede a _destra</x:String>
+   <x:String x:Key="DocumentTabStripItemLayoutModeString">Disposizione</x:String>
+   <x:String x:Key="DocumentTabStripItemLayoutModeTabbedString">A schede</x:String>
+   <x:String x:Key="DocumentTabStripItemLayoutModeMdiString">Finestre affiancate</x:String>
+
+   <x:String x:Key="ToolPinItemControlFloatString">_Finestra separata</x:String>
+   <x:String x:Key="ToolPinItemControlShowString">_Mostra</x:String>
+   <x:String x:Key="ToolPinItemControlDockAsDocumentString">Aggancia come scheda di documento</x:String>
+   <x:String x:Key="ToolPinItemControlCloseString">_Chiudi</x:String>
+
+   <x:String x:Key="ToolChromeControlFloatString">_Finestra separata</x:String>
+   <x:String x:Key="ToolChromeControlDockString">_Aggancia</x:String>
+   <x:String x:Key="ToolChromeControlAutoHideString">_Nascondi automaticamente</x:String>
+   <x:String x:Key="ToolChromeControlDockAsDocumentString">Aggancia come scheda di documento</x:String>
+   <x:String x:Key="ToolChromeControlCloseString">_Chiudi</x:String>
+
+   <x:String x:Key="ToolTabStripItemFloatString">_Finestra separata</x:String>
+   <x:String x:Key="ToolTabStripItemFloatAllString">Tutti in finestre separate</x:String>
+   <x:String x:Key="ToolTabStripItemDockString">_Aggancia</x:String>
+   <x:String x:Key="ToolTabStripItemAutoHideString">_Nascondi automaticamente</x:String>
+   <x:String x:Key="ToolTabStripItemDockAsDocumentString">Aggancia come scheda di documento</x:String>
+   <x:String x:Key="ToolTabStripItemCloseString">_Chiudi</x:String>
+
+   <x:String x:Key="MdiDocumentControlCascadeString">A cascata</x:String>
+   <x:String x:Key="MdiDocumentControlTileHorizontalString">Affianca in orizzontale</x:String>
+   <x:String x:Key="MdiDocumentControlTileVerticalString">Affianca in verticale</x:String>
+   <x:String x:Key="MdiDocumentControlRestoreString">Ripristina</x:String>
+</ResourceDictionary>

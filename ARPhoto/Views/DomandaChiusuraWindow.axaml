@@ -1,0 +1,55 @@
+<Window x:Class="ARPhoto.Views.DomandaChiusuraWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   Title="ARPhoto"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <!--  Modifiche non salvate alla chiusura di un documento o dell'app  -->
+   <StackPanel MaxWidth="520"
+      Margin="20"
+      Spacing="18">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+         <mi:MaterialIcon Width="36"
+            Height="36"
+            VerticalAlignment="Top"
+            Foreground="{DynamicResource SemiColorWarning}"
+            Kind="AlertOutline" />
+         <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock x:Name="Domanda"
+               FontWeight="SemiBold"
+               TextWrapping="Wrap" />
+            <TextBlock Classes="secondario"
+               Text="{loc:T chiusura.perse}"
+               TextWrapping="Wrap" />
+         </StackPanel>
+      </Grid>
+      <StackPanel HorizontalAlignment="Right"
+         Orientation="Horizontal"
+         Spacing="8">
+         <Button MinWidth="90"
+            Classes="Primary"
+            Click="Salva_Click"
+            Content="{loc:T chiusura.salva}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="NonSalvare_Click"
+            Content="{loc:T chiusura.nonSalvare}" />
+         <Button x:Name="NonSalvareNessuno"
+            MinWidth="90"
+            Click="NonSalvareNessuno_Click"
+            Content="{loc:T chiusura.nonSalvareNessuno}"
+            IsVisible="False" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </StackPanel>
+</Window>

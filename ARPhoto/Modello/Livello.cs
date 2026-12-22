@@ -1,0 +1,33 @@
+using ARPhoto.Enums;
+using SkiaSharp;
+
+namespace ARPhoto.Modello;
+
+/// <summary>
+/// Un livello del documento con i suoi pixel (BGRA a 8 bit, alfa premoltiplicato).
+/// Lo Sfondo è il livello di fondo senza trasparenza: bloccato, sempre in fondo alla pila.
+/// </summary>
+/// <remarks>
+/// Un livello non cambia mai: una modifica crea un livello nuovo (con <c>with</c>) e, se tocca i pixel, una bitmap nuova.
+/// Così gli stati della cronologia condividono le bitmap dei livelli non toccati e nessuno le modifica sotto gli altri.
+/// Le bitmap le libera la <see cref="Cronologia"/> del documento, quando nessuno stato le usa più.
+/// </remarks>
+public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
+{
+   public bool Visibile { get; init; } = true;
+
+   /// <summary>Opacità da 0 a 1</summary>
+   public double Opacita { get; init; } = 1;
+
+   /// <summary>Come si mescola con i livelli sotto</summary>
+   public MetodoFusione Metodo { get; init; }
+
+   /// <summary>Si vede solo dov'è il primo livello non ritagliato sotto di lui (maschera di ritaglio)</summary>
+   public bool Ritaglio { get; init; }
+
+   /// <summary>Etichetta nel pannello Livelli</summary>
+   public ColoreLivello Colore { get; init; }
+
+   /// <summary>Cosa non si può cambiare. Lo Sfondo ha blocchi suoi, che qui non si vedono: si chiede sempre a <see cref="BlocchiLivelli.Vale"/></summary>
+   public BlocchiLivello Blocchi { get; init; }
+}

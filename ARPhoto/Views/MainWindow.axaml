@@ -1,0 +1,402 @@
+<Window x:Class="ARPhoto.Views.MainWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+   xmlns:dock="using:Dock.Avalonia.Controls"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   xmlns:cat="using:ARPhoto.Catalogo"
+   xmlns:conv="using:ARPhoto.Views"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:chrome="using:Avalonia.Controls.Chrome"
+   Title="{Binding TitoloFinestra}"
+   Width="1440"
+   Height="900"
+   MinWidth="1024"
+   MinHeight="640"
+   d:DesignHeight="900"
+   d:DesignWidth="1440"
+   x:DataType="vm:MainWindowViewModel"
+   Background="{DynamicResource SemiColorBackground0}"
+   ExtendClientAreaTitleBarHeightHint="38"
+   ExtendClientAreaToDecorationsHint="True"
+   WindowStartupLocation="CenterScreen"
+   WindowState="Maximized"
+   mc:Ignorable="d">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Finestra" />
+   </Design.DataContext>
+
+
+   <Window.Styles>
+      <!--  Menu generati dal catalogo delle funzioni  -->
+      <Style x:DataType="vm:VoceMenu" Selector="Menu.principale MenuItem, MenuFlyoutPresenter.vociMenu MenuItem">
+         <Setter Property="Header" Value="{Binding Titolo}" />
+         <Setter Property="ItemsSource" Value="{Binding Voci}" />
+         <Setter Property="Command" Value="{Binding Comando}" />
+         <Setter Property="CommandParameter" Value="{Binding Parametro}" />
+         <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
+         <Setter Property="IsEnabled" Value="{Binding Attiva}" />
+         <Setter Property="InputGesture" Value="{Binding Scorciatoia, Converter={x:Static conv:Convertitori.Gesto}}" />
+         <Setter Property="Icon">
+            <Template>
+               <Panel>
+                  <mi:MaterialIcon Width="16"
+                     Height="16"
+                     IsVisible="{Binding IconaVisibile}"
+                     Kind="{Binding Icona, FallbackValue=Circle}" />
+                  <mi:MaterialIcon Width="16"
+                     Height="16"
+                     Foreground="{DynamicResource SemiColorPrimary}"
+                     IsVisible="{Binding Spuntata}"
+                     Kind="CheckBold" />
+               </Panel>
+            </Template>
+         </Setter>
+      </Style>
+      <!--
+         Menu a comparsa (pulsante del modo schermo, tasto destro sul tavolo): la colonna delle scorciatoie
+         non entra nella larghezza calcolata e verrebbe tagliata, quindi si lascia spazio a destra
+      -->
+      <Style Selector="MenuFlyoutPresenter.vociMenu MenuItem">
+         <Setter Property="Padding" Value="16,8,72,8" />
+      </Style>
+      <!--  Menu con scorciatoie lunghe (Ctrl+Shift+N, Ctrl+Alt+Shift+E)  -->
+      <Style Selector="MenuFlyoutPresenter.vociMenu.conScorciatoie MenuItem">
+         <Setter Property="Padding" Value="16,8,150,8" />
+      </Style>
+      <!--  La barra dei menu non ha icone, solo i titoli  -->
+      <Style Selector="Menu.principale > MenuItem">
+         <Setter Property="Icon" Value="{x:Null}" />
+      </Style>
+   </Window.Styles>
+
+   <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+      <!--
+         ═══ Barra del titolo: logo, menu, titolo del documento ═══
+         Il ruolo TitleBar dice a Windows che lo sfondo trascina la finestra (doppio clic: ingrandisci/ripristina);
+         menu e pulsante hanno il ruolo User, così ricevono i clic
+      -->
+      <Grid Grid.Row="0"
+         Height="38"
+         chrome:WindowDecorationProperties.ElementRole="TitleBar"
+         Background="{DynamicResource SfondoBarre}"
+         ColumnDefinitions="Auto,Auto,*,Auto,150"
+         IsVisible="{Binding BarraTitoloVisibile}">
+         <Border Grid.Column="0"
+            Width="24"
+            Height="24"
+            Margin="10,0,6,0"
+            CornerRadius="6"
+            IsHitTestVisible="False">
+            <Border.Background>
+               <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="#4FB3FF" />
+                  <GradientStop Offset="1" Color="#7B4DFF" />
+               </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock HorizontalAlignment="Center"
+               VerticalAlignment="Center"
+               FontSize="11"
+               FontWeight="Bold"
+               Foreground="White"
+               Text="AR" />
+         </Border>
+
+         <Menu Grid.Column="1"
+            chrome:WindowDecorationProperties.ElementRole="User"
+            Classes="principale"
+            VerticalAlignment="Center"
+            ItemsSource="{Binding Menu}" />
+
+         <TextBlock Grid.Column="2"
+            Margin="12,0"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="secondario"
+            FontSize="13"
+            IsHitTestVisible="False"
+            Text="{Binding TitoloFinestra}"
+            TextTrimming="CharacterEllipsis" />
+
+         <Button Grid.Column="3"
+            chrome:WindowDecorationProperties.ElementRole="User"
+            Classes="icona"
+            Command="{Binding EseguiCommand}"
+            CommandParameter="{x:Static conv:Funzioni.Tema}"
+            ToolTip.Tip="{loc:T barra.tema}">
+            <mi:MaterialIcon Kind="ThemeLightDark" />
+         </Button>
+      </Grid>
+
+      <!--  ═══ Barra delle opzioni dello strumento ═══  -->
+      <Border Grid.Row="1"
+         Height="40"
+         Background="{DynamicResource SfondoBarre}"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="0,1,0,1"
+         IsVisible="{Binding BarraOpzioniMostrata}">
+         <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+            <Button Grid.Column="0"
+               Margin="6,0,0,0"
+               Classes="icona"
+               Classes.attivo="{Binding HomeVisibile}"
+               Command="{Binding AlternaHomeCommand}"
+               ToolTip.Tip="{loc:T barra.home}">
+               <mi:MaterialIcon Kind="HomeOutline" />
+            </Button>
+            <Border Grid.Column="1" Classes="separatore" />
+
+            <!--  Strumento in uso e (fase 4) i suoi predefiniti  -->
+            <Button Grid.Column="2"
+               Padding="6,0"
+               VerticalAlignment="Center"
+               Theme="{DynamicResource BorderlessButton}"
+               ToolTip.Tip="{loc:T barra.predefinitiStrumento}">
+               <StackPanel Orientation="Horizontal" Spacing="6">
+                  <mi:MaterialIcon Width="18"
+                     Height="18"
+                     Kind="{Binding StrumentoAttivo.Icona, FallbackValue=Circle}" />
+                  <TextBlock VerticalAlignment="Center"
+                     FontSize="13"
+                     Text="{Binding StrumentoAttivo.Titolo}" />
+                  <mi:MaterialIcon Width="14"
+                     Height="14"
+                     Kind="ChevronDown" />
+               </StackPanel>
+            </Button>
+
+            <TextBlock Grid.Column="3"
+               Margin="12,0"
+               VerticalAlignment="Center"
+               Classes="secondario"
+               FontSize="12"
+               FontStyle="Italic"
+               Text="{Binding TestoOpzioni}"
+               TextTrimming="CharacterEllipsis" />
+
+            <StackPanel Grid.Column="4"
+               Margin="0,0,8,0"
+               Orientation="Horizontal"
+               Spacing="2">
+               <Button Classes="icona"
+                  Command="{Binding EseguiCommand}"
+                  CommandParameter="{x:Static conv:Funzioni.Cerca}"
+                  ToolTip.Tip="{loc:T barra.cerca}">
+                  <mi:MaterialIcon Kind="Magnify" />
+               </Button>
+               <Button Classes="icona"
+                  Command="{Binding EseguiCommand}"
+                  CommandParameter="{x:Static conv:Funzioni.Estensioni}"
+                  ToolTip.Tip="{loc:T barra.estensioni}">
+                  <mi:MaterialIcon Kind="PuzzleOutline" />
+               </Button>
+               <Button Classes="icona"
+                  Command="{Binding EseguiCommand}"
+                  CommandParameter="{x:Static conv:Funzioni.AreaDiLavoro}"
+                  ToolTip.Tip="{loc:T barra.areaDiLavoro}">
+                  <mi:MaterialIcon Kind="ViewDashboardOutline" />
+               </Button>
+            </StackPanel>
+         </Grid>
+      </Border>
+
+      <!--  ═══ Area di lavoro: strumenti a sinistra, documenti e pannelli ═══  -->
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+         <Border Grid.Column="0"
+            Width="44"
+            Background="{DynamicResource SfondoBarre}"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="0,0,1,0"
+            IsVisible="{Binding BarraStrumentiMostrata}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+               <StackPanel Margin="0,6" Spacing="1">
+                  <ItemsControl ItemsSource="{Binding Strumenti}">
+                     <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GruppoStrumentiViewModel">
+                           <Panel HorizontalAlignment="Center">
+                              <Button Classes="icona"
+                                 Classes.attivo="{Binding Selezionato}"
+                                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelezionaStrumentoCommand}"
+                                 CommandParameter="{Binding}"
+                                 DoubleTapped="Strumento_DoubleTapped"
+                                 ToolTip.Tip="{Binding Suggerimento}">
+                                 <mi:MaterialIcon Kind="{Binding Attivo.Icona, FallbackValue=Circle}" />
+                                 <!--  Altri strumenti del gruppo: tasto destro (lo indica il triangolino)  -->
+                                 <Button.ContextFlyout>
+                                    <MenuFlyout ItemsSource="{Binding Varianti}" Placement="RightEdgeAlignedTop">
+                                       <MenuFlyout.ItemContainerTheme>
+                                          <ControlTheme x:DataType="cat:Funzione"
+                                             BasedOn="{StaticResource {x:Type MenuItem}}"
+                                             TargetType="MenuItem">
+                                             <Setter Property="Header" Value="{Binding Titolo}" />
+                                             <Setter Property="InputGesture" Value="{Binding Scorciatoia, Converter={x:Static conv:Convertitori.Gesto}}" />
+                                             <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelezionaVarianteCommand}" />
+                                             <Setter Property="CommandParameter" Value="{Binding}" />
+                                             <Setter Property="Icon">
+                                                <Template>
+                                                   <mi:MaterialIcon Width="16"
+                                                      Height="16"
+                                                      Kind="{Binding Icona, FallbackValue=Circle}" />
+                                                </Template>
+                                             </Setter>
+                                          </ControlTheme>
+                                       </MenuFlyout.ItemContainerTheme>
+                                    </MenuFlyout>
+                                 </Button.ContextFlyout>
+                              </Button>
+                              <Path Width="4"
+                                 Height="4"
+                                 Margin="0,0,3,3"
+                                 HorizontalAlignment="Right"
+                                 VerticalAlignment="Bottom"
+                                 Data="M 4,0 L 4,4 L 0,4 Z"
+                                 Fill="{DynamicResource SemiColorText2}"
+                                 IsHitTestVisible="False"
+                                 IsVisible="{Binding HaVarianti}" />
+                           </Panel>
+                        </DataTemplate>
+                     </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <Border Classes="separatoreOrizzontale" />
+
+                  <!--  Colori di primo piano e di sfondo (fase 4), con scambia e predefiniti  -->
+                  <Panel Width="36"
+                     Height="40"
+                     HorizontalAlignment="Center"
+                     ToolTip.Tip="{loc:T strumenti.colori}">
+                     <Border Width="20"
+                        Height="20"
+                        Margin="0,0,2,2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Background="White"
+                        BorderBrush="{DynamicResource SemiColorBorder}"
+                        BorderThickness="1" />
+                     <Border Width="20"
+                        Height="20"
+                        Margin="4,4,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Black"
+                        BorderBrush="{DynamicResource SemiColorBorder}"
+                        BorderThickness="1" />
+                  </Panel>
+                  <Button HorizontalAlignment="Center"
+                     Classes="icona"
+                     Command="{Binding EseguiCommand}"
+                     CommandParameter="{x:Static conv:Funzioni.MascheraVeloce}"
+                     ToolTip.Tip="{loc:T strumenti.mascheraVeloce}">
+                     <mi:MaterialIcon Kind="SelectionEllipse" />
+                  </Button>
+                  <!--  Modo schermo: clic = modo successivo (come il tasto F), tasto destro = scelta del modo e del fondo  -->
+                  <Panel HorizontalAlignment="Center">
+                     <Button Classes="icona"
+                        Command="{Binding EseguiCommand}"
+                        CommandParameter="{x:Static conv:Funzioni.ModoSchermo}"
+                        ToolTip.Tip="{loc:T strumenti.modoSchermo}">
+                        <mi:MaterialIcon Kind="Monitor" />
+                        <Button.ContextFlyout>
+                           <MenuFlyout FlyoutPresenterClasses="vociMenu"
+                              ItemsSource="{Binding VociModoSchermo}"
+                              Placement="RightEdgeAlignedBottom" />
+                        </Button.ContextFlyout>
+                     </Button>
+                     <Path Width="4"
+                        Height="4"
+                        Margin="0,0,3,3"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Data="M 4,0 L 4,4 L 0,4 Z"
+                        Fill="{DynamicResource SemiColorText2}"
+                        IsHitTestVisible="False" />
+                  </Panel>
+               </StackPanel>
+            </ScrollViewer>
+         </Border>
+
+         <dock:DockControl Grid.Column="1"
+            Margin="2"
+            Classes.senzaSchede="{Binding SchedeNascoste}"
+            InitializeFactory="True"
+            InitializeLayout="False"
+            Layout="{Binding Layout}" />
+      </Grid>
+
+      <!--  ═══ Barra di stato ═══  -->
+      <Border Grid.Row="3"
+         Height="26"
+         Background="{DynamicResource SfondoBarre}"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="0,1,0,0"
+         IsVisible="{Binding BarraStatoMostrata}">
+         <Grid Margin="10,0" ColumnDefinitions="Auto,Auto,*,Auto">
+            <!--  Zoom del documento attivo: si può scrivere (Invio) o scegliere dal menu accanto  -->
+            <StackPanel Grid.Column="0"
+               Orientation="Horizontal"
+               IsVisible="{Binding DocumentoAttivo, Converter={x:Static ObjectConverters.IsNotNull}}">
+               <TextBox x:Name="CampoZoom"
+                  Classes="campoZoom"
+                  Text="{Binding TestoZoom, Mode=OneWay}"
+                  ToolTip.Tip="{loc:T stato.zoom}"
+                  KeyDown="CampoZoom_KeyDown"
+                  LostFocus="CampoZoom_LostFocus" />
+               <Button Classes="zoomPronti"
+                  ToolTip.Tip="{loc:T stato.zoomPronti}"
+                  Click="ZoomPronti_Click">
+                  <mi:MaterialIcon Kind="ChevronUp" />
+               </Button>
+            </StackPanel>
+            <TextBlock Grid.Column="1"
+               Margin="12,0"
+               Classes="stato"
+               Text="{Binding TestoDimensioni}" />
+            <TextBlock Grid.Column="2"
+               Margin="12,0"
+               Classes="stato"
+               Text="{Binding Messaggio}"
+               TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="3"
+               Classes="stato"
+               Text="{loc:T stato.pronto}" />
+         </Grid>
+      </Border>
+
+      <!--  ═══ Solo il documento attivo, sopra i pannelli: modo a schermo intero o pannelli nascosti (Tab) ═══  -->
+      <Panel Grid.Row="2"
+         Classes="soloDocumento"
+         Background="{DynamicResource SfondoTavolo}"
+         IsVisible="{Binding SoloDocumento}">
+         <ContentControl Content="{Binding DocumentoAttivo}" />
+         <TextBlock HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="secondario"
+            IsVisible="{Binding DocumentoAttivo, Converter={x:Static ObjectConverters.IsNull}}"
+            Text="{loc:T documenti.nessuno}" />
+      </Panel>
+
+      <!--  ═══ Schermata Home: sopra l'area di lavoro, all'avvio e quando non ci sono documenti ═══  -->
+      <conv:HomeView Grid.Row="1"
+         Grid.RowSpan="3"
+         IsVisible="{Binding HomeVisibile}" />
+
+      <!--  ═══ Avviso del modo schermo: compare per qualche secondo quando si cambia modo ═══  -->
+      <Border Grid.Row="0"
+         Grid.RowSpan="4"
+         Margin="0,60,0,0"
+         Padding="16,8"
+         HorizontalAlignment="Center"
+         VerticalAlignment="Top"
+         Background="#E0202020"
+         CornerRadius="8"
+         IsHitTestVisible="False"
+         IsVisible="{Binding AvvisoModoVisibile}">
+         <TextBlock Foreground="White" Text="{Binding TestoAvvisoModo}" />
+      </Border>
+   </Grid>
+</Window>

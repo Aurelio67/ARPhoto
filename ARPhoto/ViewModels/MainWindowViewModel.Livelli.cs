@@ -1,0 +1,782 @@
+using ARPhoto.Catalogo;
+using ARPhoto.Enums;
+using ARPhoto.Localizzazione;
+using ARPhoto.Modello;
+using ARPhoto.ViewModels.Documenti;
+using ARPhoto.ViewModels.Pannelli;
+using SkiaSharp;
+
+namespace ARPhoto.ViewModels;
+
+/// <summary>
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// </summary>
+public sealed partial class MainWindowViewModel
+{
+   /// <summary>La finestra mostra Opzioni pannello Livelli con quelle attuali: restituisce quelle confermate, o null</summary>
+   public event Func<OpzioniPannelloLivelli, Task<OpzioniPannelloLivelli?>>? RichiestaOpzioniLivelli;
+
+   /// <summary>La finestra mostra Nuovo livello (stato del documento, nome proposto, sotto il livello attivo): restituisce le scelte, o null</summary>
+   public event Func<StatoDocumento, string, bool, Task<OpzioniNuovoLivello?>>? RichiestaNuovoLivello;
+
+   /// <summary>La finestra mostra Livello da sfondo (stato del documento, nome proposto): restituisce le scelte, o null</summary>
+   public event Func<StatoDocumento, string, Task<OpzioniNuovoLivello?>>? RichiestaLivelloDaSfondo;
+
+   /// <summary>La finestra chiede conferma prima di eliminare (titolo, domanda), con "Non chiedere più"</summary>
+   public event Func<string, string, Task<RispostaConferma>>? RichiestaConfermaElimina;
+
+   /// <summary>La finestra mostra Duplica livello (o Copia livelli nel documento): restituisce le scelte, o null</summary>
+   public event Func<RichiestaDuplica, Task<SceltaDuplica?>>? RichiestaDuplicaLivello;
+
+   /// <summary>La finestra mostra Blocca livelli (stato del documento): restituisce i blocchi da mettere e da togliere, o null</summary>
+   public event Func<StatoDocumento, Task<(BlocchiLivello Metti, BlocchiLivello Togli)?>>? RichiestaBlocchi;
+
+   //Scheda scelta l'ultima volta in Copia livelli nel documento: la finestra la ripropone
+   private string? _ultimaDestinazione;
+
+   //Le voci di Livello › Disponi
+   private static readonly Dictionary<string, Disposizione> Disposizioni = new()
+   {
+      ["layer.arrange.portaInPrimoPiano"] = Disposizione.PrimoPiano,
+      ["layer.arrange.portaAvanti"] = Disposizione.Avanti,
+      ["layer.arrange.portaIndietro"] = Disposizione.Indietro,
+      ["layer.arrange.portaInFondo"] = Disposizione.InFondo,
+      ["layer.arrange.inverti"] = Disposizione.Inverti
+   };
+
+   //I comandi che accendono o spengono un blocco
+   private static readonly Dictionary<string, BlocchiLivello> ComandiBlocco = new()
+   {
+      ["layer.toggleLockTransparency"] = BlocchiLivello.Trasparenza,
+      ["layer.toggleLockImage"] = BlocchiLivello.Immagine,
+      ["layer.toggleLockPosition"] = BlocchiLivello.Posizione,
+      ["layer.toggleLockNesting"] = BlocchiLivello.Annidamento,
+      ["layer.toggleLockAll"] = BlocchiLivello.Tutto
+   };
+
+   //Quelli tolti l'ultima volta con il tasto /, che li rimette
+   private BlocchiLivello _ultimiBlocchi = BlocchiLivello.Trasparenza;
+
+   private void InizializzaLivelli()
+   {
+      LivelliViewModel pannello = _factory.Livelli;
+      pannello.Comando = id => Esegui(CatalogoFunzioni.Trova(id));
+      pannello.ImpostaVisibilita = ImpostaVisibilita;
+      pannello.MostraSolo = indice => MostraSolo([indice]);
+      pannello.NuovoLivelloDalPulsante = (conFinestra, sotto) => _ = AggiungiLivello(conFinestra, sotto);
+      pannello.LivelloDaSfondo = conFinestra => _ = LivelloDaSfondo(conFinestra);
+      pannello.DuplicaTrascinato = (indici, conFinestra) =>
+      {
+         if (conFinestra)
+         {
+            _ = DuplicaConFinestra(indici, "layer.duplicate");
+         }
+         else
+         {
+            Duplica(indici, "layer.duplicate");
+         }
+      };
+      pannello.Riordina = Riordina;
+      pannello.NomiCopie = indici => DocumentoPerCronologia is DocumentoViewModel d ? NomiCopie(d, [.. indici.Select(i => d.Documento.Livelli[i])], d) : [];
+      pannello.EliminaSubito = indici => Elimina(indici ?? Selezionati, nascosti: false);
+      pannello.Rinomina = (documento, indice, nome) =>
+         Modifica(documento, Lingua.Istanza.T("livelli.rinomina", "Rinomina livello"), "layer.rename", s => RinominaLivelli.Rinomina(s, indice, nome));
+      pannello.ImpostaOpacita = (documento, percento) => ImpostaOpacita(documento, percento, continua: true);
+      pannello.Sblocca = indici => CambiaBlocchi("layer.unlock", s => BlocchiLivelli.Sblocca(s, indici), indici.Count);
+      pannello.Avvisa = testo => Messaggio = testo;
+      pannello.ImpostaOpzioni(_impostazioni.Impostazioni.PannelloLivelli);
+   }
+
+   //I livelli su cui lavorano i comandi (posti dal basso; nessuno se non c'è un documento)
+   private IReadOnlyList<int> Selezionati => DocumentoPerCronologia?.Documento.Stato.Selezionati ?? [];
+
+   /// <summary>Comandi dei livelli; false se la funzione non è di questa parte</summary>
+   private bool EseguiLivelli(Funzione funzione)
+   {
+      Documento? documento = DocumentoPerCronologia?.Documento;
+      IReadOnlyList<int> scelti = Selezionati;
+      if (Disposizioni.TryGetValue(funzione.Id, out Disposizione disposizione))
+      {
+         Disponi(disposizione, funzione);
+         return true;
+      }
+
+      if (ComandiBlocco.TryGetValue(funzione.Id, out BlocchiLivello blocco))
+      {
+         CambiaBlocchi(funzione.Id, s => BlocchiLivelli.Commuta(s, blocco));
+         return true;
+      }
+
+      switch (funzione.Id)
+      {
+         case "layer.new.layer":
+            _ = AggiungiLivello(conFinestra: true, sotto: false);
+            return true;
+         case "layer.new.layerQuick":
+            _ = AggiungiLivello(conFinestra: false, sotto: false);
+            return true;
+         case "layer.new.backgroundFromLayer":
+            SfondoDaLivello();
+            return true;
+         case "layer.new.layerFromBackground":
+            _ = LivelloDaSfondo(conFinestra: true);
+            return true;
+         case "layer.duplicate" or "layer.copyToDocument":
+            _ = DuplicaConFinestra(scelti, funzione.Id);
+            return true;
+         case "layer.new.viaCopy":
+            Duplica(scelti, funzione.Id);
+            return true;
+         case "layer.rename":
+            RinominaAttivo();
+            return true;
+         case "layer.delete":
+            _ = EliminaConDomanda(nascosti: false);
+            return true;
+         case "layer.deleteQuick":
+            Elimina(scelti, nascosti: false);
+            return true;
+         case "layer.deleteHidden":
+            _ = EliminaConDomanda(nascosti: true);
+            return true;
+         case "layer.select" or "layer.moveTo":
+            //Si sceglie, e si trascina, nel pannello: il comando lo mostra
+            MostraAreaDiLavoro();
+            _factory.MostraPannello("livelli");
+            return true;
+         case "layer.lockLayers":
+            _ = BloccaConFinestra();
+            return true;
+         case "layer.toggleLock":
+            CambiaBlocchi(funzione.Id, s =>
+            {
+               (StatoDocumento nuovo, _ultimiBlocchi) = BlocchiLivelli.CommutaUltimi(s, _ultimiBlocchi);
+               return nuovo;
+            });
+            return true;
+         case "layer.unlock":
+            CambiaBlocchi(funzione.Id, s => BlocchiLivelli.Sblocca(s, scelti));
+            return true;
+         case "layer.setOpacity":
+            //Si scrive nel pannello: il comando porta nel campo
+            MostraAreaDiLavoro();
+            _factory.MostraPannello("livelli");
+            if (documento is not null && !OpacitaLivelli.Possibile(documento.Stato))
+            {
+               Messaggio = MotivoNoOpacita(documento.Stato);
+            }
+            else
+            {
+               _factory.Livelli.ScriviOpacita();
+            }
+
+            return true;
+         case "layer.selectAbove":
+            //Dall'ultimo in cima si ricomincia dal fondo, e viceversa
+            documento?.SelezionaLivello(SelezioneLivelli.Vicino(documento.Stato, sopra: true));
+            return true;
+         case "layer.selectBelow":
+            documento?.SelezionaLivello(SelezioneLivelli.Vicino(documento.Stato, sopra: false));
+            return true;
+         case "layer.selectTop":
+            documento?.SelezionaLivello(documento.Livelli.Count - 1);
+            return true;
+         case "layer.selectBottom":
+            documento?.SelezionaLivello(0);
+            return true;
+         case "layer.addAboveToSelection" or "layer.addBelowToSelection":
+            documento?.SelezionaLivelli(SelezioneLivelli.Estendi(documento.Stato, sopra: funzione.Id == "layer.addAboveToSelection"));
+            return true;
+         case "select.allLayers":
+            documento?.SelezionaLivelli(SelezioneLivelli.Tutti(documento.Stato));
+            return true;
+         case "select.deselectLayers":
+            documento?.SelezionaLivelli([]);
+            return true;
+         case "layer.hideLayers":
+            //La scorciatoia alterna: se sono già tutti nascosti li mostra
+            ImpostaVisibilita(scelti, documento is not null && scelti.All(i => !documento.Livelli[i].Visibile), funzione);
+            return true;
+         case "layer.showLayers":
+            ImpostaVisibilita(scelti, true, funzione);
+            return true;
+         case "layer.showOnly":
+            MostraSolo(scelti);
+            return true;
+         case "layer.panelOptions":
+            _ = MostraOpzioniLivelli();
+            return true;
+      }
+
+      return false;
+   }
+
+   /// <summary>Livello nuovo accanto a quelli selezionati: con la finestra si sceglie tutto, senza è vuoto e normale</summary>
+   private async Task AggiungiLivello(bool conFinestra, bool sotto)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      OpzioniNuovoLivello? opzioni = new(NuovoLivello.NomeProposto(stato, Lingua.Istanza.T("livello.nome", "Livello {0}"))) { Sotto = sotto };
+      if (conFinestra && RichiestaNuovoLivello is not null)
+      {
+         opzioni = await RichiestaNuovoLivello(stato, opzioni.Nome, sotto);
+      }
+
+      if (opzioni is not null)
+      {
+         Modifica(documento, Lingua.Istanza.T("cronologia.nuovoLivello", "Nuovo livello"), "layer.new.layer", s => NuovoLivello.Aggiungi(s, opzioni));
+      }
+   }
+
+   /// <summary>Il livello attivo (il più alto dei selezionati) diventa lo Sfondo. Le parti trasparenti prendono il colore di sfondo: bianco, finché non ci sono i colori degli strumenti</summary>
+   private void SfondoDaLivello()
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento prima = documento.Documento.Stato;
+      if (prima.Selezionati.Count == 0)
+      {
+         Messaggio = MotivoNoElimina(prima);
+         return;
+      }
+
+      if (!SfondoLivello.PuoDiventareSfondo(prima))
+      {
+         Messaggio = Lingua.Istanza.T("livelli.sfondo.esiste", "Il documento ha già uno Sfondo: può averne uno solo");
+         return;
+      }
+
+      Modifica(documento, Lingua.Istanza.T("cronologia.sfondoDaLivello", "Sfondo da livello"), "layer.new.backgroundFromLayer",
+         s => SfondoLivello.DaLivello(s, Lingua.Istanza.T("livello.sfondo", "Sfondo"), SKColors.White));
+      StatoDocumento dopo = documento.Documento.Stato;
+      if (dopo != prima && dopo.LivelloAttivo?.Pixel != prima.LivelloAttivo?.Pixel)
+      {
+         Messaggio = Lingua.Istanza.T("livelli.sfondo.riempito", "Sfondo da livello: le parti trasparenti ora sono bianche");
+      }
+   }
+
+   /// <summary>Lo Sfondo diventa un livello, anche se quello attivo è un altro: con la finestra si sceglie tutto, senza è normale con il nome proposto</summary>
+   private async Task LivelloDaSfondo(bool conFinestra)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      if (!SfondoLivello.HaSfondo(stato))
+      {
+         Messaggio = Lingua.Istanza.T("livelli.sfondo.manca", "Il documento non ha uno Sfondo");
+         return;
+      }
+
+      OpzioniNuovoLivello? opzioni = new(SfondoLivello.NomeProposto(stato, Lingua.Istanza.T("livello.nome", "Livello {0}")));
+      if (conFinestra && RichiestaLivelloDaSfondo is not null)
+      {
+         opzioni = await RichiestaLivelloDaSfondo(stato, opzioni.Nome);
+      }
+
+      if (opzioni is not null)
+      {
+         Modifica(documento, Lingua.Istanza.T("livelloDaSfondo.titolo", "Livello da sfondo"), "layer.new.layerFromBackground", s => SfondoLivello.DaSfondo(s, opzioni));
+      }
+   }
+
+   /// <summary>Copia subito i livelli sopra gli originali: Ctrl+J, riga trascinata sul pulsante Nuovo livello</summary>
+   private void Duplica(IReadOnlyList<int> indici, string idFunzione)
+   {
+      if (DocumentoPerCronologia is DocumentoViewModel documento && indici.Count > 0)
+      {
+         IReadOnlyList<string> nomi = NomiCopie(documento, [.. indici.Select(i => documento.Documento.Livelli[i])], documento);
+         Modifica(documento, NomeDuplica(idFunzione, indici.Count), idFunzione,
+            //Un livello solo copiato con Ctrl+J è pronto da modificare: non prende i blocchi dell'originale
+            s => DuplicaLivelli.Duplica(s, indici, nomi, senzaBlocchi: idFunzione == "layer.new.viaCopy" && indici.Count == 1));
+      }
+   }
+
+   /// <summary>Duplica livello e Copia livelli nel documento: la finestra è la stessa, la seconda parte dagli altri documenti</summary>
+   private async Task DuplicaConFinestra(IReadOnlyList<int> indici, string idFunzione)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel origine || RichiestaDuplicaLivello is null || indici.Count == 0)
+      {
+         return;
+      }
+
+      bool altrove = idFunzione == "layer.copyToDocument";
+      StatoDocumento stato = origine.Documento.Stato;
+      IReadOnlyList<Livello> originali = [.. indici.Select(i => stato.Livelli[i])];
+      string operazione = NomeDuplica(idFunzione, indici.Count);
+      IReadOnlyList<DocumentoViewModel> documenti = altrove ? [.. _factory.Documenti.Where(d => d != origine)] : _factory.Documenti;
+      DocumentoViewModel? iniziale = altrove ? documenti.FirstOrDefault(d => d.Id == _ultimaDestinazione) ?? documenti.FirstOrDefault() : origine;
+      SceltaDuplica? scelta = await RichiestaDuplicaLivello(new RichiestaDuplica(operazione, origine, originali, documenti, iniziale,
+         d => NomiCopie(origine, originali, d)[0], _factory.ProssimoSenzaTitolo));
+      if (scelta is null)
+      {
+         return;
+      }
+
+      //Un livello solo prende il nome scritto, più di uno ognuno il suo
+      IReadOnlyList<string> nomi = indici.Count == 1 ? [scelta.Nome] : NomiCopie(origine, originali, scelta.Destinazione);
+      string copiati = indici.Count == 1 ? Lingua.Istanza.F("duplica.fattoUno", scelta.Nome) : Lingua.Istanza.F("livelli.quanti", indici.Count);
+      if (scelta.Destinazione == origine)
+      {
+         Modifica(origine, operazione, idFunzione, s => DuplicaLivelli.Duplica(s, indici, nomi));
+         return;
+      }
+
+      if (scelta.Destinazione is not DocumentoViewModel destinazione)
+      {
+         DuplicaInNuovo(() => DuplicaLivelli.InDocumentoNuovo(stato, indici, nomi), scelta.NomeDocumento, copiati, operazione, idFunzione);
+         return;
+      }
+
+      _ultimaDestinazione = destinazione.Id;
+      IReadOnlyList<Livello> copie = DuplicaLivelli.Scelti(stato, indici);
+      StatoDocumento prima = destinazione.Documento.Stato;
+      Modifica(destinazione, operazione, idFunzione, s => DuplicaLivelli.CopiaIn(s, copie, nomi, scelta.AlCentro));
+      if (destinazione.Documento.Stato == prima)
+      {
+         return;
+      }
+
+      Messaggio = Lingua.Istanza.F("duplica.fatto", copiati, destinazione.Nome);
+      if (scelta.Passa)
+      {
+         _factory.AttivaDocumento(destinazione);
+      }
+   }
+
+   private void DuplicaInNuovo(Func<Documento> crea, string? nomeScelto, string copiati, string operazione, string idFunzione)
+   {
+      try
+      {
+         Documento documento = crea();
+         string nome = _factory.NomeNuovo(nomeScelto);
+         //Il contenuto non è in nessun file: alla chiusura si chiede se salvarlo
+         documento.Modificato = true;
+         documento.AvviaCronologia(operazione, idFunzione, nome);
+         _ = _factory.AggiungiDocumento(new DocumentoViewModel(documento, nome));
+         Messaggio = Lingua.Istanza.F("duplica.fatto", copiati, nome);
+      }
+      catch (OutOfMemoryException ex)
+      {
+         Log.Warning(ex, "Livello non duplicato in un documento nuovo");
+         Avviso?.Invoke(operazione, Lingua.Istanza.T("cronologia.memoria"));
+      }
+   }
+
+   /// <summary>Il nome si scrive nella riga del pannello Livelli, che si mostra se è chiuso. Lo Sfondo non ha un nome da cambiare: la barra di stato dice perché</summary>
+   private void RinominaAttivo()
+   {
+      if (DocumentoPerCronologia?.Documento.Stato is not StatoDocumento stato)
+      {
+         return;
+      }
+
+      if (!RinominaLivelli.Possibile(stato, stato.IndiceAttivo))
+      {
+         Messaggio = Lingua.Istanza.T("livelli.rinomina.sfondo", "Lo Sfondo non si può rinominare: prima va trasformato in un livello (doppio clic sulla sua riga)");
+         return;
+      }
+
+      MostraAreaDiLavoro();
+      _factory.MostraPannello("livelli");
+      _factory.Livelli.RinominaAttivo();
+   }
+
+   /// <summary>I livelli selezionati vanno più su, più giù o si scambiano i posti; se non si può, la barra di stato dice perché</summary>
+   private void Disponi(Disposizione come, Funzione funzione)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      if (DisponiLivelli.Possibile(documento.Documento.Stato, come))
+      {
+         Modifica(documento, funzione.Titolo, funzione.Id, s => DisponiLivelli.Disponi(s, come));
+      }
+      else
+      {
+         Messaggio = MotivoNoDisponi(documento.Documento.Stato, documento.Documento.Stato.Selezionati, come);
+      }
+   }
+
+   private static string MotivoNoDisponi(StatoDocumento stato, IReadOnlyList<int> indici, Disposizione come) =>
+      indici.Count == 0 ? MotivoNoElimina(stato)
+      : !DisponiLivelli.Spostabili(stato, indici) ? Lingua.Istanza.T("livelli.disponi.sfondo", "Lo Sfondo resta sempre in fondo: per spostarlo va prima trasformato in un livello (doppio clic sulla sua riga)")
+      : come switch
+      {
+         Disposizione.Inverti => Lingua.Istanza.T("livelli.disponi.inverti", "Per invertire l'ordine servono almeno due livelli selezionati"),
+         Disposizione.PrimoPiano or Disposizione.Avanti => Lingua.Istanza.T("livelli.disponi.cima", "I livelli selezionati sono già in cima"),
+         _ => Lingua.Istanza.T("livelli.disponi.fondo", "I livelli selezionati sono già in fondo")
+      };
+
+   /// <summary>Righe trascinate nel pannello: i livelli vanno nello spazio indicato, o ci vanno delle copie</summary>
+   private void Riordina(IReadOnlyList<int> indici, int posto, bool copia)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento || indici.Count == 0)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      if (copia)
+      {
+         IReadOnlyList<string> nomi = NomiCopie(documento, [.. indici.Select(i => stato.Livelli[i])], documento);
+         Modifica(documento, NomeDuplica("layer.duplicate", indici.Count), "layer.duplicate", s => DisponiLivelli.Copia(s, indici, posto, nomi));
+      }
+      else if (!DisponiLivelli.Spostabili(stato, indici))
+      {
+         Messaggio = MotivoNoDisponi(stato, indici, Disposizione.Avanti);
+      }
+      else if (DisponiLivelli.Sposta(stato, indici, posto) != stato)
+      {
+         Modifica(documento, Lingua.Istanza.T("cronologia.ordineLivelli", "Ordine dei livelli"), "layer.moveTo", s => DisponiLivelli.Sposta(s, indici, posto));
+      }
+   }
+
+   #region Opacità
+
+   //Due cifre entro questo tempo fanno un numero solo
+   private const long TempoCifre = 700;
+
+   //Con questi strumenti i tasti numerici sono dello strumento (opacità, intensità), non del livello
+   private static readonly HashSet<string> _strumentiPittura =
+   [
+      "tool.brush", "tool.pencil", "tool.colorReplacement", "tool.mixerBrush", "tool.adjustmentBrush", "tool.cloneStamp", "tool.patternStamp",
+      "tool.historyBrush", "tool.artHistoryBrush", "tool.eraser", "tool.backgroundEraser", "tool.magicEraser", "tool.gradient", "tool.paintBucket",
+      "tool.blur", "tool.sharpen", "tool.smudge", "tool.dodge", "tool.burn", "tool.sponge"
+   ];
+
+   //L'ultima cifra premuta: quando e su quali livelli
+   private (int Cifra, long Ora, DocumentoViewModel Documento, IReadOnlyList<int> Livelli)? _ultimaCifra;
+
+   /// <summary>Tasto numerico fuori dai campi di testo: l'opacità dei livelli selezionati. Falso se il tasto non serve qui</summary>
+   public bool TastoOpacita(int cifra)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return false;
+      }
+
+      if (_strumentiPittura.Contains(StrumentoAttivo.Id))
+      {
+         Messaggio = Lingua.Istanza.F("livelli.opacita.strumento", StrumentoAttivo.Titolo);
+         return true;
+      }
+
+      _factory.Livelli.ConfermaInSospeso();
+      IReadOnlyList<int> livelli = documento.Documento.Stato.Selezionati;
+      long ora = Environment.TickCount64;
+      int? prima = _ultimaCifra is { } ultima && ora - ultima.Ora <= TempoCifre && ultima.Documento == documento && ultima.Livelli.SequenceEqual(livelli) ? ultima.Cifra : null;
+      _ultimaCifra = (cifra, ora, documento, livelli);
+      //La seconda cifra corregge la riga della prima; un numero nuovo ne ha una sua
+      ImpostaOpacita(documento, OpacitaLivelli.DaCifre(prima, cifra), continua: prima is not null);
+      return true;
+   }
+
+   private void ImpostaOpacita(DocumentoViewModel documento, int percento, bool continua)
+   {
+      StatoDocumento stato = documento.Documento.Stato;
+      if (!OpacitaLivelli.Possibile(stato))
+      {
+         Messaggio = MotivoNoOpacita(stato);
+         return;
+      }
+
+      if (!continua)
+      {
+         documento.Documento.Cronologia.ChiudiRiga();
+      }
+
+      Modifica(documento, Lingua.Istanza.T("cronologia.opacita", "Opacità livello"), "layer.setOpacity", s => OpacitaLivelli.Imposta(s, percento),
+         OpacitaLivelli.Modificabili(stato), continua);
+      int bloccati = EliminaLivelli.Bloccati(stato, stato.Selezionati).Count;
+      Messaggio = Lingua.Istanza.F("livelli.opacita", $"{Math.Clamp(percento, 0, 100)}%")
+         + (bloccati > 0 ? " · " + Lingua.Istanza.F("livelli.blocchi.saltati", bloccati) : string.Empty);
+   }
+
+   /// <summary>Perché l'opacità non si può cambiare: nessun livello selezionato, solo lo Sfondo o solo livelli bloccati</summary>
+   internal static string MotivoNoOpacita(StatoDocumento stato) => stato.Selezionati.Count == 0
+      ? MotivoNoElimina(stato)
+      : BlocchiLivelli.Possibile(stato) ? Lingua.Istanza.T("livelli.opacita.bloccato", "Con il blocco Tutto l'opacità non cambia: prima va tolto (lucchetto della riga)")
+      : Lingua.Istanza.T("livelli.opacita.sfondo", "Lo Sfondo è sempre opaco: per renderlo trasparente va prima trasformato in un livello (doppio clic sulla sua riga)");
+
+   #endregion
+
+   #region Blocchi
+
+   /// <summary>Blocca livelli…: i cinque blocchi insieme</summary>
+   private async Task BloccaConFinestra()
+   {
+      if (DocumentoPerCronologia?.Documento.Stato is not StatoDocumento stato)
+      {
+         return;
+      }
+
+      if (!BlocchiLivelli.Possibile(stato))
+      {
+         Messaggio = MotivoNoBlocchi(stato);
+      }
+      else if (RichiestaBlocchi is not null && await RichiestaBlocchi(stato) is { } scelta)
+      {
+         CambiaBlocchi("layer.lockLayers", s => BlocchiLivelli.Imposta(s, scelta.Metti, scelta.Togli));
+      }
+   }
+
+   /// <summary>Una riga di cronologia, Blocca o Sblocca secondo cosa cambia; se non si può, la barra di stato dice perché</summary>
+   private void CambiaBlocchi(string idFunzione, Func<StatoDocumento, StatoDocumento> operazione, int? quanti = null)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      if (quanti is null && !BlocchiLivelli.Possibile(stato))
+      {
+         Messaggio = MotivoNoBlocchi(stato);
+         return;
+      }
+
+      StatoDocumento nuovo = operazione(stato);
+      bool aggiunge = nuovo.Livelli.Zip(stato.Livelli).Any(c => (c.First.Blocchi & ~c.Second.Blocchi) != 0);
+      bool piu = (quanti ?? BlocchiLivelli.Modificabili(stato).Count) > 1;
+      Modifica(documento, aggiunge
+         ? piu ? Lingua.Istanza.T("cronologia.bloccaPiu", "Blocca livelli") : Lingua.Istanza.T("cronologia.blocca", "Blocca livello")
+         : piu ? Lingua.Istanza.T("cronologia.sbloccaPiu", "Sblocca livelli") : Lingua.Istanza.T("cronologia.sblocca", "Sblocca livello"),
+         idFunzione, _ => nuovo);
+   }
+
+   /// <summary>Perché i blocchi non si possono cambiare: nessun livello selezionato, o solo lo Sfondo</summary>
+   internal static string MotivoNoBlocchi(StatoDocumento stato) => stato.Selezionati.Count == 0
+      ? MotivoNoElimina(stato)
+      : Lingua.Istanza.T("livelli.blocchi.sfondo", "I blocchi dello Sfondo sono fissi: per cambiarli va prima trasformato in un livello (clic sul suo lucchetto)");
+
+   #endregion
+
+   private static string NomeDuplica(string idFunzione, int quanti) => idFunzione switch
+   {
+      "layer.copyToDocument" => Lingua.Istanza.T("duplica.titoloCopia", "Copia livelli nel documento"),
+      "layer.new.viaCopy" => CatalogoFunzioni.Trova(idFunzione)?.Titolo ?? string.Empty,
+      _ => quanti > 1 ? Lingua.Istanza.T("duplica.titoloPiu", "Duplica livelli") : Lingua.Istanza.T("duplica.titolo", "Duplica livello")
+   };
+
+   //In un altro documento il nome resta quello, tranne lo Sfondo dove uno Sfondo c'è già; l'opzione del pannello può togliere "copia"
+   private IReadOnlyList<string> NomiCopie(DocumentoViewModel origine, IReadOnlyList<Livello> livelli, DocumentoViewModel? destinazione)
+   {
+      List<string> presenti = [.. destinazione?.Documento.Livelli.Select(l => l.Nome) ?? []];
+      List<string> nomi = [];
+      foreach (Livello livello in livelli)
+      {
+         bool copia = destinazione == origine || (livello.Sfondo && destinazione?.Documento.Livelli.Any(l => l.Sfondo) == true);
+         string nome = copia && _impostazioni.Impostazioni.PannelloLivelli.AggiungiCopia
+            ? DuplicaLivelli.NomeCopia(presenti, livello.Nome, Lingua.Istanza.T("duplica.suffisso", "copia"))
+            : livello.Nome;
+         presenti.Add(nome);
+         nomi.Add(nome);
+      }
+
+      return nomi;
+   }
+
+   /// <summary>Elimina i livelli selezionati, o quelli nascosti, dopo la conferma (se non è stata spenta)</summary>
+   private async Task EliminaConDomanda(bool nascosti)
+   {
+      if (DocumentoPerCronologia?.Documento.Stato is not StatoDocumento stato)
+      {
+         return;
+      }
+
+      IReadOnlyList<int> indici = nascosti ? EliminaLivelli.Nascosti(stato) : stato.Selezionati;
+      if (!EliminaLivelli.Possibile(stato, indici))
+      {
+         Messaggio = nascosti && indici.Count == 0 ? Lingua.Istanza.T("livelli.eliminaNascosti.nessuno", "Non ci sono livelli nascosti") : MotivoNoElimina(stato, indici);
+         return;
+      }
+
+      OpzioniPannelloLivelli opzioni = _impostazioni.Impostazioni.PannelloLivelli;
+      if ((nascosti ? opzioni.ChiediEliminaNascosti : opzioni.ChiediElimina) && RichiestaConfermaElimina is not null)
+      {
+         RispostaConferma risposta = await RichiestaConfermaElimina(NomeElimina(nascosti, indici.Count), DomandaElimina(stato, indici, nascosti));
+         if (!risposta.Conferma)
+         {
+            return;
+         }
+
+         if (risposta.NonChiederePiu)
+         {
+            _ = nascosti ? opzioni.ChiediEliminaNascosti = false : opzioni.ChiediElimina = false;
+            _impostazioni.Salva();
+         }
+      }
+
+      Elimina(indici, nascosti);
+   }
+
+   private void Elimina(IReadOnlyList<int> indici, bool nascosti)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      if (!EliminaLivelli.Possibile(documento.Documento.Stato, indici))
+      {
+         Messaggio = MotivoNoElimina(documento.Documento.Stato, indici);
+      }
+      else
+      {
+         Modifica(documento, NomeElimina(nascosti, indici.Count), nascosti ? "layer.deleteHidden" : "layer.delete", s => EliminaLivelli.Elimina(s, indici));
+      }
+   }
+
+   /// <summary>Perché i livelli indicati (se non si dice, quelli selezionati) non si possono eliminare: non ce ne sono, uno è bloccato, è l'unico, o sono tutti</summary>
+   internal static string MotivoNoElimina(StatoDocumento stato, IReadOnlyList<int>? indici = null) =>
+      EliminaLivelli.Bloccati(stato, indici ?? stato.Selezionati) is { Count: > 0 } bloccati ? Lingua.Istanza.F("livelli.elimina.bloccato", stato.Livelli[bloccati[^1]].Nome)
+      : (indici ?? stato.Selezionati).Count == 0 ? Lingua.Istanza.T("livelli.nessunoSelezionato", "Nessun livello è selezionato")
+      : stato.Livelli.Count == 1 ? Lingua.Istanza.T("livelli.elimina.unico", "È l'unico livello del documento: non si può eliminare")
+      : Lingua.Istanza.T("livelli.elimina.tutti", "Sono tutti i livelli del documento: ne deve restare almeno uno");
+
+   private static string NomeElimina(bool nascosti, int quanti) => nascosti
+      ? Lingua.Istanza.T("livelli.eliminaNascosti", "Elimina livelli nascosti")
+      : quanti > 1 ? Lingua.Istanza.T("livelli.eliminaPiu", "Elimina livelli")
+      : Lingua.Istanza.T("livelli.elimina", "Elimina livello");
+
+   //Se sono più di uno, o nascosti, dice quali sono, dall'alto come nel pannello (i primi dieci): possono essere fuori vista
+   private static string DomandaElimina(StatoDocumento stato, IReadOnlyList<int> indici, bool nascosti)
+   {
+      if (!nascosti && indici.Count == 1)
+      {
+         return Lingua.Istanza.F("livelli.elimina.domanda", stato.Livelli[indici[0]].Nome);
+      }
+
+      const int massimo = 10;
+      string nomi = string.Join(Environment.NewLine, indici.Reverse().Take(massimo).Select(i => "• " + stato.Livelli[i].Nome));
+      return Lingua.Istanza.F(nascosti ? "livelli.eliminaNascosti.domanda" : "livelli.elimina.domandaPiu", indici.Count) + Environment.NewLine + nomi
+         + (indici.Count > massimo ? Environment.NewLine + Lingua.Istanza.F("livelli.eliminaNascosti.altri", indici.Count - massimo) : string.Empty);
+   }
+
+   //Dal pannello (occhio)
+   private void ImpostaVisibilita(IReadOnlyCollection<int> indici, bool visibile) => ImpostaVisibilita(indici, visibile, null);
+
+   private void ImpostaVisibilita(IReadOnlyCollection<int> indici, bool visibile, Funzione? daMenu)
+   {
+      Funzione? funzione = CatalogoFunzioni.Trova(visibile ? "layer.showLayers" : "layer.hideLayers");
+      string nome = daMenu is not null && funzione is not null ? funzione.Titolo : Lingua.Istanza.T("cronologia.visibilita", "Visibilità livello");
+      CambiaVisibilita(nome, funzione?.Id ?? "layer.hideLayers", s => VisibilitaLivelli.Imposta(s, indici, visibile));
+   }
+
+   private void MostraSolo(IReadOnlyList<int> indici)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento || documento.Documento.Livelli.Count < 2 || indici.Count == 0)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      IReadOnlyList<bool>? prima = documento.VisibilitaPrima;
+      documento.VisibilitaPrima = VisibilitaLivelli.Solo(stato, indici) ? null : [.. stato.Livelli.Select(l => l.Visibile)];
+      CambiaVisibilita(CatalogoFunzioni.Trova("layer.showOnly")?.Titolo ?? string.Empty, "layer.showOnly", s => VisibilitaLivelli.SoloQuesti(s, indici, prima));
+   }
+
+   //Con "visibilità annullabile" spenta nelle opzioni della cronologia il documento cambia senza una riga nuova
+   private void CambiaVisibilita(string nome, string idFunzione, Func<StatoDocumento, StatoDocumento> operazione)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      if (Cronologia.Opzioni.VisibilitaAnnullabile)
+      {
+         Modifica(documento, nome, idFunzione, operazione);
+      }
+      else
+      {
+         documento.Documento.EseguiSenzaCronologia(operazione);
+         Messaggio = nome;
+      }
+   }
+
+   private async Task MostraOpzioniLivelli()
+   {
+      if (RichiestaOpzioniLivelli is not null && await RichiestaOpzioniLivelli(_impostazioni.Impostazioni.PannelloLivelli) is OpzioniPannelloLivelli scelte)
+      {
+         _impostazioni.Impostazioni.PannelloLivelli = scelte;
+         _impostazioni.Salva();
+         _factory.Livelli.ImpostaOpzioni(scelte);
+      }
+   }
+
+   /// <summary>Prima di aprire il menu: Nascondi e Mostra accese secondo i livelli selezionati, le altre se c'è un documento</summary>
+   private void AggiornaVociLivelli(VoceMenu voce, Funzione funzione)
+   {
+      StatoDocumento? stato = DocumentoPerCronologia?.Documento.Stato;
+      if (Disposizioni.TryGetValue(funzione.Id, out Disposizione disposizione))
+      {
+         voce.Attiva = stato is not null && DisponiLivelli.Possibile(stato, disposizione);
+         return;
+      }
+
+      if (ComandiBlocco.TryGetValue(funzione.Id, out BlocchiLivello blocco))
+      {
+         voce.Attiva = stato is not null && BlocchiLivelli.Possibile(stato);
+         voce.Spuntata = voce.Attiva && BlocchiLivelli.Comune(stato!, blocco) == true;
+         return;
+      }
+
+      switch (funzione.Id)
+      {
+         case "layer.lockLayers" or "layer.toggleLock":
+            voce.Attiva = stato is not null && BlocchiLivelli.Possibile(stato);
+            break;
+         case "layer.new.layer" or "select.deselectLayers" or "select.allLayers":
+            voce.Attiva = stato is not null && (funzione.Id == "layer.new.layer" || (funzione.Id == "select.allLayers" ? stato.Livelli.Any(l => !l.Sfondo) : stato.Selezionati.Count > 0));
+            break;
+         case "layer.duplicate" or "layer.copyToDocument" or "layer.new.viaCopy":
+            voce.Attiva = stato?.Selezionati.Count > 0;
+            if (funzione.Id == "layer.duplicate")
+            {
+               voce.Titolo = LivelliViewModel.TitoloDuplica(stato);
+            }
+
+            break;
+         case "layer.new.backgroundFromLayer":
+            voce.Attiva = stato is not null && SfondoLivello.PuoDiventareSfondo(stato);
+            break;
+         case "layer.new.layerFromBackground":
+            voce.Attiva = stato is not null && SfondoLivello.HaSfondo(stato);
+            break;
+         case "layer.rename":
+            voce.Attiva = stato is not null && RinominaLivelli.Possibile(stato, stato.IndiceAttivo);
+            break;
+         case "layer.delete":
+            voce.Attiva = stato is not null && EliminaLivelli.Possibile(stato, stato.Selezionati);
+            voce.Titolo = stato?.Selezionati.Count > 1 ? Lingua.Istanza.T("livelli.menuElimina", "Livelli") : funzione.Titolo;
+            break;
+         case "layer.deleteHidden":
+            voce.Attiva = stato is not null && EliminaLivelli.PossibileNascosti(stato);
+            break;
+         case "layer.hideLayers":
+            voce.Attiva = stato?.Selezionati.Any(i => stato.Livelli[i].Visibile) == true;
+            break;
+         case "layer.showLayers":
+            voce.Attiva = stato?.Selezionati.Any(i => !stato.Livelli[i].Visibile) == true;
+            break;
+         case "layer.showOnly":
+            voce.Attiva = stato?.Livelli.Count > 1 && stato.Selezionati.Count > 0;
+            voce.Titolo = LivelliViewModel.TitoloMostraSolo(stato);
+            voce.Spuntata = voce.Attiva && VisibilitaLivelli.Solo(stato!, stato!.Selezionati);
+            break;
+      }
+   }
+}

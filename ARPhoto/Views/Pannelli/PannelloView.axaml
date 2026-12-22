@@ -1,0 +1,70 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.PannelloView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:PannelloViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Pannello" />
+   </Design.DataContext>
+
+   <!--  Segnaposto di un pannello non ancora realizzato: cosa farà, cosa conterrà e in che fase arriva  -->
+   <ScrollViewer>
+      <StackPanel Margin="12" Spacing="10">
+         <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="30"
+               Height="30"
+               Background="{DynamicResource SemiColorPrimaryLight}"
+               CornerRadius="7">
+               <mi:MaterialIcon Width="17"
+                  Height="17"
+                  Foreground="{DynamicResource SemiColorPrimary}"
+                  Kind="{Binding Icona}" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+               <TextBlock FontSize="13"
+                  FontWeight="SemiBold"
+                  Text="{Binding Title}" />
+               <TextBlock Classes="secondario"
+                  FontSize="11"
+                  Text="{Binding TestoFase}" />
+            </StackPanel>
+         </StackPanel>
+
+         <TextBlock Classes="secondario"
+            FontSize="12"
+            Text="{Binding Descrizione}"
+            TextWrapping="Wrap" />
+
+         <ItemsControl ItemsSource="{Binding Contenuti}">
+            <ItemsControl.ItemTemplate>
+               <DataTemplate x:DataType="x:String">
+                  <Grid Margin="0,2" ColumnDefinitions="14,*">
+                     <Ellipse Width="4"
+                        Height="4"
+                        Margin="0,6,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Fill="{DynamicResource SemiColorText3}" />
+                     <TextBlock Grid.Column="1"
+                        FontSize="12"
+                        Text="{Binding}"
+                        TextWrapping="Wrap" />
+                  </Grid>
+               </DataTemplate>
+            </ItemsControl.ItemTemplate>
+         </ItemsControl>
+
+         <Border Padding="6,2"
+            HorizontalAlignment="Left"
+            Background="{DynamicResource SemiColorWarningLight}"
+            CornerRadius="4">
+            <TextBlock FontSize="11"
+               Foreground="{DynamicResource SemiColorWarning}"
+               Text="{Binding TestoDaFare}" />
+         </Border>
+      </StackPanel>
+   </ScrollViewer>
+</UserControl>

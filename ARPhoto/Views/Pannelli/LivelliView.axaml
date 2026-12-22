@@ -1,0 +1,452 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.LivelliView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:LivelliViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Livelli" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Border.riga">
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="0,0,0,1" />
+      </Style>
+      <Style Selector="Border.riga:pointerover">
+         <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+      </Style>
+      <Style Selector="Border.riga.attivo">
+         <Setter Property="Background" Value="{DynamicResource SemiColorFill2}" />
+      </Style>
+      <Style Selector="Border.riga.attivo TextBlock.nome">
+         <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+      <!--  La miniatura del livello selezionato, se è uno solo, ha il bordo evidenziato  -->
+      <Style Selector="Border.miniatura">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
+      </Style>
+      <Style Selector="Border.riga.unico Border.miniatura">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Border.riga.nascosto Border.miniatura, Border.riga.nascosto TextBlock.nome">
+         <Setter Property="Opacity" Value="0.45" />
+      </Style>
+      <!--  Il campo per rinominare sta nella riga più bassa, senza spostare il nome  -->
+      <Style Selector="TextBox.rinomina">
+         <Setter Property="MinHeight" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="Margin" Value="-7,0,6,0" />
+         <Setter Property="Padding" Value="6,0" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="VerticalAlignment" Value="Center" />
+         <Setter Property="VerticalContentAlignment" Value="Center" />
+      </Style>
+      <!--  I suggerimenti stanno a sinistra: sotto il puntatore coprirebbero le righe e ne prenderebbero i clic  -->
+      <Style Selector="Border.occhio, TextBlock.nome">
+         <Setter Property="ToolTip.Placement" Value="Left" />
+      </Style>
+      <Style Selector="Border.occhio">
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="Cursor" Value="Hand" />
+      </Style>
+      <Style Selector="Border.occhio:pointerover mi|MaterialIcon.spento">
+         <Setter Property="Opacity" Value="0.6" />
+      </Style>
+      <Style Selector="mi|MaterialIcon.spento">
+         <Setter Property="Opacity" Value="0.15" />
+      </Style>
+      <!--  Sulle etichette colorate l'occhio è scuro  -->
+      <Style Selector="Border.occhio.etichetta mi|MaterialIcon">
+         <Setter Property="Foreground" Value="#202020" />
+      </Style>
+      <Style Selector="Border.occhio.etichetta mi|MaterialIcon.spento">
+         <Setter Property="Opacity" Value="0.45" />
+      </Style>
+      <Style Selector="Button.icona.piccola">
+         <Setter Property="Width" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <!--  Un blocco acceso: pieno se vale per tutti i livelli selezionati, solo il bordo se vale per alcuni. Acceso e spento perché compreso in un altro si vede lo stesso  -->
+      <Style Selector="Button.blocco /template/ ContentPresenter">
+         <Setter Property="BorderThickness" Value="1" />
+      </Style>
+      <Style Selector="Button.blocco.acceso /template/ ContentPresenter, Button.blocco.acceso:disabled /template/ ContentPresenter">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+      <Style Selector="Button.blocco.acceso">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Button.blocco:disabled">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorDisabledText}" />
+      </Style>
+      <Style Selector="Button.blocco.misto /template/ ContentPresenter">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <!--  Una riga trascinata è sul cestino: rilasciandola si elimina  -->
+      <Style Selector="Button.icona.piccola.bersaglio">
+         <Setter Property="Foreground" Value="White" />
+      </Style>
+      <Style Selector="Button.icona.piccola.bersaglio /template/ ContentPresenter">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Button.icona.piccola.bersaglio.elimina /template/ ContentPresenter">
+         <Setter Property="Background" Value="{DynamicResource SemiColorDanger}" />
+      </Style>
+      <Style Selector="Border.riga.trascinata">
+         <Setter Property="Opacity" Value="0.5" />
+      </Style>
+      <Style Selector="Button.icona.piccola mi|MaterialIcon">
+         <Setter Property="Width" Value="16" />
+         <Setter Property="Height" Value="16" />
+      </Style>
+      <!--  Un numero nel pannello, con la freccia che apre il suo cursore  -->
+      <Style Selector="TextBox.valore">
+         <Setter Property="Width" Value="46" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="MinHeight" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="Padding" Value="6,0" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="VerticalContentAlignment" Value="Center" />
+      </Style>
+      <Style Selector="Button.icona.freccia">
+         <Setter Property="Width" Value="18" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="MinHeight" Value="24" />
+         <Setter Property="Padding" Value="0" />
+      </Style>
+      <Style Selector="ComboBox.campo">
+         <Setter Property="MinHeight" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="Padding" Value="8,0" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="HorizontalAlignment" Value="Stretch" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+   </UserControl.Styles>
+
+   <DockPanel>
+      <!--  In alto: filtro, metodo di fusione e opacità, blocchi e riempimento. Quelli spenti si accendono con le loro funzioni  -->
+      <Border Padding="8,6"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="0,0,0,1"
+         DockPanel.Dock="Top"
+         IsVisible="{Binding HaDocumento}">
+         <StackPanel Spacing="4">
+            <DockPanel>
+               <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Filtri}">
+                  <ItemsControl.ItemsPanel>
+                     <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                     </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                     <DataTemplate x:DataType="vm:PulsanteLivelli">
+                        <Button Classes="icona piccola"
+                           Command="{Binding Comando}"
+                           IsEnabled="{Binding Attivo}"
+                           ToolTip.Tip="{Binding Suggerimento}">
+                           <mi:MaterialIcon Kind="{Binding Icona}" />
+                        </Button>
+                     </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+               </ItemsControl>
+               <ComboBox Margin="0,0,6,0"
+                  Classes="campo"
+                  IsEnabled="False"
+                  PlaceholderText="{Binding TestoFiltro}"
+                  ToolTip.Tip="{Binding Filtri[0].Suggerimento}" />
+            </DockPanel>
+            <DockPanel>
+               <!--  Opacità: l'etichetta si trascina, il campo si scrive, la freccia apre il cursore. Il suggerimento sta a sinistra di tutto: sopra una parte ne prenderebbe i clic  -->
+               <StackPanel x:Name="GruppoOpacita"
+                  Margin="8,0,0,0"
+                  Background="Transparent"
+                  DockPanel.Dock="Right"
+                  Orientation="Horizontal"
+                  Spacing="4"
+                  ToolTip.Placement="Left"
+                  ToolTip.Tip="{Binding SuggerimentoOpacita}">
+                  <TextBlock x:Name="EtichettaOpacita"
+                     VerticalAlignment="Center"
+                     Background="Transparent"
+                     Classes="secondario"
+                     Cursor="SizeWestEast"
+                     FontSize="12"
+                     IsEnabled="{Binding PuoOpacita}"
+                     PointerCaptureLost="Opacita_PointerCaptureLost"
+                     PointerMoved="Opacita_PointerMoved"
+                     PointerPressed="Opacita_PointerPressed"
+                     PointerReleased="Opacita_PointerReleased"
+                     Text="{Binding EtichettaOpacita}" />
+                  <StackPanel Orientation="Horizontal">
+                     <TextBox x:Name="CampoOpacita"
+                        Classes="valore"
+                        IsEnabled="{Binding PuoOpacita}"
+                        IsUndoEnabled="False"
+                        LostFocus="CampoOpacita_LostFocus"
+                        Text="{Binding CampoOpacita}" />
+                     <Button x:Name="FrecciaOpacita"
+                        Classes="icona freccia"
+                        Click="FrecciaOpacita_Click"
+                        IsEnabled="{Binding PuoOpacita}">
+                        <mi:MaterialIcon Kind="ChevronDown" />
+                     </Button>
+                  </StackPanel>
+                  <Popup x:Name="TendinaOpacita"
+                     Closed="TendinaOpacita_Closed"
+                     IsLightDismissEnabled="True"
+                     Opened="TendinaOpacita_Opened"
+                     Placement="BottomEdgeAlignedRight"
+                     PlacementTarget="{Binding #FrecciaOpacita}">
+                     <Border Padding="12,4"
+                        Background="{DynamicResource SemiColorBackground2}"
+                        BorderBrush="{DynamicResource SemiColorBorder}"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <Slider x:Name="CursoreOpacita"
+                           Width="180"
+                           IsSnapToTickEnabled="True"
+                           Maximum="100"
+                           Minimum="0"
+                           TickFrequency="1"
+                           Value="{Binding CursoreOpacita}" />
+                     </Border>
+                  </Popup>
+               </StackPanel>
+               <ComboBox Classes="campo"
+                  IsEnabled="False"
+                  PlaceholderText="{Binding TestoMetodo}"
+                  ToolTip.Tip="{Binding Metodo.Suggerimento}" />
+            </DockPanel>
+            <DockPanel>
+               <TextBlock VerticalAlignment="Center"
+                  Background="Transparent"
+                  Classes="secondario"
+                  DockPanel.Dock="Right"
+                  FontSize="12"
+                  Text="{Binding TestoRiempimento}"
+                  ToolTip.Tip="{Binding Riempimento.Suggerimento}" />
+               <TextBlock Margin="0,0,4,0"
+                  VerticalAlignment="Center"
+                  Classes="secondario"
+                  FontSize="12"
+                  Text="{Binding TestoBlocca}" />
+               <ItemsControl ItemsSource="{Binding Blocchi}">
+                  <ItemsControl.ItemsPanel>
+                     <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                     </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                     <DataTemplate x:DataType="vm:PulsanteLivelli">
+                        <Button Classes="icona piccola blocco"
+                           Classes.acceso="{Binding Acceso}"
+                           Classes.misto="{Binding Misto}"
+                           Command="{Binding Comando}"
+                           IsEnabled="{Binding Attivo}"
+                           ToolTip.Tip="{Binding Suggerimento}">
+                           <mi:MaterialIcon Kind="{Binding Icona}" />
+                        </Button>
+                     </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+               </ItemsControl>
+            </DockPanel>
+         </StackPanel>
+      </Border>
+
+      <!--  In basso: quanti livelli, i pulsanti e il menu del pannello  -->
+      <Border Padding="8,3"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="0,1,0,0"
+         DockPanel.Dock="Bottom">
+         <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBlock VerticalAlignment="Center"
+               Classes="secondario"
+               FontSize="11"
+               Text="{Binding Riepilogo}"
+               TextTrimming="CharacterEllipsis"
+               ToolTip.Tip="{Binding Riepilogo}" />
+            <ItemsControl x:Name="Barra"
+               Grid.Column="1"
+               IsEnabled="{Binding HaDocumento}"
+               ItemsSource="{Binding Pulsanti}">
+               <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+               </ItemsControl.ItemsPanel>
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PulsanteLivelli">
+                     <Button Classes="icona piccola"
+                        Classes.bersaglio="{Binding Bersaglio}"
+                        Classes.elimina="{Binding Elimina}"
+                        Command="{Binding Comando}"
+                        IsEnabled="{Binding Attivo}"
+                        ToolTip.Tip="{Binding Suggerimento}">
+                        <mi:MaterialIcon Kind="{Binding Icona}" />
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Grid.Column="2"
+               Classes="icona piccola"
+               Click="Menu_Click"
+               ToolTip.Tip="{Binding TitoloMenu}">
+               <mi:MaterialIcon Kind="Menu" />
+            </Button>
+         </Grid>
+      </Border>
+
+      <Panel x:Name="Area" ClipToBounds="True">
+         <TextBlock Margin="12"
+            Classes="secondario"
+            FontSize="12"
+            IsVisible="{Binding !HaDocumento}"
+            Text="{Binding TestoNessunDocumento}"
+            TextWrapping="Wrap" />
+
+         <!--  Righe dall'alto: occhio, miniatura, nome, lucchetto. Con il fuoco qui le frecce cambiano livello; un clic sotto le righe non ne lascia nessuno selezionato  -->
+         <ScrollViewer x:Name="Scorrimento"
+            Background="Transparent"
+            Focusable="True"
+            IsVisible="{Binding HaDocumento}"
+            PointerPressed="Vuoto_PointerPressed">
+            <Panel>
+               <ItemsControl x:Name="Elenco" ItemsSource="{Binding Righe}">
+                  <ItemsControl.ItemTemplate>
+                     <DataTemplate x:DataType="vm:RigaLivello">
+                        <Border Height="{Binding Altezza}"
+                           Classes="riga"
+                           Classes.attivo="{Binding Attivo}"
+                           Classes.nascosto="{Binding !Visibile}"
+                           Classes.trascinata="{Binding Trascinata}"
+                           Classes.unico="{Binding Unico}"
+                           PointerCaptureLost="Riga_PointerCaptureLost"
+                           PointerMoved="Riga_PointerMoved"
+                           PointerPressed="Riga_PointerPressed"
+                           PointerReleased="Riga_PointerReleased">
+                           <Grid ColumnDefinitions="32,Auto,Auto,*,Auto">
+                              <Border Classes="occhio"
+                                 Classes.etichetta="{Binding ConEtichetta}"
+                                 PointerCaptureLost="Occhio_PointerCaptureLost"
+                                 PointerMoved="Occhio_PointerMoved"
+                                 PointerPressed="Occhio_PointerPressed"
+                                 PointerReleased="Occhio_PointerReleased"
+                                 ToolTip.Tip="{Binding SuggerimentoOcchio}">
+                                 <Panel Background="{Binding Etichetta}">
+                                    <mi:MaterialIcon Width="16"
+                                       Height="16"
+                                       IsVisible="{Binding Visibile}"
+                                       Kind="EyeOutline" />
+                                    <mi:MaterialIcon Width="16"
+                                       Height="16"
+                                       Classes="spento"
+                                       IsVisible="{Binding !Visibile}"
+                                       Kind="EyeOffOutline" />
+                              </Panel>
+                           </Border>
+                           <mi:MaterialIcon Grid.Column="1"
+                              Width="14"
+                              Height="14"
+                              Margin="8,0,4,0"
+                              IsVisible="{Binding Ritagliato}"
+                              Kind="ArrowDownLeft" />
+                           <!--  La scacchiera sta solo sotto l'immagine: il riquadro resta quadrato, la miniatura tiene le sue proporzioni  -->
+                           <Panel Grid.Column="2"
+                              Width="{Binding Lato}"
+                              Height="{Binding Lato}"
+                              Margin="4,0,10,0"
+                              IsVisible="{Binding HaMiniatura}">
+                              <Border HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 Background="{StaticResource ScacchieraTrasparenza}"
+                                 Classes="miniatura">
+                                 <Image Source="{Binding Miniatura}" Stretch="Uniform" />
+                              </Border>
+                           </Panel>
+                           <!--  Largo quanto il testo: solo il doppio clic sul nome rinomina, non quello sul resto della riga  -->
+                           <TextBlock Grid.Column="3"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center"
+                              Background="Transparent"
+                              Classes="nome"
+                              FontSize="12"
+                              IsVisible="{Binding !InModifica}"
+                              Text="{Binding Nome}"
+                              TextDecorations="{Binding Sottolineatura}"
+                              TextTrimming="CharacterEllipsis"
+                              ToolTip.Tip="{Binding Suggerimento}" />
+                           <TextBox Grid.Column="3"
+                              AttachedToVisualTree="Nome_AttachedToVisualTree"
+                              Classes="rinomina"
+                              IsVisible="{Binding InModifica}"
+                              KeyDown="Nome_KeyDown"
+                              LostFocus="Nome_LostFocus"
+                              Text="{Binding NomeNuovo}" />
+                           <!--  Il lucchetto: un clic sblocca il livello, o trasforma lo Sfondo in un livello. Il suggerimento sta sotto: di lato coprirebbe la riga e ne prenderebbe i clic  -->
+                           <Button Grid.Column="4"
+                              Margin="2,0,4,0"
+                              Classes="icona piccola"
+                              Click="Lucchetto_Click"
+                              Focusable="False"
+                              IsVisible="{Binding Bloccato}"
+                              ToolTip.Placement="BottomEdgeAlignedRight"
+                              ToolTip.Tip="{Binding SuggerimentoLucchetto}">
+                              <mi:MaterialIcon Kind="{Binding Lucchetto}" />
+                           </Button>
+                        </Grid>
+                     </Border>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!--  Dove cadranno le righe trascinate; rientrata se ci entrano ritagliate  -->
+            <Border x:Name="Indicatore"
+               Height="4"
+               VerticalAlignment="Top"
+               Background="{DynamicResource SemiColorPrimary}"
+               BorderBrush="{DynamicResource SemiColorBackground0}"
+               BorderThickness="0,1"
+               IsHitTestVisible="False"
+               IsVisible="False" />
+            </Panel>
+         </ScrollViewer>
+
+         <!--  Quello che si sta trascinando, accanto al puntatore  -->
+         <Border x:Name="Fantasma"
+            MaxWidth="220"
+            Padding="6,4"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Background="{DynamicResource SemiColorBackground2}"
+            BorderBrush="{DynamicResource SemiColorPrimary}"
+            BorderThickness="1"
+            CornerRadius="4"
+            IsHitTestVisible="False"
+            IsVisible="False"
+            Opacity="0.9">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+               <mi:MaterialIcon x:Name="FantasmaCopia"
+                  Width="14"
+                  Height="14"
+                  Kind="Plus" />
+               <Image x:Name="FantasmaImmagine"
+                  MaxWidth="24"
+                  MaxHeight="24"
+                  Stretch="Uniform" />
+               <TextBlock x:Name="FantasmaNome"
+                  MaxWidth="150"
+                  VerticalAlignment="Center"
+                  FontSize="12"
+                  TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+         </Border>
+      </Panel>
+   </DockPanel>
+</UserControl>

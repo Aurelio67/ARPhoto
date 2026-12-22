@@ -1,0 +1,1508 @@
+<div align="center">
+
+<br><br>
+
+<img src="immagini/logo.png" width="96" alt="ARPhoto">
+
+# ARPhoto
+
+## Manuale dell'utente
+
+*Guida completa all'editor di immagini*
+
+<br>
+
+**Versione 0.1.0** · Edizione di dicembre 2026
+
+<br><br>
+
+</div>
+
+---
+
+<div align="center">
+
+*ARPhoto — Manuale dell'utente*<br>
+Prima edizione, dicembre 2026<br>
+Riferita alla versione 0.1.0 dell'applicazione
+
+</div>
+
+> [!NOTE]
+> **Come è tenuto aggiornato questo manuale.** ARPhoto cresce una funzione alla volta. A ogni funzione nuova o cambiata, questo manuale e il *Manuale del programmatore* si aggiornano insieme: ciò che leggi qui descrive sempre l'applicazione così com'è. Le funzioni non ancora realizzate sono indicate come tali.
+
+<div style="page-break-after: always;"></div>
+
+## Indice
+
+**Prefazione**
+- [Come leggere questo manuale](#come-leggere-questo-manuale)
+
+**Parte I — Primi passi**
+1. [Benvenuto in ARPhoto](#1-benvenuto-in-arphoto)
+2. [La schermata Home](#2-la-schermata-home)
+3. [L'area di lavoro](#3-larea-di-lavoro)
+
+**Parte II — Lavorare con i documenti**
+
+4. [Creare un documento nuovo](#4-creare-un-documento-nuovo)
+5. [Aprire le immagini](#5-aprire-le-immagini)
+6. [I file recenti](#6-i-file-recenti)
+7. [Salvare](#7-salvare)
+8. [Chiudere i documenti e uscire](#8-chiudere-i-documenti-e-uscire)
+
+**Parte III — Guardare l'immagine**
+
+9. [Zoom e spostamento della vista](#9-zoom-e-spostamento-della-vista)
+10. [Modi schermo e colore del tavolo](#10-modi-schermo-e-colore-del-tavolo)
+
+**Parte IV — Personalizzare ARPhoto**
+
+11. [Lingua, tema e pannelli](#11-lingua-tema-e-pannelli)
+12. [La Roadmap delle funzioni](#12-la-roadmap-delle-funzioni)
+
+**Parte V — Modificare l'immagine**
+
+13. [Annullare, ripetere e la Cronologia](#13-annullare-ripetere-e-la-cronologia)
+14. [Ruotare e riflettere l'immagine](#14-ruotare-e-riflettere-limmagine)
+15. [I livelli](#15-i-livelli)
+
+**Appendici**
+- [A. Scorciatoie da tastiera e mouse](#appendice-a--scorciatoie-da-tastiera-e-mouse)
+- [B. Formati dei file](#appendice-b--formati-dei-file)
+- [C. Limiti dell'applicazione](#appendice-c--limiti-dellapplicazione)
+- [D. Dove ARPhoto conserva i tuoi dati](#appendice-d--dove-arphoto-conserva-i-tuoi-dati)
+- [E. Glossario](#appendice-e--glossario)
+- [F. Cronologia delle edizioni](#appendice-f--cronologia-delle-edizioni)
+
+<div style="page-break-after: always;"></div>
+
+# Prefazione
+
+## Come leggere questo manuale
+
+Questo manuale accompagna chi usa ARPhoto, dal primo avvio fino alle funzioni più specifiche. I capitoli seguono il percorso naturale del lavoro: si comincia dall'interfaccia, si passa alla creazione, all'apertura e al salvataggio dei documenti, poi a come guardare l'immagine e infine a come adattare il programma alle proprie abitudini. Le appendici raccolgono in tabelle ciò che serve tenere sottomano.
+
+### Convenzioni tipografiche
+
+| Scrittura | Significato |
+|---|---|
+| **File › Salva con nome…** | Un comando di menu: si apre il menu **File** e si sceglie **Salva con nome…**. Il segno › separa menu e sottomenu. |
+| <kbd>Ctrl</kbd>+<kbd>S</kbd> | Una combinazione di tasti: si tiene premuto il primo tasto e si preme il secondo. |
+| *Senza titolo-1* | Un testo che compare sullo schermo così com'è scritto. |
+| **Crea** | Un pulsante o un'opzione da scegliere in una finestra. |
+
+### Riquadri
+
+> [!TIP]
+> **Suggerimento.** Un modo più rapido o più comodo per ottenere lo stesso risultato.
+
+> [!NOTE]
+> **Nota.** Un'informazione utile per capire come si comporta ARPhoto.
+
+> [!IMPORTANT]
+> **Importante.** Qualcosa da sapere per non perdere lavoro o per evitare sorprese.
+
+### Le funzioni "non ancora realizzate"
+
+ARPhoto nasce con l'elenco completo delle funzioni che avrà: tutte le voci di menu sono già presenti, ma molte arriveranno nelle prossime fasi di sviluppo. Una voce non ancora disponibile si riconosce facilmente:
+
+- nel menu, passandoci sopra con il mouse compare il suggerimento *Arriva con la Fase N*;
+- se la si sceglie, un avviso dice in quale fase verrà realizzata;
+- nelle finestre, le opzioni non ancora disponibili si vedono spente, con lo stesso suggerimento.
+
+Questo manuale descrive soltanto le funzioni già realizzate. Il [capitolo 12](#12-la-roadmap-delle-funzioni) spiega come vedere, in qualsiasi momento, a che punto è ogni funzione.
+
+<div style="page-break-after: always;"></div>
+
+# Parte I — Primi passi
+
+## 1. Benvenuto in ARPhoto
+
+ARPhoto è un editor di immagini per Windows, pensato per lavorare sulle foto e sulla grafica con gli strumenti di un programma professionale e, in più, con funzioni personali create su misura. Ogni documento è fatto di **livelli**, il programma è disponibile in **italiano e in inglese** (e in altre lingue che si possono aggiungere senza reinstallarlo) e tutto il lavoro resta **sul tuo computer**: nessun servizio in rete, nessun account.
+
+### 1.1 Requisiti
+
+| Elemento | Requisito |
+|---|---|
+| Sistema operativo | Windows 10 o Windows 11, a 64 bit |
+| Memoria | 8 GB consigliati; le immagini molto grandi ne richiedono di più (vedi [Appendice C](#appendice-c--limiti-dellapplicazione)) |
+| Schermo | Qualsiasi risoluzione; ARPhoto si adatta alla scala dello schermo di Windows (100%, 150%, 200%…) |
+| Mouse | Consigliato con rotellina e tasto centrale; il touchpad funziona per scorrere e per lo zoom |
+
+### 1.2 Avviare ARPhoto
+
+Si avvia ARPhoto come qualsiasi programma: con un doppio clic su **ARPhoto.exe** o sul suo collegamento. Si può anche:
+
+- **trascinare una o più immagini** sull'icona di ARPhoto: il programma si apre e le mostra subito;
+- usare **Apri con › ARPhoto** dal menu del tasto destro di Esplora file.
+
+### 1.3 Il primo avvio
+
+La prima volta, ARPhoto sceglie da solo la **lingua di Windows**, se è tra quelle disponibili; altrimenti usa l'italiano. Il **tema** iniziale è quello scuro, il più adatto a giudicare i colori di una foto. Entrambe le scelte si cambiano in qualsiasi momento (vedi [capitolo 11](#11-lingua-tema-e-pannelli)) e vengono ricordate agli avvii successivi, insieme al modo schermo, ai colori del tavolo, all'ultima cartella usata e ai file recenti.
+
+<div style="page-break-after: always;"></div>
+
+## 2. La schermata Home
+
+All'avvio ARPhoto mostra la **Home**: il punto di partenza da cui si crea un documento nuovo o si riprende il lavoro lasciato.
+
+<p align="center">
+  <img src="immagini/home.png" width="100%" alt="La schermata Home">
+  <br><em>Figura 2.1 — La schermata Home con i formati pronti e i file recenti.</em>
+</p>
+
+### 2.1 Le zone della Home
+
+**Colonna a sinistra**
+- **Nuovo…** apre la finestra completa per creare un documento ([capitolo 4](#4-creare-un-documento-nuovo)).
+- **Apri…** apre la scelta dei file da aprire ([capitolo 5](#5-aprire-le-immagini)).
+- **Torna all'area di lavoro** compare quando ci sono documenti aperti e riporta a loro.
+- **Roadmap funzioni** mostra lo stato di sviluppo di ogni funzione ([capitolo 12](#12-la-roadmap-delle-funzioni)).
+- **Mie funzioni** è lo spazio riservato alle funzioni personali, che arriveranno con le prossime fasi.
+
+**Inizia un nuovo documento**
+
+Sei schede con i formati più usati. Un **clic** crea subito il documento, senza passare dalla finestra Nuovo:
+
+| Scheda | Dimensioni | Risoluzione | Uso tipico |
+|---|---|---|---|
+| Web Full HD | 1920 × 1080 px | 72 ppi | Pagine web, presentazioni, sfondi |
+| Ultra HD 4K | 3840 × 2160 px | 72 ppi | Schermi ad alta risoluzione, video |
+| Post quadrato | 1080 × 1080 px | 72 ppi | Social network |
+| Storia verticale | 1080 × 1920 px | 72 ppi | Storie e video verticali |
+| Foto 15 × 10 cm | 1772 × 1181 px | 300 ppi | Stampa fotografica |
+| A4 per la stampa | 2480 × 3508 px | 300 ppi | Documenti e volantini |
+
+**Recenti**
+
+Le schede dei file aperti di recente, dal più recente: per ognuno la **miniatura** (le parti trasparenti si vedono sulla scacchiera), il **nome**, il **tipo** di file, **quanto tempo fa** è stato aperto e la **cartella** in cui si trova. Un clic lo riapre. Il [capitolo 6](#6-i-file-recenti) descrive tutte le possibilità.
+
+> [!NOTE]
+> La Home torna da sola quando si chiude l'ultimo documento. Per tornarci mentre si lavora: il pulsante con la casetta all'inizio della barra delle opzioni, oppure **Aiuto › Home**.
+
+<div style="page-break-after: always;"></div>
+
+## 3. L'area di lavoro
+
+Quando si apre o si crea un documento, la Home lascia il posto all'**area di lavoro**.
+
+<p align="center">
+  <img src="immagini/area-di-lavoro.png" width="100%" alt="L'area di lavoro">
+  <br><em>Figura 3.1 — L'area di lavoro con un'immagine aperta.</em>
+</p>
+
+### 3.1 Le parti dell'area di lavoro
+
+| Parte | Dove | A cosa serve |
+|---|---|---|
+| **Barra del titolo e dei menu** | In alto | I menu dell'applicazione e il nome del documento attivo. A destra: tema chiaro/scuro, schermo intero, riduci, ingrandisci, chiudi. Trascinandola si sposta la finestra; con un doppio clic la si ingrandisce. |
+| **Barra delle opzioni** | Sotto i menu | Il nome dello strumento in uso e le sue opzioni. A destra: ricerca dei comandi, Mie funzioni, area di lavoro. |
+| **Barra degli strumenti** | A sinistra | Gli strumenti, riuniti in gruppi; in fondo i colori di primo piano e di sfondo, la maschera veloce e il pulsante del modo schermo. |
+| **Schede dei documenti** | Sopra l'immagine | Una scheda per ogni documento aperto. |
+| **Tavolo di lavoro** | Al centro | Lo spazio in cui sta l'immagine (il *quadro*), con le barre di scorrimento. |
+| **Pannelli** | A destra | Colore, Proprietà, Livelli e gli altri, in gruppi a schede. Sul bordo destro, a scomparsa, i pannelli usati meno spesso. |
+| **Barra di stato** | In basso | Lo zoom (si può scrivere), le dimensioni del documento e i messaggi. |
+
+### 3.2 Il titolo della scheda
+
+Ogni scheda dice tutto del suo documento in una riga:
+
+> **paesaggio.png @ 37,7% (Livello 1, RGB/8) \***
+
+| Parte | Significato |
+|---|---|
+| `paesaggio.png` | Il nome del file, o *Senza titolo-N* per un documento nuovo mai salvato |
+| `@ 37,7%` | Lo zoom attuale |
+| `Livello 1` | Il livello selezionato; non compare quando è lo Sfondo, o se i livelli selezionati sono più di uno o nessuno |
+| `RGB/8` | Metodo colore e bit per canale |
+| `*` | Il documento ha modifiche non salvate |
+
+Passando con il mouse sulla scheda si vede il **percorso completo** del file: utile quando sono aperti due file con lo stesso nome.
+
+### 3.3 Gli strumenti
+
+Gli strumenti sono riuniti in gruppi; un piccolo triangolo nell'angolo dell'icona indica che il gruppo ne contiene altri. Si sceglie uno strumento:
+
+- con un **clic** sulla sua icona;
+- con il **tasto** indicato nel suggerimento (per esempio <kbd>H</kbd> per la Mano, <kbd>Z</kbd> per lo Zoom);
+- con <kbd>Shift</kbd> + il tasto, per passare alla variante successiva dello stesso gruppo.
+
+In questa versione sono pronti gli strumenti **Mano** e **Zoom** ([capitolo 9](#9-zoom-e-spostamento-della-vista)); per gli altri la barra delle opzioni dice in quale fase arrivano.
+
+### 3.4 I pannelli
+
+I pannelli si possono **spostare** trascinandone la scheda, **staccare** in una finestra a parte, **ridurre a scomparsa** con la puntina e **chiudere** con la crocetta. Il menu **Finestra** li riapre: un pannello chiuso torna nella sua zona; quelli a scomparsa compaiono accanto al bordo. **Finestra › Area di lavoro › Ripristina Essenziali** rimette tutto com'era.
+
+In questa versione i pannelli mostrano che cosa conterranno e in quale fase verranno realizzati; quelli già funzionanti sono **Livelli** ([capitolo 15](#15-i-livelli)), **Cronologia** ([capitolo 13](#13-annullare-ripetere-e-la-cronologia)) e **Roadmap funzioni**.
+
+<div style="page-break-after: always;"></div>
+
+# Parte II — Lavorare con i documenti
+
+## 4. Creare un documento nuovo
+
+Un documento nuovo si crea in due modi:
+
+- **dalla Home**, con un clic su una delle sei schede dei formati pronti: il documento nasce subito;
+- con **File › Nuovo…** (<kbd>Ctrl</kbd>+<kbd>N</kbd>) o il pulsante **Nuovo…** della Home, che apre la finestra **Nuovo documento** con tutte le impostazioni.
+
+<p align="center">
+  <img src="immagini/nuovo.png" width="100%" alt="La finestra Nuovo documento">
+  <br><em>Figura 4.1 — La finestra Nuovo documento, nella pagina Avvio rapido.</em>
+</p>
+
+La finestra ha tre colonne: a sinistra le **categorie**, al centro i **formati** della categoria scelta, a destra le **impostazioni del documento**. Si apre sempre con le impostazioni dell'ultimo documento creato.
+
+### 4.1 Le categorie
+
+| Categoria | Contenuto |
+|---|---|
+| **Avvio rapido** | La pagina iniziale: parti da un'immagine o da un documento vuoto. |
+| *I tuoi predefiniti* | |
+| **Recenti** | I formati degli ultimi documenti creati (fino a 14). |
+| **Personali** | I formati salvati con **Salva predefinito documento**. |
+| **Preferiti** | I formati segnati con la stella. |
+| **Documenti aperti** | Le dimensioni dei documenti aperti in questo momento (compare solo se ce ne sono). |
+| *Formati documento* | |
+| **Tutti i formati** | Tutti i formati inclusi, una categoria dopo l'altra. |
+| **Stampa** | Fogli A e B, buste, foto, biglietto da visita, Lettera, Legale, Tabloid. |
+| **Social** | Post, storie, anteprime di link, copertine, miniature. |
+| **Web e dispositivi** | Schermi, telefono, tablet, icone. |
+| **Arte digitale** | Poster, cartoline, griglie, tele. |
+| **Video** | Dal formato SD all'8K. |
+
+Le righe in corsivo sono intestazioni: non si possono scegliere, e con le frecce della tastiera si saltano.
+
+### 4.2 Avvio rapido
+
+**Parti da un'immagine.** La zona tratteggiata apre un'immagine esistente invece di un documento vuoto: un **clic** mostra la scelta dei file (la stessa di File › Apri), oppure si **trascina** un file sulla zona. La finestra Nuovo si chiude e l'immagine si apre in una scheda.
+
+**Parti da un documento vuoto.** Mostra i formati recenti (o, la prima volta, quelli più usati). **Mostra tutto ›** porta alla categoria Recenti completa.
+
+### 4.3 Le schede dei formati
+
+<p align="center">
+  <img src="immagini/nuovo-stampa.png" width="100%" alt="La categoria Stampa">
+  <br><em>Figura 4.2 — La categoria Stampa: le lettere A, B e C indicano la serie del foglio.</em>
+</p>
+
+Ogni scheda mostra un'**anteprima** con le proporzioni e il colore dello sfondo, le **misure** in grassetto e il **nome** sotto. Nelle serie di fogli internazionali l'anteprima porta la lettera della serie (A, B o C).
+
+| Azione | Effetto |
+|---|---|
+| **Clic** su una scheda | Le sue impostazioni passano nella colonna di destra, dove si possono ritoccare prima di creare. |
+| **Doppio clic** | Crea subito il documento. |
+| **Stella** (compare passando sopra) | Aggiunge il formato ai Preferiti, o lo toglie. |
+| **Menu "…"** (o tasto destro) | Rinomina (solo i personali); Elimina (personali) o Togli dall'elenco (recenti). |
+
+Nelle categorie c'è anche il campo **Cerca in…**: filtra per nome e per misure. In *Tutti i formati* la ricerca vale per tutte le categorie.
+
+### 4.4 Le impostazioni del documento
+
+| Impostazione | Descrizione |
+|---|---|
+| **Nome** | Il nome della scheda. Quello proposto è *Senza titolo-N*: il numero va avanti solo se lo si usa. |
+| **Unità** | Pixel, Pollici, Centimetri, Millimetri, Punti, Pica. Cambiando unità le misure si convertono, senza cambiare il documento. |
+| **Larghezza** e **Altezza** | Le misure nell'unità scelta. |
+| **Lucchetto** (fra le due misure) | **Vincola proporzioni**: chiuso, cambiando un lato l'altro segue nelle stesse proporzioni. |
+| **Orientamento** | Le due sagome, verticale e orizzontale: scambiano larghezza e altezza. |
+| **Tavole da disegno** | Non ancora realizzata (fase 2). |
+| **Risoluzione** | In Pixel/pollice o Pixel/centimetro. Conta per le misure di stampa: con le unità di stampa, i pixel del documento dipendono da qui. |
+| **Metodo colore** e **bit** | Colore RGB a 8 bit. Bitmap, Scala di grigio, CMYK, Lab e 16 o 32 bit si vedono spenti: arrivano con la fase 9. |
+| **Contenuto dello sfondo** | Bianco, Nero, Trasparente o Personale. Con *Personale* il campione colorato accanto apre la scelta del colore. *Colore di sfondo* arriva con la fase 4. |
+
+> [!NOTE]
+> Con lo sfondo **Trasparente** il documento non ha il livello *Sfondo* ma un livello normale vuoto, *Livello 1*: lo Sfondo, per definizione, non ha trasparenza.
+
+**Opzioni avanzate.** La sezione a scomparsa contiene **Profilo colore** e **Proporzioni pixel**. In questa versione il documento è sempre senza gestione del colore e a pixel quadrati; le altre scelte arrivano con le fasi 9 e 2.
+
+<p align="center">
+  <img src="immagini/nuovo-avanzate.png" width="80%" alt="Opzioni avanzate">
+  <br><em>Figura 4.3 — Le opzioni avanzate aperte, sotto il contenuto dello sfondo.</em>
+</p>
+
+**Riepilogo.** Sotto le impostazioni, l'anteprima del documento e un riepilogo: dimensioni in pixel, megapixel, memoria occupata, proporzioni e misure di stampa. Se qualcosa non va — un lato oltre 30.000 pixel o più di 2 GB di memoria — il riepilogo lo dice e il pulsante **Crea** resta spento.
+
+### 4.5 Salvare un formato personale
+
+Il pulsante con il vassoio, in basso a sinistra della colonna delle impostazioni, è **Salva predefinito documento**. Si apre un riquadro con il nome proposto (*Personale 1*, *Personale 2*…) già selezionato: si scrive il nome e si preme **Salva** o <kbd>Invio</kbd>.
+
+<p align="center">
+  <img src="immagini/nuovo-salva-predefinito.png" width="100%" alt="Salva predefinito documento">
+  <br><em>Figura 4.4 — Il riquadro per salvare un formato personale.</em>
+</p>
+
+Mentre il riquadro è aperto, <kbd>Invio</kbd> ed <kbd>Esc</kbd> valgono per il riquadro, non per la finestra. Il formato salvato compare in **Personali**, dove si può rinominare o eliminare dal menu "…".
+
+### 4.6 Creare
+
+**Crea** (o <kbd>Invio</kbd>) crea il documento in una nuova scheda; **Chiudi** (o <kbd>Esc</kbd>) chiude la finestra senza creare. In entrambi i casi le modifiche ai Preferiti, ai Personali e ai Recenti restano. Il formato creato va in cima ai Recenti e diventa il punto di partenza della prossima finestra Nuovo.
+
+> [!TIP]
+> Per un documento con le stesse misure di uno già aperto, si sceglie la categoria **Documenti aperti**: c'è una scheda per ognuno.
+
+<div style="page-break-after: always;"></div>
+
+## 5. Aprire le immagini
+
+### 5.1 I modi per aprire
+
+| Modo | Come |
+|---|---|
+| **File › Apri…** | <kbd>Ctrl</kbd>+<kbd>O</kbd>. La finestra di Windows riparte dall'ultima cartella usata; si possono scegliere più file insieme. |
+| **Home** | Il pulsante **Apri…** o una scheda dei Recenti. |
+| **Trascinamento** | Si trascinano uno o più file sulla finestra di ARPhoto. |
+| **Apri recenti** | **File › Apri recenti** ([capitolo 6](#6-i-file-recenti)). |
+| **Dall'esterno** | Trascinando i file sull'icona di ARPhoto, o con *Apri con* di Esplora file. |
+
+Ogni file si apre nella sua scheda. Se un file è **già aperto**, ARPhoto non lo apre una seconda volta: porta in primo piano la sua scheda.
+
+### 5.2 Formati che si aprono
+
+PNG, JPEG (`.jpg`, `.jpeg`, `.jpe`, `.jfif`), BMP (`.bmp`, `.dib`), GIF e WebP. I formati in cui si salva sono 21: l'elenco completo è nell'[Appendice B](#appendice-b--formati-dei-file).
+
+### 5.3 Cosa fa ARPhoto all'apertura
+
+- **Livello Sfondo o Livello 1.** Un'immagine senza trasparenza (un JPG, un PNG opaco) diventa il livello *Sfondo*; un'immagine con trasparenza diventa *Livello 1*, e le parti trasparenti si vedono sulla **scacchiera** grigia e bianca.
+- **Foto raddrizzate.** Le fotocamere e i telefoni salvano spesso la foto "di lato", con un'indicazione di come girarla (l'orientamento EXIF). ARPhoto la raddrizza da sé. Poiché i pixel così cambiano rispetto al file, il documento risulta **modificato** (l'asterisco nel titolo): salvando, la foto resta dritta in ogni programma.
+- **Risoluzione.** ARPhoto legge la risoluzione scritta nel file (dati EXIF, JFIF, PNG o BMP). Se il file non la indica, usa 72 pixel per pollice. La si vede nella barra di stato: *3000 × 2000 px (300 ppi)*.
+- **Zoom iniziale.** L'immagine si adatta allo spazio disponibile, senza superare il 100%.
+
+### 5.4 Quando un file non si apre
+
+Se un file non si può aprire, ARPhoto spiega perché: il file non esiste più, l'accesso è negato, il formato non è riconosciuto o il file è danneggiato, la memoria non basta, l'immagine supera il lato massimo. Quando si aprono più file insieme, gli errori arrivano in un **unico avviso** alla fine e gli altri file si aprono comunque.
+
+<div style="page-break-after: always;"></div>
+
+## 6. I file recenti
+
+ARPhoto ricorda gli ultimi **20 file** aperti o salvati, con l'ora in cui sono stati aperti l'ultima volta.
+
+### 6.1 Il menu Apri recenti
+
+<p align="center">
+  <img src="immagini/menu-recenti.png" width="70%" alt="Il sottomenu Apri recenti">
+  <br><em>Figura 6.1 — File › Apri recenti.</em>
+</p>
+
+- I file sono **numerati da 0**: con il menu aperto, il tasto del numero apre il file (i primi dieci).
+- Passando sopra un file, il suggerimento mostra il **percorso completo**.
+- Un file che non esiste più compare **spento**, con l'indicazione che non è stato trovato.
+- **Cancella elenco file recenti** svuota l'elenco.
+
+### 6.2 I Recenti della Home
+
+Le schede della Home ([figura 2.1](#2-la-schermata-home)) mostrano gli stessi file con la miniatura. Il **tasto destro** su una scheda offre:
+
+| Voce | Effetto |
+|---|---|
+| **Apri file recente** | Apre il file (come il clic). |
+| **Mostra nella cartella** | Apre Esplora file nella cartella del file, con il file selezionato. |
+| **Togli dall'elenco dei recenti** | Toglie solo la voce dall'elenco: il file resta dov'è. |
+
+> [!NOTE]
+> Le miniature si preparano una alla volta, in sottofondo, e si conservano: la Home si apre subito anche con molte foto grandi. Se il file cambia, la miniatura si rifà da sola.
+
+<div style="page-break-after: always;"></div>
+
+## 7. Salvare
+
+### 7.1 Salva e Salva con nome
+
+| Comando | Tasti | Cosa fa |
+|---|---|---|
+| **File › Salva** | <kbd>Ctrl</kbd>+<kbd>S</kbd> | Riscrive il file da cui viene il documento, nel suo formato, dopo la finestra delle opzioni. Per un documento nuovo si comporta come Salva con nome. Se non ci sono modifiche, non scrive nulla e la barra di stato dice *Nessuna modifica da salvare*. |
+| **File › Salva con nome…** | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Apre la finestra di Windows per scegliere cartella, nome e formato. Parte dalla cartella del documento, con il formato del documento; l'elenco **Salva come** offre i 21 formati dell'appendice B, ognuno con le sue estensioni. |
+
+Nella finestra Salva con nome **vince l'estensione scritta** nel nome: scrivendo *foto.jpg* si salva in JPEG anche se il filtro è su PNG. Senza estensione, vale il formato scelto nel filtro.
+
+Dopo la scelta del file si apre la finestra delle **opzioni del formato** (§ 7.2). Dopo il salvataggio la scheda prende il nome del nuovo file, l'asterisco sparisce, il file va in cima ai recenti e la barra di stato conferma l'operazione.
+
+### 7.2 La finestra delle opzioni
+
+Ogni formato ha la sua finestra **Opzioni …**, sempre costruita allo stesso modo:
+
+- i **riquadri** raccolgono le opzioni (Compressione, Ordine dei byte, Metadati…);
+- in fondo, il **peso del file**: ARPhoto scrive davvero il file in memoria e mostra quanto peserà, ricalcolato poco dopo ogni cambio;
+- un **avviso** compare quando serve: per esempio se il formato non ha trasparenza (le parti trasparenti prendono il colore del **mascherino**, bianco se non lo si cambia) o, per il GIF, quanti colori ha il documento;
+- le opzioni **grigie** aspettano una funzione non ancora realizzata: passandoci sopra col mouse si legge quale e in che fase arriva.
+
+Le scelte di ogni formato vengono **ricordate** per i salvataggi successivi.
+
+<p align="center">
+  <img src="immagini/opzioni-tiff.png" width="55%" alt="Opzioni TIFF">
+  <br><em>Figura 7.1 — Le opzioni del TIFF: compressione con qualità e predittore, ordine dei pixel e dei byte, piramide, trasparenza, BigTIFF.</em>
+</p>
+
+**La qualità**, nei formati che la prevedono, si sceglie in tre modi collegati: l'elenco dei livelli pronti (Bassa, Media, Alta, Massima; un valore diverso appare come *Personalizzata*), il campo numerico e il cursore da *file più leggero* a *file più fedele*.
+
+### 7.3 Le opzioni di ogni formato
+
+| Formato | Opzioni |
+|---|---|
+| **PSD a livelli**, **PSB** | Massimizza la compatibilità (aggiunge l'immagine unita); compressione RLE o nessuna. I livelli restano livelli, con nome, metodo di fusione, opacità, ritaglio, colore dell'etichetta e visibilità. Il PSD arriva a 30.000 pixel per lato, il PSB a 300.000. |
+| **AVIF** | Senza perdita o con perdita; qualità; fedeltà del colore 4:4:4, 4:2:2, 4:2:0; velocità in cinque gradi. |
+| **BMP** | Windows o OS/2; profondità 16, 24 o 32 bit (1, 4 e 8 bit arrivano con i modi Bitmap e Scala colore); righe dall'alto; modi avanzati a 16 bit (X1 R5 G5 B5, A1 R5 G5 B5, R5 G6 B5, X4 R4 G4 B4, A4 R4 G4 B4) e a 32 bit (A8 R8 G8 B8, X8 R8 G8 B8). |
+| **EPS** | Anteprima nessuna, TIFF 1 bit o TIFF 8 bit; codifica ASCII, ASCII85, binaria o JPEG in quattro qualità; interpolazione dell'immagine. |
+| **GIF** | Tavolozza (esatta, sistema Mac OS e Windows, Web, uniforme, locale percettiva, selettiva, adattiva, precedente); numero di colori da 2 a 256; colori forzati (nessuno, bianco e nero, primari, Web); trasparenza e mascherino; retinatura (nessuna, diffusione, pattern, disturbo) con la quantità; conserva i colori esatti; interlacciato. |
+| **IFF** | Piattaforma Amiga (ILBM a 24 bit) o animazione 3D (riquadri RGBA, con trasparenza). |
+| **JPEG** | Mascherino; qualità da 0 a 100; linea di base, linea di base ottimizzata o progressiva; campionamento del colore (secondo la qualità, 4:4:4, 4:2:2, 4:2:0). |
+| **JPEG 2000** | Senza perdita; modo veloce; qualità; ordine di caricamento (miniatura che cresce, progressivo per qualità, per colore, per posizione); trasparenza. Il file è sempre compatibile JP2; con estensione `.j2c`, `.j2k` o `.jpc` si scrive il flusso puro. |
+| **JPEG stereo** (`.jps`) | Le opzioni del JPEG, più la disposizione delle due viste (affiancate, incrociate, una sopra l'altra). |
+| **JPEG XL** | Senza perdita o con perdita; qualità; velocità in cinque gradi. |
+| **Immagini multiple** (`.mpo`) | Le opzioni del JPEG; il file ha l'indice delle immagini richiesto dal formato. |
+| **PCX**, **Pixar**, **Scitex CT** | Nessuna opzione: si scrivono subito. |
+| **PDF** | Impostazioni pronte (stampa di alta qualità, qualità tipografica, file più piccolo, pixel originali); compatibilità da PDF 1.3 a 1.7; descrizione; miniatura della pagina; apri il PDF dopo il salvataggio; ricampionamento (nessuno, media, sottocampionamento, bicubica) fino a una risoluzione, per le immagini sopra un'altra; compressione nessuna, ZIP, JPEG o JPEG 2000 con la qualità. |
+| **PNG** | Dimensione del file: grande (il salvataggio più rapido), media, più piccola (la predefinita: usa tutti i processori del computer, e anche un'immagine di 20 megapixel si salva in un paio di secondi); interlacciato. |
+| **Portable Bit Map** | Codifica binaria o testo; il tipo segue l'estensione: `.pbm` bianco e nero, `.pgm` grigi, `.ppm`/`.pnm` colori, `.pam` colori con trasparenza, `.pfm` colori in virgola mobile. |
+| **Targa** | 16, 24 o 32 bit per pixel (32 con trasparenza); compressione RLE. |
+| **TIFF** | Compressione nessuna, LZW, ZIP o JPEG (con la qualità); predittore orizzontale; ordine dei pixel interfoliato o per canale; ordine dei byte PC o Macintosh; piramide di immagini; trasparenza; BigTIFF per i file oltre 4 GB. |
+| **WebP** | Senza perdita o con perdita; qualità; velocità; conserva i colori sotto le parti trasparenti. |
+
+<p align="center">
+  <img src="immagini/opzioni-gif.png" width="49%" alt="Opzioni GIF">
+  <img src="immagini/opzioni-pdf.png" width="49%" alt="Opzioni PDF">
+  <br><em>Figura 7.2 — Le opzioni del GIF (con il numero di colori del documento) e del PDF.</em>
+</p>
+
+<p align="center">
+  <img src="immagini/opzioni-jpeg.png" width="49%" alt="Opzioni JPEG">
+  <img src="immagini/opzioni-bmp.png" width="49%" alt="Opzioni BMP">
+  <br><em>Figura 7.3 — Le opzioni del JPEG e del BMP (le profondità grigie arrivano con i modi colore).</em>
+</p>
+
+<p align="center">
+  <img src="immagini/opzioni-png.png" width="49%" alt="Opzioni PNG">
+  <img src="immagini/opzioni-webp.png" width="49%" alt="Opzioni WebP">
+  <br><em>Figura 7.4 — Le opzioni di PNG e di WebP.</em>
+</p>
+
+<p align="center">
+  <img src="immagini/opzioni-avif.png" width="49%" alt="Opzioni AVIF">
+  <img src="immagini/opzioni-jpeg2000.png" width="49%" alt="Opzioni JPEG 2000">
+  <br><em>Figura 7.5 — Le opzioni di AVIF e di JPEG 2000.</em>
+</p>
+
+<p align="center">
+  <img src="immagini/opzioni-eps.png" width="49%" alt="Opzioni EPS">
+  <img src="immagini/opzioni-psd.png" width="49%" alt="Opzioni PSD a livelli">
+  <br><em>Figura 7.6 — Le opzioni di EPS e di PSD a livelli.</em>
+</p>
+
+<p align="center">
+  <img src="immagini/opzioni-targa.png" width="49%" alt="Opzioni Targa">
+  <img src="immagini/opzioni-pbm.png" width="49%" alt="Opzioni Portable Bit Map">
+  <br><em>Figura 7.7 — Le opzioni di Targa e di Portable Bit Map.</em>
+</p>
+
+<p align="center">
+  <img src="immagini/opzioni-iff.png" width="49%" alt="Opzioni IFF">
+  <img src="immagini/opzioni-jps.png" width="49%" alt="Opzioni JPEG stereo">
+  <br><em>Figura 7.8 — Le opzioni di IFF e di JPEG stereo.</em>
+</p>
+
+> [!TIP]
+> **In più rispetto al solito:** il PNG più piccolo che si salva in pochi secondi, il peso reale del file per ogni formato, il campionamento del colore del JPEG, il predittore del TIFF, il PSD che conserva i livelli, l'apertura del PDF appena salvato e le impostazioni pronte del PDF.
+
+**Opzioni che arrivano più avanti** (si vedono grigie): metadati XMP, EXIF e XML (con *File › Informazioni file*), profilo ICC e gestione del colore PostScript (con *Impostazioni colore*), retino mezzetinte e funzione di trasferimento dell'EPS (con *Stampa*), dati vettoriali (con lo strumento Penna), mascherino col colore di primo piano, di sfondo o personale (con i colori di primo piano e sfondo), tavolozze principali e personali del GIF, BMP a 1, 4 e 8 bit, livelli nei TIFF, PDF modificabile, PDF/X, password e ottimizzazione per il Web.
+
+### 7.4 Cosa viene scritto nel file
+
+- Nei formati a immagine unica, i **livelli visibili** si uniscono in un'immagine sola, ognuno con metodo di fusione, opacità e ritaglio; PSD e PSB conservano i livelli.
+- La **risoluzione** del documento viene scritta nel file, così un altro programma o la stampante sapranno le misure di stampa.
+- PNG, TIFF, PSD, PSB, WebP, AVIF, JPEG XL, JPEG 2000, Targa a 32 bit, BMP a 32 bit, PAM, GIF e PDF conservano la **trasparenza**; gli altri formati mettono le parti trasparenti sul colore del mascherino.
+
+> [!IMPORTANT]
+> **Il file originale è al sicuro.** ARPhoto scrive prima un file temporaneo e solo alla fine lo mette al posto di quello vecchio. Se qualcosa va storto a metà — disco pieno, cartella protetta — il file che c'era resta intatto, e un avviso spiega l'errore.
+
+<div style="page-break-after: always;"></div>
+
+## 8. Chiudere i documenti e uscire
+
+| Comando | Tasti | Effetto |
+|---|---|---|
+| **File › Chiudi** | <kbd>Ctrl</kbd>+<kbd>W</kbd> | Chiude il documento attivo. |
+| **File › Chiudi tutto** | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> | Chiude tutti i documenti. |
+| **File › Chiudi altri** | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> | Chiude tutti tranne quello attivo. |
+| Crocetta della scheda | — | Chiude quel documento. |
+| **File › Esci** | <kbd>Ctrl</kbd>+<kbd>Q</kbd> | Chiude ARPhoto. |
+
+### 8.1 Le modifiche non salvate
+
+Se un documento ha modifiche non salvate, ARPhoto lo porta in primo piano e chiede che cosa fare, **un documento alla volta**:
+
+<p align="center">
+  <img src="immagini/domanda-chiusura.png" width="65%" alt="Domanda alla chiusura">
+  <br><em>Figura 8.1 — La domanda prima di chiudere un documento modificato.</em>
+</p>
+
+| Risposta | Effetto |
+|---|---|
+| **Salva** | Salva (come File › Salva) e poi chiude. Se il salvataggio si annulla o non riesce, il documento resta aperto. |
+| **Non salvare** | Chiude perdendo le modifiche. |
+| **Non salvare nessuno** | Compare quando ci sono altri documenti modificati da chiudere: li chiude tutti senza chiedere più. |
+| **Annulla** | Ferma la chiusura: il documento e quelli che restavano da chiudere rimangono aperti. |
+
+La stessa domanda arriva chiudendo ARPhoto con documenti modificati: rispondendo *Annulla* il programma resta aperto.
+
+<div style="page-break-after: always;"></div>
+
+# Parte III — Guardare l'immagine
+
+## 9. Zoom e spostamento della vista
+
+Lo zoom e lo spostamento cambiano soltanto **come si guarda** l'immagine, mai i suoi pixel.
+
+### 9.1 I comandi del menu Vista
+
+<p align="center">
+  <img src="immagini/menu-vista.png" width="45%" alt="Il menu Vista">
+  <br><em>Figura 9.1 — Il menu Vista.</em>
+</p>
+
+| Comando | Tasti | Effetto |
+|---|---|---|
+| **Ingrandisci** | <kbd>Ctrl</kbd>+<kbd>+</kbd> | Passo successivo dello zoom (anche con il + del tastierino). |
+| **Riduci** | <kbd>Ctrl</kbd>+<kbd>-</kbd> | Passo precedente (anche con il − del tastierino). |
+| **Adatta allo schermo** | <kbd>Ctrl</kbd>+<kbd>0</kbd> | Tutta l'immagine in vista, al centro. |
+| **100%** | <kbd>Ctrl</kbd>+<kbd>1</kbd> | Un pixel dell'immagine per un pixel dello schermo. |
+| **200%** | — | Il doppio. |
+| **Dimensioni di stampa** | — | Un pollice dell'immagine diventa un pollice dello schermo, secondo la risoluzione del documento. |
+| **Riempi lo schermo** | — | L'immagine riempie il tavolo: il lato corto entra tutto, l'altro può uscire. Si trova nel menu dello zoom della barra di stato. |
+
+I passi dello zoom vanno dall'**1%** al **6400%**: 1, 2, 3, 4, 5, 6,25, 8,33, 12,5, 16,67, 25, 33,33, 50, 66,67, 100, 150, 200, 300, 400, 500, 600, 700, 800, 1200, 1600, 2400, 3200, 6400%.
+
+> [!NOTE]
+> Sopra il 100% i pixel si vedono come quadretti netti, utili per il lavoro di precisione; sotto il 100% l'immagine si rimpicciolisce in modo morbido, senza perdere i dettagli.
+
+### 9.2 Con il mouse e la tastiera
+
+| Gesto | Effetto |
+|---|---|
+| **Rotellina** | Scorre in verticale. |
+| <kbd>Shift</kbd> + **rotellina** | Scorre in orizzontale. |
+| <kbd>Ctrl</kbd> o <kbd>Alt</kbd> + **rotellina** | Zoom tenendo fermo il punto sotto il puntatore. Sul touchpad lo zoom è continuo. |
+| **Barra spaziatrice** tenuta premuta | Diventa temporaneamente la Mano: si trascina la vista e, lasciando la barra, si torna allo strumento di prima. |
+| **Barra spaziatrice** + <kbd>Ctrl</kbd> | Ingrandisci temporaneo (clic o trascinamento come lo strumento Zoom). |
+| **Barra spaziatrice** + <kbd>Alt</kbd> | Riduci temporaneo. |
+| **Tasto centrale** del mouse | Trascina la vista con qualsiasi strumento. |
+| **Barre di scorrimento** | Sempre visibili; spostano la vista. |
+
+Comunque si sposti la vista, dell'immagine restano sempre in vista almeno 100 punti per lato: non la si perde mai fuori dal tavolo.
+
+### 9.3 Gli strumenti Mano e Zoom
+
+**Mano** (<kbd>H</kbd>) — si trascina per spostare la vista. Un **doppio clic sulla sua icona** adatta l'immagine allo schermo.
+
+**Zoom** (<kbd>Z</kbd>)
+
+| Azione | Effetto |
+|---|---|
+| **Clic** | Ingrandisce di un passo, tenendo fermo il punto cliccato. |
+| <kbd>Alt</kbd> + **clic** | Riduce di un passo. |
+| **Trascinamento** a destra / a sinistra | Zoom continuo: a destra ingrandisce, a sinistra riduce. |
+| **Doppio clic sull'icona** | Porta lo zoom al 100%. |
+
+Il puntatore prende la forma dello strumento: la mano, la lente con il più o con il meno.
+
+### 9.4 Lo zoom nella barra di stato
+
+<p align="center">
+  <img src="immagini/menu-zoom.png" width="45%" alt="Il menu dello zoom">
+  <br><em>Figura 9.2 — Il menu degli zoom pronti, aperto dalla freccia accanto al valore.</em>
+</p>
+
+- Il **valore dello zoom** in basso a sinistra si può scrivere: si clicca, si scrive un numero (*150*, *66,7*, *200%*) e si preme <kbd>Invio</kbd>; <kbd>Esc</kbd> annulla. Dopo, la tastiera torna al documento.
+- La **freccia** accanto apre gli zoom pronti: Adatta allo schermo, Riempi lo schermo, Dimensioni di stampa e le percentuali più usate, con la spunta su quella attuale.
+
+<div style="page-break-after: always;"></div>
+
+## 10. Modi schermo e colore del tavolo
+
+### 10.1 I tre modi schermo
+
+| Modo | Cosa si vede |
+|---|---|
+| **Modo schermo standard** | La finestra normale, con menu, barre e pannelli. |
+| **Modo a schermo intero con barra dei menu** | La finestra occupa tutto lo schermo, senza bordi. Con un solo documento aperto la riga delle schede sparisce, per guadagnare spazio. |
+| **Modo a schermo intero** | Solo l'immagine, su fondo nero. Il tasto destro sul tavolo offre tutti i menu. |
+
+<p align="center">
+  <img src="immagini/schermo-intero-con-menu.png" width="100%" alt="Schermo intero con barra dei menu">
+  <br><em>Figura 10.1 — Il modo a schermo intero con barra dei menu, con l'avviso che indica come uscire.</em>
+</p>
+
+Si cambia modo da **Vista › Modo schermo**, dal **pulsante in fondo alla barra degli strumenti** (un clic passa al modo successivo, il tasto destro li elenca) o dalla tastiera:
+
+| Tasto | Effetto |
+|---|---|
+| <kbd>F</kbd> | Modo successivo. |
+| <kbd>Shift</kbd>+<kbd>F</kbd> | Modo precedente. |
+| <kbd>Esc</kbd> | Torna al modo standard. |
+| <kbd>Tab</kbd> | Mostra o nasconde barre e pannelli: nei modi con i menu lascia solo il documento, a schermo intero fa ricomparire tutto. |
+
+A ogni cambio, un avviso in alto al centro dice in che modo si è e come uscirne. Il modo scelto viene ricordato al prossimo avvio.
+
+> [!TIP]
+> Anche il pulsante a doppia freccia accanto a riduci/ingrandisci/chiudi porta al modo a schermo intero con la barra dei menu: <kbd>Esc</kbd> riporta allo standard.
+
+### 10.2 Il colore del tavolo
+
+Il **tavolo** è lo spazio attorno all'immagine. Il suo colore si sceglie con il **tasto destro sul tavolo**, oppure da **Vista › Modo schermo › Colore del tavolo**:
+
+| Colore | Note |
+|---|---|
+| **Predefinito** | Quello del tema (nero nel modo a schermo intero). |
+| **Nero**, **Grigio scuro**, **Grigio medio**, **Grigio chiaro** | Colori fissi. |
+| **Personale** | Il colore scelto con **Scegli colore personale…**. |
+
+Ogni modo schermo ha il suo colore del tavolo, ricordato fra una sessione e l'altra.
+
+<div style="page-break-after: always;"></div>
+
+# Parte IV — Personalizzare ARPhoto
+
+## 11. Lingua, tema e pannelli
+
+### 11.1 La lingua
+
+La lingua si sceglie da **Modifica › Preferenze › Lingua** (la spunta indica quella in uso) e cambia **subito**, senza riavviare: menu, finestre, pannelli e messaggi. Numeri e date seguono il formato della lingua scelta.
+
+**Aggiungere una lingua.** Una lingua nuova è un semplice file di testo (JSON) nella cartella `Lingue` accanto a `ARPhoto.exe`:
+
+1. **Aiuto › Esporta testi da tradurre** salva nella cartella `Lingue` un file con tutti i testi che mancano alla lingua (per esempio `en.da-tradurre.json`).
+2. Si traducono i testi e si salva il file come `de.json` (il codice della lingua), con la riga `"_nome": "Deutsch"` per il nome nel menu.
+3. Al prossimo avvio la lingua compare nel menu.
+
+Un testo che manca nella lingua scelta si vede in italiano. Un file nella cartella `Lingue` può anche correggere una traduzione inclusa: ha la precedenza.
+
+### 11.2 Il tema
+
+**Vista › Tema chiaro / scuro**, o il pulsante in alto a destra nella barra del titolo, passa dal tema scuro a quello chiaro e viceversa.
+
+### 11.3 Barre e pannelli
+
+| Comando | Effetto |
+|---|---|
+| **Finestra › Opzioni** | Mostra o nasconde la barra delle opzioni. |
+| **Finestra › Strumenti** | Mostra o nasconde la barra degli strumenti. |
+| **Finestra › *nome del pannello*** | Mostra il pannello (la spunta indica quelli aperti). |
+| **Finestra › Area di lavoro › Essenziali** / **Ripristina Essenziali** | Ritorna alla disposizione iniziale dei pannelli. |
+
+<div style="page-break-after: always;"></div>
+
+## 12. La Roadmap delle funzioni
+
+ARPhoto mostra in ogni momento a che punto è il suo sviluppo. **Aiuto › Roadmap funzioni** (o **Finestra › Roadmap funzioni**, o il collegamento nella Home) apre il pannello della Roadmap.
+
+<p align="center">
+  <img src="immagini/menu-aiuto.png" width="40%" alt="Il menu Aiuto">
+  <br><em>Figura 12.1 — Il menu Aiuto: Home, Roadmap funzioni, Esporta testi da tradurre, Informazioni su ARPhoto.</em>
+</p>
+
+<p align="center">
+  <img src="immagini/roadmap.png" width="40%" alt="Il pannello Roadmap funzioni">
+  <br><em>Figura 12.2 — Il pannello Roadmap funzioni, con l'avanzamento di ogni fase.</em>
+</p>
+
+- In cima, il **campo di ricerca** trova una funzione per nome.
+- Sotto, il **riepilogo**: quante funzioni ci sono in tutto, quante sono completate, in quante fasi.
+- Per ogni **fase**: il titolo, il numero di funzioni completate sul totale e una barra di avanzamento. Aprendo la fase si vede l'elenco delle sue funzioni, con il percorso nel menu e lo stato.
+
+| Stato | Significato |
+|---|---|
+| **Da analizzare** | La funzione è in elenco, ma non ancora studiata. |
+| **In sviluppo** | La funzione è in lavorazione. |
+| **Completata** | La funzione è pronta e descritta in questo manuale. |
+
+### 12.1 Le fasi
+
+| Fase | Contenuto |
+|---|---|
+| 0 · Telaio e View principale | Finestra, menu, barre, strumenti, pannelli, schede, Home, multilingua. **Completata.** |
+| 1 · Motore dei comandi ed estensioni | Scorciatoie personalizzabili, ricerca comandi, azioni, funzioni personali. |
+| 2 · Documento e area di lavoro | Nuovo, Apri, Salva, zoom, righelli, griglia, guide, annulla/ripeti, Navigatore, Info. |
+| 3 · Selezioni e trasformazioni | Selezioni, appunti, taglierina, trasformazioni, dimensione immagine. |
+| 4 · Pittura e colore | Pennelli, gomma, secchiello, sfumature, pannelli del colore. |
+| 5 · Livelli avanzati | Gruppi, fusione, maschere, stili, livelli di regolazione, oggetti avanzati. |
+| 6 · Regolazioni e filtri | Regolazioni, istogramma, filtri, sviluppo RAW. |
+| 7 · Ritocco e funzioni intelligenti | Timbro, correttivo, rimozione sfondo e selezione soggetto con modelli locali. |
+| 8 · Testo, tracciati e forme | Testo, penna, forme e maschere vettoriali. |
+| 9 · Formati, colore e stampa | PSD, TIFF, profili ICC, CMYK, Lab, 16/32 bit, esportazioni, stampa. |
+| 10 · Automazione | Azioni, batch, script, riga di comando. |
+
+<div style="page-break-after: always;"></div>
+
+# Parte V — Modificare l'immagine
+
+## 13. Annullare, ripetere e la Cronologia
+
+Ogni operazione che cambia il documento diventa una riga della **cronologia**: si può annullare, ripetere, o tornare con un clic a qualsiasi punto del lavoro. La cronologia è di ogni documento, si vede nel pannello **Cronologia** e vive finché il documento resta aperto (non si salva nel file).
+
+### 13.1 Annulla e Ripeti
+
+| Comando | Tasti | Cosa fa |
+|---|---|---|
+| **Modifica › Annulla** *operazione* | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Torna allo stato prima dell'ultima operazione. Premuto più volte, continua a tornare indietro. Il menu dice cosa annulla: *Annulla Rotazione 180°*. |
+| **Modifica › Ripeti** *operazione* | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Rifà l'operazione annullata, una alla volta. |
+| **Modifica › Attiva/disattiva ultimo stato** | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> | Salta fra lo stato attuale e quello in cui si era prima, avanti e indietro: utile per confrontare prima e dopo. |
+| **Modifica › Passo indietro** / **Passo avanti** | — | Come Annulla e Ripeti (si trovano anche nel menu ☰ del pannello). |
+
+Le voci sono spente quando non c'è niente da annullare o da ripetere. La barra di stato conferma ogni passo (*Annulla Rifletti quadro orizzontale*).
+
+<p align="center">
+  <img src="immagini/menu-modifica-annulla.png" width="45%" alt="Menu Modifica con Annulla">
+  <br><em>Figura 13.1 — Il menu Modifica dopo un riflesso: Annulla porta il nome dell'operazione, Ripeti è spento.</em>
+</p>
+
+> [!TIP]
+> **Annullare fino al file salvato toglie l'asterisco.** Se si torna esattamente allo stato in cui il documento è stato aperto o salvato, l'asterisco del titolo sparisce e alla chiusura ARPhoto non chiede di salvare.
+
+> [!NOTE]
+> Mentre si scrive in un campo (per esempio lo zoom nella barra di stato o il nome di un'istantanea), <kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla ciò che si scrive, non il documento.
+
+### 13.2 Il pannello Cronologia
+
+Si apre con **Finestra › Cronologia** o dalla linguetta *Cronologia* sul bordo destro. Mostra la cronologia del documento attivo e cambia quando si passa a un'altra scheda.
+
+<p align="center">
+  <img src="immagini/cronologia.png" width="40%" alt="Pannello Cronologia">
+  <br><em>Figura 13.2 — Il pannello Cronologia: due istantanee in cima, gli stati sotto, in fondo la memoria e i pulsanti.</em>
+</p>
+
+| Parte | Cosa contiene |
+|---|---|
+| **Istantanee** (in cima) | Momenti del documento tenuti da parte, con la miniatura. La prima, con il nome del documento, nasce da sola all'apertura. |
+| **Stati** | Le operazioni fatte, dalla più vecchia: *Apri* (o *Nuovo*), poi una riga per operazione con la sua icona. La riga evidenziata è il punto in cui si trova il documento. |
+| Stati **in corsivo** | Sono stati annullati: si possono riprendere con Ripeti o con un clic, ma la prossima operazione li cancella. |
+| Casella a sinistra | La sorgente del pennello storia: arriva con la Fase 4, per ora è spenta. |
+| **Piede** | Quanti stati ci sono, il limite e la memoria occupata, poi i pulsanti. |
+
+Passando sopra una riga, il suggerimento dice a che ora è stata fatta e quanta memoria in più occupa.
+
+**Con il mouse**
+
+| Gesto | Effetto |
+|---|---|
+| Clic su uno stato o su un'istantanea | Il documento torna com'era lì. |
+| Doppio clic su un'istantanea | Il nome diventa un campo: si scrive il nome nuovo, <kbd>Invio</kbd> conferma, <kbd>Esc</kbd> lascia quello di prima. |
+| Tasto destro su una riga | La seleziona e apre il menu della riga (figura 13.3). |
+
+**I pulsanti del piede**, da sinistra:
+
+| Pulsante | Cosa fa |
+|---|---|
+| **Nuovo documento dallo stato** | Apre una scheda nuova con il documento com'è nella riga selezionata; prende il nome della riga e la sua cronologia comincia con *Duplica stato*. |
+| **Nuova istantanea** (fotocamera) | Crea subito un'istantanea dello stato selezionato (*Istantanea 1*, *Istantanea 2*…). Con <kbd>Alt</kbd>+clic apre la finestra Nuova istantanea (§ 13.3). |
+| **Elimina** (cestino) | Elimina la riga selezionata. Per uno stato, in una cronologia normale si eliminano anche quelli dopo; il primo stato non si elimina. |
+| **☰** | Il menu del pannello: Passo avanti, Passo indietro, Nuova istantanea…, Elimina stato, Cancella cronologia, Nuovo documento dallo stato, Opzioni cronologia… |
+
+<p align="center">
+  <img src="immagini/cronologia-menu-riga.png" width="35%" alt="Menu della riga">
+  <br><em>Figura 13.3 — Il menu del tasto destro su un'istantanea.</em>
+</p>
+
+**Cancella cronologia** lascia solo lo stato selezionato (le istantanee restano). Si può annullare con <kbd>Ctrl</kbd>+<kbd>Z</kbd> finché non si fa altro.
+
+### 13.3 Le istantanee
+
+Un'istantanea conserva il documento com'era in un momento, e non si perde mai per il limite degli stati: è il modo sicuro per tenere da parte una versione prima di provare qualcosa.
+
+<p align="center">
+  <img src="immagini/nuova-istantanea.png" width="45%" alt="Nuova istantanea">
+  <br><em>Figura 13.4 — La finestra Nuova istantanea.</em>
+</p>
+
+| Campo | Scelte |
+|---|---|
+| **Nome** | Proposto *Istantanea N*, già selezionato: basta scrivere sopra. |
+| **Da** | **Documento intero** (tutti i livelli così come sono), **Livelli uniti** (un solo livello con i livelli visibili uniti), **Livello attivo** (solo il livello su cui si lavora). |
+
+La finestra si apre da **☰ › Nuova istantanea…**, dal tasto destro, con <kbd>Alt</kbd>+clic sulla fotocamera, oppure sempre col semplice clic se lo si sceglie nelle opzioni.
+
+### 13.4 Opzioni cronologia
+
+Dal menu ☰ del pannello, **Opzioni cronologia…**. Valgono per tutti i documenti, anche quelli già aperti, e vengono ricordate.
+
+<p align="center">
+  <img src="immagini/opzioni-cronologia.png" width="60%" alt="Opzioni cronologia">
+  <br><em>Figura 13.5 — Le opzioni della cronologia.</em>
+</p>
+
+| Opzione | Effetto |
+|---|---|
+| **Crea automaticamente la prima istantanea** | All'apertura o alla creazione nasce l'istantanea con il nome del documento (acceso all'inizio). |
+| **Crea automaticamente una nuova istantanea al salvataggio** | A ogni salvataggio un'istantanea con l'ora come nome. |
+| **Consenti cronologia non lineare** | Tornando a uno stato precedente e facendo un'operazione nuova, gli stati dopo **restano** (in normale si cancellano): la nuova operazione va in fondo all'elenco. |
+| **Mostra per impostazione predefinita la finestra Nuova istantanea** | Il clic sulla fotocamera apre la finestra; <kbd>Alt</kbd>+clic allora crea subito. |
+| **Rendi annullabili le modifiche alla visibilità dei livelli** | Acceso (all'inizio), mostrare o nascondere un livello è uno stato e si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>. Spento, la visibilità cambia senza una riga nuova nella cronologia; il documento risulta comunque modificato. |
+| **Stati della cronologia** | Quanti stati tenere per documento, da 1 a 1000 (50 all'inizio). Oltre, si perdono i più vecchi. |
+| **Memoria massima (MB)** | Quanta memoria può usare la cronologia di un documento; 0 = automatica, un quarto della memoria del computer. Oltre, si perdono gli stati più vecchi. |
+
+> [!NOTE]
+> **Quanta memoria usa la cronologia.** Uno stato tiene in memoria solo i livelli che l'operazione ha cambiato: quelli rimasti uguali sono condivisi con gli altri stati. Una rotazione di una foto da 21 megapixel costa circa 80 MB, perché cambia tutti i pixel.
+
+### 13.5 Eliminare la cronologia dalla memoria
+
+**Modifica › Elimina dalla memoria › Cronologia** (o **Tutto**) libera la memoria di tutti i documenti aperti: a ognuno resta solo lo stato attuale, le istantanee restano. Prima ARPhoto chiede conferma e dice quanta memoria si libera, perché l'operazione **non si può annullare**.
+
+<p align="center">
+  <img src="immagini/elimina-cronologia.png" width="50%" alt="Conferma di Elimina dalla memoria">
+  <br><em>Figura 13.6 — La domanda prima di eliminare la cronologia dalla memoria.</em>
+</p>
+
+Se un'operazione non trova memoria, il documento resta com'era e un avviso suggerisce proprio questo comando.
+
+## 14. Ruotare e riflettere l'immagine
+
+**Immagine › Rotazione immagine** gira o rispecchia tutto il quadro, con tutti i livelli. Ogni comando è uno stato della cronologia e si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
+
+<p align="center">
+  <img src="immagini/menu-rotazione.png" width="30%" alt="Menu Rotazione immagine">
+  <br><em>Figura 14.1 — Il sottomenu Rotazione immagine.</em>
+</p>
+
+| Comando | Effetto | Nome nella cronologia |
+|---|---|---|
+| **180°** | Capovolge l'immagine. | *Rotazione 180°* |
+| **90° in senso orario** | Gira a destra; larghezza e altezza si scambiano. | *Rotazione 90° orario* |
+| **90° in senso antiorario** | Gira a sinistra; larghezza e altezza si scambiano. | *Rotazione 90° antiorario* |
+| **Rifletti quadro orizzontale** | Specchio destra-sinistra. | *Rifletti quadro orizzontale* |
+| **Rifletti quadro verticale** | Specchio alto-basso. | *Rifletti quadro verticale* |
+| **Arbitraria…** | Rotazione di un angolo qualsiasi: arriva con la Fase 3. | — |
+
+I pixel si spostano senza ricalcoli: l'immagine ruotata è identica a quella di partenza, pixel per pixel, e quattro rotazioni di 90° la riportano esattamente com'era. Lo zoom resta lo stesso e il documento torna al centro del tavolo.
+
+## 15. I livelli
+
+Un documento è una pila di **livelli**: quello in cima copre quelli sotto, e dove un livello è trasparente si vede ciò che gli sta dietro. Il pannello **Livelli** (**Finestra › Livelli**, <kbd>F7</kbd>) mostra la pila del documento in primo piano, dall'alto verso il basso.
+
+### 15.1 Il pannello Livelli
+
+<p align="center">
+  <img src="immagini/livelli.png" width="60%" alt="Il pannello Livelli">
+  <br><em>Figura 15.1 — Il pannello Livelli con cinque livelli: Sole è nascosto, Casa è quello attivo.</em>
+</p>
+
+Ogni riga ha, da sinistra:
+
+| Elemento | Significato |
+|---|---|
+| **Occhio** | Il livello è visibile; con l'occhio barrato è nascosto e la riga è attenuata. |
+| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. |
+| **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
+| **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.5). |
+| **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine. |
+| **Lucchetto** | Il livello è bloccato: vuoto se solo in parte, pieno se del tutto. Fermando il puntatore si legge che cosa è bloccato; un clic lo sblocca (§ 15.12). Sullo *Sfondo* c'è sempre, e un clic lo trasforma in un livello (§ 15.8). |
+
+In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili e, se non è uno solo, quanti sono selezionati.
+
+In alto si cambiano l'**opacità** (§ 15.11) e i **blocchi** (§ 15.12) dei livelli selezionati. Gli altri controlli in alto (filtro, metodo di fusione, riempimento) e alcuni pulsanti in basso si vedono già ma sono **grigi**: si accendono quando la loro funzione viene realizzata. Fermandoci sopra il puntatore si legge in quale fase arrivano.
+
+### 15.2 Scegliere i livelli su cui lavorare
+
+Il **livello attivo** è quello su cui si lavora: ha la riga evidenziata e il nome in grassetto, e compare nel titolo del documento (tranne lo Sfondo). Sceglierlo non modifica il documento e non aggiunge stati alla cronologia. Se ne possono selezionare **più di uno**: i comandi valgono su tutti, e l'attivo è il più alto.
+
+Sulla tastiera italiana i tasti <kbd>[</kbd> e <kbd>]</kbd> di queste scorciatoie sono <kbd>'</kbd> e <kbd>ì</kbd>, a destra dello <kbd>0</kbd>.
+
+| Per | Fare |
+|---|---|
+| Scegliere un livello | Clic sulla sua riga |
+| **Aggiungere o togliere** un livello dalla selezione | <kbd>Ctrl</kbd>+clic sulla sua riga |
+| Selezionare **tutti quelli in mezzo** | Clic sul primo, <kbd>Shift</kbd>+clic sull'ultimo. Con un altro <kbd>Shift</kbd>+clic si cambia dove finisce; con <kbd>Ctrl</kbd>+<kbd>Shift</kbd> si aggiungono a quelli già selezionati |
+| Aggiungere il livello sopra / sotto | <kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>Shift</kbd>+<kbd>↓</kbd> dopo un clic nell'elenco, oppure <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd> / <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> |
+| Selezionarli tutti | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, o **Selezione › Tutti i livelli**: tutti tranne lo *Sfondo* |
+| Non averne nessuno selezionato | Clic nello spazio vuoto sotto le righe, o **Selezione › Deseleziona livelli** |
+| Livello sopra / sotto | <kbd>↑</kbd> / <kbd>↓</kbd> dopo un clic nell'elenco, oppure <kbd>Alt</kbd>+<kbd>]</kbd> / <kbd>Alt</kbd>+<kbd>[</kbd>. Dalla cima si ricomincia dal fondo, e viceversa |
+| Livello in cima / in fondo | <kbd>Inizio</kbd> / <kbd>Fine</kbd> dopo un clic nell'elenco, oppure <kbd>Alt</kbd>+<kbd>.</kbd> / <kbd>Alt</kbd>+<kbd>,</kbd> |
+
+<p align="center">
+  <img src="immagini/livelli-selezionati.png" width="60%" alt="Due livelli selezionati nel pannello">
+  <br><em>Figura 15.2 — Casa e Monti selezionati insieme con Ctrl+clic.</em>
+</p>
+
+**Con più livelli selezionati:**
+
+| Comando | Cosa succede |
+|---|---|
+| Nuovo livello | Va sopra il più alto (con *sotto*, sotto il più basso). Senza selezione va in cima |
+| Duplica, Copia nel documento, Ctrl+J | Le copie stanno insieme, nello stesso ordine, sopra il più alto, e restano selezionate (§ 15.6) |
+| Disponi, righe trascinate | Si spostano insieme, nello stesso ordine, e restano uno accanto all'altro (§ 15.10) |
+| Opacità | Prendono tutti lo stesso valore (§ 15.11) |
+| Blocca | Il blocco vale per tutti; ognuno tiene gli altri suoi (§ 15.12) |
+| Elimina | Li elimina tutti in una volta; la domanda dice quali sono (§ 15.9) |
+| Nascondi, Mostra, Mostra solo questi livelli | Valgono per tutti (§ 15.3) |
+| Rinomina, Sfondo da livello | Riguardano solo il più alto |
+| Clic su una riga già selezionata | Resta selezionata solo quella; **trascinandola**, si trascinano tutte |
+| Tasto destro su una riga selezionata | Il menu vale per tutti; su un'altra riga, solo per quella |
+
+- L'occhio di una riga riguarda sempre solo quella riga.
+- Se i livelli selezionati hanno metodo o opacità diversi, il pannello mostra un trattino.
+- Annullando un'operazione torna anche la selezione che c'era.
+
+### 15.3 Mostrare e nascondere i livelli
+
+| Per | Fare |
+|---|---|
+| Nascondere o mostrare un livello | Clic sul suo occhio |
+| Nascondere o mostrare più livelli insieme | Premere su un occhio e **trascinare** sugli altri: diventano tutti come il primo, in una sola operazione da annullare |
+| Vedere **solo** un livello | <kbd>Alt</kbd>+clic sul suo occhio, o **Livello › Mostra solo questo livello** (con più livelli selezionati, *questi livelli*) |
+| Vedere solo un livello ritagliato | Come sopra: resta visibile anche il livello che lo ritaglia, senza il quale non si vedrebbe |
+| Far tornare gli altri com'erano | Di nuovo <kbd>Alt</kbd>+clic sullo stesso occhio: chi era già nascosto resta nascosto |
+| Nascondere o mostrare i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>,</kbd>, oppure **Livello › Nascondi livelli** e **Mostra livelli**. Se solo alcuni sono visibili, <kbd>Ctrl</kbd>+<kbd>,</kbd> prima li nasconde tutti |
+
+L'occhio non cambia il livello attivo. Un livello nascosto non compare nemmeno nei file a immagine unica (PNG, JPEG…); PSD e PSB lo conservano nascosto.
+
+Con il **tasto destro sull'occhio** si apre un piccolo menu: nascondi o mostra questo livello, nascondi tutti gli altri (o falli tornare); il colore del livello arriva più avanti.
+
+<p align="center">
+  <img src="immagini/livelli-menu-occhio.png" width="60%" alt="Menu del tasto destro sull'occhio">
+  <br><em>Figura 15.3 — Il tasto destro sull'occhio.</em>
+</p>
+
+Con il **tasto destro sulla riga**, o dal menu ☰ in basso a destra, si trovano tutte le operazioni sul livello: le voci grigie sono quelle ancora da realizzare.
+
+### 15.4 Opzioni pannello
+
+Dal menu ☰, **Opzioni pannello…**. Valgono per tutti i documenti e vengono ricordate.
+
+<p align="center">
+  <img src="immagini/opzioni-livelli.png" width="50%" alt="Opzioni pannello Livelli">
+  <br><em>Figura 15.4 — Le opzioni del pannello Livelli.</em>
+</p>
+
+| Opzione | Effetto |
+|---|---|
+| **Dimensione miniature** | Nessuna, piccola (all'inizio), media, grande. Senza miniature le righe sono più basse e ce ne stanno di più. |
+| **Contenuto miniature** | **Documento intero** (all'inizio): si vede dove sta il contenuto nel quadro. **Limiti del livello**: la miniatura ingrandisce la sola parte non trasparente, utile con i contenuti piccoli. |
+| **Chiedi conferma prima di eliminare un livello** | Accesa all'inizio. Spenta, il cestino e il menu eliminano subito. |
+| **Chiedi conferma prima di eliminare i livelli nascosti** | Lo stesso per *Livelli nascosti*. |
+| **Aggiungi "copia" ai livelli e ai gruppi copiati** | Accesa all'inizio. Spenta, le copie tengono il nome dell'originale (§ 15.6). |
+| **Anteprima sul quadro durante il riordino dei livelli** | Accesa all'inizio: mentre si trascina una riga, l'immagine si vede già con il nuovo ordine. Spenta, cambia solo al rilascio; conviene con immagini enormi (§ 15.10). |
+| **Usa maschere predefinite sui livelli di riempimento** | Arriva con i livelli di riempimento. |
+| **Espandi i nuovi effetti** | Arriva con gli stili di livello. |
+| **Mostra i segni delle maschere di livello** | Arriva con le maschere di livello. |
+
+### 15.5 Nuovo livello
+
+**Livello › Nuovo › Livello…** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>) aggiunge un livello accanto a quello attivo e lo rende attivo.
+
+| Per | Fare |
+|---|---|
+| Scegliere tutte le opzioni | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, il menu ☰ del pannello, o <kbd>Alt</kbd>+clic sul pulsante **+** |
+| Un livello vuoto subito, sopra quelli selezionati | Clic sul pulsante **+**, o <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> |
+| Un livello vuoto **sotto** quelli selezionati | <kbd>Ctrl</kbd>+clic sul pulsante **+** (con <kbd>Alt</kbd> si apre anche la finestra) |
+
+<p align="center">
+  <img src="immagini/nuovo-livello.png" width="70%" alt="La finestra Nuovo livello">
+  <br><em>Figura 15.5 — La finestra Nuovo livello.</em>
+</p>
+
+| Opzione | Effetto |
+|---|---|
+| **Nome** | Proposto *Livello N*, con il numero dopo il più alto già usato. |
+| **Colore** | L'etichetta nel pannello: nessuna, rosso, arancione, giallo, verde, verde acqua, blu, indaco, magenta, fucsia, viola, grigio. |
+| **Usa il livello sotto per creare una maschera di ritaglio** | Il livello si vede solo dov'è quello sotto. |
+| **Metodo** | Come i suoi colori si mescolano con quelli sotto (27 metodi, qui sotto). |
+| **Opacità** | Da 0 a 100%, con il cursore o scrivendo il numero. |
+| **Riempi con il colore neutro** | Invece che vuoto, il livello nasce pieno del colore che con quel metodo non cambia niente: bianco, nero o grigio 50%. È spenta con i metodi che non ne hanno uno. |
+| **Posizione** | Sopra o sotto i livelli selezionati. Sotto lo *Sfondo* non ci può essere niente. |
+
+**La maschera di ritaglio.** Uno o più livelli ritagliati prendono la forma del primo livello non ritagliato sotto di loro: se quello si nasconde, spariscono anche loro. Un livello nuovo messo in mezzo a un gruppo così diventa ritagliato anche lui.
+
+<p align="center">
+  <img src="immagini/livelli-ritaglio.png" width="60%" alt="Livelli ritagliati nel pannello">
+  <br><em>Figura 15.6 — Livello 2 e Livello 4 sono ritagliati su Livello 1; Livello 2 ha l'etichetta verde.</em>
+</p>
+
+### 15.6 Duplicare i livelli
+
+| Per | Fare |
+|---|---|
+| Duplicare subito i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>J</kbd> (**Livello › Nuovo › Livello tramite copia**) |
+| Duplicare subito un livello qualsiasi | **Trascinare** la sua riga sul pulsante **+** del pannello, che diventa azzurro |
+| Mettere una copia in un punto preciso della pila | Trascinare la riga fra le altre con <kbd>Alt</kbd> premuto (§ 15.10) |
+| Scegliere nome e documento di destinazione | **Livello › Duplica livello…**, il menu ☰, il tasto destro sulla riga, o trascinare la riga sul **+** rilasciandola con <kbd>Alt</kbd> premuto |
+| Copiare i livelli selezionati in un altro documento | **Livello › Copia livelli nel documento…**: la stessa finestra, già pronta sull'ultimo documento scelto |
+
+<p align="center">
+  <img src="immagini/duplica-livello.png" width="65%" alt="La finestra Duplica livello">
+  <br><em>Figura 15.7 — La finestra Duplica livello, con un documento di destinazione più piccolo.</em>
+</p>
+
+| Opzione | Effetto |
+|---|---|
+| **Come** | Il nome della copia. Nello stesso documento è proposto con *copia* e il primo numero libero: *Livello 1 copia*, *Livello 1 copia 2*… In un altro documento il nome resta quello. |
+| **Documento** | Uno dei documenti aperti, con le sue misure, o **Nuovo documento**: ne nasce uno grande come quello di partenza, con solo quel livello. |
+| **Nome del documento** | Solo per un documento nuovo. Lasciato vuoto prende il prossimo *Senza titolo*. |
+| **Tavola da disegno** | Arriva con le tavole da disegno; per ora c'è solo il quadro. |
+| **Posizione** | Solo se le misure dei due documenti sono diverse. **Stesse coordinate**: stessa distanza dall'angolo in alto a sinistra. **Al centro**: l'immagine va in mezzo al quadro. |
+| **Mostra poi il documento di destinazione** | Dopo la copia passa a quella scheda. Un documento nuovo si apre sempre in primo piano. |
+
+- **Con più livelli selezionati** la finestra dice quanti e quali sono, e **Come** è grigio: ogni copia prende il nome del suo livello. Le copie stanno insieme sopra il più alto; quelle dei livelli nascosti restano nascoste. Trascinando sul **+** una riga selezionata si duplicano tutte. Un livello ritagliato resta tale se si copia anche il livello che lo ritaglia.
+- La copia va subito sopra l'originale, o sopra i livelli selezionati dell'altro documento, e diventa il livello attivo. Tiene opacità, metodo, ritaglio, etichetta e blocchi (con <kbd>Ctrl</kbd>+<kbd>J</kbd> su un livello solo nasce invece sbloccata); se l'originale era nascosto, la copia di un livello solo è visibile.
+- I pixel non si ridimensionano, anche con risoluzioni diverse. In un documento più piccolo **quello che esce dai bordi viene tagliato**: la finestra lo avvisa.
+- Dello *Sfondo* si ottiene un livello normale; in un documento nuovo resta *Sfondo*.
+- Duplicando un livello che ne ritaglia altri, questi restano ritagliati, sulla copia: l'immagine non perde il ritaglio.
+- Per non aggiungere *copia* al nome si spegne l'opzione in **Opzioni pannello…** (§ 15.4).
+- Si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd> nel documento che ha ricevuto la copia.
+
+### 15.7 Rinominare i livelli
+
+| Per | Fare |
+|---|---|
+| Rinominare un livello qualsiasi | **Doppio clic sul suo nome** nel pannello |
+| Rinominare il livello attivo | <kbd>F2</kbd>, **Livello › Rinomina livello…**, il menu ☰ o il tasto destro sulla riga. Se il pannello è chiuso si apre |
+
+Il nome diventa un campo, già selezionato: si scrive quello nuovo.
+
+<p align="center">
+  <img src="immagini/rinomina-livello.png" width="60%" alt="Il nome di un livello mentre si cambia">
+  <br><em>Figura 15.8 — Il nome si cambia nella riga del livello.</em>
+</p>
+
+| Tasto o gesto | Effetto |
+|---|---|
+| <kbd>Invio</kbd>, o un clic altrove | Conferma |
+| <kbd>Esc</kbd> | Lascia il nome di prima |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Conferma e passa al nome del livello sotto / sopra, per rinominarne molti di seguito; dal fondo si ricomincia dalla cima, e viceversa |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Mentre si scrive annulla le lettere; dopo, annulla la rinomina |
+
+- Due livelli possono avere lo stesso nome. Un nome vuoto non vale: resta quello di prima. Gli spazi all'inizio e alla fine si tolgono.
+- Se mentre si scrive si dà un altro comando (Salva, Duplica, Chiudi…), il nome si conferma prima: non si perde.
+- Lo *Sfondo* non si rinomina: va prima trasformato in un livello, con un doppio clic sulla sua riga (§ 15.8).
+
+### 15.8 Lo Sfondo: da livello e a livello
+
+Lo *Sfondo* è un livello speciale: sta in fondo alla pila, non ha trasparenza, nome, metodo o opacità da cambiare. Un documento ne ha al massimo uno, e può anche non averlo.
+
+**Trasformare lo Sfondo in un livello**
+
+| Per | Fare |
+|---|---|
+| Scegliere nome, colore, metodo e opacità | **Doppio clic sulla riga** dello *Sfondo*, **Livello › Nuovo › Livello da sfondo…**, o la prima voce del tasto destro sulla riga |
+| Farlo subito, senza finestra | **Clic sul lucchetto**, o <kbd>Alt</kbd>+doppio clic sulla riga |
+
+<p align="center">
+  <img src="immagini/livello-da-sfondo.png" width="70%" alt="La finestra Livello da sfondo">
+  <br><em>Figura 15.9 — La finestra Livello da sfondo.</em>
+</p>
+
+- Il nome proposto è *Livello 0*, o il primo numero libero. Le opzioni sono quelle di Nuovo livello (§ 15.5); il ritaglio è grigio, perché sotto non c'è niente su cui ritagliarlo.
+- L'immagine non cambia, se si lasciano metodo *Normale* e opacità 100%. Se lo *Sfondo* era nascosto, il livello è visibile.
+- Dal menu funziona anche se il livello attivo è un altro: il livello nato dallo *Sfondo* diventa quello attivo.
+
+**Trasformare un livello nello Sfondo**
+
+**Livello › Nuovo › Sfondo da livello** trasforma il livello attivo (con più selezionati, il più alto) e lo porta in fondo alla pila. La voce è grigia se il documento ha già uno *Sfondo*.
+
+- **Le parti trasparenti diventano bianche**; la barra di stato lo ricorda. Il colore di sfondo da usare al posto del bianco si potrà scegliere quando arriveranno i colori degli strumenti (fase 4).
+- Opacità e metodo di fusione si applicano su quel bianco, poi tornano al 100% e *Normale*. L'etichetta colorata si toglie e un livello nascosto diventa visibile.
+- Perde i suoi blocchi e prende quelli fissi dello *Sfondo*. Nell'altro senso, il livello nato dallo *Sfondo* è sbloccato (§ 15.12).
+- Se il livello era ritagliato si libera, e si vede per intero. Se ne ritagliava altri, questi scendono con lui e restano ritagliati.
+
+Tutte e due si annullano con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
+
+### 15.9 Eliminare i livelli
+
+| Per | Fare |
+|---|---|
+| Eliminare i livelli selezionati, con una conferma | Clic sul **cestino** del pannello, **Livello › Elimina › Livello**, il menu ☰ o il tasto destro sulla riga |
+| Eliminarli **senza conferma** | <kbd>Canc</kbd> o <kbd>Backspace</kbd>, oppure <kbd>Alt</kbd>+clic sul cestino |
+| Eliminare un altro livello, senza cambiare la selezione | **Trascinare** la sua riga sul cestino, che diventa rosso (rilasciandola fra le altre righe cambia invece posto, § 15.10). Se la riga è fra quelle selezionate, si eliminano tutte |
+| Eliminare tutti i livelli che non si vedono | **Livello › Elimina › Livelli nascosti**, o il menu ☰: la domanda dice quali sono |
+
+<p align="center">
+  <img src="immagini/livelli-cestino.png" width="60%" alt="Una riga trascinata sul cestino">
+  <br><em>Figura 15.10 — Sole trascinato sul cestino.</em>
+</p>
+
+<p align="center">
+  <img src="immagini/elimina-livelli.png" width="50%" alt="La conferma di Elimina livelli nascosti">
+  <br><em>Figura 15.11 — La conferma, con i nomi dei livelli che spariranno.</em>
+</p>
+
+- **Non chiedere più** spegne la domanda (una per il livello, una per i nascosti); si riaccende da **Opzioni pannello…** (§ 15.4).
+- Dopo, il livello attivo è quello subito sotto (con più livelli eliminati, sotto il più alto di loro); se era in fondo alla pila, quello sopra.
+- Eliminando un livello che ne **ritaglia** altri, questi restano e non sono più ritagliati. Se invece è nascosto e si usa *Livelli nascosti*, vanno via anche loro: non si vedevano.
+- Un livello con il blocco **Tutto** non si elimina, e ferma anche gli altri selezionati con lui: la barra di stato dice quale va sbloccato (§ 15.12).
+- Si può eliminare anche lo *Sfondo*. L'**unico** livello di un documento no, né tutti insieme, e nemmeno i nascosti se sono nascosti tutti: in questi casi i comandi sono grigi.
+- Si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>, come ogni altra operazione.
+
+### 15.10 Cambiare l'ordine dei livelli
+
+Un livello copre quelli sotto di lui nell'elenco. Per cambiare l'ordine si trascinano le righe o si usa **Livello › Disponi**.
+
+**Trascinando le righe**
+
+<p align="center">
+  <img src="immagini/livelli-riordino.png" width="95%" alt="Una riga trascinata nel pannello, con il quadro in anteprima">
+  <br><em>Figura 15.12 — Sole trascinato subito sopra Monti: la linea azzurra rientrata dice che ne prenderà la forma, e il quadro lo mostra già.</em>
+</p>
+
+| Per | Fare |
+|---|---|
+| Spostare un livello | Trascinare la sua riga: una **linea azzurra** mostra dove andrà, un riquadro accanto al puntatore dice che cosa si sta spostando |
+| Spostare più livelli | Selezionarli e trascinare una delle loro righe. Trascinando una riga non selezionata si sposta solo quella, che diventa la selezionata |
+| Metterci una **copia** e lasciare l'originale dov'è | Tenere premuto <kbd>Alt</kbd>: nel riquadro compare un **+**. Si può premere o lasciare anche a metà trascinamento |
+| Arrivare a una riga che non si vede | Avvicinarsi al bordo dell'elenco, che scorre da solo |
+| Rinunciare | <kbd>Esc</kbd>, o rilasciare fuori dall'elenco |
+
+Se la linea è **rientrata**, il livello diventerà ritagliato. Se non compare, in quel punto non cambierebbe niente.
+
+**Dal menu Disponi**
+
+<p align="center">
+  <img src="immagini/menu-disponi.png" width="60%" alt="Il menu Livello, Disponi">
+  <br><em>Figura 15.13 — Livello › Disponi.</em>
+</p>
+
+| Comando | Tasti | Effetto |
+|---|---|---|
+| **Porta in primo piano** | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd> | In cima alla pila |
+| **Porta avanti** | <kbd>Ctrl</kbd>+<kbd>]</kbd> | Sopra il livello che sta subito sopra |
+| **Porta indietro** | <kbd>Ctrl</kbd>+<kbd>[</kbd> | Sotto il livello che sta subito sotto |
+| **Porta in fondo** | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> | In fondo, ma sopra lo *Sfondo* |
+| **Inverti** | — | I livelli selezionati si scambiano i posti: il più alto va al posto del più basso, e così via. Ne servono almeno due |
+
+Sulla tastiera italiana <kbd>[</kbd> e <kbd>]</kbd> sono <kbd>'</kbd> e <kbd>ì</kbd>.
+
+- **Con più livelli selezionati** il gruppo si muove insieme e nel suo ordine. Se erano sparsi si riuniscono; *Porta avanti* parte dal più alto, *Porta indietro* dal più basso. *Inverti* invece non li riunisce.
+- **Lo Sfondo** resta in fondo e niente può andare sotto di lui: rilasciando un livello lì sotto, si mette subito sopra. Per spostarlo va prima trasformato in un livello (§ 15.8). Con <kbd>Alt</kbd> se ne può trascinare una copia, che è un livello normale.
+- **I livelli ritagliati.** Un livello messo in mezzo a un gruppo di ritaglio ne entra a far parte; uno portato fuori torna libero. Spostando il livello che ne ritaglia altri, questi restano dove sono e si liberano: per tenerli insieme si selezionano tutti.
+- Le voci che non cambierebbero niente sono grigie; usando i tasti, la barra di stato dice perché (per esempio *I livelli selezionati sono già in cima*).
+- L'anteprima sul quadro si spegne in **Opzioni pannello…** (§ 15.4).
+- Si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>: tutto lo spostamento è una sola operazione.
+
+### 15.11 L'opacità dei livelli
+
+L'**opacità** dice quanto un livello copre quelli sotto: al 100% li nasconde, allo 0% non si vede. Si cambia in alto nel pannello Livelli, o con i tasti numerici, e vale per **tutti i livelli selezionati**.
+
+<p align="center">
+  <img src="immagini/livelli-opacita.png" width="95%" alt="Il cursore dell'opacità nel pannello Livelli, con il quadro in anteprima">
+  <br><em>Figura 15.14 — Casa al 65%: mentre si muove il cursore il quadro mostra già il risultato.</em>
+</p>
+
+**Nel pannello**
+
+| Con | Fare |
+|---|---|
+| Il **campo** | Scrivere un numero da 0 a 100 (il % non serve) e premere <kbd>Invio</kbd>, o fare clic altrove. Un clic sull'etichetta *Opacità* porta nel campo con il numero già selezionato |
+| Le **frecce**, nel campo | <kbd>↑</kbd> / <kbd>↓</kbd> di 1 alla volta, con <kbd>Shift</kbd> di 10 |
+| La **rotellina** | Di 1 alla volta (con <kbd>Shift</kbd> di 10), solo se si sta scrivendo nel campo o sul cursore aperto: passandoci sopra per caso non cambia niente |
+| L'**etichetta** *Opacità* | Trascinarla a destra o a sinistra. Con <kbd>Shift</kbd> va dieci volte più veloce, con <kbd>Alt</kbd> dieci volte più piano |
+| Il **cursore** | Clic sulla freccia accanto al campo, poi trascinarlo o usare le frecce e <kbd>Pag↑</kbd> / <kbd>Pag↓</kbd>. <kbd>Invio</kbd> o un clic fuori lo chiudono e confermano |
+
+Mentre si prova, il quadro mostra già il risultato. <kbd>Esc</kbd> rinuncia e torna al valore di prima, anche a metà trascinamento.
+
+**Con i tasti numerici**
+
+Fuori dai campi di testo, con i numeri in alto o con il tastierino:
+
+| Tasti | Opacità |
+|---|---|
+| Una cifra, da <kbd>1</kbd> a <kbd>9</kbd> | Le decine: <kbd>5</kbd> è 50% |
+| <kbd>0</kbd> | 100% |
+| Due cifre veloci | Il numero intero: <kbd>2</kbd> <kbd>5</kbd> è 25%, <kbd>0</kbd> <kbd>5</kbd> è 5% |
+| <kbd>0</kbd> <kbd>0</kbd> | 0% |
+
+Con gli strumenti di pittura (Pennello, Timbro, Pennello storia, Gomma, Sfumatura, Sfoca, Scherma e quelli dei loro gruppi) i numeri sono riservati allo strumento: la barra di stato lo ricorda, e l'opacità del livello si cambia dal pannello.
+
+**Da sapere**
+
+- **Più livelli con opacità diverse:** il campo mostra un trattino. Il valore nuovo vale per tutti; frecce, etichetta e cursore partono da quello del livello più alto.
+- **I livelli nascosti** cambiano come gli altri, anche se non si vede.
+- **Lo Sfondo** è sempre opaco: se è selezionato solo lui, il campo è grigio. Per renderlo trasparente va prima trasformato in un livello (§ 15.8). Selezionato con altri livelli, cambiano solo gli altri.
+- **I livelli con il blocco *Tutto*** tengono la loro opacità (§ 15.12): se sono bloccati tutti il campo è grigio, altrimenti cambiano gli altri e la barra di stato dice quanti sono rimasti com'erano.
+- **I numeri fuori misura** si fermano al limite più vicino, i decimali si arrotondano, un testo che non è un numero non cambia niente. La barra di stato lo dice.
+- **Nella Cronologia** le modifiche fatte dal pannello una dopo l'altra sugli stessi livelli occupano una riga sola, *Opacità livello*: <kbd>Ctrl</kbd>+<kbd>Z</kbd> torna a com'era prima della serie. Ogni numero dato da tastiera ha invece la sua riga. Dopo un salvataggio si comincia sempre una riga nuova.
+- <kbd>Ctrl</kbd>+<kbd>Z</kbd> mentre si è nel campo toglie il valore che si sta scrivendo; se non c'è niente in sospeso, annulla l'ultima operazione del documento.
+
+### 15.12 Bloccare i livelli
+
+Un **blocco** protegge un livello dalle modifiche fatte per sbaglio. Si mette con i pulsanti accanto a *Blocca*, in alto nel pannello Livelli, e vale per **tutti i livelli selezionati**.
+
+<p align="center">
+  <img src="immagini/livelli-blocchi.png" width="60%" alt="I pulsanti Blocca e i lucchetti sulle righe">
+  <br><em>Figura 15.15 — Prato e Monti hanno la posizione bloccata; la trasparenza solo uno dei due, e il pulsante ha soltanto il bordo. Cielo è bloccato del tutto.</em>
+</p>
+
+**I cinque blocchi**, nell'ordine dei pulsanti:
+
+| Blocco | Che cosa protegge |
+|---|---|
+| **Trasparenza** | Le parti trasparenti: si potrà dipingere solo dove c'è già qualcosa |
+| **Immagine** | Tutti i pixel: non si potranno dipingere, cancellare o filtrare. Comprende la trasparenza |
+| **Posizione** | Il posto sul quadro: il livello non si potrà spostare o trasformare |
+| **Annidamento automatico** | Il livello non passerà da solo dentro o fuori da una tavola da disegno o da una cornice |
+| **Tutto** | I quattro qui sopra; in più il livello **non si elimina** e **non cambia opacità** |
+
+> [!NOTE]
+> Pennelli, spostamento e tavole da disegno arrivano con le prossime fasi. I primi quattro blocchi si possono già mettere, restano nel documento e si salvano in PSD e PSB; il loro effetto si vedrà quando ci saranno quegli strumenti. **Tutto** funziona già.
+
+**Mettere e togliere i blocchi**
+
+| Per | Fare |
+|---|---|
+| Accendere o spegnere un blocco | Clic sul suo pulsante |
+| Bloccare tutto, o togliere *Tutto* | L'ultimo pulsante, **Livello › Blocca tutto** o <kbd>Ctrl</kbd>+<kbd>/</kbd> |
+| Sceglierne più di uno insieme | **Livello › Blocca livelli…**, il menu ☰ o il tasto destro sulla riga |
+| Togliere tutti i blocchi, e poi rimetterli | <kbd>/</kbd>, o **Livello › Blocca o sblocca**: la prima volta li toglie, la seconda rimette gli ultimi tolti (all'inizio la trasparenza) |
+| Sbloccare un livello, anche non selezionato | Clic sul **lucchetto** della sua riga |
+
+Sulla tastiera italiana <kbd>/</kbd> è la barra del tastierino numerico; per *Blocca tutto* va bene anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>.
+
+- Un pulsante **azzurro** è acceso. Con il solo **bordo** azzurro il blocco c'è soltanto in alcuni dei livelli selezionati: un clic lo dà a tutti. Ognuno tiene gli altri blocchi che aveva.
+- Con *Tutto* acceso gli altri pulsanti sono grigi, perché sono già compresi. Quelli scelti prima non si perdono: tolto *Tutto*, tornano. Allo stesso modo *Immagine* rende grigia la *Trasparenza*.
+- Il lucchetto della riga è **vuoto** con un blocco parziale, **pieno** con *Tutto*.
+
+**La finestra Blocca livelli**
+
+<p align="center">
+  <img src="immagini/blocca-livelli.png" width="45%" alt="La finestra Blocca livelli">
+  <br><em>Figura 15.16 — La finestra Blocca livelli con due livelli selezionati.</em>
+</p>
+
+Ha una casella per ogni blocco e cambia tutto in una sola operazione. Un **trattino** dice che quel blocco c'è solo in alcuni livelli: se non si tocca, ognuno resta com'è.
+
+**Che cosa resta permesso**
+
+Un blocco, *Tutto* compreso, non impedisce di rinominare un livello, nasconderlo, duplicarlo, cambiargli posto nella pila, trasformarlo nello *Sfondo*, né di ruotare o riflettere tutta l'immagine.
+
+**Da sapere**
+
+- **Lo Sfondo** ha blocchi fissi (trasparenza, posizione e annidamento). Se è selezionato solo lui i pulsanti sono grigi; insieme ad altri livelli, i blocchi vanno agli altri.
+- **Le copie** hanno i blocchi dell'originale. Fa eccezione <kbd>Ctrl</kbd>+<kbd>J</kbd> su un livello solo, che dà una copia sbloccata, pronta da modificare.
+- Ogni cambio è una riga della Cronologia (*Blocca livello* o *Sblocca livello*) e si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
+
+### 15.13 I metodi di fusione
+
+<p align="center">
+  <img src="immagini/metodi-fusione.png" width="60%" alt="L'elenco dei metodi di fusione">
+  <br><em>Figura 15.17 — I metodi di fusione, in sei gruppi.</em>
+</p>
+
+| Gruppo | Metodi | Colore neutro |
+|---|---|---|
+| Copre | **Normale**; **Dissolvi** (le parti semitrasparenti diventano puntini) | — |
+| Scurisce | **Scurisci**, **Moltiplica**, **Colore brucia**, **Lineare brucia**, **Colore più scuro** | bianco |
+| Schiarisce | **Schiarisci**, **Scolora**, **Colore scherma**, **Lineare scherma (Aggiungi)**, **Colore più chiaro** | nero |
+| Contrasta | **Sovrapponi**, **Luce soffusa**, **Luce intensa**, **Luce vivida**, **Luce lineare**, **Luce puntiforme**; **Miscela dura** (senza neutro) | grigio 50% |
+| Confronta | **Differenza**, **Esclusione**, **Sottrai**; **Dividi** (neutro bianco) | nero |
+| Prende una componente | **Tonalità**, **Saturazione**, **Colore**, **Luminosità** | — |
+
+Il metodo di un livello già creato si vede nel pannello; cambiarlo arriva con una delle prossime funzioni. In PSD e PSB si salvano anche metodo, ritaglio, blocchi e colore dell'etichetta; nei formati a immagine unica il risultato è quello che si vede.
+
+<div style="page-break-after: always;"></div>
+
+# Appendici
+
+## Appendice A — Scorciatoie da tastiera e mouse
+
+### File
+
+| Comando | Tasti |
+|---|---|
+| Nuovo… | <kbd>Ctrl</kbd>+<kbd>N</kbd> |
+| Apri… | <kbd>Ctrl</kbd>+<kbd>O</kbd> |
+| Apri recenti (con il menu aperto) | <kbd>0</kbd> … <kbd>9</kbd> |
+| Chiudi | <kbd>Ctrl</kbd>+<kbd>W</kbd> |
+| Chiudi tutto | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> |
+| Chiudi altri | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> |
+| Salva | <kbd>Ctrl</kbd>+<kbd>S</kbd> |
+| Salva con nome… | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> |
+| Esci | <kbd>Ctrl</kbd>+<kbd>Q</kbd> |
+
+### Modifica
+
+| Comando | Tasti |
+|---|---|
+| Annulla | <kbd>Ctrl</kbd>+<kbd>Z</kbd> |
+| Ripeti | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
+| Attiva/disattiva ultimo stato | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> |
+
+### Livello
+
+| Comando | Tasti |
+|---|---|
+| Mostra o nascondi il pannello Livelli | <kbd>F7</kbd> |
+| Nuovo livello… | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> |
+| Nuovo livello senza finestra | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> |
+| Duplica subito i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>J</kbd> |
+| Rinomina il livello attivo | <kbd>F2</kbd> |
+| Elimina i livelli selezionati, senza conferma | <kbd>Canc</kbd> o <kbd>Backspace</kbd> |
+| Nascondi o mostra i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>,</kbd> |
+| Livello sopra / sotto | <kbd>Alt</kbd>+<kbd>]</kbd> / <kbd>Alt</kbd>+<kbd>[</kbd> |
+| Livello in cima / in fondo | <kbd>Alt</kbd>+<kbd>.</kbd> / <kbd>Alt</kbd>+<kbd>,</kbd> |
+| Aggiungi alla selezione il livello sopra / sotto | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd> / <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd>; nel pannello <kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>Shift</kbd>+<kbd>↓</kbd> |
+| Porta avanti / indietro i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>[</kbd> |
+| Porta in primo piano / in fondo | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> |
+| Opacità dei livelli selezionati | <kbd>1</kbd>…<kbd>9</kbd> (10–90%), <kbd>0</kbd> (100%), due cifre veloci (numero intero) |
+| Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
+| Toglie tutti i blocchi, poi li rimette | <kbd>/</kbd> (tastierino) |
+| Seleziona tutti i livelli | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> |
+
+### Vista
+
+| Comando | Tasti |
+|---|---|
+| Ingrandisci | <kbd>Ctrl</kbd>+<kbd>+</kbd> (anche tastierino) |
+| Riduci | <kbd>Ctrl</kbd>+<kbd>-</kbd> (anche tastierino) |
+| Adatta allo schermo | <kbd>Ctrl</kbd>+<kbd>0</kbd> |
+| 100% | <kbd>Ctrl</kbd>+<kbd>1</kbd> |
+| Modo schermo successivo / precedente | <kbd>F</kbd> / <kbd>Shift</kbd>+<kbd>F</kbd> |
+| Esci dallo schermo intero | <kbd>Esc</kbd> |
+| Mostra o nascondi pannelli | <kbd>Tab</kbd> |
+
+### Strumenti
+
+| Strumento | Tasto |
+|---|---|
+| Mano | <kbd>H</kbd> |
+| Zoom | <kbd>Z</kbd> |
+| Variante successiva del gruppo | <kbd>Shift</kbd> + tasto dello strumento |
+| Mano temporanea | <kbd>Spazio</kbd> tenuto premuto |
+| Ingrandisci / riduci temporaneo | <kbd>Spazio</kbd>+<kbd>Ctrl</kbd> / <kbd>Spazio</kbd>+<kbd>Alt</kbd> |
+
+### Mouse
+
+| Gesto | Effetto |
+|---|---|
+| Rotellina / <kbd>Shift</kbd>+rotellina | Scorre in verticale / in orizzontale |
+| <kbd>Ctrl</kbd> o <kbd>Alt</kbd> + rotellina | Zoom sotto il puntatore |
+| Tasto centrale + trascinamento | Sposta la vista |
+| Doppio clic sull'icona della Mano | Adatta allo schermo |
+| Doppio clic sull'icona dello Zoom | 100% |
+| Clic su una riga della Cronologia | Torna a quello stato o a quell'istantanea |
+| Doppio clic su un'istantanea | Rinomina |
+| <kbd>Alt</kbd>+clic sulla fotocamera della Cronologia | Nuova istantanea con la finestra |
+| <kbd>Ctrl</kbd>+clic / <kbd>Shift</kbd>+clic su un livello | Lo aggiunge o toglie dalla selezione / seleziona tutti quelli in mezzo |
+| Clic sotto le righe dei Livelli | Nessun livello selezionato |
+| Doppio clic sul nome di un livello | Rinomina |
+| Doppio clic sulla riga dello *Sfondo* | Lo trasforma in un livello, con la finestra |
+| Clic sul lucchetto dello *Sfondo*, o <kbd>Alt</kbd>+doppio clic sulla riga | Lo trasforma in un livello, subito |
+| Clic sul lucchetto di un livello | Toglie tutti i suoi blocchi |
+| Clic sull'occhio di un livello, o trascinamento su più occhi | Nasconde o mostra i livelli |
+| <kbd>Alt</kbd>+clic sull'occhio di un livello | Mostra solo quel livello; di nuovo, fa tornare gli altri |
+| <kbd>Alt</kbd>+clic / <kbd>Ctrl</kbd>+clic sul + dei Livelli | Nuovo livello con la finestra / sotto quelli selezionati |
+| <kbd>Alt</kbd>+clic sul cestino dei Livelli | Elimina i livelli selezionati senza conferma |
+| Trascinare la riga di un livello fra le altre | Cambia posto nella pila; con <kbd>Alt</kbd> ci va una copia; <kbd>Esc</kbd> annulla |
+| Trascinare l'etichetta *Opacità* dei Livelli | Più o meno opacità; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine, <kbd>Esc</kbd> annulla |
+| Trascinare la riga di un livello sul cestino | Elimina quel livello, o tutti quelli selezionati se è fra loro |
+| Tasto destro su un livello o sul suo occhio | Menu del livello / della visibilità |
+| Tasto destro sul tavolo | Colore del tavolo, modi schermo (a schermo intero anche tutti i menu) |
+
+### Nelle finestre di dialogo
+
+| Tasto | Effetto |
+|---|---|
+| <kbd>Invio</kbd> | Conferma (Crea, OK, Salva), anche con il fuoco su una casella o su una scelta |
+| <kbd>Spazio</kbd> | Accende o spegne la casella, o prende la scelta, con il fuoco |
+| <kbd>Esc</kbd> | Chiude o annulla |
+| Frecce | Nella finestra Nuovo, si spostano fra le categorie saltando le intestazioni |
+
+## Appendice B — Formati dei file
+
+| Formato | Estensioni | Apre | Salva | Trasparenza |
+|---|---|:-:|:-:|:-:|
+| PNG | `.png` | ✔ | ✔ | ✔ |
+| JPEG | `.jpg` `.jpeg` `.jpe` `.jfif` | ✔ | ✔ | — |
+| BMP | `.bmp` `.rle` `.dib` | ✔ | ✔ | ✔ (32 bit) |
+| GIF | `.gif` | ✔ | ✔ | ✔ |
+| WebP | `.webp` | ✔ | ✔ | ✔ |
+| PSD a livelli | `.psd` `.pdd` `.psdt` | — | ✔ | ✔ |
+| PSB, documento grande | `.psb` | — | ✔ | ✔ |
+| TIFF | `.tif` `.tiff` | — | ✔ | ✔ |
+| PDF | `.pdf` `.pdp` | — | ✔ | ✔ (da PDF 1.4) |
+| EPS | `.eps` | — | ✔ | — |
+| AVIF | `.avif` | — | ✔ | ✔ |
+| JPEG 2000 | `.jpf` `.jpx` `.jp2` `.j2c` `.j2k` `.jpc` | — | ✔ | ✔ |
+| JPEG XL | `.jxl` | — | ✔ | ✔ |
+| JPEG stereo | `.jps` | — | ✔ | — |
+| Immagini multiple | `.mpo` | — | ✔ | — |
+| IFF | `.iff` `.tdi` | — | ✔ | ✔ (animazione 3D) |
+| PCX | `.pcx` | — | ✔ | — |
+| Pixar | `.pxr` | — | ✔ | — |
+| Portable Bit Map | `.pbm` `.pgm` `.ppm` `.pnm` `.pfm` `.pam` | — | ✔ | ✔ (`.pam`) |
+| Scitex CT | `.sct` | — | ✔ | — |
+| Targa | `.tga` `.vda` `.icb` `.vst` | — | ✔ | ✔ (32 bit) |
+
+La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la prevedono. L'apertura degli altri formati (PSD, TIFF, PDF, SVG, RAW…) arriva con le fasi successive.
+
+## Appendice C — Limiti dell'applicazione
+
+| Limite | Valore |
+|---|---|
+| Lato massimo di un documento nuovo | 30.000 pixel |
+| Memoria massima di un documento nuovo | 2 GB (4 byte per pixel) |
+| Lato massimo di un'immagine da aprire | 300.000 pixel (se la memoria basta) |
+| Risoluzione | da 1 a 10.000 pixel per pollice |
+| Zoom | dall'1% al 6400% |
+| File recenti | 20 |
+| Formati recenti nella finestra Nuovo | 14 |
+| Stati della cronologia per documento | 50 all'inizio, da 1 a 1000 |
+| Memoria della cronologia per documento | un quarto della memoria del computer, o quella scelta |
+
+## Appendice D — Dove ARPhoto conserva i tuoi dati
+
+| Cosa | Dove |
+|---|---|
+| Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
+| Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
+| Lingue aggiunte | cartella `Lingue` accanto a `ARPhoto.exe` |
+| Registro degli eventi (utile per segnalare un problema) | cartella `Logs` accanto a `ARPhoto.exe` |
+
+Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `impostazioni.json`.
+
+## Appendice E — Glossario
+
+| Termine | Definizione |
+|---|---|
+| **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
+| **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
+| **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
+| **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto. |
+| **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
+| **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
+| **Colore neutro** | Il colore che, con un certo metodo di fusione, non cambia i livelli sotto. |
+| **Sfondo** | Il livello di fondo, senza trasparenza e bloccato in fondo alla pila. Si può trasformare in un livello, e viceversa (§ 15.8). |
+| **Quadro** | L'immagine così come appare sul tavolo. |
+| **Tavolo** | Lo spazio di lavoro attorno al quadro. |
+| **Risoluzione (ppi)** | Pixel per pollice: dice quanto sarà grande l'immagine in stampa. 300 ppi è il valore tipico per la stampa fotografica, 72 per lo schermo. |
+| **Scacchiera** | Il motivo grigio e bianco che indica le parti trasparenti. |
+| **Orientamento EXIF** | L'indicazione, salvata dalla fotocamera, di come girare la foto per vederla dritta. |
+| **Predefinito** | Un formato di documento pronto (misure, risoluzione, sfondo). |
+| **Modo schermo** | Come la finestra occupa lo schermo e cosa mostra attorno all'immagine. |
+| **Fase** | Una tappa dello sviluppo di ARPhoto, con il suo gruppo di funzioni. |
+| **Cronologia** | L'elenco delle operazioni fatte su un documento, per annullarle o tornarci. |
+| **Stato** | Una riga della cronologia: il documento com'era dopo un'operazione. |
+| **Istantanea** | Uno stato tenuto da parte, che non si perde quando gli stati superano il limite. |
+
+## Appendice F — Cronologia delle edizioni
+
+| Edizione | Versione | Novità del manuale |
+|---|---|---|
+| Dicembre 2026 | 0.1.0 | Figure 2.1, 3.1, 6.1, 9.1, 9.2, 10.1, 12.1, 13.2, 15.6, 15.8 e 15.17 rifatte con un disegno di prova. |
+| Dicembre 2026 | 0.1.0 | <kbd>Invio</kbd> conferma in ogni finestra, anche con il fuoco su una casella (appendice A). |
+| Dicembre 2026 | 0.1.0 | Tredicesima edizione: bloccare i livelli con i pulsanti del pannello, la finestra Blocca livelli e i tasti (§ 15.12); i metodi di fusione passano al § 15.13; figure 15.1, 15.2, 15.10 e 15.14 rifatte, scorciatoie e glossario aggiornati. |
+| Dicembre 2026 | 0.1.0 | Dodicesima edizione: l'opacità dei livelli con campo, cursore, etichetta e tasti numerici (§ 15.11); i metodi di fusione passano al § 15.12; figure 15.1 e 15.2 rifatte, scorciatoie aggiornate. |
+| Dicembre 2026 | 0.1.0 | Undicesima edizione: cambiare l'ordine dei livelli con Disponi e trascinando le righe (§ 15.10), l'opzione *Anteprima sul quadro* (§ 15.4); i metodi di fusione passano al § 15.11; scorciatoie aggiornate. |
+| Dicembre 2026 | 0.1.0 | Decima edizione: selezionare più livelli (§ 15.2), con quello che cambia nei capitoli da 15.3 a 15.9; scorciatoie aggiornate. |
+| Dicembre 2026 | 0.1.0 | Nona edizione: Sfondo da livello e Livello da sfondo (§ 15.8). |
+| Dicembre 2026 | 0.1.0 | Ottava edizione: rinominare i livelli (§ 15.7); scorciatoie aggiornate. |
+| Dicembre 2026 | 0.1.0 | Settima edizione: duplicare i livelli, anche in un altro documento (§ 15.6), l'opzione *Aggiungi "copia"* (§ 15.4). |
+| Dicembre 2026 | 0.1.0 | Sesta edizione: eliminare i livelli e quelli nascosti (§ 15.9), due opzioni nuove del pannello (§ 15.4). |
+| Dicembre 2026 | 0.1.0 | Quinta edizione: Nuovo livello con tutte le opzioni (§ 15.5) e i metodi di fusione (§ 15.13); scorciatoie e glossario aggiornati. |
+| Dicembre 2026 | 0.1.0 | Quarta edizione: il pannello Livelli con livello attivo, visibilità e opzioni (capitolo 15); visibilità annullabile nelle opzioni della cronologia; scorciatoie e glossario aggiornati. |
+| Dicembre 2026 | 0.1.0 | Terza edizione: Annulla, Ripeti e il pannello Cronologia con istantanee e opzioni, Elimina dalla memoria (capitolo 13); Rotazione immagine (capitolo 14); scorciatoie, limiti e glossario aggiornati. |
+| Dicembre 2026 | 0.1.0 | Seconda edizione: Salva con nome in 21 formati, ognuno con la finestra delle sue opzioni e il peso del file (capitolo 7, appendice B). |
+| Dicembre 2026 | 0.1.0 | Prima edizione: Home, area di lavoro, Nuovo, Apri, Apri recenti, Salva e Salva con nome, chiusura con le modifiche non salvate, zoom e spostamento della vista, modi schermo, lingua e tema, Roadmap funzioni. |
+
+<br>
+
+<div align="center">
+
+— *Fine del Manuale dell'utente* —
+
+</div>

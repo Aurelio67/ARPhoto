@@ -1,0 +1,70 @@
+using Avalonia;
+using ARPhoto.Servizi;
+using ARPhoto.ViewModels;
+using ARPhoto.ViewModels.Dock;
+
+namespace ARPhoto;
+
+internal static class Program
+{
+   [STAThread]
+   public static void Main(string[] args)
+   {
+      //Percorsi relativi (log, appsettings, Lingue) sempre dalla cartella dell'eseguibile
+      Environment.CurrentDirectory = AppContext.BaseDirectory;
+
+      //Host .NET: configurazione (appsettings.json), log Serilog e servizi condivisi
+      App.Argomenti = args;
+      IHost host = CreaHost(args);
+      App.Host = host;
+      host.Start();
+
+      //Errori sui thread in sottofondo: il programma si chiude comunque, ma prima l'errore finisce nel log
+      AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+      {
+         Log.Fatal(e.ExceptionObject as Exception, "Errore non gestito su un thread in sottofondo, l'applicazione viene chiusa");
+         Log.CloseAndFlush();
+      };
+
+      TaskScheduler.UnobservedTaskException += (_, e) =>
+      {
+         Log.Error(e.Exception, "Errore non letto in un'operazione in sottofondo");
+         e.SetObserved();
+      };
+
+      try
+      {
+         Log.Information("Avvio ARPhoto {Versione}", typeof(Program).Assembly.GetName().Version);
+         _ = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+      }
+      catch (Exception ex)
+      {
+         Log.Fatal(ex, "Errore non gestito, l'applicazione viene chiusa");
+         throw;
+      }
+      finally
+      {
+         host.StopAsync().GetAwaiter().GetResult();
+         host.Dispose();
+         Log.CloseAndFlush();
+      }
+   }
+
+   /// <summary>Configurazione di Avalonia, usata anche dal previewer XAML dell'IDE</summary>
+   public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
+      .UsePlatformDetect()
+      .WithInterFont()
+      .AfterSetup(_ => Avalonia.Logging.Logger.Sink = new LogAvalonia());
+
+   private static IHost CreaHost(string[] args) => Host.CreateDefaultBuilder(args)
+      .UseContentRoot(AppContext.BaseDirectory)
+      .UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration))
+      .ConfigureServices(services =>
+      {
+         _ = services.AddSingleton<ImpostazioniService>();
+         _ = services.AddSingleton<FileRecentiService>();
+         _ = services.AddSingleton<ARPhotoDockFactory>();
+         _ = services.AddSingleton<MainWindowViewModel>();
+      })
+      .Build();
+}

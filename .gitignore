@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+Logs/
+
+# Versione autonoma da copiare (dotnet publish)
+Pubblicazione/
+
+# Cache delle miniature di Windows
+Thumbs.db
+
+# Note di lavoro locali, fuori dal repository
+CLAUDE.md
+STORICO.md
+ROADMAP.md

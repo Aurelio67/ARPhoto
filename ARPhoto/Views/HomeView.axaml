@@ -1,0 +1,234 @@
+<UserControl x:Class="ARPhoto.Views.HomeView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   xmlns:conv="using:ARPhoto.Views"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   x:DataType="vm:MainWindowViewModel"
+   Background="{DynamicResource SemiColorBackground0}">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Home" />
+   </Design.DataContext>
+
+   <!--  Schermata iniziale: nuovo, apri, recenti e i formati pronti con un clic  -->
+   <Grid ColumnDefinitions="240,*">
+      <Border Grid.Column="0"
+         Padding="20,28"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="0,0,1,0">
+         <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="8">
+               <Button HorizontalAlignment="Stretch"
+                  Classes="Primary"
+                  Command="{Binding NuovoConFinestraCommand}"
+                  Content="{loc:T home.nuovo}"
+                  Theme="{DynamicResource SolidButton}" />
+               <Button HorizontalAlignment="Stretch"
+                  Command="{Binding ApriCommand}"
+                  Content="{loc:T home.apri}" />
+               <Button HorizontalAlignment="Stretch"
+                  Command="{Binding MostraAreaDiLavoroCommand}"
+                  Content="{loc:T home.torna}"
+                  IsVisible="{Binding HaDocumenti}" />
+               <Border Margin="0,10" Classes="separatoreOrizzontale" />
+               <Button HorizontalContentAlignment="Left"
+                  Command="{Binding EseguiCommand}"
+                  CommandParameter="{x:Static conv:Funzioni.Roadmap}"
+                  Theme="{DynamicResource BorderlessButton}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                     <mi:MaterialIcon Kind="MapOutline" />
+                     <TextBlock Text="{loc:T home.roadmap}" />
+                  </StackPanel>
+               </Button>
+               <Button HorizontalContentAlignment="Left"
+                  Command="{Binding EseguiCommand}"
+                  CommandParameter="{x:Static conv:Funzioni.Estensioni}"
+                  Theme="{DynamicResource BorderlessButton}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                     <mi:MaterialIcon Kind="PuzzleOutline" />
+                     <TextBlock Text="{loc:T home.mieFunzioni}" />
+                  </StackPanel>
+               </Button>
+            </StackPanel>
+            <TextBlock VerticalAlignment="Bottom"
+               Classes="secondario"
+               FontSize="11"
+               Text="{loc:T home.piede}"
+               TextWrapping="Wrap" />
+         </DockPanel>
+      </Border>
+
+      <ScrollViewer Grid.Column="1">
+         <StackPanel Margin="40,28" Spacing="14">
+            <TextBlock FontSize="24"
+               FontWeight="SemiBold"
+               Text="{loc:T home.benvenuto}" />
+            <TextBlock Classes="secondario"
+               Text="{loc:T home.sottotitolo}"
+               TextWrapping="Wrap" />
+
+            <TextBlock Margin="0,14,0,0"
+               FontSize="15"
+               FontWeight="SemiBold"
+               Text="{loc:T home.formati}" />
+            <ItemsControl ItemsSource="{Binding Predefiniti}">
+               <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <WrapPanel ItemSpacing="12" LineSpacing="12" />
+                  </ItemsPanelTemplate>
+               </ItemsControl.ItemsPanel>
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PredefinitoDocumento">
+                     <Button Classes="scheda"
+                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).NuovoDocumentoCommand}"
+                        CommandParameter="{Binding}">
+                        <DockPanel>
+                           <StackPanel DockPanel.Dock="Bottom" Spacing="2">
+                              <TextBlock FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Text="{Binding Nome}"
+                                 TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="secondario"
+                                 FontSize="11"
+                                 Text="{Binding Dimensioni}" />
+                           </StackPanel>
+                           <Border Width="{Binding AnteprimaLarghezza}"
+                              Height="{Binding AnteprimaAltezza}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Background="White"
+                              BorderBrush="{DynamicResource SemiColorBorder}"
+                              BorderThickness="1"
+                              CornerRadius="2">
+                              <mi:MaterialIcon Width="18"
+                                 Height="18"
+                                 Foreground="#909090"
+                                 Kind="{Binding Icona}" />
+                           </Border>
+                        </DockPanel>
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Margin="0,18,0,0"
+               FontSize="15"
+               FontWeight="SemiBold"
+               Text="{loc:T home.recenti}" />
+            <!--  Nessun file recente: come si apre un'immagine  -->
+            <Border Padding="18"
+               HorizontalAlignment="Left"
+               Background="{DynamicResource SemiColorFill0}"
+               CornerRadius="8"
+               IsVisible="{Binding !HaRecenti}">
+               <StackPanel Orientation="Horizontal" Spacing="10">
+                  <mi:MaterialIcon Width="20"
+                     Height="20"
+                     Foreground="{DynamicResource SemiColorText2}"
+                     Kind="FileClockOutline" />
+                  <TextBlock VerticalAlignment="Center"
+                     Classes="secondario"
+                     Text="{loc:T home.nessunRecente}" />
+               </StackPanel>
+            </Border>
+
+            <!--  File recenti: miniatura, nome, tipo e quando è stato aperto, cartella; tasto destro per le altre azioni  -->
+            <ItemsControl IsVisible="{Binding HaRecenti}" ItemsSource="{Binding Recenti}">
+               <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <WrapPanel ItemSpacing="12" LineSpacing="12" />
+                  </ItemsPanelTemplate>
+               </ItemsControl.ItemsPanel>
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RecenteViewModel">
+                     <Button Width="200"
+                        Padding="0"
+                        Classes="scheda recente"
+                        Classes.mancante="{Binding !Esiste}"
+                        Command="{Binding ComandoApri}"
+                        CommandParameter="{Binding}"
+                        ToolTip.Tip="{Binding Suggerimento}">
+                        <Button.ContextMenu>
+                           <ContextMenu>
+                              <MenuItem Command="{Binding ComandoApri}"
+                                 CommandParameter="{Binding}"
+                                 Header="{Binding Source={x:Static conv:Funzioni.ApriRecente}, Path=Titolo}"
+                                 IsEnabled="{Binding Esiste}">
+                                 <MenuItem.Icon>
+                                    <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                 </MenuItem.Icon>
+                              </MenuItem>
+                              <MenuItem Command="{Binding ComandoMostraNellaCartella}"
+                                 CommandParameter="{Binding}"
+                                 Header="{Binding Source={x:Static conv:Funzioni.MostraNellaCartella}, Path=Titolo}">
+                                 <MenuItem.Icon>
+                                    <mi:MaterialIcon Kind="FolderSearchOutline" />
+                                 </MenuItem.Icon>
+                              </MenuItem>
+                              <Separator />
+                              <MenuItem Command="{Binding ComandoRimuovi}"
+                                 CommandParameter="{Binding}"
+                                 Header="{Binding Source={x:Static conv:Funzioni.RimuoviRecente}, Path=Titolo}">
+                                 <MenuItem.Icon>
+                                    <mi:MaterialIcon Kind="Close" />
+                                 </MenuItem.Icon>
+                              </MenuItem>
+                           </ContextMenu>
+                        </Button.ContextMenu>
+                        <DockPanel>
+                           <StackPanel Margin="10,8,10,10"
+                              DockPanel.Dock="Bottom"
+                              Spacing="2">
+                              <TextBlock FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Text="{Binding Nome}"
+                                 TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="secondario"
+                                 FontSize="11"
+                                 Text="{Binding Dettagli}" />
+                              <StackPanel Orientation="Horizontal" Spacing="4">
+                                 <mi:MaterialIcon Width="12"
+                                    Height="12"
+                                    Foreground="{DynamicResource SemiColorText2}"
+                                    Kind="{Binding Esiste, Converter={x:Static conv:Convertitori.IconaEsiste}}" />
+                                 <TextBlock Classes="secondario"
+                                    Classes.avvisoMancante="{Binding !Esiste}"
+                                    FontSize="11"
+                                    Text="{Binding TestoCartella}"
+                                    TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                           </StackPanel>
+                           <!--  Miniatura su scacchiera (si vedono le zone trasparenti), o l'icona finché non è pronta  -->
+                           <Border Height="140"
+                              Background="{DynamicResource SemiColorFill1}"
+                              ClipToBounds="True"
+                              CornerRadius="6,6,0,0">
+                              <Panel>
+                                 <mi:MaterialIcon Width="32"
+                                    Height="32"
+                                    Foreground="{DynamicResource SemiColorText3}"
+                                    IsVisible="{Binding SenzaMiniatura}"
+                                    Kind="ImageOutline" />
+                                 <Border HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource ScacchieraTrasparenza}"
+                                    IsVisible="{Binding !SenzaMiniatura}">
+                                    <Image MaxWidth="200"
+                                       MaxHeight="140"
+                                       Source="{Binding Miniatura}"
+                                       Stretch="Uniform" />
+                                 </Border>
+                              </Panel>
+                           </Border>
+                        </DockPanel>
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+         </StackPanel>
+      </ScrollViewer>
+   </Grid>
+</UserControl>

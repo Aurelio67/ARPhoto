@@ -1,0 +1,52 @@
+<UserControl x:Class="ARPhoto.Views.Documenti.DocumentoView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:vm="using:ARPhoto.ViewModels.Documenti"
+   x:DataType="vm:DocumentoViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Documento" />
+   </Design.DataContext>
+
+   <!--  Tavolo di lavoro con il quadro: zoom e spostamento li decide il ViewModel, le barre seguono  -->
+   <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+      <!--  Fondo trasparente: rotellina, mano e zoom funzionano anche sul tavolo attorno al quadro  -->
+      <Canvas x:Name="Tavolo"
+         Background="Transparent"
+         ClipToBounds="True"
+         Focusable="True">
+         <!--  Classe quadro: il tasto destro qui non apre il menu del tavolo (sarà quello del livello o dello strumento)  -->
+         <Border Classes="quadro"
+            Canvas.Left="{Binding SinistraVista}"
+            Canvas.Top="{Binding AltoVista}"
+            Width="{Binding LarghezzaVista}"
+            Height="{Binding AltezzaVista}"
+            Background="{DynamicResource ScacchieraTrasparenza}"
+            BoxShadow="0 2 12 0 #60000000">
+            <Image x:Name="Immagine"
+               Source="{Binding Immagine}"
+               Stretch="Fill" />
+         </Border>
+      </Canvas>
+
+      <ScrollBar Grid.Row="0"
+         Grid.Column="1"
+         AllowAutoHide="False"
+         LargeChange="{Binding AltezzaTavolo}"
+         Maximum="{Binding ScorrimentoMassimoY}"
+         Orientation="Vertical"
+         SmallChange="40"
+         ViewportSize="{Binding AltezzaTavolo}"
+         Value="{Binding ScorrimentoY, Mode=TwoWay}" />
+      <ScrollBar Grid.Row="1"
+         Grid.Column="0"
+         AllowAutoHide="False"
+         LargeChange="{Binding LarghezzaTavolo}"
+         Maximum="{Binding ScorrimentoMassimoX}"
+         Orientation="Horizontal"
+         SmallChange="40"
+         ViewportSize="{Binding LarghezzaTavolo}"
+         Value="{Binding ScorrimentoX, Mode=TwoWay}" />
+   </Grid>
+</UserControl>

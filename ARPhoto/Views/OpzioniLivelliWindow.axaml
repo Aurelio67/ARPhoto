@@ -1,0 +1,106 @@
+<Window x:Class="ARPhoto.Views.OpzioniLivelliWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   Title="{loc:T livelli.opzioni.titolo}"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Window.Styles>
+      <!--  Esempio della grandezza: un riquadro grande quanto la miniatura vera  -->
+      <Style Selector="Border.esempio">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
+         <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+         <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+      <Style Selector="TextBlock.gruppo">
+         <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+   </Window.Styles>
+   <Grid Margin="20"
+      ColumnDefinitions="*,Auto"
+      ColumnSpacing="24">
+      <StackPanel Spacing="8">
+         <TextBlock Classes="gruppo" Text="{loc:T livelli.opzioni.dimensione}" />
+         <RadioButton x:Name="Nessuna"
+            Content="{loc:T livelli.opzioni.nessuna}"
+            GroupName="Dimensione" />
+         <RadioButton x:Name="Piccola"
+            GroupName="Dimensione"
+            ToolTip.Tip="{loc:T livelli.opzioni.piccola}">
+            <Border Width="32"
+               Height="32"
+               Classes="esempio">
+               <mi:MaterialIcon Kind="ImageOutline" />
+            </Border>
+         </RadioButton>
+         <RadioButton x:Name="Media"
+            GroupName="Dimensione"
+            ToolTip.Tip="{loc:T livelli.opzioni.media}">
+            <Border Width="56"
+               Height="56"
+               Classes="esempio">
+               <mi:MaterialIcon Width="32"
+                  Height="32"
+                  Kind="ImageOutline" />
+            </Border>
+         </RadioButton>
+         <RadioButton x:Name="Grande"
+            GroupName="Dimensione"
+            ToolTip.Tip="{loc:T livelli.opzioni.grande}">
+            <Border Width="96"
+               Height="96"
+               Classes="esempio">
+               <mi:MaterialIcon Width="56"
+                  Height="56"
+                  Kind="ImageOutline" />
+            </Border>
+         </RadioButton>
+
+         <TextBlock Margin="0,10,0,0"
+            Classes="gruppo"
+            Text="{loc:T livelli.opzioni.contenuto}" />
+         <RadioButton x:Name="Limiti"
+            Content="{loc:T livelli.opzioni.limiti}"
+            GroupName="Contenuto" />
+         <RadioButton x:Name="Intero"
+            Content="{loc:T livelli.opzioni.intero}"
+            GroupName="Contenuto" />
+
+         <Border Height="1"
+            Margin="0,6"
+            Background="{DynamicResource SemiColorBorder}" />
+
+         <CheckBox x:Name="ChiediElimina" Content="{loc:T livelli.opzioni.chiediElimina}" />
+         <CheckBox x:Name="ChiediEliminaNascosti" Content="{loc:T livelli.opzioni.chiediEliminaNascosti}" />
+         <CheckBox x:Name="AggiungiCopia" Content="{loc:T livelli.opzioni.aggiungiCopia}" />
+         <CheckBox x:Name="AnteprimaRiordino" Content="{loc:T livelli.opzioni.anteprimaRiordino}" />
+
+         <!--  Opzioni di funzioni che arrivano dopo: visibili e spente, il codice dice in che fase  -->
+         <CheckBox x:Name="MaschereRiempimento"
+            Content="{loc:T livelli.opzioni.maschereRiempimento}"
+            IsChecked="True" />
+         <CheckBox x:Name="EspandiEffetti"
+            Content="{loc:T livelli.opzioni.espandiEffetti}"
+            IsChecked="True" />
+         <CheckBox x:Name="SegniMaschere" Content="{loc:T livelli.opzioni.segniMaschere}" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Spacing="8">
+         <Button MinWidth="90"
+            Click="Ok_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </Grid>
+</Window>

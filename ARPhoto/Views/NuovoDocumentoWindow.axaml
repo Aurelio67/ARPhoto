@@ -1,0 +1,664 @@
+<Window x:Class="ARPhoto.Views.NuovoDocumentoWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   Title="{loc:T nuovo.titolo}"
+   Width="1240"
+   Height="800"
+   MinWidth="1000"
+   MinHeight="640"
+   x:DataType="vm:NuovoDocumentoViewModel"
+   CanMinimize="False"
+   ShowInTaskbar="False"
+   WindowStartupLocation="CenterOwner">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.NuovoDocumento" />
+   </Design.DataContext>
+
+   <Window.Styles>
+      <!--  Colonna di sinistra: le intestazioni non si scelgono, le voci sotto sono rientrate  -->
+      <Style Selector="ListBox.navigazione ListBoxItem" x:DataType="vm:CategoriaPredefiniti">
+         <Setter Property="IsHitTestVisible" Value="{Binding Selezionabile}" />
+         <Setter Property="Focusable" Value="{Binding Selezionabile}" />
+         <Setter Property="Margin" Value="{Binding Margine}" />
+         <Setter Property="Padding" Value="10,7" />
+         <Setter Property="CornerRadius" Value="6" />
+      </Style>
+      <Style Selector="ListBox.navigazione ListBoxItem[IsHitTestVisible=False]">
+         <Setter Property="Margin" Value="0,14,0,0" />
+      </Style>
+
+      <!--  Lucchetto delle proporzioni: solo l'icona, aperta o chiusa  -->
+      <Style Selector="ToggleButton.lucchetto, ToggleButton.lucchetto:checked, ToggleButton.lucchetto:pointerover">
+         <Setter Property="Background" Value="Transparent" />
+      </Style>
+      <Style Selector="ToggleButton.lucchetto /template/ ContentPresenter, ToggleButton.lucchetto:checked /template/ ContentPresenter">
+         <Setter Property="Background" Value="Transparent" />
+      </Style>
+      <Style Selector="ToggleButton.lucchetto:pointerover /template/ ContentPresenter">
+         <Setter Property="Background" Value="{DynamicResource SemiColorFill1}" />
+      </Style>
+
+      <!--  Pulsanti di orientamento: riquadrati, quello del documento acceso  -->
+      <Style Selector="Button.orientamento">
+         <Setter Property="Theme" Value="{DynamicResource OutlineButton}" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="Width" Value="36" />
+         <Setter Property="Height" Value="36" />
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="BorderThickness" Value="1" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="CornerRadius" Value="5" />
+      </Style>
+
+      <!--  Schede dei formati: quadrate, con il bordo colorato per quella scelta  -->
+      <Style Selector="ListBox.schede">
+         <Setter Property="Background" Value="Transparent" />
+      </Style>
+      <Style Selector="ListBox.schede ListBoxItem">
+         <Setter Property="Width" Value="150" />
+         <Setter Property="Height" Value="150" />
+         <Setter Property="Margin" Value="0" />
+         <Setter Property="Padding" Value="6" />
+         <Setter Property="CornerRadius" Value="6" />
+         <Setter Property="BorderThickness" Value="1" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+         <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      </Style>
+      <Style Selector="ListBox.schede ListBoxItem:pointerover /template/ ContentPresenter">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="ListBox.schede ListBoxItem:selected /template/ ContentPresenter">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+         <Setter Property="BorderThickness" Value="2" />
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+
+      <!--  Stella e menu "…" delle schede: si vedono passando sopra (la stella accesa resta)  -->
+      <Style Selector="ListBox.schede Button.azioneScheda">
+         <Setter Property="Width" Value="26" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="Opacity" Value="0" />
+         <Setter Property="Theme" Value="{DynamicResource BorderlessButton}" />
+      </Style>
+      <Style Selector="ListBox.schede ListBoxItem:pointerover Button.azioneScheda, ListBox.schede Button.azioneScheda.acceso">
+         <Setter Property="Opacity" Value="1" />
+      </Style>
+      <Style Selector="ListBox.schede Button.azioneScheda mi|MaterialIcon">
+         <Setter Property="Width" Value="16" />
+         <Setter Property="Height" Value="16" />
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
+      </Style>
+      <Style Selector="ListBox.schede Button.azioneScheda.acceso mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+      </Style>
+
+      <!--  Elenchi con voci non ancora realizzate: spente, con il suggerimento della fase  -->
+      <Style Selector="ComboBox.opzioni ComboBoxItem" x:DataType="vm:OpzioneElenco">
+         <Setter Property="IsEnabled" Value="{Binding Disponibile}" />
+         <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="ComboBox.opzioni">
+         <Setter Property="HorizontalAlignment" Value="Stretch" />
+      </Style>
+
+      <!--  Larghezza e altezza: campi semplici come gli altri, le frecce della tastiera e la rotella cambiano il valore  -->
+      <Style Selector="NumericUpDown.misura">
+         <Setter Property="ShowButtonSpinner" Value="False" />
+      </Style>
+
+      <!--  Sagome dei pulsanti di orientamento  -->
+      <Style Selector="Path.cornice">
+         <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+         <Setter Property="StrokeThickness" Value="1.6" />
+      </Style>
+      <Style Selector="Path.sagoma">
+         <Setter Property="Fill" Value="{Binding $parent[Button].Foreground}" />
+      </Style>
+
+      <Style Selector="TextBlock.etichetta">
+         <Setter Property="Margin" Value="0,10,0,5" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
+      </Style>
+      <Style Selector="TextBlock.titoloSezione">
+         <Setter Property="FontSize" Value="16" />
+         <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+      <Style Selector="TextBlock.errore">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+      </Style>
+   </Window.Styles>
+
+   <Panel>
+      <!--  Navigazione a sinistra, formati pronti al centro, impostazioni del documento a destra  -->
+      <Grid ColumnDefinitions="230,*,350">
+         <Border Padding="12,18"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="0,0,1,0">
+            <ListBox Background="Transparent"
+               Classes="navigazione"
+               ItemsSource="{Binding Categorie}"
+               SelectedItem="{Binding CategoriaScelta}">
+               <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CategoriaPredefiniti">
+                     <Panel>
+                        <TextBlock FontWeight="SemiBold"
+                           Foreground="{DynamicResource SemiColorText0}"
+                           IsVisible="{Binding Intestazione}"
+                           Text="{Binding Nome}" />
+                        <StackPanel IsVisible="{Binding Selezionabile}"
+                           Orientation="Horizontal"
+                           Spacing="10">
+                           <mi:MaterialIcon Width="17"
+                              Height="17"
+                              Kind="{Binding Icona}" />
+                           <TextBlock VerticalAlignment="Center" Text="{Binding Nome}" />
+                        </StackPanel>
+                     </Panel>
+                  </DataTemplate>
+               </ListBox.ItemTemplate>
+            </ListBox>
+         </Border>
+
+         <Grid Grid.Column="1"
+            Margin="32,20,24,16"
+            RowDefinitions="Auto,Auto,*">
+            <!--  Avvio rapido: si parte da un'immagine o da un documento vuoto (i recenti, o i più usati)  -->
+            <StackPanel IsVisible="{Binding InAvvio}" Spacing="12">
+               <TextBlock FontSize="22"
+                  FontWeight="SemiBold"
+                  Text="{loc:T nuovo.impostaDocumento}" />
+               <TextBlock Margin="0,10,0,0"
+                  Classes="titoloSezione"
+                  Text="{loc:T nuovo.partiImmagine}" />
+               <!--  Clic: si scelgono i file · si possono anche trascinare qui  -->
+               <Button x:Name="ZonaImmagine"
+                  Height="150"
+                  Padding="0"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch"
+                  VerticalContentAlignment="Stretch"
+                  Command="{Binding ScegliImmagineCommand}"
+                  Theme="{DynamicResource BorderlessButton}"
+                  ToolTip.Tip="{loc:T nuovo.partiImmagineSuggerimento}">
+                  <Panel>
+                     <Rectangle RadiusX="6"
+                        RadiusY="6"
+                        Stroke="{DynamicResource SemiColorText2}"
+                        StrokeDashArray="4,3"
+                        StrokeThickness="1.5" />
+                     <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="10">
+                        <mi:MaterialIcon Width="40"
+                           Height="40"
+                           Foreground="{DynamicResource SemiColorText1}"
+                           Kind="ImagePlusOutline" />
+                        <TextBlock Foreground="{DynamicResource SemiColorText0}" Text="{loc:T nuovo.trascinaFile}" />
+                     </StackPanel>
+                  </Panel>
+               </Button>
+               <TextBlock Margin="0,14,0,0"
+                  Classes="titoloSezione"
+                  Text="{loc:T nuovo.partiVuoto}" />
+               <DockPanel Margin="0,0,0,2">
+                  <Button Padding="4,2"
+                     Command="{Binding MostraRecentiCommand}"
+                     DockPanel.Dock="Right"
+                     IsVisible="{Binding MostraTutto}"
+                     Theme="{DynamicResource BorderlessButton}">
+                     <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:T nuovo.mostraTutto}" />
+                        <mi:MaterialIcon Width="16"
+                           Height="16"
+                           Kind="ChevronRight" />
+                     </StackPanel>
+                  </Button>
+                  <TextBlock VerticalAlignment="Center" Text="{Binding TitoloAvvio}" />
+               </DockPanel>
+            </StackPanel>
+
+            <!--  Una categoria: titolo e ricerca fra i suoi formati  -->
+            <StackPanel Grid.Row="1"
+               Margin="0,0,0,14"
+               IsVisible="{Binding InCategoria}"
+               Spacing="14">
+               <TextBlock FontSize="22"
+                  FontWeight="SemiBold"
+                  Text="{Binding TitoloElenco}" />
+               <TextBox Classes="clearButton"
+                  PlaceholderText="{Binding TestoCerca}"
+                  Text="{Binding Ricerca}">
+                  <TextBox.InnerLeftContent>
+                     <mi:MaterialIcon Width="16"
+                        Height="16"
+                        Margin="8,0,0,0"
+                        Foreground="{DynamicResource SemiColorText2}"
+                        Kind="Magnify" />
+                  </TextBox.InnerLeftContent>
+               </TextBox>
+               <TextBlock Classes="secondario"
+                  IsVisible="{Binding ElencoVuoto}"
+                  Text="{Binding TestoElencoVuoto}"
+                  TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!--  Clic: le impostazioni passano a destra · doppio clic: si crea subito · stella: preferiti · "…": rinomina, elimina  -->
+            <ListBox x:Name="Schede"
+               Grid.Row="2"
+               Margin="0,8,0,0"
+               Classes="schede"
+               DoubleTapped="Schede_DoubleTapped"
+               ItemsSource="{Binding VociMostrate}"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               SelectedItem="{Binding PredefinitoScelto}">
+               <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <WrapPanel ItemSpacing="14" LineSpacing="14" />
+                  </ItemsPanelTemplate>
+               </ListBox.ItemsPanel>
+               <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PredefinitoDocumento">
+                     <Grid Background="Transparent" ToolTip.Tip="{Binding Suggerimento}">
+                        <Grid.ContextMenu>
+                           <ContextMenu IsVisible="{Binding Rimovibile}">
+                              <MenuItem Click="Rinomina_Click"
+                                 Header="{loc:T nuovo.rinomina}"
+                                 IsVisible="{Binding Rinominabile}">
+                                 <MenuItem.Icon>
+                                    <mi:MaterialIcon Kind="FormTextbox" />
+                                 </MenuItem.Icon>
+                              </MenuItem>
+                              <MenuItem Click="Elimina_Click" Header="{Binding TestoRimuovi}">
+                                 <MenuItem.Icon>
+                                    <mi:MaterialIcon Kind="DeleteOutline" />
+                                 </MenuItem.Icon>
+                              </MenuItem>
+                           </ContextMenu>
+                        </Grid.ContextMenu>
+
+                        <StackPanel VerticalAlignment="Center" Spacing="5">
+                           <!--  Anteprima: proporzioni e colore dello sfondo, con l'icona o la serie del foglio  -->
+                           <Panel Height="58">
+                              <Border Width="{Binding AnteprimaLarghezza}"
+                                 Height="{Binding AnteprimaAltezza}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 Background="{DynamicResource ScacchieraTrasparenza}"
+                                 BorderBrush="{DynamicResource SemiColorText2}"
+                                 BorderThickness="1"
+                                 CornerRadius="2">
+                                 <Border Background="{Binding PennelloAnteprima}" CornerRadius="1">
+                                    <Panel>
+                                       <mi:MaterialIcon Width="18"
+                                          Height="18"
+                                          Foreground="#909090"
+                                          IsVisible="{Binding !HaSigla}"
+                                          Kind="{Binding Icona}" />
+                                       <TextBlock HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          FontSize="15"
+                                          FontWeight="SemiBold"
+                                          Foreground="#808080"
+                                          IsVisible="{Binding HaSigla}"
+                                          Text="{Binding Sigla}" />
+                                    </Panel>
+                                 </Border>
+                              </Border>
+                           </Panel>
+                           <TextBlock FontSize="13"
+                              FontWeight="SemiBold"
+                              Text="{Binding TestoMisura}"
+                              TextAlignment="Center"
+                              TextTrimming="CharacterEllipsis" />
+                           <TextBlock Classes="secondario"
+                              FontSize="12"
+                              MaxLines="2"
+                              Text="{Binding TestoNome}"
+                              TextAlignment="Center"
+                              TextTrimming="CharacterEllipsis"
+                              TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Button HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Classes="azioneScheda"
+                           Classes.acceso="{Binding Preferito}"
+                           Click="Stella_Click"
+                           ToolTip.Tip="{loc:T nuovo.preferito}">
+                           <Panel>
+                              <mi:MaterialIcon IsVisible="{Binding Preferito}" Kind="Star" />
+                              <mi:MaterialIcon IsVisible="{Binding !Preferito}" Kind="StarOutline" />
+                           </Panel>
+                        </Button>
+                        <Button HorizontalAlignment="Right"
+                           VerticalAlignment="Top"
+                           Classes="azioneScheda"
+                           IsVisible="{Binding Rimovibile}"
+                           ToolTip.Tip="{loc:T nuovo.altreAzioni}">
+                           <mi:MaterialIcon Kind="DotsHorizontal" />
+                           <Button.Flyout>
+                              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                 <MenuItem Click="Rinomina_Click"
+                                    Header="{loc:T nuovo.rinomina}"
+                                    IsVisible="{Binding Rinominabile}">
+                                    <MenuItem.Icon>
+                                       <mi:MaterialIcon Kind="FormTextbox" />
+                                    </MenuItem.Icon>
+                                 </MenuItem>
+                                 <MenuItem Click="Elimina_Click" Header="{Binding TestoRimuovi}">
+                                    <MenuItem.Icon>
+                                       <mi:MaterialIcon Kind="DeleteOutline" />
+                                    </MenuItem.Icon>
+                                 </MenuItem>
+                              </MenuFlyout>
+                           </Button.Flyout>
+                        </Button>
+                     </Grid>
+                  </DataTemplate>
+               </ListBox.ItemTemplate>
+            </ListBox>
+         </Grid>
+
+         <Border Grid.Column="2"
+            Padding="22,18"
+            Background="{DynamicResource SemiColorFill0}"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="1,0,0,0">
+            <DockPanel>
+               <!--  Salva predefinito documento · Chiudi · Crea  -->
+               <Grid Margin="0,14,0,0"
+                  ColumnDefinitions="Auto,*,Auto,Auto"
+                  ColumnSpacing="10"
+                  DockPanel.Dock="Bottom">
+                  <Button Width="34"
+                     Height="34"
+                     Padding="0"
+                     Command="{Binding SalvaPredefinitoCommand}"
+                     ToolTip.Tip="{loc:T nuovo.salvaPredefinito}">
+                     <mi:MaterialIcon Width="18"
+                        Height="18"
+                        Kind="TrayArrowDown" />
+                  </Button>
+                  <Button Grid.Column="2"
+                     MinWidth="90"
+                     Command="{Binding AnnullaCommand}"
+                     Content="{loc:T nuovo.chiudi}"
+                     IsCancel="{Binding RiquadroChiuso}" />
+                  <Button Grid.Column="3"
+                     MinWidth="90"
+                     Classes="Primary"
+                     Command="{Binding CreaCommand}"
+                     Content="{loc:T nuovo.crea}"
+                     IsDefault="{Binding RiquadroChiuso}"
+                     Theme="{DynamicResource SolidButton}" />
+               </Grid>
+
+               <ScrollViewer>
+                  <StackPanel Margin="0,0,6,0">
+                     <TextBlock Margin="0,0,0,4"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Text="{loc:T nuovo.impostazioni}" />
+
+                     <TextBlock Classes="etichetta" Text="{loc:T nuovo.nome}" />
+                     <TextBox x:Name="CampoNome" Text="{Binding Nome}" />
+
+                     <TextBlock Classes="etichetta" Text="{loc:T nuovo.unita}" />
+                     <ComboBox HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding Unita}"
+                        SelectedIndex="{Binding IndiceUnita}" />
+
+                     <!--  Larghezza e altezza unite dalla parentesi con il lucchetto; accanto orientamento e tavole da disegno  -->
+                     <Grid ColumnDefinitions="*,28,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                        <TextBlock Classes="etichetta" Text="{loc:T nuovo.larghezza}" />
+                        <NumericUpDown Grid.Row="1"
+                           Classes="misura"
+                           FormatString="{Binding FormatoNumero}"
+                           Increment="{Binding Passo}"
+                           Maximum="1000000"
+                           Minimum="{Binding Minimo}"
+                           Value="{Binding Larghezza}" />
+                        <TextBlock Grid.Row="2"
+                           Classes="etichetta"
+                           Text="{loc:T nuovo.altezza}" />
+                        <NumericUpDown Grid.Row="3"
+                           Classes="misura"
+                           FormatString="{Binding FormatoNumero}"
+                           Increment="{Binding Passo}"
+                           Maximum="1000000"
+                           Minimum="{Binding Minimo}"
+                           Value="{Binding Altezza}" />
+                        <Grid Grid.Row="1"
+                           Grid.RowSpan="3"
+                           Grid.Column="1"
+                           RowDefinitions="*,Auto,*">
+                           <Border Width="9"
+                              Margin="0,16,0,2"
+                              HorizontalAlignment="Left"
+                              BorderBrush="{DynamicResource SemiColorText2}"
+                              BorderThickness="0,1,1,0" />
+                           <ToggleButton Grid.Row="1"
+                              Width="26"
+                              Height="26"
+                              Padding="0"
+                              HorizontalAlignment="Left"
+                              Classes="lucchetto"
+                              IsChecked="{Binding ProporzioniBloccate}"
+                              Theme="{DynamicResource BorderlessToggleButton}"
+                              ToolTip.Tip="{Binding TestoVincola}">
+                              <Panel>
+                                 <mi:MaterialIcon Width="17"
+                                    Height="17"
+                                    Foreground="{DynamicResource SemiColorText0}"
+                                    IsVisible="{Binding ProporzioniBloccate}"
+                                    Kind="Lock" />
+                                 <mi:MaterialIcon Width="17"
+                                    Height="17"
+                                    Foreground="{DynamicResource SemiColorText0}"
+                                    IsVisible="{Binding !ProporzioniBloccate}"
+                                    Kind="LockOpenVariant" />
+                              </Panel>
+                           </ToggleButton>
+                           <Border Grid.Row="2"
+                              Width="9"
+                              Margin="0,2,0,16"
+                              HorizontalAlignment="Left"
+                              BorderBrush="{DynamicResource SemiColorText2}"
+                              BorderThickness="0,0,1,1" />
+                        </Grid>
+
+                        <TextBlock Grid.Column="2"
+                           Margin="8,10,0,5"
+                           Classes="etichetta"
+                           Text="{loc:T nuovo.orientamento}" />
+                        <StackPanel Grid.Row="1"
+                           Grid.Column="2"
+                           Margin="8,0,0,0"
+                           Orientation="Horizontal"
+                           Spacing="6">
+                           <Button Classes="icona orientamento"
+                              Classes.attivo="{Binding Verticale}"
+                              Command="{Binding OrientaCommand}"
+                              CommandParameter="verticale"
+                              ToolTip.Tip="{loc:T nuovo.verticale}">
+                              <Viewbox Width="22" Height="22">
+                                 <Canvas Width="24" Height="24">
+                                    <Path Classes="cornice" Data="M6,2.5 H18 V21.5 H6 Z" />
+                                    <Path Classes="sagoma" Data="M9.6,10 A2.4,2.4 0 1 0 14.4,10 A2.4,2.4 0 1 0 9.6,10 Z M7.6,21 C7.6,15.2 16.4,15.2 16.4,21 Z" />
+                                 </Canvas>
+                              </Viewbox>
+                           </Button>
+                           <Button Classes="icona orientamento"
+                              Classes.attivo="{Binding Orizzontale}"
+                              Command="{Binding OrientaCommand}"
+                              CommandParameter="orizzontale"
+                              ToolTip.Tip="{loc:T nuovo.orizzontale}">
+                              <Viewbox Width="22" Height="22">
+                                 <Canvas Width="24" Height="24">
+                                    <Path Classes="cornice" Data="M2.5,5.5 H21.5 V18.5 H2.5 Z" />
+                                    <Path Classes="sagoma" Data="M9.9,10.2 A2.1,2.1 0 1 0 14.1,10.2 A2.1,2.1 0 1 0 9.9,10.2 Z M8.2,18 C8.2,13.4 15.8,13.4 15.8,18 Z" />
+                                 </Canvas>
+                              </Viewbox>
+                           </Button>
+                        </StackPanel>
+                        <CheckBox Grid.Row="2"
+                           Grid.RowSpan="2"
+                           Grid.Column="2"
+                           Margin="8,0,0,0"
+                           VerticalAlignment="Center"
+                           Content="{loc:T nuovo.tavole}"
+                           IsEnabled="False"
+                           ToolTip.ShowOnDisabled="True"
+                           ToolTip.Tip="{Binding SuggerimentoTavole}" />
+                     </Grid>
+
+                     <TextBlock Classes="etichetta" Text="{loc:T nuovo.risoluzione}" />
+                     <Grid ColumnDefinitions="*,150" ColumnSpacing="10">
+                        <NumericUpDown Classes="misura"
+                           FormatString="0.##"
+                           Increment="1"
+                           Maximum="10000"
+                           Minimum="0.01"
+                           Value="{Binding Risoluzione}" />
+                        <ComboBox Grid.Column="1"
+                           HorizontalAlignment="Stretch"
+                           ItemsSource="{Binding UnitaRisoluzioni}"
+                           SelectedIndex="{Binding IndiceUnitaRisoluzione}" />
+                     </Grid>
+
+                     <Separator Margin="0,16,0,4" />
+
+                     <TextBlock Classes="etichetta" Text="{loc:T nuovo.colore}" />
+                     <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+                        <ComboBox Classes="opzioni"
+                           ItemsSource="{Binding MetodiColore}"
+                           SelectedIndex="{Binding IndiceMetodoColore}" />
+                        <ComboBox Grid.Column="1"
+                           Classes="opzioni"
+                           ItemsSource="{Binding ProfonditaColore}"
+                           SelectedIndex="{Binding IndiceProfondita}" />
+                     </Grid>
+
+                     <TextBlock Classes="etichetta" Text="{loc:T nuovo.sfondo}" />
+                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <ComboBox Classes="opzioni"
+                           ItemsSource="{Binding ContenutiSfondo}"
+                           SelectedIndex="{Binding IndiceSfondo}" />
+                        <!--  Campione: il colore dello sfondo; un clic sceglie un colore personale  -->
+                        <Button Grid.Column="1"
+                           Width="34"
+                           Height="34"
+                           Padding="0"
+                           Background="{DynamicResource ScacchieraTrasparenza}"
+                           BorderBrush="{DynamicResource SemiColorBorder}"
+                           BorderThickness="1"
+                           Command="{Binding ScegliColoreCommand}"
+                           ToolTip.Tip="{loc:T nuovo.scegliColore}">
+                           <Border Width="32"
+                              Height="32"
+                              Background="{Binding PennelloAnteprima}" />
+                        </Button>
+                     </Grid>
+
+                     <Separator Margin="0,16,0,6" />
+
+                     <!--  Opzioni avanzate: profilo colore e proporzioni dei pixel  -->
+                     <Expander HorizontalAlignment="Stretch"
+                        Header="{loc:T nuovo.avanzate}"
+                        IsExpanded="{Binding AvanzateAperte}">
+                        <StackPanel>
+                           <TextBlock Classes="etichetta"
+                              Margin="0,0,0,5"
+                              Text="{loc:T nuovo.profilo}" />
+                           <ComboBox Classes="opzioni"
+                              ItemsSource="{Binding ProfiliColore}"
+                              SelectedIndex="{Binding IndiceProfilo}" />
+                           <TextBlock Classes="etichetta" Text="{loc:T nuovo.proporzioniPixel}" />
+                           <ComboBox Classes="opzioni"
+                              ItemsSource="{Binding ProporzioniPixel}"
+                              SelectedIndex="{Binding IndiceProporzioniPixel}" />
+                        </StackPanel>
+                     </Expander>
+
+                     <!--  Cosa ne viene: proporzioni, pixel, memoria, misure di stampa  -->
+                     <Border Margin="0,16,0,0"
+                        Padding="12"
+                        Background="{DynamicResource SemiColorBackground0}"
+                        CornerRadius="8">
+                        <StackPanel Spacing="10">
+                           <Border Width="{Binding AnteprimaLarghezza}"
+                              Height="{Binding AnteprimaAltezza}"
+                              HorizontalAlignment="Center"
+                              Background="{DynamicResource ScacchieraTrasparenza}"
+                              BorderBrush="{DynamicResource SemiColorBorder}"
+                              BorderThickness="1">
+                              <Border Background="{Binding PennelloAnteprima}" />
+                           </Border>
+                           <TextBlock FontSize="12"
+                              Text="{Binding TestoPixel}"
+                              TextAlignment="Center"
+                              TextWrapping="Wrap" />
+                           <TextBlock Classes="secondario"
+                              FontSize="12"
+                              Text="{Binding TestoStampa}"
+                              TextAlignment="Center"
+                              TextWrapping="Wrap" />
+                           <TextBlock Classes="errore"
+                              FontSize="12"
+                              IsVisible="{Binding !PuoCreare}"
+                              Text="{Binding Errore}"
+                              TextAlignment="Center"
+                              TextWrapping="Wrap" />
+                        </StackPanel>
+                     </Border>
+                  </StackPanel>
+               </ScrollViewer>
+            </DockPanel>
+         </Border>
+      </Grid>
+
+      <!--  Riquadro del nome (Salva predefinito documento, Rinomina) sopra la finestra scurita  -->
+      <Border Background="#99000000" IsVisible="{Binding RiquadroNomeAperto}">
+         <Border Width="480"
+            Padding="28,24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource SemiColorBackground2}"
+            BoxShadow="0 8 32 0 #60000000"
+            CornerRadius="8">
+            <StackPanel Spacing="16">
+               <TextBlock FontSize="18"
+                  FontWeight="SemiBold"
+                  Text="{Binding TitoloRiquadroNome}" />
+               <Separator Margin="0" />
+               <TextBox x:Name="CampoNomePredefinito" Text="{Binding NomePredefinito}" />
+               <StackPanel Margin="0,12,0,0"
+                  HorizontalAlignment="Right"
+                  Orientation="Horizontal"
+                  Spacing="10">
+                  <Button MinWidth="90"
+                     Command="{Binding AnnullaNomeCommand}"
+                     Content="{loc:T nuovo.annulla}"
+                     IsCancel="{Binding RiquadroNomeAperto}" />
+                  <Button MinWidth="90"
+                     Classes="Primary"
+                     Command="{Binding ConfermaNomeCommand}"
+                     Content="{loc:T nuovo.salva}"
+                     IsDefault="{Binding RiquadroNomeAperto}"
+                     Theme="{DynamicResource SolidButton}" />
+               </StackPanel>
+            </StackPanel>
+         </Border>
+      </Border>
+   </Panel>
+</Window>

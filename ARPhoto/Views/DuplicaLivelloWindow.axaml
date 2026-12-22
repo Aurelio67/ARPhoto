@@ -1,0 +1,111 @@
+<Window x:Class="ARPhoto.Views.DuplicaLivelloWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Window.Styles>
+      <!--  Nuovo documento: una riga lo separa da quelli aperti  -->
+      <Style Selector="ComboBoxItem.inizioGruppo">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="0,1,0,0" />
+      </Style>
+   </Window.Styles>
+   <Grid Margin="20"
+      ColumnDefinitions="Auto,340,Auto"
+      ColumnSpacing="12"
+      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+      RowSpacing="12">
+      <TextBlock Text="{loc:T duplica.livello}" />
+      <TextBlock x:Name="Originale"
+         Grid.Column="1"
+         TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Row="1"
+         VerticalAlignment="Center"
+         Text="{loc:T duplica.nome}" />
+      <TextBox x:Name="Nome"
+         Grid.Row="1"
+         Grid.Column="1" />
+
+      <TextBlock Grid.Row="2"
+         Grid.ColumnSpan="2"
+         Margin="0,8,0,0"
+         FontWeight="SemiBold"
+         Text="{loc:T duplica.destinazione}" />
+      <TextBlock Grid.Row="3"
+         VerticalAlignment="Center"
+         Text="{loc:T duplica.documento}" />
+      <!--  I documenti aperti e, in fondo dopo una riga, uno nuovo  -->
+      <ComboBox x:Name="Documento"
+         Grid.Row="3"
+         Grid.Column="1"
+         HorizontalAlignment="Stretch"
+         MaxDropDownHeight="480"
+         SelectionChanged="Documento_SelectionChanged" />
+      <TextBlock Grid.Row="4"
+         VerticalAlignment="Center"
+         Text="{loc:T duplica.nomeDocumento}" />
+      <TextBox x:Name="NomeDocumento"
+         Grid.Row="4"
+         Grid.Column="1" />
+      <TextBlock Grid.Row="5"
+         VerticalAlignment="Center"
+         Text="{loc:T duplica.tavola}" />
+      <ComboBox x:Name="Tavola"
+         Grid.Row="5"
+         Grid.Column="1"
+         HorizontalAlignment="Stretch"
+         IsEnabled="False"
+         SelectedIndex="0"
+         ToolTip.ShowOnDisabled="True">
+         <ComboBoxItem Content="{loc:T duplica.quadro}" />
+      </ComboBox>
+      <TextBlock Grid.Row="6"
+         VerticalAlignment="Center"
+         Text="{loc:T duplica.posizione}" />
+      <StackPanel x:Name="Posizione"
+         Grid.Row="6"
+         Grid.Column="1"
+         Orientation="Horizontal"
+         Spacing="16"
+         ToolTip.ShowOnDisabled="True">
+         <RadioButton Content="{loc:T duplica.stessa}"
+            GroupName="PosizioneCopia"
+            IsChecked="True" />
+         <RadioButton x:Name="AlCentro"
+            Content="{loc:T duplica.centro}"
+            GroupName="PosizioneCopia" />
+      </StackPanel>
+      <CheckBox x:Name="Passa"
+         Grid.Row="7"
+         Grid.Column="1"
+         Content="{loc:T duplica.passa}" />
+      <!--  Il posto resta anche senza avviso: la finestra non cambia altezza  -->
+      <TextBlock x:Name="Avviso"
+         Grid.Row="8"
+         Grid.Column="1"
+         MinHeight="32"
+         Classes="secondario"
+         FontSize="12"
+         TextWrapping="Wrap" />
+
+      <StackPanel Grid.RowSpan="5"
+         Grid.Column="2"
+         Margin="12,0,0,0"
+         Spacing="8">
+         <Button x:Name="Ok" MinWidth="90"
+            Click="Ok_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </Grid>
+</Window>

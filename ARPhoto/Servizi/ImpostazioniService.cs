@@ -1,0 +1,117 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using ARPhoto.Enums;
+using ARPhoto.Modello;
+using ARPhoto.ViewModels.Pannelli;
+
+namespace ARPhoto.Servizi;
+
+/// <summary>Preferenze dell'utente che restano fra una sessione e l'altra</summary>
+public sealed class Impostazioni
+{
+   /// <summary>Codice della lingua dell'interfaccia; vuoto = lingua di Windows</summary>
+   public string Lingua { get; set; } = string.Empty;
+
+   public bool TemaScuro { get; set; } = true;
+
+   /// <summary>Modo schermo dell'ultima sessione (Standard, InteroConMenu, Intero)</summary>
+   public string ModoSchermo { get; set; } = "Standard";
+
+   /// <summary>Colore del tavolo per ogni modo schermo (Predefinito, Nero, GrigioScuro, GrigioMedio, GrigioChiaro, Personale)</summary>
+   public Dictionary<string, string> ColoriTavolo { get; set; } = [];
+
+   /// <summary>Colore personale del tavolo per ogni modo schermo, in esadecimale (#RRGGBB)</summary>
+   public Dictionary<string, string> ColoriTavoloPersonali { get; set; } = [];
+
+   /// <summary>Cartella da cui riparte la finestra Apri</summary>
+   public string? UltimaCartella { get; set; }
+
+   /// <summary>Ultime opzioni scelte per ogni formato di Salva con nome (formato → chiave dell'opzione → valore)</summary>
+   public Dictionary<FormatoSalvataggio, Dictionary<string, string>> OpzioniFormati { get; set; } = [];
+
+   /// <summary>Formato dell'ultimo documento creato: la finestra Nuovo riparte da qui</summary>
+   public FormatoDocumento? UltimoNuovo { get; set; }
+
+   /// <summary>Formati dei documenti creati di recente, dal più recente (finestra Nuovo › Recenti)</summary>
+   public List<FormatoDocumento> FormatiRecenti { get; set; } = [];
+
+   /// <summary>Predefiniti salvati dall'utente nella finestra Nuovo</summary>
+   public List<FormatoDocumento> PredefinitiPersonali { get; set; } = [];
+
+   /// <summary>Formati segnati con la stella nella finestra Nuovo (con il nome della scheda)</summary>
+   public List<FormatoDocumento> PreferitiNuovo { get; set; } = [];
+
+   /// <summary>Opzioni della cronologia dei documenti (Opzioni cronologia, numero di stati, memoria)</summary>
+   public OpzioniCronologia Cronologia { get; set; } = new();
+
+   /// <summary>Miniature del pannello Livelli (Opzioni pannello)</summary>
+   public OpzioniPannelloLivelli PannelloLivelli { get; set; } = new();
+
+   /// <summary>File aperti di recente, dal più recente (File › Apri recenti, Home): vedi FileRecentiService</summary>
+   public List<FileRecente> Recenti { get; set; } = [];
+
+   /// <summary>Elenco dei recenti delle prime versioni (solo i percorsi): letto una volta e passato in Recenti</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public List<string>? FileRecenti { get; set; }
+}
+
+/// <summary>Un file aperto di recente e quando è stato aperto l'ultima volta</summary>
+public sealed class FileRecente
+{
+   public required string Percorso { get; set; }
+
+   public DateTime Aperto { get; set; }
+}
+
+/// <summary>Legge e salva le impostazioni in %APPDATA%\ARPhoto\impostazioni.json</summary>
+public sealed class ImpostazioniService
+{
+   private static readonly JsonSerializerOptions _opzioni = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
+
+   private readonly string _percorso = Path.Combine(
+      Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ARPhoto", "impostazioni.json");
+
+   public Impostazioni Impostazioni { get; }
+
+   public ImpostazioniService()
+   {
+      Impostazioni = Leggi();
+   }
+
+   public void Salva()
+   {
+      try
+      {
+         _ = Directory.CreateDirectory(Path.GetDirectoryName(_percorso)!);
+         File.WriteAllText(_percorso, JsonSerializer.Serialize(Impostazioni, _opzioni));
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+      {
+         Log.Warning(ex, "Impostazioni non salvate in {File}", _percorso);
+      }
+   }
+
+   private Impostazioni Leggi()
+   {
+      try
+      {
+         if (File.Exists(_percorso))
+         {
+            Impostazioni lette = JsonSerializer.Deserialize<Impostazioni>(File.ReadAllText(_percorso), _opzioni) ?? new Impostazioni();
+            if (lette.FileRecenti is { } vecchi)
+            {
+               lette.Recenti = [.. vecchi.Select(p => new FileRecente { Percorso = p, Aperto = DateTime.Now })];
+               lette.FileRecenti = null;
+            }
+
+            return lette;
+         }
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+      {
+         Log.Warning(ex, "Impostazioni non leggibili in {File}: si usano quelle predefinite", _percorso);
+      }
+
+      return new Impostazioni();
+   }
+}

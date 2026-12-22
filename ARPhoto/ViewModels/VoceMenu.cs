@@ -1,0 +1,48 @@
+using System.Windows.Input;
+using ARPhoto.Catalogo;
+
+namespace ARPhoto.ViewModels;
+
+/// <summary>Voce della barra dei menu, generata dal catalogo delle funzioni</summary>
+public sealed partial class VoceMenu : ObservableObject
+{
+   /// <summary>"-" = separatore (Avalonia lo disegna da solo). Può cambiare: "Annulla Rotazione 180°"</summary>
+   public required string Titolo
+   {
+      get;
+      set => SetProperty(ref field, value);
+   }
+
+   public Funzione? Funzione { get; init; }
+
+   public MaterialIconKind? Icona { get; init; }
+
+   public bool IconaVisibile => Icona is not null && !Spuntata;
+
+   public string? Scorciatoia => Funzione?.Scorciatoia;
+
+   public ICommand? Comando { get; init; }
+
+   public object? Parametro { get; init; }
+
+   public string? Suggerimento { get; init; }
+
+   /// <summary>Si può scegliere (spenta per esempio per un file recente che non esiste più, o Annulla senza niente da annullare)</summary>
+   public bool Attiva
+   {
+      get;
+      set => SetProperty(ref field, value);
+   } = true;
+
+   public IReadOnlyList<VoceMenu> Voci { get; init; } = [];
+
+   /// <summary>Voce accesa (pannello aperto, lingua scelta...): la spunta al posto dell'icona</summary>
+   [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(IconaVisibile))]
+   public partial bool Spuntata { get; set; }
+
+   /// <summary>Voce non ancora realizzata: resta cliccabile (spiega in che fase arriva) ma si vede attenuata</summary>
+   public bool DaFare => Funzione is not null && Funzione.Stato != StatoFunzione.Completata;
+
+   public static VoceMenu Separatore { get; } = new() { Titolo = "-" };
+}

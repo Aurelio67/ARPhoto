@@ -1,0 +1,160 @@
+<Window x:Class="ARPhoto.Views.NuovoLivelloWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   Title="{loc:T nuovoLivello.titolo}"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Window.Styles>
+      <!--  Prima voce di un gruppo di metodi: una riga la separa da quelle sopra  -->
+      <Style Selector="ComboBoxItem.inizioGruppo">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="0,1,0,0" />
+      </Style>
+   </Window.Styles>
+   <Grid x:Name="Griglia"
+      Margin="20"
+      ColumnDefinitions="Auto,230,Auto,190,Auto"
+      ColumnSpacing="12"
+      RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+      RowSpacing="12">
+      <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.nome}" />
+      <TextBox x:Name="Nome" Grid.Column="1" />
+      <TextBlock Grid.Column="2"
+         Margin="8,0,0,0"
+         VerticalAlignment="Center"
+         Text="{loc:T nuovoLivello.colore}" />
+      <ComboBox x:Name="Colore"
+         Grid.Column="3"
+         HorizontalAlignment="Stretch"
+         MaxDropDownHeight="480">
+         <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="v:VoceColoreLivello">
+               <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Panel Width="16" Height="16">
+                     <Border Background="{Binding Tinta}"
+                        CornerRadius="3"
+                        IsVisible="{Binding Tinta, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                     <mi:MaterialIcon Width="16"
+                        Height="16"
+                        IsVisible="{Binding Tinta, Converter={x:Static ObjectConverters.IsNull}}"
+                        Kind="CloseBoxOutline" />
+                  </Panel>
+                  <TextBlock VerticalAlignment="Center" Text="{Binding Nome}" />
+               </StackPanel>
+            </DataTemplate>
+         </ComboBox.ItemTemplate>
+      </ComboBox>
+
+      <CheckBox x:Name="Ritaglio"
+         Grid.Row="1"
+         Grid.Column="1"
+         Grid.ColumnSpan="3"
+         Content="{loc:T nuovoLivello.ritaglio}"
+         ToolTip.ShowOnDisabled="True" />
+
+      <TextBlock Grid.Row="2"
+         VerticalAlignment="Center"
+         Text="{loc:T nuovoLivello.metodo}" />
+      <!--  I 27 metodi in sei gruppi, separati da una riga  -->
+      <ComboBox x:Name="Metodo"
+         Grid.Row="2"
+         Grid.Column="1"
+         HorizontalAlignment="Stretch"
+         MaxDropDownHeight="1000"
+         SelectionChanged="Metodo_SelectionChanged" />
+      <TextBlock Grid.Row="2"
+         Grid.Column="2"
+         Margin="8,0,0,0"
+         VerticalAlignment="Center"
+         Text="{loc:T nuovoLivello.opacita}" />
+      <Grid Grid.Row="2"
+         Grid.Column="3"
+         ColumnDefinitions="*,Auto,Auto"
+         ColumnSpacing="6">
+         <Slider x:Name="Cursore"
+            VerticalAlignment="Center"
+            IsSnapToTickEnabled="True"
+            Maximum="100"
+            Minimum="0"
+            TickFrequency="1"
+            Value="100" />
+         <NumericUpDown x:Name="Opacita"
+            Grid.Column="1"
+            Width="64"
+            FormatString="0"
+            Increment="1"
+            Maximum="100"
+            Minimum="0"
+            ShowButtonSpinner="False"
+            Value="{Binding #Cursore.Value, Mode=TwoWay}" />
+         <TextBlock Grid.Column="2"
+            VerticalAlignment="Center"
+            Text="%" />
+      </Grid>
+
+      <StackPanel x:Name="RigaNeutro"
+         Grid.Row="3"
+         MinHeight="22"
+         Grid.Column="1"
+         Grid.ColumnSpan="3"
+         Orientation="Horizontal"
+         Spacing="8">
+         <CheckBox x:Name="Neutro"
+            VerticalAlignment="Center"
+            Content="{loc:T nuovoLivello.neutro}"
+            IsCheckedChanged="Neutro_IsCheckedChanged" />
+         <Border x:Name="TintaNeutra"
+            Width="20"
+            Height="20"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="1"
+            CornerRadius="3" />
+         <TextBlock x:Name="TestoNeutro"
+            VerticalAlignment="Center"
+            Classes="secondario"
+            FontSize="12" />
+      </StackPanel>
+
+      <TextBlock x:Name="TestoPosizione"
+         Grid.Row="4"
+         VerticalAlignment="Center"
+         Text="{loc:T nuovoLivello.posizione}" />
+      <StackPanel x:Name="RigaPosizione"
+         Grid.Row="4"
+         Grid.Column="1"
+         Grid.ColumnSpan="3"
+         Orientation="Horizontal"
+         Spacing="16">
+         <RadioButton x:Name="Sopra"
+            Content="{loc:T nuovoLivello.sopra}"
+            GroupName="Posizione"
+            IsCheckedChanged="Posizione_IsCheckedChanged" />
+         <RadioButton x:Name="Sotto"
+            Content="{loc:T nuovoLivello.sotto}"
+            GroupName="Posizione"
+            ToolTip.ShowOnDisabled="True" />
+      </StackPanel>
+
+      <StackPanel Grid.RowSpan="4"
+         Grid.Column="4"
+         Margin="12,0,0,0"
+         Spacing="8">
+         <Button MinWidth="90"
+            Click="Ok_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </Grid>
+</Window>
