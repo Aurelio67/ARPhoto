@@ -903,9 +903,9 @@ Ogni riga ha, da sinistra:
 | **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine (§ 15.14). |
 | **Lucchetto** | Il livello è bloccato: vuoto se solo in parte, pieno se del tutto. Fermando il puntatore si legge che cosa è bloccato; un clic lo sblocca (§ 15.12). Sullo *Sfondo* c'è sempre, e un clic lo trasforma in un livello (§ 15.8). |
 
-In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili e, se non è uno solo, quanti sono selezionati.
+In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili e, se non è uno solo, quanti sono selezionati. Con il filtro acceso dice invece quanti se ne vedono (*Filtro: 2 su 5*).
 
-In alto si cambiano l'**opacità** (§ 15.11) e i **blocchi** (§ 15.12) dei livelli selezionati. Gli altri controlli in alto (filtro, metodo di fusione, riempimento) e alcuni pulsanti in basso si vedono già ma sono **grigi**: si accendono quando la loro funzione viene realizzata. Fermandoci sopra il puntatore si legge in quale fase arrivano.
+La prima riga in alto è il **filtro**, che sceglie quali livelli si vedono nell'elenco (§ 15.15). Sotto si cambiano l'**opacità** (§ 15.11) e i **blocchi** (§ 15.12) dei livelli selezionati. Gli altri controlli in alto (metodo di fusione, riempimento) e alcuni pulsanti in basso si vedono già ma sono **grigi**: si accendono quando la loro funzione viene realizzata. Fermandoci sopra il puntatore si legge in quale fase arrivano.
 
 ### 15.2 Scegliere i livelli su cui lavorare
 
@@ -949,6 +949,7 @@ Sulla tastiera italiana i tasti <kbd>[</kbd> e <kbd>]</kbd> di queste scorciatoi
 - L'occhio di una riga riguarda sempre solo quella riga; i colori nel suo menu, invece, tutti i livelli selezionati.
 - Se i livelli selezionati hanno metodo o opacità diversi, il pannello mostra un trattino.
 - Annullando un'operazione torna anche la selezione che c'era.
+- Con il filtro acceso si scelgono solo i livelli che si vedono nell'elenco (§ 15.15).
 
 ### 15.3 Mostrare e nascondere i livelli
 
@@ -1398,11 +1399,76 @@ I colori sono undici: rosso, arancione, giallo, verde, verde acqua, blu, indaco,
 - Fermando il puntatore sul nome del livello si legge anche il colore.
 - PSD e PSB conservano i colori.
 
-### 15.15 I metodi di fusione
+### 15.15 Filtrare i livelli
+
+Quando la pila è lunga, il filtro lascia nell'elenco solo i livelli che servono. **L'immagine non cambia**: gli altri livelli ci sono ancora, sono solo tolti dall'elenco.
+
+<p align="center">
+  <img src="immagini/livelli-filtro.png" width="60%" alt="Il pannello Livelli con il filtro per colore">
+  <br><em>Figura 15.22 — Solo i livelli con l'etichetta verde. L'imbuto acceso e il riepilogo in basso dicono che il filtro lavora.</em>
+</p>
+
+Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi controlli e l'**interruttore** (l'imbuto).
+
+<p align="center">
+  <img src="immagini/livelli-filtro-criteri.png" width="60%" alt="L'elenco dei criteri del filtro">
+  <br><em>Figura 15.23 — I criteri. Quelli grigi arrivano con le loro funzioni.</em>
+</p>
+
+| Criterio | Si vedono |
+|---|---|
+| **Tipo** | I livelli del tipo scelto con i pulsanti; se ne può accendere più di uno. Oggi i livelli sono tutti di pixel: regolazione, testo, forma e oggetto avanzato sono grigi |
+| **Nome** | I livelli che nel nome hanno **tutte le parole** scritte, in qualunque ordine, anche solo in parte e senza badare a maiuscole e accenti. L'elenco cambia mentre si scrive |
+| **Metodo** | I livelli con un metodo di fusione (§ 15.16) |
+| **Attributo** | I livelli che hanno una caratteristica, o che non l'hanno |
+| **Colore** | I livelli con un'etichetta (§ 15.14); *Nessuno*: quelli senza |
+| **Selezionati** | I livelli selezionati nel momento in cui si sceglie la voce, come *Isola livelli* |
+| **Effetto**, **Oggetto avanzato**, **Tavola**, **Gruppo** | Arrivano con gli stili di livello, gli oggetti avanzati, le tavole da disegno e i gruppi |
+
+**Gli attributi:**
+
+<p align="center">
+  <img src="immagini/livelli-filtro-attributi.png" width="60%" alt="L'elenco degli attributi">
+  <br><em>Figura 15.24 — Gli attributi e, sotto la riga, i loro contrari.</em>
+</p>
+
+| Attributo | Significato |
+|---|---|
+| **Visibile** / Non visibile | L'occhio acceso o spento |
+| **Bloccato** / Non bloccato | Con almeno un blocco; lo *Sfondo* è sempre bloccato |
+| **Vuoto** / Non vuoto | Senza nemmeno un pixel: utile per trovare i livelli da eliminare |
+| **Ritagliato** / Non ritagliato | Ritagliato sul livello sotto (§ 15.5) |
+| Collegato, Maschera di livello, Maschera vettoriale, Effetti, Fusione avanzata | Grigi, con i loro contrari: arrivano con quelle funzioni |
+
+**Accendere, spegnere, cercare:**
+
+| Per | Fare |
+|---|---|
+| Rivedere tutti i livelli senza perdere le scelte | Clic sull'**imbuto**; un altro clic rimette il filtro com'era |
+| Cercare un livello per nome | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>, o **Selezione › Trova livelli**: il campo è vuoto e pronto per scrivere |
+| Dal nome alle righe | <kbd>Invio</kbd> o <kbd>↓</kbd> |
+| Svuotare il campo del nome | <kbd>Esc</kbd>, o la crocetta; un altro <kbd>Esc</kbd> esce dal campo |
+| Vedere solo i livelli selezionati | **Selezione › Isola livelli**, anche nel menu ☰ e con il tasto destro su una riga. La voce prende una spunta; sceglierla di nuovo fa tornare tutti |
+| Togliere la riga del filtro dal pannello | Menu ☰ › **Opzioni filtro › Nascondi**; con *Mostra* torna. Vale per tutti i documenti e viene ricordata |
+
+Se non corrisponde nessun livello, il pannello lo dice e propone **Mostra tutti i livelli**.
+
+**Lavorare con il filtro acceso:**
+
+- **Un livello che esce dall'elenco non è più selezionato**, e la barra di stato lo dice: così un comando non tocca livelli che non vedi. Succede cambiando filtro, ma anche se è il livello a cambiare: per esempio un livello nuovo, senza etichetta, mentre si filtra per colore.
+- <kbd>Shift</kbd>+clic, le frecce, le scorciatoie che cambiano il livello e *Tutti i livelli* passano solo da quelli che si vedono.
+- *Porta avanti*, *Porta indietro* e *Unisci sotto* guardano invece la **pila intera**: il livello sopra o sotto può essere uno che non si vede nell'elenco.
+- Trascinando una riga **verso l'alto**, il livello va subito sotto la riga che ha sopra; **verso il basso**, subito sopra la riga che ha sotto. Conta quando in mezzo ci sono livelli fuori dall'elenco.
+- Con *Isola livelli* l'insieme resta quello: scegliere un'altra riga non lo cambia. I livelli nuovi e le copie si aggiungono.
+
+> [!NOTE]
+> Ogni documento ha il suo filtro, che vale finché resta aperto e non si salva nel file. Nascondere la riga non spegne il filtro: lo ricorda il riepilogo in basso.
+
+### 15.16 I metodi di fusione
 
 <p align="center">
   <img src="immagini/metodi-fusione.png" width="60%" alt="L'elenco dei metodi di fusione">
-  <br><em>Figura 15.22 — I metodi di fusione, in sei gruppi.</em>
+  <br><em>Figura 15.25 — I metodi di fusione, in sei gruppi.</em>
 </p>
 
 | Gruppo | Metodi | Colore neutro |
@@ -1464,6 +1530,7 @@ Il metodo di un livello già creato si vede nel pannello; cambiarlo arriva con u
 | Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
 | Toglie tutti i blocchi, poi li rimette | <kbd>/</kbd> (tastierino) |
 | Seleziona tutti i livelli | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> |
+| Trova livelli, per nome | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> |
 | Unisci sotto, i livelli selezionati o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>E</kbd> |
 | Unisci visibili | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
 | Timbra sotto, i livelli selezionati o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> |
@@ -1596,6 +1663,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
 | **Unire** | Trasformare più livelli in uno solo (§ 15.13). |
 | **Timbrare** | Mettere in un livello il risultato di più livelli, lasciando gli originali (§ 15.13). |
+| **Filtro dei livelli** | La scelta di quali livelli si vedono nel pannello Livelli; l'immagine non cambia (§ 15.15). |
 | **Colore neutro** | Il colore che, con un certo metodo di fusione, non cambia i livelli sotto. |
 | **Sfondo** | Il livello di fondo, senza trasparenza e bloccato in fondo alla pila. Si può trasformare in un livello, e viceversa (§ 15.8). |
 | **Quadro** | L'immagine così come appare sul tavolo. |
@@ -1614,6 +1682,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.2.1 | Sedicesima edizione: il filtro dei livelli, Trova livelli e Isola livelli (§ 15.15, figure 15.22–15.24; figure 15.1, 15.2 e 15.21 rifatte); i metodi di fusione passano al § 15.16. |
 | Dicembre 2026 | 0.2.1 | Quindicesima edizione: il colore dei livelli (§ 15.14, figura 15.21) e il menu dell'occhio (§ 15.3, figura 15.3 rifatta); i metodi di fusione passano al § 15.15. |
 | Dicembre 2026 | 0.2.1 | Quattordicesima edizione: unire e timbrare i livelli (§ 15.13), l'opzione per la domanda di Unisci immagine (§ 15.4, figura 15.4 rifatta); i metodi di fusione passano al § 15.14; blocchi, scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.2.1 | Su Linux ARPhoto è un AppImage; registro e lingue nelle cartelle dell'utente (§ 1.2, § 11.1, appendice D). |

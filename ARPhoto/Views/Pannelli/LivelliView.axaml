@@ -129,40 +129,108 @@
          <Setter Property="HorizontalAlignment" Value="Stretch" />
          <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
       </Style>
+      <!--  Le voci del filtro che aspettano una funzione si vedono spente  -->
+      <Style Selector="ComboBox.filtro ComboBoxItem" x:DataType="vm:VoceFiltro">
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="Padding" Value="12,4" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="{Binding Bordo}" />
+         <Setter Property="IsEnabled" Value="{Binding Disponibile}" />
+         <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
    </UserControl.Styles>
 
    <DockPanel>
-      <!--  In alto: filtro, metodo di fusione e opacità, blocchi e riempimento. Quelli spenti si accendono con le loro funzioni  -->
+      <!--  In alto: filtro (si può nascondere), metodo di fusione e opacità, blocchi e riempimento. Quelli spenti si accendono con le loro funzioni  -->
       <Border Padding="8,6"
          BorderBrush="{DynamicResource SemiColorBorder}"
          BorderThickness="0,0,0,1"
          DockPanel.Dock="Top"
          IsVisible="{Binding HaDocumento}">
          <StackPanel Spacing="4">
-            <DockPanel>
-               <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Filtri}">
+            <!--  Filtro: il criterio, il suo valore (pulsanti, campo o elenco) e l'interruttore  -->
+            <Grid ColumnDefinitions="112,*,Auto"
+               ColumnSpacing="4"
+               IsVisible="{Binding RigaFiltro}">
+               <ComboBox x:Name="ElencoCriteri"
+                  Classes="campo filtro"
+                  DisplayMemberBinding="{Binding Testo}"
+                  DropDownClosed="ElencoFiltro_DropDownClosed"
+                  IsEnabled="{Binding FiltroAcceso}"
+                  ItemsSource="{Binding Criteri}"
+                  MaxDropDownHeight="600"
+                  SelectedItem="{Binding CriterioScelto}"
+                  ToolTip.Tip="{Binding CriterioScelto.Spiegazione}" />
+               <ItemsControl Grid.Column="1"
+                  IsEnabled="{Binding FiltroAcceso}"
+                  IsVisible="{Binding PerTipo}"
+                  ItemsSource="{Binding Tipi}">
                   <ItemsControl.ItemsPanel>
                      <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal" />
                      </ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
-                     <DataTemplate x:DataType="vm:PulsanteLivelli">
-                        <Button Classes="icona piccola"
+                     <DataTemplate x:DataType="vm:VoceFiltro">
+                        <Button Classes="icona piccola blocco"
+                           Classes.acceso="{Binding Scelta}"
                            Command="{Binding Comando}"
-                           IsEnabled="{Binding Attivo}"
+                           IsEnabled="{Binding Disponibile}"
                            ToolTip.Tip="{Binding Suggerimento}">
                            <mi:MaterialIcon Kind="{Binding Icona}" />
                         </Button>
                      </DataTemplate>
                   </ItemsControl.ItemTemplate>
                </ItemsControl>
-               <ComboBox Margin="0,0,6,0"
-                  Classes="campo"
-                  IsEnabled="False"
-                  PlaceholderText="{Binding TestoFiltro}"
-                  ToolTip.Tip="{Binding Filtri[0].Suggerimento}" />
-            </DockPanel>
+               <TextBox x:Name="CampoFiltro"
+                  Grid.Column="1"
+                  MinHeight="24"
+                  Height="24"
+                  Padding="6,0"
+                  VerticalContentAlignment="Center"
+                  Classes="clearButton"
+                  FontSize="12"
+                  IsEnabled="{Binding FiltroAcceso}"
+                  IsVisible="{Binding PerNome}"
+                  PlaceholderText="{Binding TestoCercaNome}"
+                  Text="{Binding NomeFiltro}" />
+               <ComboBox x:Name="ElencoValori"
+                  Grid.Column="1"
+                  Classes="campo filtro"
+                  DropDownClosed="ElencoFiltro_DropDownClosed"
+                  IsEnabled="{Binding FiltroAcceso}"
+                  IsVisible="{Binding PerValore}"
+                  ItemsSource="{Binding Valori}"
+                  MaxDropDownHeight="1000"
+                  SelectedItem="{Binding ValoreScelto}">
+                  <ComboBox.ItemTemplate>
+                     <DataTemplate x:DataType="vm:VoceFiltro">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                           <Border Width="14"
+                              Height="14"
+                              Background="{Binding Tinta}"
+                              CornerRadius="3"
+                              IsVisible="{Binding ConTinta}" />
+                           <mi:MaterialIcon Width="14"
+                              Height="14"
+                              IsVisible="{Binding ConIcona}"
+                              Kind="{Binding Icona}" />
+                           <TextBlock VerticalAlignment="Center" Text="{Binding Testo}" />
+                        </StackPanel>
+                     </DataTemplate>
+                  </ComboBox.ItemTemplate>
+               </ComboBox>
+               <Button Grid.Column="2"
+                  Classes="icona piccola blocco"
+                  Classes.acceso="{Binding FiltroAttivo}"
+                  Click="Filtro_Click"
+                  ToolTip.Tip="{Binding SuggerimentoFiltro}">
+                  <mi:MaterialIcon Kind="{Binding IconaFiltro}" />
+               </Button>
+            </Grid>
             <DockPanel>
                <!--  Opacità: l'etichetta si trascina, il campo si scrive, la freccia apre il cursore. Il suggerimento sta a sinistra di tutto: sopra una parte ne prenderebbe i clic  -->
                <StackPanel x:Name="GruppoOpacita"
@@ -417,6 +485,22 @@
                IsVisible="False" />
             </Panel>
          </ScrollViewer>
+
+         <!--  Il filtro non trova niente  -->
+         <StackPanel Margin="12"
+            VerticalAlignment="Top"
+            IsVisible="{Binding NessunRisultato}"
+            Spacing="8">
+            <TextBlock HorizontalAlignment="Center"
+               Classes="secondario"
+               FontSize="12"
+               Text="{Binding TestoNessunRisultato}"
+               TextWrapping="Wrap" />
+            <Button HorizontalAlignment="Center"
+               Click="Filtro_Click"
+               Content="{Binding TestoMostraTutti}"
+               FontSize="12" />
+         </StackPanel>
 
          <!--  Quello che si sta trascinando, accanto al puntatore  -->
          <Border x:Name="Fantasma"

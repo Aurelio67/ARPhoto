@@ -524,6 +524,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public MetodoFusione Metodo { get; init; }             //Come si mescola con i livelli sotto
    public bool Ritaglio { get; init; }                    //Si vede solo dov'è il primo livello non ritagliato sotto
    public ColoreLivello Colore { get; init; }             //Etichetta nel pannello
+   public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
 public sealed class Documento : IDisposable
@@ -972,7 +973,7 @@ public static StatoDocumento Applica(StatoDocumento stato, TipoRotazione tipo)
 
 ### 9.10 Il pannello Livelli (fase 2)
 
-**ID:** `window.panel.livelli` (F7), `layer.select`, `layer.selectAbove`, `layer.selectBelow`, `layer.selectTop`, `layer.selectBottom`, `layer.hideLayers` (Ctrl+,), `layer.showLayers`, `layer.showOnly`, `layer.panelOptions`. Nuovi nel catalogo ma da realizzare: `layer.filter`, `layer.cleanup`, `layer.setBlendMode`, `layer.setFill`. I controlli del pannello legati a funzioni non realizzate si vedono spenti.
+**ID:** `window.panel.livelli` (F7), `layer.select`, `layer.selectAbove`, `layer.selectBelow`, `layer.selectTop`, `layer.selectBottom`, `layer.hideLayers` (Ctrl+,), `layer.showLayers`, `layer.showOnly`, `layer.panelOptions`. Nuovi nel catalogo ma da realizzare: `layer.cleanup`, `layer.setBlendMode`, `layer.setFill`. I controlli del pannello legati a funzioni non realizzate si vedono spenti.
 
 **File:**
 
@@ -1009,7 +1010,7 @@ else
 
 **Le miniature** stanno in una `ConditionalWeakTable<SKBitmap, Bitmap>`: la chiave è la bitmap del livello, che non cambia mai, quindi valgono anche annullando o cambiando scheda e spariscono con i pixel. Le righe si rifanno solo se cambiano pixel, nomi o numero dei livelli.
 
-**Accendere un controllo spento:** quando la sua funzione diventa `Completata`, `PulsanteLivelli.Attivo` e `PannelloViewModel.Voce` lo accendono da soli. Gli elenchi del filtro e del metodo di fusione e il riempimento vanno invece collegati a mano (per il riempimento si riprende l'opacità, § 9.18), e così le caselle di `OpzioniLivelliWindow` (`Spegni`).
+**Accendere un controllo spento:** quando la sua funzione diventa `Completata`, `PulsanteLivelli.Attivo` e `PannelloViewModel.Voce` lo accendono da soli. L'elenco del metodo di fusione e il riempimento vanno invece collegati a mano (per il riempimento si riprende l'opacità, § 9.18), e così le caselle di `OpzioniLivelliWindow` (`Spegni`).
 
 ### 9.11 Nuovo livello (fase 2)
 
@@ -1156,7 +1157,7 @@ Modifica(documento, "Sfondo da livello", "layer.new.backgroundFromLayer", s => S
 
 | File | Cosa fa |
 |---|---|
-| `Modello/SelezioneLivelli.cs` | `Alterna`, `Intervallo`, `Tutti`, `Vicino`, `Estendi`: danno i posti da selezionare, senza toccare il documento |
+| `Modello/SelezioneLivelli.cs` | `Alterna`, `Intervallo`, `Tutti`, `Vicino`, `Estendi`: danno i posti da selezionare, senza toccare il documento; con `mostrati` passano solo dai livelli che il filtro fa vedere (§ 9.22) |
 | `Modello/StatoDocumento.cs` | `Selezionati`; `IndiceAttivo` ne è il più alto |
 | `Modello/Documento.cs` | `SelezionaLivelli`: come `SelezionaLivello`, senza una riga in cronologia |
 | `ViewModels/MainWindowViewModel.Livelli.cs` | `Selezionati`, `MotivoNoElimina`, titoli al plurale delle voci |
@@ -1418,6 +1419,44 @@ Modifica(documento, "Colore livello: Rosso", "layer.setLabelColor", s => ColoreL
 
 **Le scelte:** lo Sfondo non prende il colore e non ferma gli altri livelli selezionati; il nome in cronologia dice quale colore; nessun blocco lo ferma; il colore che c'è già non aggiunge una riga.
 
+### 9.22 Filtro dei livelli (fase 2)
+
+**ID:** `layer.filter`, `select.findLayers` (Ctrl+Alt+Shift+F), `select.isolateLayers`. Il primo, chiamato come comando, mostra la riga del filtro e, se c'è una scelta, la accende o la spegne.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/CriterioFiltro.cs`, `TipoLivello.cs`, `AttributoLivello.cs` | I criteri, i tipi (sommabili), gli attributi |
+| `Modello/FiltroLivelli.cs` | Il filtro, immutabile: `Attivo`, `Mostra`, `Mostrati`, `Selezione`, `Isola`, `Ha` |
+| `ViewModels/Pannelli/LivelliViewModel.Filtro.cs` | Gli elenchi, l'interruttore, i comandi, `TogliNascosti` |
+| `ViewModels/Pannelli/VoceFiltro.cs` | Una voce o un pulsante; spenta finché la funzione da cui dipende non è `Completata` |
+| `ViewModels/Documenti/DocumentoViewModel.cs` | `Filtro` e `Mostrati`: ogni documento ha i suoi |
+| `Modello/SelezioneLivelli.cs`, `DisponiLivelli.cs` | Il parametro `mostrati`; `PostoFraRighe` per le righe trascinate |
+
+```csharp
+//I posti dei livelli che si vedono, dal basso
+FiltroLivelli filtro = new() { Criterio = CriterioFiltro.Colore, Colore = ColoreLivello.Verde };
+IReadOnlyList<int> mostrati = filtro.Mostrati(stato);
+```
+
+**Il filtro non tocca il documento:** riguarda solo le righe, non aggiunge stati alla cronologia e non si salva. La riga visibile o nascosta è invece un'opzione (`Impostazioni.PannelloLivelli.MostraFiltro`).
+
+> [!IMPORTANT]
+> Con il filtro `Righe` ha meno elementi della pila. Per il posto di un livello si usa sempre `RigaLivello.Indice`, per contarli `Stato.Livelli.Count`, mai `Righe`.
+
+**La selezione:** `Aggiorna` chiama prima di tutto `TogliNascosti`, che toglie dalla selezione i livelli fuori dall'elenco. Vale quindi dopo ogni comando, senza codice in più. Un comando nuovo che **sceglie** dei livelli passa `mostrati` a `SelezioneLivelli`; uno che li **modifica** lavora sulla pila intera.
+
+**L'isolamento** ricorda gli `Id` dei livelli da nascondere, non di quelli da mostrare: così i livelli nuovi e le copie si vedono. `Livello.Id` resta con `with`, e si rinnova creando un `Livello` da capo.
+
+**Il trascinamento:** fra due righe vicine possono esserci livelli nascosti. `PostoFraRighe` mette chi sale subito sotto la riga di sopra e chi scende subito sopra quella di sotto.
+
+**"Vuoto"** guarda tutti i pixel una volta sola per bitmap e ricorda la risposta in una `ConditionalWeakTable`: circa 25 ms per 21 megapixel, poi niente.
+
+**Aggiungere un tipo o un attributo:** quando arriva la sua funzione, `VoceFiltro` lo accende da sola; restano da scrivere il caso in `FiltroLivelli.TipoDi` o `Ha`, e per un criterio nuovo i suoi controlli nella View.
+
+**Le scelte:** le parole del nome valgono in ogni ordine e senza accenti; la barra di stato dice quando dei livelli perdono la selezione; il riepilogo in basso ricorda il filtro anche con la riga nascosta; se non corrisponde niente un pulsante fa rivedere tutto.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -1641,10 +1680,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `UnisciLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -1662,7 +1701,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori e dei blocchi dei livelli, tinte e icone |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
 | `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista |
-| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel`, `OpzioniPannelloLivelli` |
+| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`), `VoceFiltro`, `OpzioniPannelloLivelli` |
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle e scelte |
 | `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `Documenti/`, `Pannelli/`) |
 | `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
@@ -1688,6 +1727,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `salva.formato.<chiave>` | Nomi dei formati nella finestra Salva con nome |
 | `cronologia.<chiave>` | Nomi delle operazioni, pannello Cronologia, Opzioni cronologia, Nuova istantanea |
 | `livelli.<chiave>` | Pannello Livelli e Opzioni pannello |
+| `filtro.<chiave>` | Filtro dei livelli: criteri, tipi, attributi (`filtro.con.`, `filtro.senza.`), messaggi |
 | `nuovoLivello.<chiave>` | Finestra Nuovo livello |
 | `duplica.<chiave>` | Finestra Duplica livello, suffisso delle copie |
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
@@ -1708,12 +1748,15 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | Alt premuto da solo porta il fuoco sul menu: i tasti seguenti non arrivano più al controllo che trascina. | Ascoltarli dalla finestra con `RoutingStrategies.Tunnel` (vedi `LivelliView`). |
 | In un menu a comparsa la finestra principale non riceve i tasti: Alt tenuto premuto non si vede. | Leggerlo dal clic, con un gestore di classe su `MenuItem` (§ 9.20). |
 | Invio su una `CheckBox` con il fuoco la cambia, invece di premere il pulsante predefinito. | Risolto per tutte le finestre da `InvioConferma` (§ 5.4). Vale anche per i `RadioButton`. |
+| Un elenco (`ComboBox`) di oggetti `ObservableObject` sotto `ViewModels` mostra "View non trovata". | Il `ViewLocator` li prende per ViewModel: serve `DisplayMemberBinding` o un `ItemTemplate`. |
+| Sostituendo le voci di un `ComboBox` la scelta resta vuota, anche se la proprietà è giusta. | Mentre le voci cambiano la proprietà deve valere `null`, poi si avvisa di nuovo (`_aggiornaFiltro` in `LivelliViewModel.Filtro.cs`). |
 | Il trattino basso in un titolo di menu diventa tasto di accesso. | Raddoppiarlo (`__`). |
 
 ## Appendice D — Cronologia delle edizioni
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Filtro dei livelli: § 9.22, `Livello.Id` (§ 7.1), `mostrati` nella selezione (§ 9.16), due insidie degli elenchi (appendice C), mappa dei file, prefisso `filtro.`. |
 | Dicembre 2026 | Colore del livello: § 9.21, `VoceMenu.Tinta` e `Parziale`, sottomenu fuori dal catalogo (§ 5.3), mappa dei file. |
 | Dicembre 2026 | Unisci e timbra i livelli: § 9.20, blocchi (§ 9.19), mappa dei file, insidia di Alt nei menu a comparsa. |
 | Dicembre 2026 | AppImage per Linux e `Sistema.CartellaDati` (§ 2.2). |

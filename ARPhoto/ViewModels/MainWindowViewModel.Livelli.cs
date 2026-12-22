@@ -9,7 +9,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, colore dell'etichetta, unisci e timbra, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, colore dell'etichetta, unisci e timbra, filtro del pannello, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -85,6 +85,11 @@ public sealed partial class MainWindowViewModel
       pannello.Sblocca = indici => CambiaBlocchi("layer.unlock", s => BlocchiLivelli.Sblocca(s, indici), indici.Count);
       pannello.ImpostaColore = ImpostaColore;
       pannello.Avvisa = testo => Messaggio = testo;
+      pannello.ImpostaRigaFiltro = mostra =>
+      {
+         _impostazioni.Impostazioni.PannelloLivelli.MostraFiltro = mostra;
+         _impostazioni.Salva();
+      };
       pannello.ImpostaOpzioni(_impostazioni.Impostazioni.PannelloLivelli);
    }
 
@@ -96,6 +101,8 @@ public sealed partial class MainWindowViewModel
    {
       Documento? documento = DocumentoPerCronologia?.Documento;
       IReadOnlyList<int> scelti = Selezionati;
+      //Con il filtro del pannello i comandi che scelgono i livelli passano solo da quelli che si vedono
+      IReadOnlyList<int>? mostrati = DocumentoPerCronologia?.Filtro.Attivo == true ? DocumentoPerCronologia.Mostrati : null;
       if (Disposizioni.TryGetValue(funzione.Id, out Disposizione disposizione))
       {
          Disponi(disposizione, funzione);
@@ -139,6 +146,24 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.deleteHidden":
             _ = EliminaConDomanda(nascosti: true);
+            return true;
+         case "layer.filter" or "select.findLayers":
+            MostraAreaDiLavoro();
+            _factory.MostraPannello("livelli");
+            if (funzione.Id == "layer.filter")
+            {
+               _factory.Livelli.FiltraDaComando();
+            }
+            else
+            {
+               _factory.Livelli.TrovaPerNome();
+            }
+
+            return true;
+         case "select.isolateLayers":
+            MostraAreaDiLavoro();
+            _factory.MostraPannello("livelli");
+            _factory.Livelli.CommutaIsolamento();
             return true;
          case "layer.select" or "layer.moveTo" or "layer.setLabelColor":
             //Si sceglie, si trascina e si colora nel pannello: il comando lo mostra
@@ -184,22 +209,22 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.selectAbove":
             //Dall'ultimo in cima si ricomincia dal fondo, e viceversa
-            documento?.SelezionaLivello(SelezioneLivelli.Vicino(documento.Stato, sopra: true));
+            documento?.SelezionaLivello(SelezioneLivelli.Vicino(documento.Stato, sopra: true, mostrati));
             return true;
          case "layer.selectBelow":
-            documento?.SelezionaLivello(SelezioneLivelli.Vicino(documento.Stato, sopra: false));
+            documento?.SelezionaLivello(SelezioneLivelli.Vicino(documento.Stato, sopra: false, mostrati));
             return true;
          case "layer.selectTop":
-            documento?.SelezionaLivello(documento.Livelli.Count - 1);
+            documento?.SelezionaLivello(mostrati is null ? documento.Livelli.Count - 1 : mostrati.LastOrDefault(-1));
             return true;
          case "layer.selectBottom":
-            documento?.SelezionaLivello(0);
+            documento?.SelezionaLivello(mostrati?.FirstOrDefault(-1) ?? 0);
             return true;
          case "layer.addAboveToSelection" or "layer.addBelowToSelection":
-            documento?.SelezionaLivelli(SelezioneLivelli.Estendi(documento.Stato, sopra: funzione.Id == "layer.addAboveToSelection"));
+            documento?.SelezionaLivelli(SelezioneLivelli.Estendi(documento.Stato, sopra: funzione.Id == "layer.addAboveToSelection", mostrati));
             return true;
          case "select.allLayers":
-            documento?.SelezionaLivelli(SelezioneLivelli.Tutti(documento.Stato));
+            documento?.SelezionaLivelli(SelezioneLivelli.Tutti(documento.Stato, mostrati));
             return true;
          case "select.deselectLayers":
             documento?.SelezionaLivelli([]);
@@ -888,8 +913,15 @@ public sealed partial class MainWindowViewModel
          case "layer.lockLayers" or "layer.toggleLock":
             voce.Attiva = stato is not null && BlocchiLivelli.Possibile(stato);
             break;
+         case "select.findLayers":
+            voce.Attiva = stato is not null;
+            break;
+         case "select.isolateLayers":
+            voce.Spuntata = _factory.Livelli.Isolati;
+            voce.Attiva = _factory.Livelli.PuoIsolare;
+            break;
          case "layer.new.layer" or "select.deselectLayers" or "select.allLayers":
-            voce.Attiva = stato is not null && (funzione.Id == "layer.new.layer" || (funzione.Id == "select.allLayers" ? stato.Livelli.Any(l => !l.Sfondo) : stato.Selezionati.Count > 0));
+            voce.Attiva = stato is not null && (funzione.Id == "layer.new.layer" || (funzione.Id == "select.allLayers" ? DocumentoPerCronologia!.Mostrati.Any(i => !stato.Livelli[i].Sfondo) : stato.Selezionati.Count > 0));
             break;
          case "layer.duplicate" or "layer.copyToDocument" or "layer.new.viaCopy":
             voce.Attiva = stato?.Selezionati.Count > 0;

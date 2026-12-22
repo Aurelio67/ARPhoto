@@ -14,6 +14,11 @@ namespace ARPhoto.Modello;
 /// </remarks>
 public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
 {
+   private static long _ultimoId;
+
+   /// <summary>Riconosce il livello mentre cambia: resta lo stesso con <c>with</c> (anche nelle copie), un livello nuovo ne ha uno suo</summary>
+   public long Id { get; init; } = Interlocked.Increment(ref _ultimoId);
+
    public bool Visibile { get; init; } = true;
 
    /// <summary>Opacità da 0 a 1</summary>

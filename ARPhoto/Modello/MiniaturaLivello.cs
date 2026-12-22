@@ -31,6 +31,21 @@ public static class MiniaturaLivello
       return miniatura;
    }
 
+   /// <summary>Non c'è nemmeno un pixel: appena se ne trova uno si smette di cercare</summary>
+   public static bool Vuota(SKBitmap pixel)
+   {
+      ReadOnlySpan<uint> tutti = MemoryMarshal.Cast<byte, uint>(pixel.GetPixelSpan());
+      for (int y = 0; y < pixel.Height; y++)
+      {
+         if (tutti.Slice(y * (pixel.RowBytes / 4), pixel.Width).ContainsAnyExcept(0u))
+         {
+            return false;
+         }
+      }
+
+      return true;
+   }
+
    /// <summary>Il rettangolo più piccolo che contiene tutti i pixel non trasparenti (vuoto se il livello è vuoto)</summary>
    public static SKRectI Contenuto(SKBitmap pixel)
    {

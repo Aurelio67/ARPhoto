@@ -41,6 +41,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Regolare l'opacità con il cursore, trascinando l'etichetta o dai tasti numerici.
 - Scegliere fra 27 metodi di fusione e la maschera di ritaglio quando crei un livello.
 - Dare un colore a quelli da riconoscere nel pannello, anche a più livelli insieme.
+- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, ritagliati), oppure isolare quelli selezionati.
 - Unirli (sotto, selezionati, visibili o tutta l'immagine) o timbrarli in un livello, lasciando gli originali.
 - Bloccare trasparenza, immagine, posizione, annidamento o tutto. *Tutto* protegge già da eliminazione, opacità e unione; *Immagine* dall'unione; gli altri blocchi si salvano nel livello e avranno effetto con i loro strumenti.
 
@@ -111,13 +112,13 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1322 funzioni, e a dicembre 2026 ne sono pronte 119. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1322 funzioni, e a dicembre 2026 ne sono pronte 122. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
 | 0 | Finestra, menu, pannelli, Home, lingue | 28 / 28 |
 | 1 | Motore dei comandi ed estensioni | 0 / 52 |
-| 2 | Documento e area di lavoro — **in corso** | 86 / 171 |
+| 2 | Documento e area di lavoro — **in corso** | 89 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 100 |
 | 4 | Pittura e colore | 0 / 117 |
 | 5 | Livelli avanzati | 0 / 161 |
@@ -127,7 +128,7 @@ Il catalogo contiene 1322 funzioni, e a dicembre 2026 ne sono pronte 119. Lo sta
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Il prossimo passo è il filtro dei livelli, per trovarli in una pila lunga.
+Il prossimo passo è la pulizia dei livelli: eliminare quelli vuoti e rinominarne molti insieme.
 
 ## Manuali
 

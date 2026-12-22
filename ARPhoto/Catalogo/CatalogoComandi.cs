@@ -34,7 +34,7 @@ public static partial class CatalogoFunzioni
          F("layer.setOpacity", "Opacità del livello", 2, icona: MaterialIconKind.Opacity, stato: StatoFunzione.Completata),
          F("layer.setBlendMode", "Metodo di fusione", 5),
          F("layer.setFill", "Riempimento del livello", 5),
-         F("layer.filter", "Filtra livelli", 2),
+         F("layer.filter", "Filtra livelli", 2, icona: MaterialIconKind.FilterOutline, stato: StatoFunzione.Completata),
          F("layer.cleanup", "Pulizia livelli…", 2, icona: MaterialIconKind.Broom),
          F("layer.panelOptions", "Opzioni pannello…", 2, stato: StatoFunzione.Completata),
          F("layer.mergeLayers", "Unisci livelli", 2, stato: StatoFunzione.Completata),

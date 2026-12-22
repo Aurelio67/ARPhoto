@@ -51,6 +51,18 @@ public static class DisponiLivelli
       indici.Count > 0 ? Metti(stato, indici, posto, nomi) : stato;
 
    /// <summary>
+   /// Il posto dello spazio fra due righe del pannello, che con il filtro può avere in mezzo dei livelli nascosti: chi sale va subito sotto la riga di sopra,
+   /// chi scende subito sopra quella di sotto. Accanto a una riga trascinata vale il suo posto: non cambia niente
+   /// </summary>
+   /// <param name="sopra">Livello della riga di sopra (null = si è sopra la prima)</param>
+   /// <param name="sotto">Livello della riga di sotto (null = si è sotto l'ultima)</param>
+   public static int PostoFraRighe(int? sopra, int? sotto, IReadOnlyCollection<int> trascinati) =>
+      sopra is not int alto ? sotto + 1 ?? 0
+      : sotto is not int basso || trascinati.Contains(alto) ? alto
+      : trascinati.Contains(basso) || trascinati.Any(i => i > alto) ? basso + 1
+      : alto;
+
+   /// <summary>
    /// Il ritaglio segue la pila: chi arriva fra un fondo e i suoi ritagliati (o fra due ritagliati) entra nel ritaglio;
    /// chi era ritagliato lo resta solo se è ancora sopra il suo fondo; chi resta senza fondo, perché si è spostato lui, torna libero
    /// </summary>

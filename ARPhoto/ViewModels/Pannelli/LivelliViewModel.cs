@@ -151,7 +151,7 @@ public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, A
 /// Una riga trascinata (o tutte quelle selezionate) fra le altre cambia posto, con Alt ci va una copia; sul cestino si elimina, sul pulsante Nuovo livello si duplica.
 /// L'opacità dei livelli selezionati si scrive nel campo, si cambia con le frecce o la rotella, trascinando l'etichetta o con il cursore: finché non si conferma si vede solo sul quadro.
 /// I pulsanti Blocca valgono per tutti i livelli selezionati; il lucchetto di una riga sblocca quel livello.
-/// Filtro, metodo di fusione e pulsanti in basso si vedono già, spenti finché la loro funzione non è realizzata.
+/// Il filtro in alto sceglie quali righe si vedono. Metodo di fusione e pulsanti in basso si vedono già, spenti finché la loro funzione non è realizzata.
 /// </summary>
 public sealed partial class LivelliViewModel : PannelloViewModel
 {
@@ -168,14 +168,6 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    public LivelliViewModel()
    {
       void Esegui(string id) => Comando?.Invoke(id);
-      Filtri =
-      [
-         new("layer.filter", MaterialIconKind.ImageOutline, Esegui),
-         new("layer.filter", MaterialIconKind.CircleHalfFull, Esegui),
-         new("layer.filter", MaterialIconKind.FormatText, Esegui),
-         new("layer.filter", MaterialIconKind.VectorSquare, Esegui),
-         new("layer.filter", MaterialIconKind.FileLinkOutline, Esegui)
-      ];
       Blocchi =
       [
          Blocco("layer.toggleLockTransparency", BlocchiLivello.Trasparenza),
@@ -269,8 +261,6 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Le righe dall'alto (livello in cima) verso il basso</summary>
    public ObservableCollection<RigaLivello> Righe { get; } = [];
 
-   public IReadOnlyList<PulsanteLivelli> Filtri { get; }
-
    public IReadOnlyList<PulsanteLivelli> Blocchi { get; }
 
    public IReadOnlyList<PulsanteLivelli> Pulsanti { get; }
@@ -327,8 +317,6 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    public string TestoNessunDocumento => Lingua.Istanza.T("livelli.nessunDocumento", "Apri o crea un documento: qui compaiono i suoi livelli.");
 
-   public string TestoFiltro => Lingua.Istanza.T("livelli.filtro.tipo", "Tipo");
-
    //Con più livelli diversi fra loro non c'è un valore da mostrare: un trattino
    private const string Diversi = "—";
 
@@ -366,20 +354,24 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>Quanti livelli, quanti visibili e, se non è uno solo, quanti selezionati</summary>
    public string Riepilogo => Stato is StatoDocumento s
-      ? Lingua.Istanza.F("livelli.riepilogo", s.Livelli.Count, s.Livelli.Count(l => l.Visibile))
+      ? (FiltroAttivo ? Lingua.Istanza.F("filtro.riepilogo", Righe.Count, s.Livelli.Count) : Lingua.Istanza.F("livelli.riepilogo", s.Livelli.Count, s.Livelli.Count(l => l.Visibile)))
          + (s.Selezionati.Count == 1 ? string.Empty : " · " + Lingua.Istanza.F("livelli.riepilogo.selezionati", s.Selezionati.Count))
       : string.Empty;
 
    public override void AggiornaTesti()
    {
       base.AggiornaTesti();
-      foreach (PulsanteLivelli pulsante in Filtri.Concat(Blocchi).Concat(Pulsanti).Append(Metodo).Append(Riempimento))
+      foreach (PulsanteLivelli pulsante in Blocchi.Concat(Pulsanti).Append(Metodo).Append(Riempimento))
       {
          pulsante.AggiornaTesti();
       }
 
       OnPropertyChanged(nameof(TestoNessunDocumento));
-      OnPropertyChanged(nameof(TestoFiltro));
+      OnPropertyChanged(nameof(TestoNessunRisultato));
+      OnPropertyChanged(nameof(TestoMostraTutti));
+      OnPropertyChanged(nameof(TestoCercaNome));
+      //Gli elenchi si rifanno nella lingua nuova
+      Criteri = [];
       OnPropertyChanged(nameof(TestoMetodo));
       OnPropertyChanged(nameof(EtichettaOpacita));
       OnPropertyChanged(nameof(TestoRiempimento));
@@ -408,8 +400,10 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       _occhiToccati.Clear();
       _daMostrare = null;
       _provaOpacita = null;
+      TogliNascosti();
       IReadOnlyList<Livello> livelli = Stato?.Livelli ?? [];
-      bool stesse = Righe.Count == livelli.Count
+      IReadOnlyList<int> mostrati = Documento?.Mostrati ?? [];
+      bool stesse = Righe.Select(r => r.Indice).SequenceEqual(mostrati.Reverse())
          && Righe.All(r => r.Livello with { Nome = string.Empty, Visibile = true, Opacita = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
             == livelli[r.Indice] with { Nome = string.Empty, Visibile = true, Opacita = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
             && r.Fondo == Ritaglia(livelli, r.Indice));
@@ -417,7 +411,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       {
          _ancora = -1;
          Righe.Clear();
-         for (int i = livelli.Count - 1; i >= 0; i--)
+         foreach (int i in mostrati.Reverse())
          {
             Righe.Add(new RigaLivello { Indice = i, Livello = livelli[i], Lato = Opzioni.Lato, Fondo = Ritaglia(livelli, i), Miniatura = MiniaturaDi(livelli[i]) });
          }
@@ -456,6 +450,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       }
 
       OnPropertyChanged(nameof(HaDocumento));
+      AggiornaFiltro();
       AggiornaAttivo();
    }
 
@@ -527,7 +522,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          _ancora = stato.IndiceAttivo >= 0 ? stato.IndiceAttivo : riga.Indice;
       }
 
-      Documento?.Documento.SelezionaLivelli(SelezioneLivelli.Intervallo(stato, _ancora, riga.Indice, aggiungi));
+      Documento?.Documento.SelezionaLivelli(SelezioneLivelli.Intervallo(stato, _ancora, riga.Indice, aggiungi, Documento?.Mostrati));
    }
 
    /// <summary>Clic sotto le righe: nessun livello selezionato</summary>
@@ -799,11 +794,17 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    public void RinominaVicino(RigaLivello riga, bool sopra)
    {
       int posto = Righe.IndexOf(riga);
-      FinisciRinomina(riga, conferma: true);
-      for (int i = 1; posto >= 0 && i <= Righe.Count; i++)
+      if (posto < 0)
       {
-         RigaLivello vicina = Righe[(posto + (sopra ? Righe.Count - i : i)) % Righe.Count];
-         if (!vicina.Sfondo)
+         return;
+      }
+
+      int[] giro = [.. Enumerable.Range(1, Righe.Count).Select(i => Righe[(posto + (sopra ? Righe.Count - i : i)) % Righe.Count].Indice)];
+      FinisciRinomina(riga, conferma: true);
+      //Con il filtro per nome la riga appena rinominata può essere sparita
+      foreach (int indice in giro)
+      {
+         if (Righe.FirstOrDefault(r => r.Indice == indice) is { Sfondo: false } vicina)
          {
             Seleziona(vicina);
             IniziaRinomina(vicina);
@@ -868,7 +869,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          {
             Titolo = solo ? Lingua.Istanza.T("livelli.mostraAltri", "Mostra di nuovo gli altri livelli") : Lingua.Istanza.T("livelli.nascondiAltri", "Nascondi tutti gli altri livelli"),
             Comando = new RelayCommand(() => MostraSolo?.Invoke(riga.Indice)),
-            Attiva = Righe.Count > 1
+            Attiva = Stato?.Livelli.Count > 1
          },
          VoceMenu.Separatore,
          .. VociColore(Stato, c => ImpostaColore?.Invoke(c))
@@ -884,7 +885,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    [
       .. VociLivello(),
       VoceMenu.Separatore,
-      Voce("layer.filter", titolo: Lingua.Istanza.T("livelli.opzioniFiltro", "Opzioni filtro")),
+      VociOpzioniFiltro(),
       Voce("layer.panelOptions")
    ];
 
@@ -921,7 +922,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.lockLayers", Stato is StatoDocumento b && BlocchiLivelli.Possibile(b)),
          Voce("layer.rename", Stato is StatoDocumento a && RinominaLivelli.Possibile(a, a.IndiceAttivo)),
          Voce(visibile ? "layer.hideLayers" : "layer.showLayers", scelti),
-         Voce("layer.showOnly", scelti && Righe.Count > 1, TitoloMostraSolo(Stato)),
+         Voce("layer.showOnly", scelti && Stato!.Livelli.Count > 1, TitoloMostraSolo(Stato)),
+         VoceIsola(),
          new VoceMenu
          {
             Titolo = CatalogoFunzioni.Trova("layer.setLabelColor")?.Titolo ?? string.Empty,
@@ -941,6 +943,13 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.copyCss", HaDocumento),
          Voce("layer.copySvg", HaDocumento)
       ];
+   }
+
+   private VoceMenu VoceIsola()
+   {
+      VoceMenu voce = Voce("select.isolateLayers", PuoIsolare);
+      voce.Spuntata = Isolati;
+      return voce;
    }
 
    /// <summary>Nessun colore e gli undici colori, ognuno con il suo campione: spunta se è di tutti i livelli selezionati, trattino se è solo di alcuni</summary>

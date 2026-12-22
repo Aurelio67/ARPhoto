@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ARPhoto.Localizzazione;
+using ARPhoto.Modello;
 using ARPhoto.ViewModels;
 using ARPhoto.ViewModels.Pannelli;
 
@@ -15,6 +16,7 @@ namespace ARPhoto.Views.Pannelli;
 /// <summary>
 /// Pannello Livelli: clic su una riga per lavorare su quel livello (Ctrl aggiunge o toglie, Shift prende quelli in mezzo, clic sotto le righe nessuno), clic sull'occhio per mostrarlo o nasconderlo
 /// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia), sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, Shift+frecce ne aggiunge.
+/// In cima il filtro sceglie quali righe si vedono.
 /// In alto l'opacità dei livelli selezionati: campo, etichetta da trascinare, cursore sotto la freccia.
 /// </summary>
 public partial class LivelliView : UserControl
@@ -53,6 +55,7 @@ public partial class LivelliView : UserControl
       CampoOpacita.AddHandler(TextInputEvent, CampoOpacita_TextInput, RoutingStrategies.Tunnel);
       CampoOpacita.AddHandler(PointerWheelChangedEvent, CampoOpacita_PointerWheelChanged, RoutingStrategies.Tunnel);
       CursoreOpacita.AddHandler(KeyDownEvent, CursoreOpacita_KeyDown, RoutingStrategies.Tunnel);
+      CampoFiltro.AddHandler(KeyDownEvent, CampoFiltro_KeyDown, RoutingStrategies.Tunnel);
       CursoreOpacita.AddHandler(PointerWheelChangedEvent, CampoOpacita_PointerWheelChanged, RoutingStrategies.Tunnel);
       _scorrimentoAutomatico.Tick += (_, _) => ScorriDaSolo();
    }
@@ -104,6 +107,7 @@ public partial class LivelliView : UserControl
       {
          _collegato.AttivoDaMostrare -= MostraRiga;
          _collegato.OpacitaDaScrivere -= ScriviOpacita;
+         _collegato.NomeDaScrivere -= ScriviNomeFiltro;
       }
 
       _collegato = nuovo;
@@ -111,6 +115,7 @@ public partial class LivelliView : UserControl
       {
          nuovo.AttivoDaMostrare += MostraRiga;
          nuovo.OpacitaDaScrivere += ScriviOpacita;
+         nuovo.NomeDaScrivere += ScriviNomeFiltro;
       }
    }
 
@@ -427,18 +432,21 @@ public partial class LivelliView : UserControl
          return null;
       }
 
+      IReadOnlyList<int> trascinati = _premuta?.Trascinati ?? [];
+      RigaLivello? sopra = null;
       double inizio = 0;
       foreach (RigaLivello riga in vm.Righe)
       {
          if (punto.Y < inizio + riga.Altezza / 2 || riga.Sfondo)
          {
-            return riga.Indice + 1;
+            return DisponiLivelli.PostoFraRighe(sopra?.Indice, riga.Indice, trascinati);
          }
 
+         sopra = riga;
          inizio += riga.Altezza;
       }
 
-      return 0;
+      return DisponiLivelli.PostoFraRighe(sopra?.Indice, null, trascinati);
    }
 
    //Il puntatore è della riga premuta: il pulsante si trova dalla posizione
@@ -447,6 +455,47 @@ public partial class LivelliView : UserControl
    private bool Sopra(PulsanteLivelli pulsante) =>
       Barra.ContainerFromItem(pulsante) is Control controllo && this.TranslatePoint(_ultimo, controllo) is Avalonia.Point punto
       && new Avalonia.Rect(controllo.Bounds.Size).Contains(punto);
+
+   #endregion
+
+   #region Filtro
+
+   //Il pannello può essersi appena aperto, e chiudendosi un menu rimette il fuoco dov'era
+   private void ScriviNomeFiltro() => Dispatcher.UIThread.Post(() =>
+   {
+      _ = CampoFiltro.Focus();
+      CampoFiltro.SelectAll();
+   }, DispatcherPriority.Background);
+
+   /// <summary>Invio e freccia giù portano alle righe trovate; Esc vuota il campo e, se è già vuoto, ne esce</summary>
+   private void CampoFiltro_KeyDown(object? sender, KeyEventArgs e)
+   {
+      if (e.Key == Key.Escape && !string.IsNullOrEmpty(CampoFiltro.Text))
+      {
+         CampoFiltro.Text = string.Empty;
+         e.Handled = true;
+      }
+      else if (e.Key is Key.Enter or Key.Escape or Key.Down)
+      {
+         _ = Scorrimento.Focus();
+         e.Handled = true;
+      }
+   }
+
+   //Scelto il criterio o il valore, i tasti tornano ai livelli; con il criterio Nome si scrive subito
+   private void ElencoFiltro_DropDownClosed(object? sender, EventArgs e)
+   {
+      if (ViewModel?.PerNome == true)
+      {
+         ScriviNomeFiltro();
+      }
+      else
+      {
+         _ = Scorrimento.Focus();
+      }
+   }
+
+   private void Filtro_Click(object? sender, RoutedEventArgs e) => ViewModel?.CommutaFiltro();
 
    #endregion
 

@@ -38,7 +38,7 @@ public partial class OpzioniLivelliWindow : Window
       Spegni(finestra.EspandiEffetti, "layer.layerStyle.ombraEsterna");
       Spegni(finestra.SegniMaschere, "layer.layerMask.mostraTutto");
 
-      return await finestra.ShowDialog<bool>(proprietaria) ? finestra.Scelte() : null;
+      return await finestra.ShowDialog<bool>(proprietaria) ? finestra.Scelte(attuali) : null;
    }
 
    //Chi realizza la funzione aggiunge l'opzione a OpzioniPannelloLivelli e toglie la riga da qui sopra
@@ -52,7 +52,7 @@ public partial class OpzioniLivelliWindow : Window
       }
    }
 
-   private OpzioniPannelloLivelli Scelte() => new()
+   private OpzioniPannelloLivelli Scelte(OpzioniPannelloLivelli attuali) => new()
    {
       Miniature = Nessuna.IsChecked == true ? DimensioneMiniatura.Nessuna
          : Media.IsChecked == true ? DimensioneMiniatura.Media
@@ -63,7 +63,9 @@ public partial class OpzioniLivelliWindow : Window
       ChiediEliminaNascosti = ChiediEliminaNascosti.IsChecked == true,
       ChiediUnisciImmagine = ChiediUnisciImmagine.IsChecked == true,
       AggiungiCopia = AggiungiCopia.IsChecked == true,
-      AnteprimaRiordino = AnteprimaRiordino.IsChecked == true
+      AnteprimaRiordino = AnteprimaRiordino.IsChecked == true,
+      //Si sceglie dal menu del pannello
+      MostraFiltro = attuali.MostraFiltro
    };
 
    private void Ok_Click(object? sender, RoutedEventArgs e) => Close(true);

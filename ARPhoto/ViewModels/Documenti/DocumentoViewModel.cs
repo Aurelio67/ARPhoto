@@ -100,6 +100,12 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
    /// <summary>Com'erano visibili i livelli prima di Mostra solo questo livello, per ritrovarli ripetendo il comando</summary>
    public IReadOnlyList<bool>? VisibilitaPrima { get; set; }
 
+   /// <summary>Quali livelli mostra il pannello Livelli: ogni documento ha il suo filtro, finché è aperto</summary>
+   public FiltroLivelli Filtro { get; set; } = new();
+
+   /// <summary>Posti dal basso dei livelli che il pannello mostra: i comandi che scelgono i livelli si muovono fra loro</summary>
+   public IReadOnlyList<int> Mostrati => Filtro.Mostrati(Documento.Stato);
+
    /// <summary>La domanda sulle modifiche ha già avuto risposta: la scheda si chiude senza chiedere di nuovo</summary>
    public bool ChiusuraConfermata { get; set; }
 
