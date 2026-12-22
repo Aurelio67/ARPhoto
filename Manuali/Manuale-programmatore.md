@@ -441,7 +441,9 @@ Le lettere singole degli strumenti passano da `TastoStrumento(tasto, shift)`: sc
 
 La barra `/` nel catalogo è `Divide`, il tasto del tastierino. `Corrisponde` accetta anche `Oem2`, che la scrive sulle tastiere americane: senza Ctrl solo se il tasto scrive davvero `/`, con Ctrl sempre, perché in quel caso il sistema non dice quale carattere sarebbe.
 
-**Invio nelle finestre di dialogo.** Una casella o una scelta con il fuoco userebbe Invio per cambiare, invece di confermare. [Views/InvioConferma.cs](../ARPhoto/Views/InvioConferma.cs), attivato una volta da `App`, lo passa al pulsante predefinito: a una finestra nuova basta `IsDefault="True"` sul suo OK, senza altro codice.
+**I pannelli staccati.** Un pannello staccato sta in una finestra sua, `FinestraPannello`, e i tasti premuti lì non arrivano alla principale. All'apertura la finestra si fa ascoltare con `MainWindow.AscoltaTasti(finestra)`, che collega gli stessi gestori: scorciatoie, tasti della vista, lettere, numeri e barra spaziatrice. Per sapere se si sta scrivendo si guarda il fuoco della finestra che ha ricevuto il tasto (`SiStaScrivendo(sender)`), non quello della principale. Per lo stesso motivo gli stili dei menu a comparsa (`vociMenu`) stanno in `Styles/Stili.axaml` e non in `MainWindow.axaml`, e il carattere si copia dalla principale. La mano temporanea resta accesa quando si passa dal pannello al quadro con la barra spaziatrice premuta: `Deactivated` la spegne solo se non è attiva né la principale né un pannello staccato.
+
+**Invio nelle finestre di dialogo.** Una casella, una scelta o un elenco a discesa con il fuoco userebbe Invio per cambiare o per aprirsi, invece di confermare. [Views/InvioConferma.cs](../ARPhoto/Views/InvioConferma.cs), attivato una volta da `App`, lo passa al pulsante predefinito: a una finestra nuova basta `IsDefault="True"` sul suo OK, senza altro codice. Con l'elenco aperto Invio resta suo e sceglie la voce.
 
 <div style="page-break-after: always;"></div>
 
@@ -973,7 +975,7 @@ public static StatoDocumento Applica(StatoDocumento stato, TipoRotazione tipo)
 
 ### 9.10 Il pannello Livelli (fase 2)
 
-**ID:** `window.panel.livelli` (F7), `layer.select`, `layer.selectAbove`, `layer.selectBelow`, `layer.selectTop`, `layer.selectBottom`, `layer.hideLayers` (Ctrl+,), `layer.showLayers`, `layer.showOnly`, `layer.panelOptions`. Nuovi nel catalogo ma da realizzare: `layer.cleanup`, `layer.setBlendMode`, `layer.setFill`. I controlli del pannello legati a funzioni non realizzate si vedono spenti.
+**ID:** `window.panel.livelli` (F7), `layer.select`, `layer.selectAbove`, `layer.selectBelow`, `layer.selectTop`, `layer.selectBottom`, `layer.hideLayers` (Ctrl+,), `layer.showLayers`, `layer.showOnly`, `layer.panelOptions`. Nuovi nel catalogo ma da realizzare: `layer.setBlendMode`, `layer.setFill`. I controlli del pannello legati a funzioni non realizzate si vedono spenti.
 
 **File:**
 
@@ -1457,6 +1459,45 @@ IReadOnlyList<int> mostrati = filtro.Mostrati(stato);
 
 **Le scelte:** le parole del nome valgono in ogni ordine e senza accenti; la barra di stato dice quando dei livelli perdono la selezione; il riepilogo in basso ricorda il filtro anche con la riga nascosta; se non corrisponde niente un pulsante fa rivedere tutto.
 
+### 9.23 Pulizia livelli (fase 2)
+
+**ID:** `layer.cleanup`. Si chiama dalla scopa del pannello, dal menu ☰ e dal tasto destro sulla riga; non è nel menu Livello, quindi sta in `CatalogoComandi`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/PulisciLivelli.cs` | `Prepara` (il piano), `Applica`, `Liberati`; `OpzioniPulizia`, `VocePulizia`, `PianoPulizia` |
+| `Modello/DescriviLivello.cs` | Che cosa c'è in un livello: forma, tinta, posto sul quadro |
+| `Enums/FormaContenuto.cs`, `TintaContenuto.cs` | Le forme e i colori riconosciuti |
+| `ViewModels/NomiLivelli.cs` | `Contenuto` (dalla descrizione al nome tradotto), `Automatico` (il nome è uno di quelli dati da ARPhoto) |
+| `ViewModels/PuliziaLivelliViewModel.cs`, `Views/PuliziaLivelliWindow` | La finestra e le righe da correggere |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `PulisciConFinestra`, evento `RichiestaPulizia` |
+
+```csharp
+//Prima il piano, che la finestra mostra e l'utente corregge; poi una sola operazione
+PianoPulizia piano = PulisciLivelli.Prepara(stato, opzioni, NomiLivelli.Automatico, NomiLivelli.Contenuto);
+Modifica(documento, "Pulizia livelli", "layer.cleanup", s => PulisciLivelli.Applica(s, piano.Voci));
+```
+
+**Il flusso:** `PulisciConFinestra` chiede la finestra con l'evento; il ViewModel rifà il piano a ogni scelta e tiene le righe per posto e nome proposto, così caselle tolte e nomi corretti non si perdono cambiando *Applica a*. Alla conferma tornano le voci scelte e le opzioni da ricordare (`Impostazioni.PuliziaLivelli`). Senza voci lo stato è lo stesso e la cronologia non cambia.
+
+**Le regole** stanno tutte in `Prepara`:
+
+- vuoto è quello di `FiltroLivelli.Ha(livello, AttributoLivello.Vuoto)`: contano solo i pixel, non visibilità, opacità o nome;
+- un blocco qualsiasi, anche parziale, protegge il livello; lo Sfondo non si tocca mai;
+- su tutto il documento si rinominano solo i nomi automatici, in italiano, in inglese e nella lingua di adesso; sui selezionati anche gli altri;
+- se sono tutti vuoti resta il più alto;
+- si lavora sulla pila intera, anche con il filtro acceso.
+
+`Applica` cambia prima i nomi e poi elimina con `EliminaLivelli.Elimina`, che decide anche la selezione e libera i livelli ritagliati su un fondo eliminato. `Liberati` li conta prima, per avvisare.
+
+**Riconoscere il contenuto:** `DescriviLivello.Descrivi` guarda al massimo 160 × 160 punti della parte che contiene qualcosa, quindi il tempo non dipende dal documento: sei livelli da 21 megapixel, ricerca dei vuoti compresa, in circa 55 ms. La risposta si ricorda per bitmap in una `ConditionalWeakTable`. Nell'ordine: fotografia o disegno (quanti colori, quanto cambiano da un punto al vicino), sfumatura, forma semplice (confronto dei punti pieni con rettangolo, ellisse, triangolo e contorno), altrimenti *Disegno* con la sua tinta. Se intorno alla forma ci sono pixel quasi invisibili, che ne allargherebbero i bordi, il campione si rifà solo sulla parte piena.
+
+**Aggiungere un modo di dare i nomi:** `Prepara` riceve la funzione `nome`, quindi un modello che riconosce il soggetto si collega lì, senza toccare le regole. Nella finestra la voce *Soggetto riconosciuto* c'è già, spenta e legata a `select.subject`. Quando arrivano i testi, i gruppi e le forme, "vuoto" va esteso in `FiltroLivelli.Ha` e il nome di un testo può essere il testo stesso.
+
+**Le scelte:** l'elenco si vede e si corregge prima di applicare; nessun limite al numero di livelli; niente servizi in rete; due nomi uguali si distinguono con il posto sul quadro prima che con un numero.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -1680,10 +1721,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -1698,12 +1739,14 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/NuovoDocumentoViewModel.cs`, `PredefinitoDocumento.cs` | Finestra Nuovo e formati inclusi |
 | `ARPhoto/ViewModels/RecenteViewModel.cs`, `VoceMenu.cs`, `GruppoStrumentiViewModel.cs` | Schede dei recenti, voci di menu, gruppi di strumenti |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
-| `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori e dei blocchi dei livelli, tinte e icone |
+| `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
+| `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
 | `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista |
 | `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`), `VoceFiltro`, `OpzioniPannelloLivelli` |
-| `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle e scelte |
-| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `Documenti/`, `Pannelli/`) |
+| `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
+| `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
+| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `Documenti/`, `Pannelli/`) |
 | `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
 | `README.md` | Presentazione del progetto |
 | `LICENSE` | Licenza: MIT con Commons Clause |
@@ -1728,6 +1771,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `cronologia.<chiave>` | Nomi delle operazioni, pannello Cronologia, Opzioni cronologia, Nuova istantanea |
 | `livelli.<chiave>` | Pannello Livelli e Opzioni pannello |
 | `filtro.<chiave>` | Filtro dei livelli: criteri, tipi, attributi (`filtro.con.`, `filtro.senza.`), messaggi |
+| `pulizia.<chiave>` | Finestra Pulizia livelli e i suoi messaggi |
+| `contenuto.<forma>`, `tinta.<colore>`, `posto.<riga><colonna>` | I pezzi dei nomi secondo il contenuto (§ 9.23) |
 | `nuovoLivello.<chiave>` | Finestra Nuovo livello |
 | `duplica.<chiave>` | Finestra Duplica livello, suffisso delle copie |
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
@@ -1747,7 +1792,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | Un errore interno di Dock (trascinando una scheda) chiuderebbe l'app. | `App` lo segna come gestito se la traccia contiene ` Dock.`. |
 | Alt premuto da solo porta il fuoco sul menu: i tasti seguenti non arrivano più al controllo che trascina. | Ascoltarli dalla finestra con `RoutingStrategies.Tunnel` (vedi `LivelliView`). |
 | In un menu a comparsa la finestra principale non riceve i tasti: Alt tenuto premuto non si vede. | Leggerlo dal clic, con un gestore di classe su `MenuItem` (§ 9.20). |
-| Invio su una `CheckBox` con il fuoco la cambia, invece di premere il pulsante predefinito. | Risolto per tutte le finestre da `InvioConferma` (§ 5.4). Vale anche per i `RadioButton`. |
+| Invio su una `CheckBox` con il fuoco la cambia, invece di premere il pulsante predefinito. | Risolto per tutte le finestre da `InvioConferma` (§ 5.4). Vale anche per i `RadioButton` e per i `ComboBox` chiusi. |
+| In un pannello staccato i menu a comparsa mostrano "View non trovata", oppure i tasti non fanno niente. | È un'altra finestra: gli stili vanno in `Styles/Stili.axaml`, non in `MainWindow.axaml`, e i tasti si collegano con `AscoltaTasti` (§ 5.4). |
 | Un elenco (`ComboBox`) di oggetti `ObservableObject` sotto `ViewModels` mostra "View non trovata". | Il `ViewLocator` li prende per ViewModel: serve `DisplayMemberBinding` o un `ItemTemplate`. |
 | Sostituendo le voci di un `ComboBox` la scelta resta vuota, anche se la proprietà è giusta. | Mentre le voci cambiano la proprietà deve valere `null`, poi si avvisa di nuovo (`_aggiornaFiltro` in `LivelliViewModel.Filtro.cs`). |
 | Il trattino basso in un titolo di menu diventa tasto di accesso. | Raddoppiarlo (`__`). |
@@ -1756,6 +1802,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Pannelli staccati (`AscoltaTasti`, stili dei menu) e Invio sugli elenchi a discesa (§ 5.4), due insidie, figure dei livelli rifatte. |
+| Dicembre 2026 | Pulizia livelli: § 9.23, mappa dei file, prefissi `pulizia.`, `contenuto.`, `tinta.` e `posto.`. |
 | Dicembre 2026 | Filtro dei livelli: § 9.22, `Livello.Id` (§ 7.1), `mostrati` nella selezione (§ 9.16), due insidie degli elenchi (appendice C), mappa dei file, prefisso `filtro.`. |
 | Dicembre 2026 | Colore del livello: § 9.21, `VoceMenu.Tinta` e `Parziale`, sottomenu fuori dal catalogo (§ 5.3), mappa dei file. |
 | Dicembre 2026 | Unisci e timbra i livelli: § 9.20, blocchi (§ 9.19), mappa dei file, insidia di Alt nei menu a comparsa. |

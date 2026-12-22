@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using ARPhoto.Enums;
@@ -6,7 +8,7 @@ using ARPhoto.Modello;
 
 namespace ARPhoto.ViewModels;
 
-/// <summary>Nomi tradotti dei metodi di fusione, dei colori e dei blocchi dei livelli, e le tinte delle etichette</summary>
+/// <summary>Nomi tradotti dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, e le tinte delle etichette</summary>
 public static class NomiLivelli
 {
    private static readonly Dictionary<ColoreLivello, IBrush> _tinte = new()
@@ -55,6 +57,29 @@ public static class NomiLivelli
       BlocchiLivello.Annidamento => MaterialIconKind.Crop,
       _ => MaterialIconKind.Lock
    };
+
+   /// <summary>Nome per un livello secondo quello che contiene: "Cerchio giallo" o, con il posto, "Cerchio giallo in alto a destra"</summary>
+   public static string Contenuto(DescrizioneLivello descrizione, bool conPosto)
+   {
+      string nome = Lingua.Istanza.F("contenuto." + Chiave(descrizione.Forma.ToString()), Lingua.Istanza.T("tinta." + Chiave(descrizione.Tinta.ToString())));
+      if (conPosto)
+      {
+         nome += " " + Lingua.Istanza.T($"posto.{descrizione.Riga}{descrizione.Colonna}");
+      }
+
+      return nome.Length == 0 ? nome : char.ToUpper(nome[0], CultureInfo.CurrentCulture) + nome[1..];
+   }
+
+   /// <summary>Il nome è di quelli dati da ARPhoto ("Livello 3", anche con "copia" o "(unito)"), nella lingua di adesso, in italiano o in inglese</summary>
+   public static bool Automatico(string nome)
+   {
+      string livello = Una(Lingua.Istanza.T("livello.nome", "Livello {0}"), "Livello {0}", "Layer {0}").Replace(Regex.Escape("{0}"), @"\d+");
+      string copia = Una(Lingua.Istanza.T("duplica.suffisso", "copia"), "copia", "copy");
+      string unito = Una(Lingua.Istanza.T("livelli.unisci.nomeTimbro", "{0} (unito)"), "{0} (unito)", "{0} (merged)").Replace(Regex.Escape("{0}"), string.Empty);
+      return Regex.IsMatch(nome, $@"^(?:{livello})(?: (?:{copia})(?: \d+)?|(?:{unito}))*$", RegexOptions.CultureInvariant);
+
+      static string Una(params string[] testi) => string.Join('|', testi.Distinct().Select(Regex.Escape));
+   }
 
    private static string Chiave(string nome) => char.ToLowerInvariant(nome[0]) + nome[1..];
 

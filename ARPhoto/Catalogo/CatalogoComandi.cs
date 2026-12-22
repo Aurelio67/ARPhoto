@@ -35,7 +35,7 @@ public static partial class CatalogoFunzioni
          F("layer.setBlendMode", "Metodo di fusione", 5),
          F("layer.setFill", "Riempimento del livello", 5),
          F("layer.filter", "Filtra livelli", 2, icona: MaterialIconKind.FilterOutline, stato: StatoFunzione.Completata),
-         F("layer.cleanup", "Pulizia livelli…", 2, icona: MaterialIconKind.Broom),
+         F("layer.cleanup", "Pulizia livelli…", 2, icona: MaterialIconKind.Broom, stato: StatoFunzione.Completata),
          F("layer.panelOptions", "Opzioni pannello…", 2, stato: StatoFunzione.Completata),
          F("layer.mergeLayers", "Unisci livelli", 2, stato: StatoFunzione.Completata),
          F("layer.moveTo", "Riordina livello", 2, stato: StatoFunzione.Completata),

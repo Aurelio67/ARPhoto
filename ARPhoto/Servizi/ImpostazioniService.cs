@@ -47,6 +47,9 @@ public sealed class Impostazioni
    /// <summary>Miniature del pannello Livelli (Opzioni pannello)</summary>
    public OpzioniPannelloLivelli PannelloLivelli { get; set; } = new();
 
+   /// <summary>Le ultime scelte di Pulizia livelli</summary>
+   public OpzioniPulizia PuliziaLivelli { get; set; } = new();
+
    /// <summary>File aperti di recente, dal più recente (File › Apri recenti, Home): vedi FileRecentiService</summary>
    public List<FileRecente> Recenti { get; set; } = [];
 

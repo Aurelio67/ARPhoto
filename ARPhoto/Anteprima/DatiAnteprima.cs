@@ -43,6 +43,21 @@ public static class DatiAnteprima
    public static OpzioniFormato OpzioniFormato =>
       SalvataggioImmagini.Di(Enums.FormatoSalvataggio.Tiff).Opzioni!(ImmagineDaSalvare.Da(Documento.Documento), "esempio.tif");
 
+   /// <summary>Pulizia di un documento con un livello pieno e due vuoti</summary>
+   public static PuliziaLivelliViewModel PuliziaLivelli
+   {
+      get
+      {
+         StatoDocumento stato = Documento.Documento.Stato;
+         for (int i = 1; i <= 3; i++)
+         {
+            stato = NuovoLivello.Aggiungi(stato, new OpzioniNuovoLivello(Lingua.Istanza.F("livello.nome", i)) { Metodo = MetodoFusione.Sovrapponi, RiempiNeutro = i == 2 });
+         }
+
+         return new PuliziaLivelliViewModel(stato, new OpzioniPulizia());
+      }
+   }
+
    public static PannelloViewModel Pannello => PannelloDellaDisposizione("canali");
 
    public static RoadmapViewModel Roadmap => (RoadmapViewModel)PannelloDellaDisposizione("roadmap");

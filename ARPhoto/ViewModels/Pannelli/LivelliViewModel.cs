@@ -181,7 +181,11 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          () => Stato is StatoDocumento s ? BlocchiLivelli.Comune(s, blocco) : false);
       Pulsanti =
       [
-         new("layer.cleanup", MaterialIconKind.Broom, Esegui),
+         Pulizia = new("layer.cleanup", MaterialIconKind.Broom, Esegui,
+            () => PuoPulire || !HaDocumento
+               ? Lingua.Istanza.T("livelli.pulizia.pulsante", "Pulizia livelli: elimina quelli vuoti e dà un nome agli altri")
+               : MainWindowViewModel.MotivoNoPulizia,
+            () => PuoPulire),
          new("layer.linkLayers", MaterialIconKind.LinkVariant, Esegui),
          new("layer.layerStyle.opzioniDiFusione", MaterialIconKind.AutoFix, Esegui),
          new("layer.layerMask.mostraTutto", MaterialIconKind.CircleBoxOutline, Esegui),
@@ -242,6 +246,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>I livelli selezionati si possono eliminare: ce n'è almeno uno, non sono tutti e nessuno è bloccato del tutto</summary>
    public bool PuoEliminare => PuoEliminareQuesti(Selezionati);
 
+   /// <summary>C'è almeno un livello che la pulizia può guardare: non solo lo Sfondo</summary>
+   public bool PuoPulire => Stato is StatoDocumento s && PulisciLivelli.Possibile(s);
+
    public bool PuoEliminareQuesti(IReadOnlyList<int> indici) => Stato is StatoDocumento s && EliminaLivelli.Possibile(s, indici);
 
    /// <summary>Posti dei livelli selezionati, dal basso</summary>
@@ -270,6 +277,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>Elimina livello: è anche dove si trascinano le righe</summary>
    public PulsanteLivelli Cestino { get; }
+
+   /// <summary>La scopa: si spegne con il solo Sfondo</summary>
+   public PulsanteLivelli Pulizia { get; }
 
    public PulsanteLivelli Metodo { get; }
 
@@ -477,6 +487,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       }
 
       Cestino.AggiornaAttivo();
+      Pulizia.AggiornaAttivo();
       foreach (PulsanteLivelli blocco in Blocchi)
       {
          blocco.AggiornaAttivo();
@@ -901,7 +912,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       return
       [
          .. sfondo,
-         Voce("layer.cleanup", HaDocumento),
+         Voce("layer.cleanup", PuoPulire),
          VoceMenu.Separatore,
          Voce("layer.new.layer", HaDocumento, TitoloNuovo("layer.new.layer")),
          Voce("layer.new.group", HaDocumento, TitoloNuovo("layer.new.group")),

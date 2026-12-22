@@ -6,8 +6,8 @@ using Avalonia.VisualTree;
 namespace ARPhoto.Views;
 
 /// <summary>
-/// In ogni finestra con un pulsante predefinito, Invio lo preme anche con il fuoco su una casella o su una scelta, che altrimenti lo userebbero per cambiare.
-/// Caselle e scelte si cambiano con la barra spaziatrice
+/// In ogni finestra con un pulsante predefinito, Invio lo preme anche con il fuoco su una casella, su una scelta o su un elenco a discesa, che altrimenti lo userebbero per cambiare o per aprirsi.
+/// Caselle e scelte si cambiano con la barra spaziatrice, che apre anche gli elenchi; con l'elenco aperto Invio sceglie la voce
 /// </summary>
 public static class InvioConferma
 {
@@ -16,12 +16,18 @@ public static class InvioConferma
    {
       InputElement.KeyDownEvent.AddClassHandler<CheckBox>(Premi, RoutingStrategies.Tunnel);
       InputElement.KeyDownEvent.AddClassHandler<RadioButton>(Premi, RoutingStrategies.Tunnel);
+      InputElement.KeyDownEvent.AddClassHandler<ComboBox>(Premi, RoutingStrategies.Tunnel);
    }
 
    private static void Premi(Control controllo, KeyEventArgs e)
    {
       if (e is not { Key: Key.Enter, KeyModifiers: KeyModifiers.None } || TopLevel.GetTopLevel(controllo) is not Window finestra
          || !finestra.GetVisualDescendants().OfType<Button>().Any(b => b.IsDefault))
+      {
+         return;
+      }
+
+      if (controllo is ComboBox { IsDropDownOpen: true })
       {
          return;
       }

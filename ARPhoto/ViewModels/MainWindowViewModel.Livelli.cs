@@ -9,7 +9,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, colore dell'etichetta, unisci e timbra, filtro del pannello, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -30,6 +30,9 @@ public sealed partial class MainWindowViewModel
 
    /// <summary>La finestra mostra Blocca livelli (stato del documento): restituisce i blocchi da mettere e da togliere, o null</summary>
    public event Func<StatoDocumento, Task<(BlocchiLivello Metti, BlocchiLivello Togli)?>>? RichiestaBlocchi;
+
+   /// <summary>La finestra mostra Pulizia livelli (stato del documento, scelte dell'ultima volta): restituisce che cosa fare e le scelte nuove, o null</summary>
+   public event Func<StatoDocumento, OpzioniPulizia, Task<(IReadOnlyList<VocePulizia> Voci, OpzioniPulizia Opzioni)?>>? RichiestaPulizia;
 
    //Scheda scelta l'ultima volta in Copia livelli nel documento: la finestra la ripropone
    private string? _ultimaDestinazione;
@@ -146,6 +149,9 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.deleteHidden":
             _ = EliminaConDomanda(nascosti: true);
+            return true;
+         case "layer.cleanup":
+            _ = PulisciConFinestra();
             return true;
          case "layer.filter" or "select.findLayers":
             MostraAreaDiLavoro();
@@ -723,6 +729,36 @@ public sealed partial class MainWindowViewModel
    }
 
    #endregion
+
+   /// <summary>Pulizia livelli: via i vuoti e nomi che dicono che cosa c'è, dopo aver visto l'elenco. Tutto in una riga di cronologia</summary>
+   private async Task PulisciConFinestra()
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento || RichiestaPulizia is null)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      if (!PulisciLivelli.Possibile(stato))
+      {
+         Messaggio = MotivoNoPulizia;
+         return;
+      }
+
+      if (await RichiestaPulizia(stato, _impostazioni.Impostazioni.PuliziaLivelli) is not { } scelta)
+      {
+         return;
+      }
+
+      _impostazioni.Impostazioni.PuliziaLivelli = scelta.Opzioni;
+      _impostazioni.Salva();
+      Modifica(documento, Lingua.Istanza.T("pulizia.titolo", "Pulizia livelli"), "layer.cleanup", s => PulisciLivelli.Applica(s, scelta.Voci));
+      StatoDocumento dopo = documento.Documento.Stato;
+      int eliminati = stato.Livelli.Count - dopo.Livelli.Count;
+      Messaggio = Lingua.Istanza.F("pulizia.fatto", eliminati, scelta.Voci.Count(v => v.Nome is not null));
+   }
+
+   internal static string MotivoNoPulizia => Lingua.Istanza.T("pulizia.soloSfondo", "C'è solo lo Sfondo: non c'è niente da pulire");
 
    private static string NomeDuplica(string idFunzione, int quanti) => idFunzione switch
    {

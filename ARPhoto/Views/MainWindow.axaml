@@ -32,61 +32,6 @@
    </Design.DataContext>
 
 
-   <Window.Styles>
-      <!--  Menu generati dal catalogo delle funzioni  -->
-      <Style x:DataType="vm:VoceMenu" Selector="Menu.principale MenuItem, MenuFlyoutPresenter.vociMenu MenuItem">
-         <Setter Property="Header" Value="{Binding Titolo}" />
-         <Setter Property="ItemsSource" Value="{Binding Voci}" />
-         <Setter Property="Command" Value="{Binding Comando}" />
-         <Setter Property="CommandParameter" Value="{Binding Parametro}" />
-         <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
-         <Setter Property="IsEnabled" Value="{Binding Attiva}" />
-         <Setter Property="InputGesture" Value="{Binding Scorciatoia, Converter={x:Static conv:Convertitori.Gesto}}" />
-         <Setter Property="Icon">
-            <Template>
-               <Panel>
-                  <mi:MaterialIcon Width="16"
-                     Height="16"
-                     IsVisible="{Binding IconaVisibile}"
-                     Kind="{Binding Icona, FallbackValue=Circle}" />
-                  <mi:MaterialIcon Width="16"
-                     Height="16"
-                     Foreground="{DynamicResource SemiColorPrimary}"
-                     IsVisible="{Binding Segnata}"
-                     Kind="{Binding Segno}" />
-                  <!--  Campione di colore: copre il segno qui sopra e ha il suo, scuro come l'occhio sulle etichette  -->
-                  <Border Width="16"
-                     Height="16"
-                     Background="{Binding Tinta}"
-                     CornerRadius="3"
-                     IsVisible="{Binding ConTinta}">
-                     <mi:MaterialIcon Width="14"
-                        Height="14"
-                        Foreground="#202020"
-                        IsVisible="{Binding Segnata}"
-                        Kind="{Binding Segno}" />
-                  </Border>
-               </Panel>
-            </Template>
-         </Setter>
-      </Style>
-      <!--
-         Menu a comparsa (pulsante del modo schermo, tasto destro sul tavolo): la colonna delle scorciatoie
-         non entra nella larghezza calcolata e verrebbe tagliata, quindi si lascia spazio a destra
-      -->
-      <Style Selector="MenuFlyoutPresenter.vociMenu MenuItem">
-         <Setter Property="Padding" Value="16,8,72,8" />
-      </Style>
-      <!--  Menu con scorciatoie lunghe (Ctrl+Shift+N, Ctrl+Alt+Shift+E)  -->
-      <Style Selector="MenuFlyoutPresenter.vociMenu.conScorciatoie MenuItem">
-         <Setter Property="Padding" Value="16,8,150,8" />
-      </Style>
-      <!--  La barra dei menu non ha icone, solo i titoli  -->
-      <Style Selector="Menu.principale > MenuItem">
-         <Setter Property="Icon" Value="{x:Null}" />
-      </Style>
-   </Window.Styles>
-
    <Grid RowDefinitions="Auto,Auto,*,Auto">
 
       <!--

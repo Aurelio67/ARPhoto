@@ -70,20 +70,7 @@ public partial class MainWindow : Window
       //Tasto destro sul tavolo attorno all'immagine: colori del tavolo e modo schermo
       AddHandler(ContextRequestedEvent, Finestra_ContextRequested, RoutingStrategies.Bubble);
 
-      //Prima dei controlli: altrimenti Tab sposterebbe il fuoco al controllo successivo
-      AddHandler(KeyDownEvent, Finestra_KeyDownTastiVista, RoutingStrategies.Tunnel);
-
-      //Barra spaziatrice (mano temporanea) e modificatori tenuti premuti, prima dei controlli: un pulsante col fuoco non deve scattare
-      AddHandler(KeyDownEvent, Finestra_KeyDownVista, RoutingStrategies.Tunnel, handledEventsToo: true);
-      AddHandler(KeyUpEvent, Finestra_KeyUpVista, RoutingStrategies.Tunnel, handledEventsToo: true);
-      Deactivated += (_, _) =>
-      {
-         if (_viewModel is not null)
-         {
-            _viewModel.ManoTemporanea = false;
-            _viewModel.ModificatoriVista = KeyModifiers.None;
-         }
-      };
+      AscoltaTasti(this);
 
       //Alt tenuto premuto sul clic di una voce di menu, anche in quelli a comparsa: Unisci diventa Timbra. Vale solo per il comando di quel clic
       _ = PointerReleasedEvent.AddClassHandler<MenuItem>((_, e) =>
@@ -95,9 +82,6 @@ public partial class MainWindow : Window
          }
       }, RoutingStrategies.Tunnel, handledEventsToo: true);
 
-      //Le scorciatoie vengono gestite dopo i controlli: un campo di testo che usa il tasto ha la precedenza
-      AddHandler(KeyDownEvent, Finestra_KeyDown, RoutingStrategies.Bubble);
-
       //File trascinati sulla finestra (da Esplora file o da un altro programma): si aprono come con Apri…
       DragDrop.SetAllowDrop(this, true);
       AddHandler(DragDrop.DragOverEvent, Finestra_DragOver);
@@ -106,6 +90,32 @@ public partial class MainWindow : Window
       //Un menu si apre: le spunte (pannelli, barre) mostrano lo stato di adesso
       AddHandler(MenuItem.SubmenuOpenedEvent, (_, _) => _viewModel?.AggiornaSpunte(), RoutingStrategies.Bubble, handledEventsToo: true);
    }
+
+   /// <summary>Scorciatoie, tasti della vista, strumenti e numeri dell'opacità valgono nella finestra principale e in quelle dei pannelli staccati</summary>
+   public void AscoltaTasti(Window finestra)
+   {
+      //Prima dei controlli: altrimenti Tab sposterebbe il fuoco al controllo successivo
+      finestra.AddHandler(KeyDownEvent, Finestra_KeyDownTastiVista, RoutingStrategies.Tunnel);
+
+      //Barra spaziatrice (mano temporanea) e modificatori tenuti premuti, prima dei controlli: un pulsante col fuoco non deve scattare
+      finestra.AddHandler(KeyDownEvent, Finestra_KeyDownVista, RoutingStrategies.Tunnel, handledEventsToo: true);
+      finestra.AddHandler(KeyUpEvent, Finestra_KeyUpVista, RoutingStrategies.Tunnel, handledEventsToo: true);
+      //Dal pannello staccato al quadro si cambia finestra con il tasto ancora premuto: la mano resta. Altrove il rilascio non si sentirebbe
+      finestra.Deactivated += (_, _) => Dispatcher.UIThread.Post(() =>
+      {
+         if (_viewModel is not null && !IsActive && !OwnedWindows.Any(f => f is FinestraPannello { IsActive: true }))
+         {
+            _viewModel.ManoTemporanea = false;
+            _viewModel.ModificatoriVista = KeyModifiers.None;
+         }
+      }, DispatcherPriority.Background);
+
+      //Le scorciatoie vengono gestite dopo i controlli: un campo di testo che usa il tasto ha la precedenza
+      finestra.AddHandler(KeyDownEvent, Finestra_KeyDown, RoutingStrategies.Bubble);
+   }
+
+   //Si guarda il fuoco della finestra che riceve il tasto: può essere quella di un pannello staccato
+   private static bool SiStaScrivendo(object? finestra) => (finestra as TopLevel)?.FocusManager?.GetFocusedElement() is TextBox;
 
    protected override void OnOpened(EventArgs e)
    {
@@ -157,6 +167,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaConfermaElimina -= ChiediConfermaElimina;
          _viewModel.RichiestaOpzioniLivelli -= MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi -= ChiediBlocchi;
+         _viewModel.RichiestaPulizia -= ChiediPulizia;
          _viewModel.RichiestaNuovoLivello -= ChiediNuovoLivello;
          _viewModel.RichiestaLivelloDaSfondo -= ChiediLivelloDaSfondo;
          _viewModel.RichiestaDuplicaLivello -= ChiediDuplicaLivello;
@@ -180,6 +191,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaConfermaElimina += ChiediConfermaElimina;
          _viewModel.RichiestaOpzioniLivelli += MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi += ChiediBlocchi;
+         _viewModel.RichiestaPulizia += ChiediPulizia;
          _viewModel.RichiestaNuovoLivello += ChiediNuovoLivello;
          _viewModel.RichiestaLivelloDaSfondo += ChiediLivelloDaSfondo;
          _viewModel.RichiestaDuplicaLivello += ChiediDuplicaLivello;
@@ -297,6 +309,9 @@ public partial class MainWindow : Window
 
    private Task<(BlocchiLivello Metti, BlocchiLivello Togli)?> ChiediBlocchi(StatoDocumento stato) => BloccaLivelliWindow.Chiedi(this, stato);
 
+   private Task<(IReadOnlyList<VocePulizia> Voci, OpzioniPulizia Opzioni)?> ChiediPulizia(StatoDocumento stato, OpzioniPulizia opzioni) =>
+      PuliziaLivelliWindow.Chiedi(this, stato, opzioni);
+
    private Task<bool> ChiediConferma(string titolo, string testo) => ConfermaWindow.Chiedi(this, titolo, testo);
 
    private Task<RispostaConferma> ChiediConfermaElimina(string titolo, string testo) => ConfermaWindow.ChiediSpegnibile(this, titolo, testo);
@@ -387,7 +402,7 @@ public partial class MainWindow : Window
 
    private void Finestra_KeyDownTastiVista(object? sender, KeyEventArgs e)
    {
-      if (_viewModel is null || FocusManager?.GetFocusedElement() is TextBox)
+      if (_viewModel is null || SiStaScrivendo(sender))
       {
          return;
       }
@@ -422,7 +437,7 @@ public partial class MainWindow : Window
       }
 
       _viewModel.ModificatoriVista = e.KeyModifiers;
-      if (e.Key == Key.Space && FocusManager?.GetFocusedElement() is not TextBox && !_viewModel.HomeVisibile && _viewModel.DocumentoAttivo is not null)
+      if (e.Key == Key.Space && !SiStaScrivendo(sender) && !_viewModel.HomeVisibile && _viewModel.DocumentoAttivo is not null)
       {
          _viewModel.ManoTemporanea = true;
          e.Handled = true;
@@ -504,7 +519,7 @@ public partial class MainWindow : Window
       foreach ((KeyGesture gesto, Funzione funzione) in _scorciatoie)
       {
          //Mentre si scrive in un campo, Ctrl+Z e Ctrl+Shift+Z annullano quello che si scrive, non il documento
-         if (Corrisponde(gesto, e) && !(funzione.Id is "edit.undo" or "edit.redo" or "edit.toggleLast" && FocusManager?.GetFocusedElement() is TextBox))
+         if (Corrisponde(gesto, e) && !(funzione.Id is "edit.undo" or "edit.redo" or "edit.toggleLast" && SiStaScrivendo(sender)))
          {
             _viewModel.EseguiCommand.Execute(funzione);
             e.Handled = true;
@@ -513,7 +528,7 @@ public partial class MainWindow : Window
       }
 
       //Numeri, anche del tastierino, fuori dai campi: l'opacità dei livelli selezionati
-      if (e.KeyModifiers == KeyModifiers.None && FocusManager?.GetFocusedElement() is not TextBox && Cifra(e.Key) is int cifra)
+      if (e.KeyModifiers == KeyModifiers.None && !SiStaScrivendo(sender) && Cifra(e.Key) is int cifra)
       {
          e.Handled = _viewModel.TastoOpacita(cifra);
          return;
@@ -521,7 +536,7 @@ public partial class MainWindow : Window
 
       //Lettere degli strumenti (V, M, L...), solo se non si sta scrivendo in un campo
       if (e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift
-          && FocusManager?.GetFocusedElement() is not TextBox
+          && !SiStaScrivendo(sender)
           && e.Key is >= Key.A and <= Key.Z
           && !_viewModel.HomeVisibile)
       {

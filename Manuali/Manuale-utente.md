@@ -241,6 +241,8 @@ In questa versione sono pronti gli strumenti **Mano** e **Zoom** ([capitolo 9](#
 
 I pannelli si possono **spostare** trascinandone la scheda, **staccare** in una finestra a parte, **ridurre a scomparsa** con la puntina e **chiudere** con la crocetta. Il menu **Finestra** li riapre: un pannello chiuso torna nella sua zona; quelli a scomparsa compaiono accanto al bordo. **Finestra › Area di lavoro › Ripristina Essenziali** rimette tutto com'era.
 
+In un pannello staccato valgono gli stessi menu e gli stessi tasti della finestra principale: scorciatoie, lettere degli strumenti, numeri dell'opacità, barra spaziatrice.
+
 In questa versione i pannelli mostrano che cosa conterranno e in quale fase verranno realizzati; quelli già funzionanti sono **Livelli** ([capitolo 15](#15-i-livelli)), **Cronologia** ([capitolo 13](#13-annullare-ripetere-e-la-cronologia)) e **Roadmap funzioni**.
 
 <div style="page-break-after: always;"></div>
@@ -942,6 +944,7 @@ Sulla tastiera italiana i tasti <kbd>[</kbd> e <kbd>]</kbd> di queste scorciatoi
 | Colore del livello | Lo prendono tutti, tranne lo *Sfondo* (§ 15.14) |
 | Unisci, Timbra | Diventano un livello solo, o vanno uniti in uno nuovo (§ 15.13) |
 | Nascondi, Mostra, Mostra solo questi livelli | Valgono per tutti (§ 15.3) |
+| Pulizia livelli | Con *Applica a: Livelli selezionati* guarda solo quelli (§ 15.16) |
 | Rinomina, Sfondo da livello | Riguardano solo il più alto |
 | Clic su una riga già selezionata | Resta selezionata solo quella; **trascinandola**, si trascinano tutte |
 | Tasto destro su una riga selezionata | Il menu vale per tutti; su un'altra riga, solo per quella |
@@ -1024,7 +1027,7 @@ Dal menu ☰, **Opzioni pannello…**. Valgono per tutti i documenti e vengono r
 
 <p align="center">
   <img src="immagini/livelli-ritaglio.png" width="60%" alt="Livelli ritagliati nel pannello">
-  <br><em>Figura 15.6 — Livello 2 e Livello 4 sono ritagliati su Livello 1; Livello 2 ha l'etichetta verde.</em>
+  <br><em>Figura 15.6 — Neve e Sole sono ritagliati su Monti, che ha il nome sottolineato; Neve ha l'etichetta verde.</em>
 </p>
 
 ### 15.6 Duplicare i livelli
@@ -1419,7 +1422,7 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 |---|---|
 | **Tipo** | I livelli del tipo scelto con i pulsanti; se ne può accendere più di uno. Oggi i livelli sono tutti di pixel: regolazione, testo, forma e oggetto avanzato sono grigi |
 | **Nome** | I livelli che nel nome hanno **tutte le parole** scritte, in qualunque ordine, anche solo in parte e senza badare a maiuscole e accenti. L'elenco cambia mentre si scrive |
-| **Metodo** | I livelli con un metodo di fusione (§ 15.16) |
+| **Metodo** | I livelli con un metodo di fusione (§ 15.17) |
 | **Attributo** | I livelli che hanno una caratteristica, o che non l'hanno |
 | **Colore** | I livelli con un'etichetta (§ 15.14); *Nessuno*: quelli senza |
 | **Selezionati** | I livelli selezionati nel momento in cui si sceglie la voce, come *Isola livelli* |
@@ -1436,7 +1439,7 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 |---|---|
 | **Visibile** / Non visibile | L'occhio acceso o spento |
 | **Bloccato** / Non bloccato | Con almeno un blocco; lo *Sfondo* è sempre bloccato |
-| **Vuoto** / Non vuoto | Senza nemmeno un pixel: utile per trovare i livelli da eliminare |
+| **Vuoto** / Non vuoto | Senza nemmeno un pixel; per eliminarli tutti insieme c'è *Pulizia livelli* (§ 15.16) |
 | **Ritagliato** / Non ritagliato | Ritagliato sul livello sotto (§ 15.5) |
 | Collegato, Maschera di livello, Maschera vettoriale, Effetti, Fusione avanzata | Grigi, con i loro contrari: arrivano con quelle funzioni |
 
@@ -1464,11 +1467,62 @@ Se non corrisponde nessun livello, il pannello lo dice e propone **Mostra tutti 
 > [!NOTE]
 > Ogni documento ha il suo filtro, che vale finché resta aperto e non si salva nel file. Nascondere la riga non spegne il filtro: lo ricorda il riepilogo in basso.
 
-### 15.16 I metodi di fusione
+### 15.16 Pulire i livelli
+
+Dopo un po' di lavoro la pila si riempie di livelli vuoti e di *Livello 12*, *Livello 12 copia*. **Pulizia livelli** elimina i vuoti e dà agli altri un nome che dice che cosa contengono. Prima di cambiare qualcosa mostra l'**elenco completo**, da correggere come si vuole.
+
+Si apre in tre modi: con la **scopa** in fondo al pannello, dal menu **☰** e con il **tasto destro** su un livello. Se nel documento c'è solo lo *Sfondo* non c'è niente da pulire, e i comandi sono grigi.
+
+<p align="center">
+  <img src="immagini/pulizia-livelli.png" width="75%" alt="La finestra Pulizia livelli">
+  <br><em>Figura 15.25 — Due livelli vuoti da eliminare e cinque nomi nuovi, proposti guardando il contenuto.</em>
+</p>
+
+| Opzione | Effetto |
+|---|---|
+| **Elimina i livelli vuoti** | Toglie i livelli senza nemmeno un pixel, anche se sono nascosti, ritagliati o hanno un nome scelto da te |
+| **Rinomina i livelli** | Dà un nome secondo il contenuto |
+| **Nomi** | *Colore e forma* è il modo disponibile. *Soggetto riconosciuto* (per esempio *Gatto*) è grigio: arriva con la selezione del soggetto |
+| **Applica a: Intero documento** | Guarda tutti i livelli, ma rinomina **solo quelli con un nome automatico** (*Livello 3*, *Livello 3 copia*). I nomi scelti da te restano |
+| **Applica a: Livelli selezionati** | Guarda solo quelli selezionati, e rinomina **anche quelli con un nome tuo**. Senza livelli selezionati la voce è grigia |
+
+**L'elenco** *Che cosa cambia* si rifà a ogni scelta. In ogni riga:
+
+- la **casella** decide se quel livello fa parte della pulizia: toglila per lasciarlo com'è;
+- la miniatura mostra solo la parte che contiene qualcosa;
+- il **nome nuovo** si può riscrivere. Se si lascia vuoto vale quello proposto.
+
+**Applica** (o <kbd>Invio</kbd>) fa tutto in **una sola operazione**: un <kbd>Ctrl</kbd>+<kbd>Z</kbd> riporta livelli e nomi di prima. La barra di stato dice quanti livelli sono stati eliminati e quanti rinominati. Le scelte si ricordano per la volta dopo.
+
+<p align="center">
+  <img src="immagini/livelli-puliti.png" width="60%" alt="Il pannello Livelli dopo la pulizia">
+  <br><em>Figura 15.26 — Lo stesso documento dopo la pulizia.</em>
+</p>
+
+**Come nascono i nomi:**
+
+| Contenuto | Esempi |
+|---|---|
+| Forme semplici | *Cerchio giallo*, *Quadrato rosso*, *Rettangolo verde*, *Triangolo marrone*, *Contorno blu*, *Tratto nero* |
+| Tinte e sfumature | *Riempimento bianco*, *Gradiente azzurro*, *Alone nero* |
+| Disegni di altra forma | *Disegno viola*, *Disegno multicolore* |
+| Fotografie e illustrazioni | *Immagine a colori*, *Immagine in bianco e nero*, *Immagine scontornata* |
+
+Due livelli non prendono lo stesso nome: se si somigliano si aggiunge **dove si trovano** (*Cerchio giallo in alto a destra*) e, se non basta, un numero. I nomi sono nella lingua dell'interfaccia. Tutto avviene nel computer: ARPhoto non invia l'immagine a nessuno.
+
+**Da sapere:**
+
+- **Un blocco protegge il livello**, anche se è solo parziale (§ 15.12): non si elimina e non si rinomina. Sotto l'elenco si legge quanti sono.
+- Se sono **tutti vuoti** ne resta uno, il più alto: un documento ha sempre almeno un livello.
+- Un livello **ritagliato** su uno vuoto non si vede. Eliminato il vuoto, torna libero e **si vede**: quando succede la finestra lo dice prima.
+- Con il filtro acceso (§ 15.15) la pulizia guarda anche i livelli fuori dall'elenco del pannello.
+- Restano selezionati i livelli che lo erano. Se sono stati eliminati tutti, si seleziona quello che stava subito sotto.
+
+### 15.17 I metodi di fusione
 
 <p align="center">
   <img src="immagini/metodi-fusione.png" width="60%" alt="L'elenco dei metodi di fusione">
-  <br><em>Figura 15.25 — I metodi di fusione, in sei gruppi.</em>
+  <br><em>Figura 15.27 — I metodi di fusione, in sei gruppi.</em>
 </p>
 
 | Gruppo | Metodi | Colore neutro |
@@ -1591,7 +1645,7 @@ Il metodo di un livello già creato si vede nel pannello; cambiarlo arriva con u
 
 | Tasto | Effetto |
 |---|---|
-| <kbd>Invio</kbd> | Conferma (Crea, OK, Salva), anche con il fuoco su una casella o su una scelta |
+| <kbd>Invio</kbd> | Conferma (Crea, OK, Salva), anche con il fuoco su una casella, su una scelta o su un elenco a discesa. Con l'elenco aperto sceglie la voce; per aprirlo c'è la <kbd>barra spaziatrice</kbd> |
 | <kbd>Spazio</kbd> | Accende o spegne la casella, o prende la scelta, con il fuoco |
 | <kbd>Esc</kbd> | Chiude o annulla |
 | Frecce | Nella finestra Nuovo, si spostano fra le categorie saltando le intestazioni |
@@ -1642,7 +1696,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 
 | Cosa | Dove |
 |---|---|
-| Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
+| Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Lingue aggiunte | cartella `Lingue` accanto a `ARPhoto.exe` |
 | Registro degli eventi (utile per segnalare un problema) | cartella `Logs` accanto a `ARPhoto.exe` |
@@ -1663,6 +1717,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
 | **Unire** | Trasformare più livelli in uno solo (§ 15.13). |
 | **Timbrare** | Mettere in un livello il risultato di più livelli, lasciando gli originali (§ 15.13). |
+| **Livello vuoto** | Un livello senza nemmeno un pixel; *Pulizia livelli* li elimina tutti insieme (§ 15.16). |
 | **Filtro dei livelli** | La scelta di quali livelli si vedono nel pannello Livelli; l'immagine non cambia (§ 15.15). |
 | **Colore neutro** | Il colore che, con un certo metodo di fusione, non cambia i livelli sotto. |
 | **Sfondo** | Il livello di fondo, senza trasparenza e bloccato in fondo alla pila. Si può trasformare in un livello, e viceversa (§ 15.8). |
@@ -1682,6 +1737,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.2.1 | Tasti e menu nei pannelli staccati (capitolo 3), <kbd>Invio</kbd> sugli elenchi a discesa (appendice A); figure 3.1, 10.1 e quelle del pannello Livelli rifatte. |
+| Dicembre 2026 | 0.2.1 | Diciassettesima edizione: Pulizia livelli (§ 15.16, figure 15.25 e 15.26); i metodi di fusione passano al § 15.17. |
 | Dicembre 2026 | 0.2.1 | Sedicesima edizione: il filtro dei livelli, Trova livelli e Isola livelli (§ 15.15, figure 15.22–15.24; figure 15.1, 15.2 e 15.21 rifatte); i metodi di fusione passano al § 15.16. |
 | Dicembre 2026 | 0.2.1 | Quindicesima edizione: il colore dei livelli (§ 15.14, figura 15.21) e il menu dell'occhio (§ 15.3, figura 15.3 rifatta); i metodi di fusione passano al § 15.15. |
 | Dicembre 2026 | 0.2.1 | Quattordicesima edizione: unire e timbrare i livelli (§ 15.13), l'opzione per la domanda di Unisci immagine (§ 15.4, figura 15.4 rifatta); i metodi di fusione passano al § 15.14; blocchi, scorciatoie e glossario aggiornati. |
