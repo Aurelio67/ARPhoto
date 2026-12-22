@@ -7,6 +7,7 @@ using ARPhoto.Modello;
 using ARPhoto.Servizi;
 using ARPhoto.ViewModels.Dock;
 using ARPhoto.ViewModels.Documenti;
+using ARPhoto.ViewModels.Pannelli;
 using Dock.Model.Controls;
 
 namespace ARPhoto.ViewModels;
@@ -582,6 +583,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
    private VoceMenu Voce(VoceCatalogo voce) => voce switch
    {
       GruppoCatalogo gruppo => VoceGruppo(gruppo),
+      //Il sottomenu dei colori non viene dal catalogo: la funzione è una sola
+      VoceFunzione { Funzione: { Id: "layer.setLabelColor" } f } => new VoceMenu
+      {
+         Titolo = f.Titolo,
+         Funzione = f,
+         Icona = f.Icona,
+         Voci = LivelliViewModel.VociColore(DocumentoPerCronologia?.Documento.Stato, ImpostaColore)
+      },
       VoceFunzione { Funzione: var f } => new VoceMenu
       {
          Titolo = f.Titolo,

@@ -550,7 +550,7 @@ public static partial class CatalogoFunzioni
       F("layer.hideLayers", "Nascondi livelli", 2, "Ctrl+OemComma", MaterialIconKind.EyeOffOutline, StatoFunzione.Completata),
       F("layer.showLayers", "Mostra livelli", 2, icona: MaterialIconKind.EyeOutline, stato: StatoFunzione.Completata),
       F("layer.showOnly", "Mostra solo questo livello", 2, stato: StatoFunzione.Completata),
-      F("layer.setLabelColor", "Colore del livello", 2),
+      F("layer.setLabelColor", "Colore del livello", 2, icona: MaterialIconKind.TagOutline, stato: StatoFunzione.Completata),
       S,
       G("Disponi",
          F("layer.arrange.portaInPrimoPiano", "Porta in primo piano", 2, "Ctrl+Shift+OemCloseBrackets", MaterialIconKind.ArrangeBringToFront, StatoFunzione.Completata),

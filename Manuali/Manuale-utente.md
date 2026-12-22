@@ -900,7 +900,7 @@ Ogni riga ha, da sinistra:
 | **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. |
 | **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.5). |
-| **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine. |
+| **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine (§ 15.14). |
 | **Lucchetto** | Il livello è bloccato: vuoto se solo in parte, pieno se del tutto. Fermando il puntatore si legge che cosa è bloccato; un clic lo sblocca (§ 15.12). Sullo *Sfondo* c'è sempre, e un clic lo trasforma in un livello (§ 15.8). |
 
 In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili e, se non è uno solo, quanti sono selezionati.
@@ -939,13 +939,14 @@ Sulla tastiera italiana i tasti <kbd>[</kbd> e <kbd>]</kbd> di queste scorciatoi
 | Opacità | Prendono tutti lo stesso valore (§ 15.11) |
 | Blocca | Il blocco vale per tutti; ognuno tiene gli altri suoi (§ 15.12) |
 | Elimina | Li elimina tutti in una volta; la domanda dice quali sono (§ 15.9) |
+| Colore del livello | Lo prendono tutti, tranne lo *Sfondo* (§ 15.14) |
 | Unisci, Timbra | Diventano un livello solo, o vanno uniti in uno nuovo (§ 15.13) |
 | Nascondi, Mostra, Mostra solo questi livelli | Valgono per tutti (§ 15.3) |
 | Rinomina, Sfondo da livello | Riguardano solo il più alto |
 | Clic su una riga già selezionata | Resta selezionata solo quella; **trascinandola**, si trascinano tutte |
 | Tasto destro su una riga selezionata | Il menu vale per tutti; su un'altra riga, solo per quella |
 
-- L'occhio di una riga riguarda sempre solo quella riga.
+- L'occhio di una riga riguarda sempre solo quella riga; i colori nel suo menu, invece, tutti i livelli selezionati.
 - Se i livelli selezionati hanno metodo o opacità diversi, il pannello mostra un trattino.
 - Annullando un'operazione torna anche la selezione che c'era.
 
@@ -960,13 +961,13 @@ Sulla tastiera italiana i tasti <kbd>[</kbd> e <kbd>]</kbd> di queste scorciatoi
 | Far tornare gli altri com'erano | Di nuovo <kbd>Alt</kbd>+clic sullo stesso occhio: chi era già nascosto resta nascosto |
 | Nascondere o mostrare i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>,</kbd>, oppure **Livello › Nascondi livelli** e **Mostra livelli**. Se solo alcuni sono visibili, <kbd>Ctrl</kbd>+<kbd>,</kbd> prima li nasconde tutti |
 
-L'occhio non cambia il livello attivo. Un livello nascosto non compare nemmeno nei file a immagine unica (PNG, JPEG…); PSD e PSB lo conservano nascosto.
+Il clic sull'occhio non cambia il livello attivo. Un livello nascosto non compare nemmeno nei file a immagine unica (PNG, JPEG…); PSD e PSB lo conservano nascosto.
 
-Con il **tasto destro sull'occhio** si apre un piccolo menu: nascondi o mostra questo livello, nascondi tutti gli altri (o falli tornare); il colore del livello arriva più avanti.
+Con il **tasto destro sull'occhio** si apre un piccolo menu: nascondi o mostra questo livello, nascondi tutti gli altri (o falli tornare), e i **colori** per riconoscere i livelli (§ 15.14). Se la riga non è fra quelle selezionate, diventa quella selezionata.
 
 <p align="center">
   <img src="immagini/livelli-menu-occhio.png" width="60%" alt="Menu del tasto destro sull'occhio">
-  <br><em>Figura 15.3 — Il tasto destro sull'occhio.</em>
+  <br><em>Figura 15.3 — Il tasto destro sull'occhio, con Prato e Monti selezionati: solo Monti è verde, quindi *Verde* e *Nessun colore* hanno un trattino.</em>
 </p>
 
 Con il **tasto destro sulla riga**, o dal menu ☰ in basso a destra, si trovano tutte le operazioni sul livello: le voci grigie sono quelle ancora da realizzare.
@@ -1366,11 +1367,42 @@ La voce è grigia; provando con i tasti, la barra di stato dice perché.
 - Un livello ritagliato su uno nascosto non si vede, quindi non conta fra i visibili.
 - **Unisci gruppo** arriva insieme ai gruppi di livelli.
 
-### 15.14 I metodi di fusione
+### 15.14 Il colore dei livelli
+
+Un colore dietro l'occhio aiuta a riconoscere i livelli, o a segnare quelli che vanno insieme. È solo un'etichetta: l'immagine non cambia.
+
+<p align="center">
+  <img src="immagini/livelli-colori.png" width="60%" alt="Il pannello Livelli con le etichette colorate">
+  <br><em>Figura 15.21 — Casa in rosso, Prato e Monti in verde, Sole e Cielo in blu.</em>
+</p>
+
+| Dove | Come |
+|---|---|
+| **Occhio** di una riga | Tasto destro, poi il colore |
+| **Riga** di un livello | Tasto destro › **Colore del livello** |
+| Menu **☰** del pannello | **Colore del livello** |
+| Menu **Livello** | **Colore del livello** |
+| Livello nuovo | Il campo *Colore* della finestra Nuovo livello (§ 15.5) |
+
+I colori sono undici: rosso, arancione, giallo, verde, verde acqua, blu, indaco, magenta, fucsia, viola e grigio. **Nessun colore** toglie l'etichetta.
+
+| Segno nel menu | Significato |
+|---|---|
+| **Spunta** | Tutti i livelli selezionati hanno quel colore |
+| **Trattino** | Lo ha solo qualcuno di loro |
+
+- Il colore va a **tutti i livelli selezionati**, in una sola operazione. Con il tasto destro su una riga non selezionata, si seleziona quella e il colore va solo a lei.
+- Lo *Sfondo* non ha un colore: da solo le voci sono grigie, insieme ad altri livelli il colore va agli altri.
+- Si può cambiare anche su un livello nascosto o bloccato, *Tutto* compreso.
+- Nella Cronologia la riga dice quale colore è stato scelto (*Colore livello: Rosso*) e si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>. Scegliere il colore che c'è già non aggiunge niente.
+- Fermando il puntatore sul nome del livello si legge anche il colore.
+- PSD e PSB conservano i colori.
+
+### 15.15 I metodi di fusione
 
 <p align="center">
   <img src="immagini/metodi-fusione.png" width="60%" alt="L'elenco dei metodi di fusione">
-  <br><em>Figura 15.21 — I metodi di fusione, in sei gruppi.</em>
+  <br><em>Figura 15.22 — I metodi di fusione, in sei gruppi.</em>
 </p>
 
 | Gruppo | Metodi | Colore neutro |
@@ -1485,7 +1517,7 @@ Il metodo di un livello già creato si vede nel pannello; cambiarlo arriva con u
 | Trascinare la riga di un livello fra le altre | Cambia posto nella pila; con <kbd>Alt</kbd> ci va una copia; <kbd>Esc</kbd> annulla |
 | Trascinare l'etichetta *Opacità* dei Livelli | Più o meno opacità; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine, <kbd>Esc</kbd> annulla |
 | Trascinare la riga di un livello sul cestino | Elimina quel livello, o tutti quelli selezionati se è fra loro |
-| Tasto destro su un livello o sul suo occhio | Menu del livello / della visibilità |
+| Tasto destro su un livello o sul suo occhio | Menu del livello / della visibilità e dei colori |
 | Tasto destro sul tavolo | Colore del tavolo, modi schermo (a schermo intero anche tutti i menu) |
 
 ### Nelle finestre di dialogo
@@ -1582,6 +1614,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.2.1 | Quindicesima edizione: il colore dei livelli (§ 15.14, figura 15.21) e il menu dell'occhio (§ 15.3, figura 15.3 rifatta); i metodi di fusione passano al § 15.15. |
 | Dicembre 2026 | 0.2.1 | Quattordicesima edizione: unire e timbrare i livelli (§ 15.13), l'opzione per la domanda di Unisci immagine (§ 15.4, figura 15.4 rifatta); i metodi di fusione passano al § 15.14; blocchi, scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.2.1 | Su Linux ARPhoto è un AppImage; registro e lingue nelle cartelle dell'utente (§ 1.2, § 11.1, appendice D). |
 | Dicembre 2026 | 0.2.0 | ARPhoto su Linux: requisiti, avvio e cartelle (§ 1.1, § 1.2, appendice D). |

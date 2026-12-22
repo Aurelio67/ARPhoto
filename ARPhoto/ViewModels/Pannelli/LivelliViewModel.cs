@@ -25,6 +25,8 @@ public sealed partial class RigaLivello : ObservableObject
       {
          field = value;
          OnPropertyChanged(nameof(Nome));
+         OnPropertyChanged(nameof(Etichetta));
+         OnPropertyChanged(nameof(ConEtichetta));
          OnPropertyChanged(nameof(Bloccato));
          OnPropertyChanged(nameof(Lucchetto));
          OnPropertyChanged(nameof(SuggerimentoLucchetto));
@@ -224,6 +226,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Lo Sfondo diventa un livello: con la finestra (doppio clic) o subito (lucchetto, Alt+doppio clic)</summary>
    public Action<bool>? LivelloDaSfondo { get; set; }
 
+   /// <summary>Dà il colore dell'etichetta ai livelli selezionati</summary>
+   public Action<ColoreLivello>? ImpostaColore { get; set; }
+
    /// <summary>Righe trascinate sul pulsante +: le duplica subito o, con Alt, con la finestra</summary>
    public Action<IReadOnlyList<int>, bool>? DuplicaTrascinato { get; set; }
 
@@ -394,7 +399,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    }
 
    /// <summary>
-   /// Riallinea le righe al documento. Se i livelli sono gli stessi (occhio, nome, blocchi, livello attivo) le righe restano quelle:
+   /// Riallinea le righe al documento. Se i livelli sono gli stessi (occhio, nome, blocchi, etichetta, livello attivo) le righe restano quelle:
    /// così non sfarfallano e non si perde il punto in cui si è
    /// </summary>
    public void Aggiorna()
@@ -405,8 +410,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       _provaOpacita = null;
       IReadOnlyList<Livello> livelli = Stato?.Livelli ?? [];
       bool stesse = Righe.Count == livelli.Count
-         && Righe.All(r => r.Livello with { Nome = string.Empty, Visibile = true, Opacita = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno }
-            == livelli[r.Indice] with { Nome = string.Empty, Visibile = true, Opacita = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno }
+         && Righe.All(r => r.Livello with { Nome = string.Empty, Visibile = true, Opacita = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
+            == livelli[r.Indice] with { Nome = string.Empty, Visibile = true, Opacita = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
             && r.Fondo == Ritaglia(livelli, r.Indice));
       if (!stesse)
       {
@@ -427,6 +432,11 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          if (riga.Ritagliato && Stato is StatoDocumento stato)
          {
             riga.Suggerimento += Environment.NewLine + Lingua.Istanza.F("livelli.ritagliatoSu", livelli[VisibilitaLivelli.Fondo(stato, riga.Indice)].Nome);
+         }
+
+         if (riga.ConEtichetta)
+         {
+            riga.Suggerimento += Environment.NewLine + Lingua.Istanza.F("livelli.colore.elenco", NomiLivelli.Colore(riga.Livello.Colore));
          }
 
          if (!riga.Sfondo)
@@ -842,7 +852,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       Aggiorna();
    }
 
-   /// <summary>Tasto destro sull'occhio: questo livello, tutti gli altri, colore</summary>
+   /// <summary>Tasto destro sull'occhio: questo livello, tutti gli altri, e il colore di quelli selezionati</summary>
    public IReadOnlyList<VoceMenu> VociOcchio(RigaLivello riga)
    {
       bool solo = Stato is StatoDocumento s && VisibilitaLivelli.Solo(s, [riga.Indice]);
@@ -861,7 +871,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
             Attiva = Righe.Count > 1
          },
          VoceMenu.Separatore,
-         Voce("layer.setLabelColor")
+         .. VociColore(Stato, c => ImpostaColore?.Invoke(c))
       ];
    }
 
@@ -912,6 +922,13 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.rename", Stato is StatoDocumento a && RinominaLivelli.Possibile(a, a.IndiceAttivo)),
          Voce(visibile ? "layer.hideLayers" : "layer.showLayers", scelti),
          Voce("layer.showOnly", scelti && Righe.Count > 1, TitoloMostraSolo(Stato)),
+         new VoceMenu
+         {
+            Titolo = CatalogoFunzioni.Trova("layer.setLabelColor")?.Titolo ?? string.Empty,
+            Icona = CatalogoFunzioni.Trova("layer.setLabelColor")?.Icona,
+            Attiva = Stato is StatoDocumento c && ColoreLivelli.Possibile(c),
+            Voci = VociColore(Stato, colore => ImpostaColore?.Invoke(colore))
+         },
          VoceMenu.Separatore,
          Voce("layer.layerStyle.opzioniDiFusione", HaDocumento),
          Voce("layer.new.groupFromLayers", HaDocumento),
@@ -924,6 +941,43 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.copyCss", HaDocumento),
          Voce("layer.copySvg", HaDocumento)
       ];
+   }
+
+   /// <summary>Nessun colore e gli undici colori, ognuno con il suo campione: spunta se è di tutti i livelli selezionati, trattino se è solo di alcuni</summary>
+   public static IReadOnlyList<VoceMenu> VociColore(StatoDocumento? stato, Action<ColoreLivello> scegli)
+   {
+      List<VoceMenu> voci = [];
+      foreach (ColoreLivello colore in Enum.GetValues<ColoreLivello>())
+      {
+         VoceMenu voce = new()
+         {
+            Titolo = colore == ColoreLivello.Nessuno ? Lingua.Istanza.T("livelli.colore.nessuno", "Nessun colore") : NomiLivelli.Colore(colore),
+            Tinta = NomiLivelli.Pennello(colore),
+            Icona = colore == ColoreLivello.Nessuno ? MaterialIconKind.CloseBoxOutline : null,
+            Comando = new RelayCommand(() => scegli(colore)),
+            Parametro = colore
+         };
+         AggiornaVoceColore(voce, stato);
+         voci.Add(voce);
+         if (colore == ColoreLivello.Nessuno)
+         {
+            voci.Add(VoceMenu.Separatore);
+         }
+      }
+
+      return voci;
+   }
+
+   /// <summary>Accende e segna la voce di un colore secondo i livelli selezionati</summary>
+   public static void AggiornaVoceColore(VoceMenu voce, StatoDocumento? stato)
+   {
+      if (voce.Parametro is ColoreLivello colore)
+      {
+         bool? comune = stato is null ? false : ColoreLivelli.Comune(stato, colore);
+         voce.Attiva = stato is not null && ColoreLivelli.Possibile(stato);
+         voce.Spuntata = comune == true;
+         voce.Parziale = comune is null;
+      }
    }
 
    /// <summary>"Duplica livello…" o, con più livelli selezionati, "Duplica livelli…"</summary>

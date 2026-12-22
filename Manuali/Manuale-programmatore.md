@@ -428,7 +428,7 @@ Ogni **area** ha il suo file parziale con un metodo `EseguiArea(Funzione) : bool
 
 ### 5.3 I menu
 
-`CostruisciMenu` trasforma il catalogo in `VoceMenu` (titolo, icona, scorciatoia, comando, suggerimento, spunta). Due gruppi si riempiono a parte: **Apri recenti** (`VociRecenti`) e **Lingua** (dalle lingue disponibili). Prima di aprire un menu, `AggiornaSpunte` mette le spunte sui pannelli aperti, sulle barre visibili e sul modo schermo.
+`CostruisciMenu` trasforma il catalogo in `VoceMenu` (titolo, icona, scorciatoia, comando, suggerimento, spunta). Due gruppi si riempiono a parte: **Apri recenti** (`VociRecenti`) e **Lingua** (dalle lingue disponibili). Anche **Colore del livello** è una funzione sola con un sottomenu fatto a parte (§ 9.21). Prima di aprire un menu, `AggiornaSpunte` mette le spunte sui pannelli aperti, sulle barre visibili e sul modo schermo.
 
 ### 5.4 Le scorciatoie
 
@@ -1165,8 +1165,8 @@ Modifica(documento, "Sfondo da livello", "layer.new.backgroundFromLayer", s => S
 
 ```csharp
 //Una funzione nuova sui livelli selezionati: può non essercene nessuno
-Modifica(documento, "Etichetta rossa", "layer.setLabelColor", s => s.ConLivelli(
-   [.. s.Livelli.Select((l, i) => s.Selezionati.Contains(i) ? l with { Colore = ColoreLivello.Rosso } : l)]));
+Modifica(documento, "Mostra", "layer.showLayers", s => s.ConLivelli(
+   [.. s.Livelli.Select((l, i) => s.Selezionati.Contains(i) ? l with { Visibile = true } : l)]));
 ```
 
 > [!IMPORTANT]
@@ -1384,6 +1384,39 @@ Dispatcher.UIThread.Post(() => _viewModel.AltSullaVoce = false, DispatcherPriori
 ```
 
 **Le scelte:** un timbro nuovo va sopra tutto il gruppo di ritaglio, mai in mezzo, perché i ritagliati sopra cambierebbero fondo; un livello ritagliato su un fondo nascosto non conta come visibile, perché il risultato non si vedrebbe; Timbra ha voci sue in tutti i menu; la domanda di Unisci immagine elenca i livelli che si perdono; quando non si può, la barra di stato dice perché.
+
+### 9.21 Colore del livello (fase 2)
+
+**ID:** `layer.setLabelColor`, una funzione sola con dodici voci. Chiamata da sola mostra il pannello Livelli.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/ColoreLivello.cs` | `Nessuno` e gli undici colori |
+| `Modello/ColoreLivelli.cs` | `Modificabili`, `Possibile`, `Comune`, `Imposta` |
+| `ViewModels/NomiLivelli.cs` | Nomi (`Colore`) e tinte (`Pennello`) |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | `VociColore`, `AggiornaVoceColore`; `RigaLivello.Etichetta` |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `ImpostaColore` |
+| `ViewModels/VoceMenu.cs`, `Views/MainWindow.axaml` | `Tinta` (il campione al posto dell'icona), `Parziale` (il trattino) |
+| `Servizi/Salvataggio/FormatoPsd.cs` | Il blocco `lclr` di PSD e PSB |
+
+```csharp
+Modifica(documento, "Colore livello: Rosso", "layer.setLabelColor", s => ColoreLivelli.Imposta(s, ColoreLivello.Rosso));
+```
+
+**Le voci** nascono tutte da `VociColore(stato, scegli)`: di fila nel menu dell'occhio, in un sottomenu altrove. I menu del pannello si rifanno a ogni apertura; quelle del menu Livello restano, e `AggiornaVociLivelli` le riallinea con `AggiornaVoceColore`. `Comune` dà la spunta (`true`), niente (`false`) o il trattino (`null`).
+
+> [!TIP]
+> Una voce di menu con un campione di colore si fa con `VoceMenu.Tinta`; una che vale solo per una parte dei livelli selezionati con `Parziale`.
+
+**Il tasto destro sull'occhio** seleziona la riga, se non lo è già: i colori vanno ai livelli selezionati, e così si vede quali sono. Il clic sinistro continua a non toccare la selezione.
+
+**Le righe del pannello** non si rifanno quando cambia solo il colore: `Aggiorna` lo esclude dal confronto e `RigaLivello.Livello` avvisa `Etichetta` e `ConEtichetta`.
+
+**PSD e PSB:** `lclr` è un numero da 0 a 11, in un ordine diverso da quello dell'enum (viola 6, grigio 7, verde acqua 8, indaco 9, magenta 10, fucsia 11). Verificato su tutti i valori, nei due formati.
+
+**Le scelte:** lo Sfondo non prende il colore e non ferma gli altri livelli selezionati; il nome in cronologia dice quale colore; nessun blocco lo ferma; il colore che c'è già non aggiunge una riga.
 
 <div style="page-break-after: always;"></div>
 
@@ -1611,7 +1644,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `UnisciLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `UnisciLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -1681,6 +1714,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Colore del livello: § 9.21, `VoceMenu.Tinta` e `Parziale`, sottomenu fuori dal catalogo (§ 5.3), mappa dei file. |
 | Dicembre 2026 | Unisci e timbra i livelli: § 9.20, blocchi (§ 9.19), mappa dei file, insidia di Alt nei menu a comparsa. |
 | Dicembre 2026 | AppImage per Linux e `Sistema.CartellaDati` (§ 2.2). |
 | Dicembre 2026 | Versione per Linux: pacchetto, `Servizi/Sistema.cs`, barra del titolo (§ 2.2). |

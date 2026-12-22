@@ -52,8 +52,20 @@
                   <mi:MaterialIcon Width="16"
                      Height="16"
                      Foreground="{DynamicResource SemiColorPrimary}"
-                     IsVisible="{Binding Spuntata}"
-                     Kind="CheckBold" />
+                     IsVisible="{Binding Segnata}"
+                     Kind="{Binding Segno}" />
+                  <!--  Campione di colore: copre il segno qui sopra e ha il suo, scuro come l'occhio sulle etichette  -->
+                  <Border Width="16"
+                     Height="16"
+                     Background="{Binding Tinta}"
+                     CornerRadius="3"
+                     IsVisible="{Binding ConTinta}">
+                     <mi:MaterialIcon Width="14"
+                        Height="14"
+                        Foreground="#202020"
+                        IsVisible="{Binding Segnata}"
+                        Kind="{Binding Segno}" />
+                  </Border>
                </Panel>
             </Template>
          </Setter>

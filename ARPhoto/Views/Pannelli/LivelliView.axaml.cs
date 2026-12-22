@@ -823,10 +823,16 @@ public partial class LivelliView : UserControl
          return;
       }
 
-      //L'occhio non cambia il livello attivo
+      //Con il tasto sinistro l'occhio non cambia i livelli selezionati
       e.Handled = true;
       if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
       {
+         //I colori vanno ai livelli selezionati: se la riga non è fra loro diventa quella scelta
+         if (!riga.Attivo)
+         {
+            vm.Seleziona(riga);
+         }
+
          MostraMenu(this, vm.VociOcchio(riga), PlacementMode.Pointer);
       }
       else if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)

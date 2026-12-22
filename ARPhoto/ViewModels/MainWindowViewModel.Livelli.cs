@@ -9,7 +9,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, unisci e timbra, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, colore dell'etichetta, unisci e timbra, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -83,6 +83,7 @@ public sealed partial class MainWindowViewModel
          Modifica(documento, Lingua.Istanza.T("livelli.rinomina", "Rinomina livello"), "layer.rename", s => RinominaLivelli.Rinomina(s, indice, nome));
       pannello.ImpostaOpacita = (documento, percento) => ImpostaOpacita(documento, percento, continua: true);
       pannello.Sblocca = indici => CambiaBlocchi("layer.unlock", s => BlocchiLivelli.Sblocca(s, indici), indici.Count);
+      pannello.ImpostaColore = ImpostaColore;
       pannello.Avvisa = testo => Messaggio = testo;
       pannello.ImpostaOpzioni(_impostazioni.Impostazioni.PannelloLivelli);
    }
@@ -139,8 +140,8 @@ public sealed partial class MainWindowViewModel
          case "layer.deleteHidden":
             _ = EliminaConDomanda(nascosti: true);
             return true;
-         case "layer.select" or "layer.moveTo":
-            //Si sceglie, e si trascina, nel pannello: il comando lo mostra
+         case "layer.select" or "layer.moveTo" or "layer.setLabelColor":
+            //Si sceglie, si trascina e si colora nel pannello: il comando lo mostra
             MostraAreaDiLavoro();
             _factory.MostraPannello("livelli");
             return true;
@@ -573,6 +574,19 @@ public sealed partial class MainWindowViewModel
 
    #endregion
 
+   #region Colore
+
+   /// <summary>I livelli selezionati prendono il colore, o lo perdono; il nome in cronologia dice quale</summary>
+   private void ImpostaColore(ColoreLivello colore)
+   {
+      if (DocumentoPerCronologia is DocumentoViewModel documento)
+      {
+         Modifica(documento, Lingua.Istanza.F("cronologia.coloreLivello", NomiLivelli.Colore(colore)), "layer.setLabelColor", s => ColoreLivelli.Imposta(s, colore));
+      }
+   }
+
+   #endregion
+
    #region Unisci e timbra
 
    /// <summary>Il comando viene da una voce di menu scelta con Alt premuto (lo dice la finestra): Unisci diventa Timbra</summary>
@@ -863,6 +877,14 @@ public sealed partial class MainWindowViewModel
 
       switch (funzione.Id)
       {
+         case "layer.setLabelColor":
+            voce.Attiva = stato is not null && ColoreLivelli.Possibile(stato);
+            foreach (VoceMenu scelta in voce.Voci)
+            {
+               LivelliViewModel.AggiornaVoceColore(scelta, stato);
+            }
+
+            break;
          case "layer.lockLayers" or "layer.toggleLock":
             voce.Attiva = stato is not null && BlocchiLivelli.Possibile(stato);
             break;
