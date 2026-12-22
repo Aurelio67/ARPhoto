@@ -112,7 +112,7 @@ public sealed class Lingua : INotifyPropertyChanged
       Log.Information("Lingua dell'interfaccia: {Lingua}", codice);
    }
 
-   private static string CartellaEsterna() => Path.Combine(AppContext.BaseDirectory, "Lingue");
+   private static string CartellaEsterna() => Path.Combine(Servizi.Sistema.CartellaDati, "Lingue");
 
    /// <summary>Testi inclusi nel programma, completati e corretti da quelli della cartella esterna</summary>
    private static Dictionary<string, string> Carica(string codice)

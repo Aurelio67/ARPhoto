@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.2.0** · Edizione di dicembre 2026
+**Versione 0.2.1** · Edizione di dicembre 2026
 
 <br><br>
 
@@ -24,7 +24,7 @@
 
 *ARPhoto — Manuale dell'utente*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.2.0 dell'applicazione
+Riferita alla versione 0.2.1 dell'applicazione
 
 </div>
 
@@ -139,7 +139,7 @@ Si avvia come qualsiasi programma: con un doppio clic su **ARPhoto.exe** o sul s
 - **trascinare una o più immagini** sull'icona di ARPhoto: il programma si apre e le mostra subito;
 - usare **Apri con › ARPhoto** dal menu del tasto destro di Esplora file.
 
-**Su Linux** si scarica dalla stessa pagina il file `linux-x64.tar.gz`, lo si estrae in una cartella propria e si apre **ARPhoto** (dal terminale: `./ARPhoto`, anche seguito dai file da aprire). Se non parte, di solito manca una libreria di sistema: su Ubuntu 24.04 si installano con `sudo apt install libicu74 libx11-6 libice6 libsm6 libfontconfig1`.
+**Su Linux** si scarica dalla stessa pagina il file `.AppImage`: è un file solo, da non estrarre né installare. Lo si rende eseguibile dalle sue proprietà (o con `chmod +x ARPhoto-*.AppImage`) e si apre con un doppio clic; dal terminale si possono aggiungere i file da aprire. Se non parte, di solito manca una libreria di sistema: su Ubuntu 24.04 si installano con `sudo apt install fuse3 libicu74 libx11-6 libice6 libsm6 libfontconfig1`. Senza FUSE si avvia dal terminale aggiungendo `--appimage-extract-and-run`.
 
 > [!NOTE]
 > Questo manuale descrive ARPhoto su Windows. Su Linux cambia poco: il titolo e i pulsanti della finestra stanno nella barra del sistema, sopra i menu; le finestre per scegliere i file sono quelle del desktop in uso; al posto di Esplora file si apre il gestore di file del sistema.
@@ -676,7 +676,7 @@ Ogni modo schermo ha il suo colore del tavolo, ricordato fra una sessione e l'al
 
 La lingua si sceglie da **Modifica › Preferenze › Lingua** (la spunta indica quella in uso) e cambia **subito**, senza riavviare: menu, finestre, pannelli e messaggi. Numeri e date seguono il formato della lingua scelta.
 
-**Aggiungere una lingua.** Una lingua nuova è un semplice file di testo (JSON) nella cartella `Lingue` accanto a `ARPhoto.exe`:
+**Aggiungere una lingua.** Una lingua nuova è un semplice file di testo (JSON) nella cartella `Lingue` accanto a `ARPhoto.exe` (su Linux in `~/.local/share/ARPhoto/Lingue`):
 
 1. **Aiuto › Esporta testi da tradurre** salva nella cartella `Lingue` un file con tutti i testi che mancano alla lingua (per esempio `en.da-tradurre.json`).
 2. Si traducono i testi e si salva il file come `de.json` (il codice della lingua), con la riga `"_nome": "Deutsch"` per il nome nel menu.
@@ -1460,7 +1460,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Lingue aggiunte | cartella `Lingue` accanto a `ARPhoto.exe` |
 | Registro degli eventi (utile per segnalare un problema) | cartella `Logs` accanto a `ARPhoto.exe` |
 
-Su Linux le impostazioni sono in `~/.config/ARPhoto` e le miniature in `~/.local/share/ARPhoto/Miniature`; il resto è accanto ad `ARPhoto`, come su Windows.
+Su Linux le impostazioni sono in `~/.config/ARPhoto`; `Miniature`, `Lingue` e `Logs` sono in `~/.local/share/ARPhoto`.
 
 Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `impostazioni.json`.
 
@@ -1492,6 +1492,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.2.1 | Su Linux ARPhoto è un AppImage; registro e lingue nelle cartelle dell'utente (§ 1.2, § 11.1, appendice D). |
 | Dicembre 2026 | 0.2.0 | ARPhoto su Linux: requisiti, avvio e cartelle (§ 1.1, § 1.2, appendice D). |
 | Dicembre 2026 | 0.1.0 | Scaricare e avviare la versione pronta (§ 1.2). |
 | Dicembre 2026 | 0.1.0 | Figure 2.1, 3.1, 6.1, 9.1, 9.2, 10.1, 12.1, 13.2, 15.6, 15.8 e 15.17 rifatte con un disegno di prova. |

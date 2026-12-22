@@ -92,7 +92,7 @@ public static class EsportaTesti
       }
 
       Lingua.Istanza.Imposta(attuale);
-      string cartella = Path.Combine(AppContext.BaseDirectory, "Lingue");
+      string cartella = Path.Combine(Servizi.Sistema.CartellaDati, "Lingue");
       _ = Directory.CreateDirectory(cartella);
       string percorso = Path.Combine(cartella, codice + ".da-tradurre.json");
       File.WriteAllText(percorso, JsonSerializer.Serialize(mancanti, new JsonSerializerOptions

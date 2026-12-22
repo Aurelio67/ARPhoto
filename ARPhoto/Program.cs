@@ -13,8 +13,8 @@ internal static class Program
       //I file indicati nella riga di comando partono dalla cartella di chi avvia, prima che cambi qui sotto
       args = [.. args.Select(a => !a.StartsWith("--", StringComparison.Ordinal) && File.Exists(a) ? Path.GetFullPath(a) : a)];
 
-      //Percorsi relativi (log, appsettings, Lingue) sempre dalla cartella dell'eseguibile
-      Environment.CurrentDirectory = AppContext.BaseDirectory;
+      //Il registro ha un percorso relativo (appsettings.json): parte dalla cartella dei dati, non da quella di chi avvia
+      Environment.CurrentDirectory = Sistema.CartellaDati;
 
       //Host .NET: configurazione (appsettings.json), log Serilog e servizi condivisi
       App.Argomenti = args;

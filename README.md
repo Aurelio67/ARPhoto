@@ -7,7 +7,7 @@
 **Un editor di immagini a livelli per Windows e Linux, scritto in C# con Avalonia.**<br>
 Tutto resta sul tuo computer: nessun account, nessun servizio in rete.
 
-![Versione](https://img.shields.io/badge/versione-0.2.0-4FB3FF)
+![Versione](https://img.shields.io/badge/versione-0.2.1-4FB3FF)
 ![Stato](https://img.shields.io/badge/stato-in%20sviluppo-F2A33A)
 ![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
@@ -27,7 +27,7 @@ Tutto resta sul tuo computer: nessun account, nessun servizio in rete.
 ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte le sue opzioni prima di passare alla successiva. L'obiettivo è un editor completo che possa ospitare anche funzioni personali, create su misura.
 
 > [!NOTE]
-> ARPhoto è alla versione 0.2.0. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
+> ARPhoto è alla versione 0.2.1. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
 
 ## Cosa sa fare
 
@@ -76,11 +76,11 @@ Il programma non ha ancora una firma digitale, quindi Windows può mostrare un a
 
 La versione per Linux è **sperimentale**: è stata provata su Ubuntu 24.04.
 
-1. Scarica il file `linux-x64.tar.gz` dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
-2. Estrailo in una cartella tua, per esempio nella Home.
-3. Apri `ARPhoto`, anche dal terminale con `./ARPhoto`: non serve installare .NET.
+1. Scarica il file `.AppImage` dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
+2. Rendilo eseguibile: tasto destro, Proprietà, oppure `chmod +x ARPhoto-*.AppImage`.
+3. Aprilo con un doppio clic: è un file solo, non c'è niente da estrarre o installare.
 
-Se non parte, di solito manca una libreria di sistema. Su Ubuntu 24.04: `sudo apt install libicu74 libx11-6 libice6 libsm6 libfontconfig1`.
+Se non parte, di solito manca una libreria di sistema. Su Ubuntu 24.04: `sudo apt install fuse3 libicu74 libx11-6 libice6 libsm6 libfontconfig1`. Senza FUSE si può avviare dal terminale aggiungendo `--appimage-extract-and-run`.
 
 ### Dai sorgenti
 
@@ -146,7 +146,7 @@ Si appoggia a queste librerie: [Avalonia](https://avaloniaui.net), [SkiaSharp](h
 
 ## Segnalazioni
 
-Per un errore o un'idea apri una [segnalazione](https://github.com/Aurelio67/ARPhoto/issues). Per gli errori aiuta il registro del giorno, nella cartella `Logs` accanto a `ARPhoto.exe`: prima di allegarlo controlla che non contenga percorsi o nomi di file che non vuoi mostrare.
+Per un errore o un'idea apri una [segnalazione](https://github.com/Aurelio67/ARPhoto/issues). Per gli errori aiuta il registro del giorno, nella cartella `Logs` accanto a `ARPhoto.exe` (su Linux in `~/.local/share/ARPhoto/Logs`): prima di allegarlo controlla che non contenga percorsi o nomi di file che non vuoi mostrare.
 
 ## Licenza
 

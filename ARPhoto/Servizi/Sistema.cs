@@ -16,6 +16,14 @@ public static class Sistema
    public static string CartellaUtente(Environment.SpecialFolder cartella) => Path.Combine(
       Environment.GetFolderPath(cartella, Environment.SpecialFolderOption.Create), "ARPhoto");
 
+   /// <summary>
+   /// Dove stanno il registro (Logs) e le lingue aggiunte (Lingue): accanto all'exe su Windows;
+   /// su Linux in ~/.local/share/ARPhoto, perché un AppImage è in sola lettura.
+   /// </summary>
+   public static string CartellaDati { get; } = OperatingSystem.IsLinux()
+      ? Directory.CreateDirectory(CartellaUtente(Environment.SpecialFolder.LocalApplicationData)).FullName
+      : AppContext.BaseDirectory;
+
    /// <summary>Apre il gestore di file sulla cartella del file, con il file selezionato (o solo la cartella, se il file non c'è più)</summary>
    public static async Task MostraNellaCartella(string percorso)
    {

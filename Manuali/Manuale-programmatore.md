@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.2.0** · Edizione di dicembre 2026<br>
+**Versione 0.2.1** · Edizione di dicembre 2026<br>
 Avalonia 12 · .NET 10 · C# 14
 
 <br><br>
@@ -25,7 +25,7 @@ Avalonia 12 · .NET 10 · C# 14
 
 *ARPhoto — Manuale del programmatore*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.2.0 dell'applicazione
+Riferita alla versione 0.2.1 dell'applicazione
 
 </div>
 
@@ -125,7 +125,14 @@ dotnet publish ARPhoto/ARPhoto.csproj -c Release -r win-x64 --self-contained tru
 
 Si pubblica da un clone pulito. Nello ZIP vanno `ARPhoto.exe`, `appsettings.json`, `LEGGIMI.txt`, `LICENSE.txt` e la cartella `Licenze` con i testi delle librerie, compreso il contratto di `Semi.Avalonia.Dock`; i file `.pdb` no. Prima di pubblicarlo si aggiorna `Version` in `ARPhoto.csproj` e si prova l'exe, salvataggi compresi.
 
-**Per Linux** il comando è lo stesso con `-r linux-x64`, e si lancia anche da Windows. Il pacchetto è un `.tar.gz`, non uno ZIP: conserva il permesso di esecuzione di `ARPhoto` (`755`), che da Windows va scritto nell'archivio. Si prova su un Linux vero o in un contenitore con uno schermo virtuale.
+**Per Linux** si distribuisce un AppImage, un file solo che si monta da sé in sola lettura. Si pubblica senza file unico (anche da Windows), poi su Linux o in un contenitore si lancia lo script:
+
+```bash
+dotnet publish ARPhoto/ARPhoto.csproj -c Release -r linux-x64 --self-contained true -p:DebugType=none -o pubblicazione
+APPIMAGETOOL=./appimagetool-x86_64.AppImage RUNTIME=./runtime-x86_64 Pacchetti/linux/crea-appimage.sh pubblicazione licenze 0.2.1 .
+```
+
+`appimagetool` e `runtime-x86_64` si scaricano da `github.com/AppImage` (`appimagetool` e `type2-runtime`), controllandone l'impronta. In un contenitore, dove FUSE manca, serve `APPIMAGE_EXTRACT_AND_RUN=1`. `licenze` contiene `LICENSE.txt` e la cartella `Licenze`, compresa la licenza del runtime di AppImage. Si prova su un Linux vero o in un contenitore con uno schermo virtuale.
 
 Le differenze fra i due sistemi stanno in `Servizi/Sistema.cs`, da usare al posto delle chiamate dirette:
 
@@ -133,6 +140,7 @@ Le differenze fra i due sistemi stanno in `Servizi/Sistema.cs`, da usare al post
 |---|---|
 | `Percorsi` | Confronta i percorsi: su Linux maiuscole e minuscole contano |
 | `CartellaUtente` | Cartella di ARPhoto fra quelle dell'utente, creata se manca (senza `~/.config` il percorso sarebbe vuoto) |
+| `CartellaDati` | Dove stanno `Logs` e `Lingue`: accanto all'exe su Windows, `~/.local/share/ARPhoto` su Linux |
 | `MostraNellaCartella` | `explorer.exe` su Windows; su Linux D-Bus (`FileManager1.ShowItems`) o, se nessuno risponde, `xdg-open` sulla cartella |
 
 Su Linux la barra del titolo è quella del sistema: `MainWindow` toglie dalla sua il titolo e lo spazio dei pulsanti, e rimette il titolo solo a schermo intero. `Program.cs` rende assoluti i file della riga di comando prima di cambiare cartella corrente. Quando il sistema chiede di chiudere (`SIGTERM`), `App` chiude la finestra come con la X: con modifiche non salvate la domanda compare lo stesso.
@@ -452,7 +460,7 @@ public string T(string chiave, string? predefinito = null) =>
 public string F(string chiave, params object?[] valori) => string.Format(CultureInfo.CurrentCulture, T(chiave), valori);
 ```
 
-Ordine di ricaduta: **lingua scelta → italiano → testo base nel codice**. I file sono JSON piatti (chiave → testo): quelli inclusi (`Lingue/it.json`, `Lingue/en.json`, risorse Avalonia) e quelli nella cartella `Lingue` accanto all'exe, che hanno la precedenza.
+Ordine di ricaduta: **lingua scelta → italiano → testo base nel codice**. I file sono JSON piatti (chiave → testo): quelli inclusi (`Lingue/it.json`, `Lingue/en.json`, risorse Avalonia) e quelli nella cartella `Lingue` di `Sistema.CartellaDati`, che hanno la precedenza.
 
 ### 6.2 Nello XAML e nel codice
 
@@ -629,7 +637,7 @@ Per aggiungere un'impostazione: una proprietà con valore predefinito in `Impost
 
 ### 8.2 Log
 
-Serilog è configurato da `appsettings.json`; i file vanno in `Logs\` accanto all'exe. Si usa la classe statica `Log` con modelli di messaggio, mai con stringhe interpolate:
+Serilog è configurato da `appsettings.json`; i file vanno in `Logs`, nella cartella `Sistema.CartellaDati`. Si usa la classe statica `Log` con modelli di messaggio, mai con stringhe interpolate:
 
 ```csharp
 Log.Information("Aperto {File} ({Larghezza} × {Altezza})", percorso, documento.Larghezza, documento.Altezza);
@@ -1547,6 +1555,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Servizi/Salvataggio/` | Opzioni dei formati e scrittori (Magick.NET e propri) |
 | `ARPhoto/Servizi/FileRecentiService.cs` | Elenco dei recenti |
 | `ARPhoto/Servizi/Sistema.cs` | Differenze fra Windows e Linux |
+| `Pacchetti/linux/` | Script, scheda del programma e icona per l'AppImage |
 | `ARPhoto/Servizi/MiniatureService.cs` | Miniature dei recenti |
 | `ARPhoto/Servizi/LogAvalonia.cs` | Messaggi di Avalonia nel log |
 | `ARPhoto/Styles/` | `Stili.axaml`, `DockItaliano.axaml` |
@@ -1608,6 +1617,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | AppImage per Linux e `Sistema.CartellaDati` (§ 2.2). |
 | Dicembre 2026 | Versione per Linux: pacchetto, `Servizi/Sistema.cs`, barra del titolo (§ 2.2). |
 | Dicembre 2026 | Preparare la versione da distribuire (§ 2.2). |
 | Dicembre 2026 | README del progetto; figure con soli disegni di prova (§ 13.3); processo e regole senza file locali (capitoli 10 e 12). |

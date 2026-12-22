@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=ARPhoto
+GenericName=Editor di immagini
+GenericName[en]=Image editor
+Comment=Editor di immagini a livelli
+Comment[en]=Layer-based image editor
+Exec=ARPhoto %F
+Icon=arphoto
+Terminal=false
+Categories=Graphics;2DGraphics;RasterGraphics;
+MimeType=image/png;image/jpeg;image/bmp;image/gif;image/webp;
+StartupWMClass=ARPhoto
