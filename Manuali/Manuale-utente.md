@@ -132,7 +132,9 @@ ARPhoto è un editor di immagini per Windows, pensato per lavorare sulle foto e 
 
 ### 1.2 Avviare ARPhoto
 
-Si avvia ARPhoto come qualsiasi programma: con un doppio clic su **ARPhoto.exe** o sul suo collegamento. Si può anche:
+ARPhoto non si installa: si scarica lo ZIP dalla [pagina delle versioni](https://github.com/Aurelio67/ARPhoto/releases/latest), lo si estrae tutto in una cartella propria (per esempio in Documenti, non in Programmi) e si apre **ARPhoto.exe**. Il programma non ha una firma digitale: se al primo avvio Windows mostra un avviso, si sceglie **Ulteriori informazioni** e poi **Esegui comunque**.
+
+Si avvia come qualsiasi programma: con un doppio clic su **ARPhoto.exe** o sul suo collegamento. Si può anche:
 
 - **trascinare una o più immagini** sull'icona di ARPhoto: il programma si apre e le mostra subito;
 - usare **Apri con › ARPhoto** dal menu del tasto destro di Esplora file.
@@ -1483,6 +1485,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.1.0 | Scaricare e avviare la versione pronta (§ 1.2). |
 | Dicembre 2026 | 0.1.0 | Figure 2.1, 3.1, 6.1, 9.1, 9.2, 10.1, 12.1, 13.2, 15.6, 15.8 e 15.17 rifatte con un disegno di prova. |
 | Dicembre 2026 | 0.1.0 | <kbd>Invio</kbd> conferma in ogni finestra, anche con il fuoco su una casella (appendice A). |
 | Dicembre 2026 | 0.1.0 | Tredicesima edizione: bloccare i livelli con i pulsanti del pannello, la finestra Blocca livelli e i tasti (§ 15.12); i metodi di fusione passano al § 15.13; figure 15.1, 15.2, 15.10 e 15.14 rifatte, scorciatoie e glossario aggiornati. |

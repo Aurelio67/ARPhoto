@@ -13,6 +13,8 @@ Tutto resta sul tuo computer: nessun account, nessun servizio in rete.
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
 ![Piattaforma](https://img.shields.io/badge/Windows-10%20%7C%2011-4FB3FF)
 
+**[Scarica ARPhoto](https://github.com/Aurelio67/ARPhoto/releases/latest)**
+
 [Cosa sa fare](#cosa-sa-fare) · [Avviarlo](#avviarlo) · [Formati](#formati) · [A che punto è](#a-che-punto-è) · [Manuali](#manuali) · [Licenza](#licenza)
 
 <img src="Manuali/immagini/area-di-lavoro.png" width="100%" alt="L'area di lavoro di ARPhoto con un documento a cinque livelli">
@@ -59,7 +61,19 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 
 ## Avviarlo
 
-Servono **Windows 10 o 11 a 64 bit** e l'[SDK di .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0). Non c'è ancora una versione già pronta da scaricare: si compila dai sorgenti.
+Serve **Windows 10 o 11 a 64 bit**. Per le immagini grandi sono consigliati almeno 8 GB di memoria.
+
+### Versione pronta
+
+1. Scarica lo ZIP dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
+2. Estrailo tutto in una cartella tua, per esempio in Documenti.
+3. Apri `ARPhoto.exe`: non serve installare altro.
+
+Il programma non ha ancora una firma digitale, quindi Windows può mostrare un avviso al primo avvio: scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+### Dai sorgenti
+
+Serve l'[SDK di .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 git clone https://github.com/Aurelio67/ARPhoto.git
@@ -67,7 +81,7 @@ cd ARPhoto
 dotnet run --project ARPhoto
 ```
 
-La prima compilazione scarica i pacchetti necessari. Per le immagini grandi sono consigliati almeno 8 GB di memoria.
+La prima compilazione scarica i pacchetti necessari.
 
 ## Formati
 

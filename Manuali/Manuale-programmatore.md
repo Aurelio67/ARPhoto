@@ -117,6 +117,14 @@ L'ultimo comando salva `Lingue\en.da-tradurre.json` con i testi che mancano alla
 > [!NOTE]
 > Non ci sono test automatici: dopo ogni modifica all'interfaccia si avvia l'app e si controlla la sua finestra.
 
+**La versione da distribuire** è un solo `ARPhoto.exe` autonomo, con .NET incluso:
+
+```powershell
+dotnet publish ARPhoto/ARPhoto.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o Pubblicazione
+```
+
+Si pubblica da un clone pulito. Nello ZIP vanno `ARPhoto.exe`, `appsettings.json`, `LEGGIMI.txt`, `LICENSE.txt` e la cartella `Licenze` con i testi delle librerie, compreso il contratto di `Semi.Avalonia.Dock`; i file `.pdb` no. Prima di pubblicarlo si aggiorna `Version` in `ARPhoto.csproj` e si prova l'exe, salvataggi compresi.
+
 ### 2.3 Pacchetti
 
 | Pacchetto | Uso |
@@ -1610,6 +1618,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Preparare la versione da distribuire (§ 2.2). |
 | Dicembre 2026 | README del progetto; figure con soli disegni di prova (§ 13.3); processo e regole senza file locali (capitoli 10 e 12). |
 | Dicembre 2026 | Invio nelle finestre di dialogo: `InvioConferma` (§ 5.4), mappa dei file. |
 | Dicembre 2026 | Blocca livelli: § 9.19, `BlocchiLivelli.Vale` per gli strumenti futuri, la barra / fra le scorciatoie (§ 5.4), §§ 9.12 e 9.18 aggiornati, mappa dei file, prefissi `blocco.` e `bloccaLivelli.`, insidia di Invio sulle caselle. |
