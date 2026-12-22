@@ -30,6 +30,7 @@ public partial class OpzioniLivelliWindow : Window
 
       finestra.ChiediElimina.IsChecked = attuali.ChiediElimina;
       finestra.ChiediEliminaNascosti.IsChecked = attuali.ChiediEliminaNascosti;
+      finestra.ChiediUnisciImmagine.IsChecked = attuali.ChiediUnisciImmagine;
       finestra.AggiungiCopia.IsChecked = attuali.AggiungiCopia;
       finestra.AnteprimaRiordino.IsChecked = attuali.AnteprimaRiordino;
 
@@ -60,6 +61,7 @@ public partial class OpzioniLivelliWindow : Window
       Contenuto = Limiti.IsChecked == true ? ContenutoMiniatura.LimitiLivello : ContenutoMiniatura.DocumentoIntero,
       ChiediElimina = ChiediElimina.IsChecked == true,
       ChiediEliminaNascosti = ChiediEliminaNascosti.IsChecked == true,
+      ChiediUnisciImmagine = ChiediUnisciImmagine.IsChecked == true,
       AggiungiCopia = AggiungiCopia.IsChecked == true,
       AnteprimaRiordino = AnteprimaRiordino.IsChecked == true
    };

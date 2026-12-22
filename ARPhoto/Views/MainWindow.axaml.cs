@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -83,6 +84,16 @@ public partial class MainWindow : Window
             _viewModel.ModificatoriVista = KeyModifiers.None;
          }
       };
+
+      //Alt tenuto premuto sul clic di una voce di menu, anche in quelli a comparsa: Unisci diventa Timbra. Vale solo per il comando di quel clic
+      _ = PointerReleasedEvent.AddClassHandler<MenuItem>((_, e) =>
+      {
+         if (_viewModel is not null && e.KeyModifiers == KeyModifiers.Alt)
+         {
+            _viewModel.AltSullaVoce = true;
+            Dispatcher.UIThread.Post(() => _viewModel.AltSullaVoce = false, DispatcherPriority.Background);
+         }
+      }, RoutingStrategies.Tunnel, handledEventsToo: true);
 
       //Le scorciatoie vengono gestite dopo i controlli: un campo di testo che usa il tasto ha la precedenza
       AddHandler(KeyDownEvent, Finestra_KeyDown, RoutingStrategies.Bubble);

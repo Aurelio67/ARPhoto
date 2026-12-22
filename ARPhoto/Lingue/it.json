@@ -668,5 +668,20 @@
    "bloccaLivelli.livello": "Livello: {0}",
    "bloccaLivelli.livelli": "Livelli selezionati: {0}",
    "bloccaLivelli.sfondo": "Lo Sfondo selezionato tiene i suoi blocchi",
-   "bloccaLivelli.misto": "Le caselle con il trattino valgono solo per alcuni livelli: se non le tocchi, ognuno resta com'è"
+   "bloccaLivelli.misto": "Le caselle con il trattino valgono solo per alcuni livelli: se non le tocchi, ognuno resta com'è",
+   "livelli.unisci.ritaglio": "Unisci maschera di ritaglio",
+   "livelli.timbra.livelli": "Timbra livelli",
+   "livelli.timbra.ritaglio": "Timbra maschera di ritaglio",
+   "livelli.unisci.nomeTimbro": "{0} (unito)",
+   "livelli.unisci.pochiVisibili": "Servono almeno due livelli visibili",
+   "livelli.unisci.attivoNascosto": "Il livello attivo non si vede: per unire i visibili va mostrato, o ne va scelto uno visibile",
+   "livelli.unisci.soloSfondo": "Il documento ha già solo lo Sfondo",
+   "livelli.unisci.domandaNascosti": "L'immagine diventa un livello solo e i livelli che non si vedono vanno persi ({0}). Continuare?",
+   "livelli.unisci.gruppoParziale": "Un livello e quelli ritagliati su di lui si uniscono insieme: vanno selezionati tutti",
+   "livelli.unisci.nascosti": "I livelli selezionati sono nascosti: ne serve almeno uno visibile",
+   "livelli.unisci.nascosto": "Il livello «{0}» è nascosto: per unirlo va prima mostrato",
+   "livelli.unisci.bloccato": "Il livello «{0}» è bloccato: per unirlo va prima sbloccato (lucchetto della riga)",
+   "livelli.unisci.nienteSotto": "Sotto non c'è nessun livello con cui unirlo",
+   "livelli.unisci.sottoRitagliato": "Il livello sotto, «{0}», è ritagliato: vanno selezionati insieme al fondo del ritaglio e agli altri ritagliati",
+   "livelli.opzioni.chiediUnisciImmagine": "Chiedi conferma prima di unire l'immagine, se ci sono livelli nascosti"
 }

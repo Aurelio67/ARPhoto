@@ -939,6 +939,7 @@ Sulla tastiera italiana i tasti <kbd>[</kbd> e <kbd>]</kbd> di queste scorciatoi
 | Opacità | Prendono tutti lo stesso valore (§ 15.11) |
 | Blocca | Il blocco vale per tutti; ognuno tiene gli altri suoi (§ 15.12) |
 | Elimina | Li elimina tutti in una volta; la domanda dice quali sono (§ 15.9) |
+| Unisci, Timbra | Diventano un livello solo, o vanno uniti in uno nuovo (§ 15.13) |
 | Nascondi, Mostra, Mostra solo questi livelli | Valgono per tutti (§ 15.3) |
 | Rinomina, Sfondo da livello | Riguardano solo il più alto |
 | Clic su una riga già selezionata | Resta selezionata solo quella; **trascinandola**, si trascinano tutte |
@@ -985,6 +986,7 @@ Dal menu ☰, **Opzioni pannello…**. Valgono per tutti i documenti e vengono r
 | **Contenuto miniature** | **Documento intero** (all'inizio): si vede dove sta il contenuto nel quadro. **Limiti del livello**: la miniatura ingrandisce la sola parte non trasparente, utile con i contenuti piccoli. |
 | **Chiedi conferma prima di eliminare un livello** | Accesa all'inizio. Spenta, il cestino e il menu eliminano subito. |
 | **Chiedi conferma prima di eliminare i livelli nascosti** | Lo stesso per *Livelli nascosti*. |
+| **Chiedi conferma prima di unire l'immagine, se ci sono livelli nascosti** | Accesa all'inizio. Spenta, *Unisci immagine* elimina i livelli nascosti senza chiederlo (§ 15.13). |
 | **Aggiungi "copia" ai livelli e ai gruppi copiati** | Accesa all'inizio. Spenta, le copie tengono il nome dell'originale (§ 15.6). |
 | **Anteprima sul quadro durante il riordino dei livelli** | Accesa all'inizio: mentre si trascina una riga, l'immagine si vede già con il nuovo ordine. Spenta, cambia solo al rilascio; conviene con immagini enormi (§ 15.10). |
 | **Usa maschere predefinite sui livelli di riempimento** | Arriva con i livelli di riempimento. |
@@ -1240,13 +1242,13 @@ Un **blocco** protegge un livello dalle modifiche fatte per sbaglio. Si mette co
 | Blocco | Che cosa protegge |
 |---|---|
 | **Trasparenza** | Le parti trasparenti: si potrà dipingere solo dove c'è già qualcosa |
-| **Immagine** | Tutti i pixel: non si potranno dipingere, cancellare o filtrare. Comprende la trasparenza |
+| **Immagine** | Tutti i pixel: non si potranno dipingere, cancellare o filtrare, e già ora nessun livello si unisce dentro di lui (§ 15.13). Comprende la trasparenza |
 | **Posizione** | Il posto sul quadro: il livello non si potrà spostare o trasformare |
 | **Annidamento automatico** | Il livello non passerà da solo dentro o fuori da una tavola da disegno o da una cornice |
-| **Tutto** | I quattro qui sopra; in più il livello **non si elimina** e **non cambia opacità** |
+| **Tutto** | I quattro qui sopra; in più il livello **non si elimina**, **non cambia opacità** e **non si unisce** a quello sotto |
 
 > [!NOTE]
-> Pennelli, spostamento e tavole da disegno arrivano con le prossime fasi. I primi quattro blocchi si possono già mettere, restano nel documento e si salvano in PSD e PSB; il loro effetto si vedrà quando ci saranno quegli strumenti. **Tutto** funziona già.
+> Pennelli, spostamento e tavole da disegno arrivano con le prossime fasi. I primi quattro blocchi si possono già mettere, restano nel documento e si salvano in PSD e PSB; il loro effetto completo si vedrà quando ci saranno quegli strumenti. **Tutto** funziona già.
 
 **Mettere e togliere i blocchi**
 
@@ -1275,7 +1277,7 @@ Ha una casella per ogni blocco e cambia tutto in una sola operazione. Un **tratt
 
 **Che cosa resta permesso**
 
-Un blocco, *Tutto* compreso, non impedisce di rinominare un livello, nasconderlo, duplicarlo, cambiargli posto nella pila, trasformarlo nello *Sfondo*, né di ruotare o riflettere tutta l'immagine.
+Un blocco, *Tutto* compreso, non impedisce di rinominare un livello, nasconderlo, duplicarlo, cambiargli posto nella pila, trasformarlo nello *Sfondo*, unirlo con *Unisci livelli*, *Unisci visibili* o *Unisci immagine*, né di ruotare o riflettere tutta l'immagine.
 
 **Da sapere**
 
@@ -1283,11 +1285,92 @@ Un blocco, *Tutto* compreso, non impedisce di rinominare un livello, nasconderlo
 - **Le copie** hanno i blocchi dell'originale. Fa eccezione <kbd>Ctrl</kbd>+<kbd>J</kbd> su un livello solo, che dà una copia sbloccata, pronta da modificare.
 - Ogni cambio è una riga della Cronologia (*Blocca livello* o *Sblocca livello*) e si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
 
-### 15.13 I metodi di fusione
+### 15.13 Unire e timbrare i livelli
+
+**Unire** trasforma più livelli in uno solo. **Timbrare** fa lo stesso su una copia: il risultato va in un livello e gli originali restano. I comandi sono nel menu **Livello**, nel menu ☰ del pannello e nel tasto destro sulla riga.
+
+<p align="center">
+  <img src="immagini/livelli-menu-unisci.png" width="60%" alt="Le voci per unire e timbrare i livelli">
+  <br><em>Figura 15.17 — Le voci del menu con più livelli selezionati: la prima dice Unisci livelli.</em>
+</p>
+
+| Comando | Tasti | Che cosa unisce |
+|---|---|---|
+| **Unisci sotto** | <kbd>Ctrl</kbd>+<kbd>E</kbd> | Il livello selezionato con quello subito sotto |
+| **Unisci livelli** | <kbd>Ctrl</kbd>+<kbd>E</kbd> | I livelli selezionati, anche se non sono vicini |
+| **Unisci maschera di ritaglio** | <kbd>Ctrl</kbd>+<kbd>E</kbd> | Il livello selezionato e quelli ritagliati su di lui |
+| **Unisci visibili** | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Tutti i livelli che si vedono; quelli nascosti restano |
+| **Unisci immagine** | — | Tutto il documento, in un solo *Sfondo* |
+| **Timbra sotto**, **Timbra livelli**, **Timbra maschera di ritaglio** | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> | Come i primi tre, ma gli originali restano |
+| **Timbra visibili** | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Come Unisci visibili, ma gli originali restano |
+
+I primi tre sono **una voce sola**, che cambia nome secondo i livelli selezionati; lo stesso vale per i loro timbri.
+
+> [!TIP]
+> Con <kbd>Alt</kbd> premuto mentre si fa clic su una voce *Unisci*, il comando diventa *Timbra*.
+
+**Che cosa resta dopo l'unione**
+
+<p align="center">
+  <img src="immagini/livelli-uniti.png" width="60%" alt="Il pannello dopo Unisci livelli">
+  <br><em>Figura 15.18 — Sole, Monti e Prato uniti: il livello prende il nome e il posto del più alto, Prato.</em>
+</p>
+
+| Comando | Il livello che resta |
+|---|---|
+| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta e blocchi. La sua opacità passa nei pixel e torna al 100%; se il livello unito era ritagliato su di lui, resta com'è |
+| **Unisci maschera di ritaglio** | Quello che ritagliava, con tutte le sue proprietà |
+| **Unisci livelli** | Uno nuovo con il nome e il posto del più alto: metodo *Normale*, 100%, senza etichetta né blocchi. Se fra i selezionati c'è lo *Sfondo* visibile, si unisce tutto lì |
+| **Unisci visibili** | Uno con il nome, l'etichetta e il posto del livello attivo, in *Normale* e senza blocchi. Se lo *Sfondo* è visibile, si unisce tutto lì |
+| **Unisci immagine** | Lo *Sfondo*. Le parti trasparenti diventano bianche |
+
+> [!IMPORTANT]
+> Con **Unisci livelli** e **Unisci maschera di ritaglio** i livelli nascosti che ne fanno parte spariscono. Con **Unisci immagine** spariscono tutti quelli nascosti: ARPhoto prima lo chiede e ne dice i nomi. <kbd>Ctrl</kbd>+<kbd>Z</kbd> li fa tornare.
+
+<p align="center">
+  <img src="immagini/unisci-immagine.png" width="50%" alt="La domanda di Unisci immagine">
+  <br><em>Figura 15.19 — La domanda di Unisci immagine quando ci sono livelli nascosti. Con Non chiedere più si spegne; si riaccende da Opzioni pannello (§ 15.4).</em>
+</p>
+
+**Dove va il timbro**
+
+<p align="center">
+  <img src="immagini/livelli-timbra.png" width="60%" alt="Il pannello dopo Timbra visibili">
+  <br><em>Figura 15.20 — Timbra visibili: Livello 1 contiene tutta l'immagine, i cinque livelli sono ancora lì.</em>
+</p>
+
+| Comando | Dove finisce il risultato |
+|---|---|
+| **Timbra sotto** | Dentro il livello sotto. Quello selezionato resta |
+| **Timbra maschera di ritaglio** | Dentro il livello che ritaglia. I ritagliati restano |
+| **Timbra livelli** | In un livello nuovo sopra il più alto, con il suo nome e *(unito)*. Se lo *Sfondo* visibile è fra i selezionati, dentro lo *Sfondo* |
+| **Timbra visibili** | In un livello nuovo sopra quello attivo, con la sua etichetta; senza selezione, in cima. Se il livello attivo è **vuoto** e senza i blocchi *Trasparenza*, *Immagine* o *Tutto*, dentro di lui |
+
+Un livello nuovo non si mette mai in mezzo a una maschera di ritaglio: va sopra tutto il gruppo, così l'immagine non cambia.
+
+**Quando non si può**
+
+La voce è grigia; provando con i tasti, la barra di stato dice perché.
+
+| Comando | Che cosa serve |
+|---|---|
+| **Unisci sotto** | Tutti e due i livelli visibili. Quello selezionato senza il blocco *Tutto*, quello sotto senza *Immagine* né *Tutto*. Se quello sotto è ritagliato, deve esserlo anche quello selezionato |
+| **Unisci livelli** | Almeno uno visibile. Un livello e quelli ritagliati su di lui vanno selezionati tutti insieme; si possono anche unire solo alcuni ritagliati, se sono sullo stesso livello. I blocchi non contano |
+| **Unisci visibili**, **Timbra visibili** | Almeno due livelli visibili, e quello attivo fra loro. I blocchi non contano |
+| **Unisci immagine** | Che non ci sia già soltanto lo *Sfondo* |
+
+**Da sapere**
+
+- Ogni unione o timbro è una riga della Cronologia e si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
+- Con **Unisci visibili** un livello nascosto, ritagliato su uno che è stato unito, torna libero.
+- Un livello ritagliato su uno nascosto non si vede, quindi non conta fra i visibili.
+- **Unisci gruppo** arriva insieme ai gruppi di livelli.
+
+### 15.14 I metodi di fusione
 
 <p align="center">
   <img src="immagini/metodi-fusione.png" width="60%" alt="L'elenco dei metodi di fusione">
-  <br><em>Figura 15.17 — I metodi di fusione, in sei gruppi.</em>
+  <br><em>Figura 15.21 — I metodi di fusione, in sei gruppi.</em>
 </p>
 
 | Gruppo | Metodi | Colore neutro |
@@ -1349,6 +1432,10 @@ Il metodo di un livello già creato si vede nel pannello; cambiarlo arriva con u
 | Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
 | Toglie tutti i blocchi, poi li rimette | <kbd>/</kbd> (tastierino) |
 | Seleziona tutti i livelli | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> |
+| Unisci sotto, i livelli selezionati o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>E</kbd> |
+| Unisci visibili | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
+| Timbra sotto, i livelli selezionati o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> |
+| Timbra visibili | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
 
 ### Vista
 
@@ -1394,6 +1481,7 @@ Il metodo di un livello già creato si vede nel pannello; cambiarlo arriva con u
 | <kbd>Alt</kbd>+clic sull'occhio di un livello | Mostra solo quel livello; di nuovo, fa tornare gli altri |
 | <kbd>Alt</kbd>+clic / <kbd>Ctrl</kbd>+clic sul + dei Livelli | Nuovo livello con la finestra / sotto quelli selezionati |
 | <kbd>Alt</kbd>+clic sul cestino dei Livelli | Elimina i livelli selezionati senza conferma |
+| <kbd>Alt</kbd>+clic su una voce *Unisci* dei menu | Timbra: gli originali restano |
 | Trascinare la riga di un livello fra le altre | Cambia posto nella pila; con <kbd>Alt</kbd> ci va una copia; <kbd>Esc</kbd> annulla |
 | Trascinare l'etichetta *Opacità* dei Livelli | Più o meno opacità; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine, <kbd>Esc</kbd> annulla |
 | Trascinare la riga di un livello sul cestino | Elimina quel livello, o tutti quelli selezionati se è fra loro |
@@ -1474,6 +1562,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto. |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
+| **Unire** | Trasformare più livelli in uno solo (§ 15.13). |
+| **Timbrare** | Mettere in un livello il risultato di più livelli, lasciando gli originali (§ 15.13). |
 | **Colore neutro** | Il colore che, con un certo metodo di fusione, non cambia i livelli sotto. |
 | **Sfondo** | Il livello di fondo, senza trasparenza e bloccato in fondo alla pila. Si può trasformare in un livello, e viceversa (§ 15.8). |
 | **Quadro** | L'immagine così come appare sul tavolo. |
@@ -1492,10 +1582,11 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.2.1 | Quattordicesima edizione: unire e timbrare i livelli (§ 15.13), l'opzione per la domanda di Unisci immagine (§ 15.4, figura 15.4 rifatta); i metodi di fusione passano al § 15.14; blocchi, scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.2.1 | Su Linux ARPhoto è un AppImage; registro e lingue nelle cartelle dell'utente (§ 1.2, § 11.1, appendice D). |
 | Dicembre 2026 | 0.2.0 | ARPhoto su Linux: requisiti, avvio e cartelle (§ 1.1, § 1.2, appendice D). |
 | Dicembre 2026 | 0.1.0 | Scaricare e avviare la versione pronta (§ 1.2). |
-| Dicembre 2026 | 0.1.0 | Figure 2.1, 3.1, 6.1, 9.1, 9.2, 10.1, 12.1, 13.2, 15.6, 15.8 e 15.17 rifatte con un disegno di prova. |
+| Dicembre 2026 | 0.1.0 | Figure 2.1, 3.1, 6.1, 9.1, 9.2, 10.1, 12.1, 13.2, 15.6, 15.8 e 15.21 rifatte con un disegno di prova. |
 | Dicembre 2026 | 0.1.0 | <kbd>Invio</kbd> conferma in ogni finestra, anche con il fuoco su una casella (appendice A). |
 | Dicembre 2026 | 0.1.0 | Tredicesima edizione: bloccare i livelli con i pulsanti del pannello, la finestra Blocca livelli e i tasti (§ 15.12); i metodi di fusione passano al § 15.13; figure 15.1, 15.2, 15.10 e 15.14 rifatte, scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.1.0 | Dodicesima edizione: l'opacità dei livelli con campo, cursore, etichetta e tasti numerici (§ 15.11); i metodi di fusione passano al § 15.12; figure 15.1 e 15.2 rifatte, scorciatoie aggiornate. |
@@ -1505,7 +1596,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | Dicembre 2026 | 0.1.0 | Ottava edizione: rinominare i livelli (§ 15.7); scorciatoie aggiornate. |
 | Dicembre 2026 | 0.1.0 | Settima edizione: duplicare i livelli, anche in un altro documento (§ 15.6), l'opzione *Aggiungi "copia"* (§ 15.4). |
 | Dicembre 2026 | 0.1.0 | Sesta edizione: eliminare i livelli e quelli nascosti (§ 15.9), due opzioni nuove del pannello (§ 15.4). |
-| Dicembre 2026 | 0.1.0 | Quinta edizione: Nuovo livello con tutte le opzioni (§ 15.5) e i metodi di fusione (§ 15.13); scorciatoie e glossario aggiornati. |
+| Dicembre 2026 | 0.1.0 | Quinta edizione: Nuovo livello con tutte le opzioni (§ 15.5) e i metodi di fusione (§ 15.14); scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.1.0 | Quarta edizione: il pannello Livelli con livello attivo, visibilità e opzioni (capitolo 15); visibilità annullabile nelle opzioni della cronologia; scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.1.0 | Terza edizione: Annulla, Ripeti e il pannello Cronologia con istantanee e opzioni, Elimina dalla memoria (capitolo 13); Rotazione immagine (capitolo 14); scorciatoie, limiti e glossario aggiornati. |
 | Dicembre 2026 | 0.1.0 | Seconda edizione: Salva con nome in 21 formati, ognuno con la finestra delle sue opzioni e il peso del file (capitolo 7, appendice B). |

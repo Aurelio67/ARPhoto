@@ -883,6 +883,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    {
       bool scelti = Selezionati.Count > 0;
       bool visibile = !scelti || Selezionati.Any(i => Stato!.Livelli[i].Visibile);
+      bool unione = Stato is StatoDocumento u && UnisciLivelli.Tipo(u) != TipoUnione.Nessuna;
+      bool visibili = Stato is StatoDocumento v && UnisciLivelli.PossibileVisibili(v);
       //Sullo Sfondo la prima voce lo trasforma in un livello
       IReadOnlyList<VoceMenu> sfondo = Stato?.LivelloAttivo?.Sfondo == true ? [Voce("layer.new.layerFromBackground"), VoceMenu.Separatore] : [];
       return
@@ -900,9 +902,11 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.quickExportAsPng", HaDocumento),
          Voce("layer.exportAs", HaDocumento),
          VoceMenu.Separatore,
-         Voce("layer.mergeDown", HaDocumento),
-         Voce("layer.mergeVisible", HaDocumento),
-         Voce("layer.flattenImage", HaDocumento),
+         Voce("layer.mergeDown", unione, TitoloUnisci(Stato)),
+         Voce("layer.mergeVisible", visibili),
+         Voce("layer.flattenImage", Stato is StatoDocumento i && UnisciLivelli.PossibileImmagine(i)),
+         Voce("layer.stampDown", unione, TitoloTimbra(Stato)),
+         Voce("layer.stampVisible", visibili),
          VoceMenu.Separatore,
          Voce("layer.lockLayers", Stato is StatoDocumento b && BlocchiLivelli.Possibile(b)),
          Voce("layer.rename", Stato is StatoDocumento a && RinominaLivelli.Possibile(a, a.IndiceAttivo)),
@@ -931,6 +935,18 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    public static string TitoloMostraSolo(StatoDocumento? stato) => stato?.Selezionati.Count > 1
       ? Lingua.Istanza.T("livelli.menuMostraSolo", "Mostra solo questi livelli")
       : CatalogoFunzioni.Trova("layer.showOnly")?.Titolo ?? string.Empty;
+
+   /// <summary>"Unisci sotto" o, secondo i livelli selezionati, "Unisci livelli" o "Unisci maschera di ritaglio"</summary>
+   public static string TitoloUnisci(StatoDocumento? stato) =>
+      stato?.Selezionati.Count > 1 ? CatalogoFunzioni.Trova("layer.mergeLayers")?.Titolo ?? string.Empty
+      : stato is not null && UnisciLivelli.Tipo(stato) == TipoUnione.Ritaglio ? Lingua.Istanza.T("livelli.unisci.ritaglio", "Unisci maschera di ritaglio")
+      : CatalogoFunzioni.Trova("layer.mergeDown")?.Titolo ?? string.Empty;
+
+   /// <summary>"Timbra sotto" o, secondo i livelli selezionati, "Timbra livelli" o "Timbra maschera di ritaglio"</summary>
+   public static string TitoloTimbra(StatoDocumento? stato) =>
+      stato?.Selezionati.Count > 1 ? Lingua.Istanza.T("livelli.timbra.livelli", "Timbra livelli")
+      : stato is not null && UnisciLivelli.Tipo(stato) == TipoUnione.Ritaglio ? Lingua.Istanza.T("livelli.timbra.ritaglio", "Timbra maschera di ritaglio")
+      : CatalogoFunzioni.Trova("layer.stampDown")?.Titolo ?? string.Empty;
 
    //Nel menu Livello › Nuovo la voce è solo "Livello…": qui serve intera
    private static string TitoloNuovo(string id) =>

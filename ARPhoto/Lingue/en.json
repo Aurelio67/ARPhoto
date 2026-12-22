@@ -2363,5 +2363,20 @@
    "bloccaLivelli.livello": "Layer: {0}",
    "bloccaLivelli.livelli": "Selected layers: {0}",
    "bloccaLivelli.sfondo": "The selected Background keeps its own locks",
-   "bloccaLivelli.misto": "Boxes with a dash are on for only some layers: if you leave them, each layer stays as it is"
+   "bloccaLivelli.misto": "Boxes with a dash are on for only some layers: if you leave them, each layer stays as it is",
+   "livelli.unisci.ritaglio": "Merge Clipping Mask",
+   "livelli.timbra.livelli": "Stamp Layers",
+   "livelli.timbra.ritaglio": "Stamp Clipping Mask",
+   "livelli.unisci.nomeTimbro": "{0} (merged)",
+   "livelli.unisci.pochiVisibili": "At least two visible layers are needed",
+   "livelli.unisci.attivoNascosto": "The active layer is not visible: to merge the visible layers, show it or select a visible one",
+   "livelli.unisci.soloSfondo": "The document already has only the Background",
+   "livelli.unisci.domandaNascosti": "The image becomes a single layer and the layers that are not visible are discarded ({0}). Continue?",
+   "livelli.unisci.gruppoParziale": "A layer and the layers clipped to it merge together: select all of them",
+   "livelli.unisci.nascosti": "The selected layers are hidden: at least one must be visible",
+   "livelli.unisci.nascosto": "The layer “{0}” is hidden: show it before merging",
+   "livelli.unisci.bloccato": "The layer “{0}” is locked: unlock it before merging (lock on its row)",
+   "livelli.unisci.nienteSotto": "There is no layer below to merge with",
+   "livelli.unisci.sottoRitagliato": "The layer below, “{0}”, is clipped: select it together with its base and the other clipped layers",
+   "livelli.opzioni.chiediUnisciImmagine": "Ask before flattening the image if there are hidden layers"
 }

@@ -78,6 +78,7 @@
 
          <CheckBox x:Name="ChiediElimina" Content="{loc:T livelli.opzioni.chiediElimina}" />
          <CheckBox x:Name="ChiediEliminaNascosti" Content="{loc:T livelli.opzioni.chiediEliminaNascosti}" />
+         <CheckBox x:Name="ChiediUnisciImmagine" Content="{loc:T livelli.opzioni.chiediUnisciImmagine}" />
          <CheckBox x:Name="AggiungiCopia" Content="{loc:T livelli.opzioni.aggiungiCopia}" />
          <CheckBox x:Name="AnteprimaRiordino" Content="{loc:T livelli.opzioni.anteprimaRiordino}" />
 

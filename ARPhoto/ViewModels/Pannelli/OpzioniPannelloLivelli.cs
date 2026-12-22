@@ -16,6 +16,9 @@ public sealed class OpzioniPannelloLivelli
    /// <summary>Elimina livelli nascosti chiede conferma</summary>
    public bool ChiediEliminaNascosti { get; set; } = true;
 
+   /// <summary>Unisci immagine chiede conferma se ci sono livelli nascosti, che andrebbero persi</summary>
+   public bool ChiediUnisciImmagine { get; set; } = true;
+
    /// <summary>Le copie prendono "copia" (e il numero) nel nome; spenta, tengono il nome dell'originale</summary>
    public bool AggiungiCopia { get; set; } = true;
 

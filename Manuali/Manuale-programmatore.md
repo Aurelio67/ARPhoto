@@ -1305,10 +1305,10 @@ bool soloSulPieno = BlocchiLivelli.Vale(livello, BlocchiLivello.Trasparenza);
 | Blocco | Ferma | Lascia fare |
 |---|---|---|
 | `Trasparenza` | (*) Riempire o dipingere dove è vuoto; i filtri non escono dai bordi | Cancellare e filtrare i pixel che ci sono |
-| `Immagine` | (*) Pittura, riempimento dei pixel, cancellazione, filtri, regolazioni distruttive, Unisci sotto verso quel livello | Opacità, metodo, spostamento |
+| `Immagine` | Unisci sotto verso quel livello, Unisci maschera di ritaglio (§ 9.20); (*) pittura, riempimento dei pixel, cancellazione, filtri, regolazioni distruttive | Opacità, metodo, spostamento |
 | `Posizione` | (*) Sposta e trasforma | Unisci sotto |
 | `Annidamento` | (*) Entrare o uscire da soli da tavole e cornici | Tutto il resto |
-| `Tutto` | Elimina (anche fra i nascosti), opacità; (*) riempimento, metodo di fusione, stili, maschere, unisci sotto, oggetti avanzati, e ciò che fermano gli altri | Vedi sotto |
+| `Tutto` | Elimina (anche fra i nascosti), opacità, Unisci sotto in tutti e due i sensi; (*) riempimento, metodo di fusione, stili, maschere, oggetti avanzati, e ciò che fermano gli altri | Vedi sotto |
 
 Nessun blocco ferma nome, etichetta, visibilità, ordine, ritaglio, copie, gruppi, Sfondo da livello, rotazione e misure di tutta l'immagine, Unisci visibili, Unisci livelli selezionati, Unisci immagine.
 
@@ -1321,6 +1321,69 @@ Nessun blocco ferma nome, etichetta, visibilità, ordine, ritaglio, copie, grupp
 **Le scelte:** un pulsante cambia solo il suo blocco e lascia gli altri di ogni livello; i blocchi diversi si vedono; l'opacità di una selezione mista cambia i livelli liberi invece di fermarsi; con lo Sfondo selezionato insieme ad altri i blocchi vanno agli altri; Ctrl+/ non perde i parziali; un messaggio nella barra di stato invece di una finestra di errore; nessuna riga in cronologia se non cambia niente.
 
 **Invio nella finestra** conferma anche con il fuoco su una casella, come in tutte le altre (§ 5.4).
+
+### 9.20 Unisci e timbra i livelli (fase 2)
+
+**ID:** `layer.mergeDown` (Ctrl+E, la voce che cambia nome), `layer.mergeLayers` (fuori dal menu, per cronologia e script), `layer.mergeVisible` (Ctrl+Shift+E), `layer.flattenImage`, `layer.stampDown` (Ctrl+Alt+E), `layer.stampVisible` (Ctrl+Alt+Shift+E). Da fare con i gruppi: `layer.mergeGroup` (fase 5).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/TipoUnione.cs` | `Nessuna`, `Sotto`, `Livelli`, `Ritaglio`: che cosa fa Ctrl+E adesso |
+| `Modello/UnisciLivelli.cs` | `Tipo`, `Unisci`, `Timbra`, `Visibili`, `PossibileVisibili`, `UnisciVisibili`, `TimbraVisibili`, `PossibileImmagine`, `UnisciImmagine` |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | I comandi, `MotivoNoUnisci`, la domanda (`DomandaElenco`), `AltSullaVoce` |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | Le voci di ☰ e tasto destro, `TitoloUnisci`, `TitoloTimbra` |
+| `ViewModels/Pannelli/OpzioniPannelloLivelli.cs`, `Views/OpzioniLivelliWindow` | `ChiediUnisciImmagine` |
+| `Views/MainWindow.axaml.cs` | Alt sul clic di una voce di menu |
+
+```csharp
+//Da codice: unisce i livelli selezionati come Ctrl+E. Se non si può restituisce lo stesso stato e non nasce nessuna operazione
+Modifica(documento, LivelliViewModel.TitoloUnisci(stato), "layer.mergeDown", UnisciLivelli.Unisci);
+```
+
+**Un solo comando per tre unioni.** `Tipo` guarda i livelli selezionati e decide; menu, titoli, messaggi e operazione partono tutti da lì:
+
+```csharp
+voce.Attiva = stato is not null && UnisciLivelli.Tipo(stato) != TipoUnione.Nessuna;
+voce.Titolo = LivelliViewModel.TitoloUnisci(stato);
+```
+
+- Più selezionati: `Livelli`, se almeno uno è visibile e i gruppi di ritaglio sono interi (`GruppiInteri`) o sono tutti ritagliati sullo stesso fondo.
+- Un fondo con ritagliati: `Ritaglio`. Con il blocco `Immagine` non può assorbirli, ma può ancora unirsi al livello sotto.
+- Altrimenti `Sotto`: tutti e due visibili, `Tutto` ferma quello selezionato, `Immagine` e `Tutto` fermano quello che riceve, e quello sotto non è ritagliato se l'altro è libero.
+
+**Le regole** (verificate su circa 230 casi di struttura e 29 confronti di pixel):
+
+| Operazione | Resta |
+|---|---|
+| Sotto | Il livello che riceve, con nome, metodo, etichetta e blocchi. L'opacità passa nei pixel, tranne se l'altro era ritagliato su di lui |
+| Ritaglio | Il fondo, con tutte le sue proprietà |
+| Livelli | Nome e posto del più alto, tutto il resto come un livello nuovo; oppure lo Sfondo, se è selezionato e visibile |
+| Visibili | Nome, etichetta e posto dell'attivo (senza selezione, del più alto); oppure lo Sfondo, se è visibile |
+| Immagine | Solo lo Sfondo |
+
+`Timbra` usa gli stessi pixel di `Unisci` e cambia solo dove li mette: nel livello che riceve, o in uno nuovo (`Inserisci`). `TimbraVisibili` riempie il livello attivo se è vuoto e non ha i blocchi `Trasparenza`, `Immagine` o `Tutto`.
+
+**I pixel** vengono sempre da `Fusione.Componi` (§ 7.2) in una bitmap nuova. Unisci immagine mette il bianco **alla fine**, sotto a tutto:
+
+```csharp
+//Il colore va sotto alla fine: il livello più basso non deve mescolarsi con lui con il suo metodo di fusione
+tela.DrawColor(colore.WithAlpha(255), SKBlendMode.DstOver);
+```
+
+Componendo sul bianco fin dall'inizio, un livello in fondo con *Differenza* o *Moltiplica* cambierebbe colore. Con cinque livelli da 21 megapixel ogni operazione resta intorno al decimo di secondo.
+
+**Chi era ritagliato su un livello unito** resta ritagliato su quello che ne prende il posto; con Unisci visibili torna libero (`liberaOrfani`), a meno che il suo fondo sia proprio il livello che resta.
+
+**Alt sulle voci:** Avalonia non dice a un comando con quali tasti è stato scelto, e nei menu a comparsa la finestra principale non riceve la tastiera. Un gestore di classe su `PointerReleased` di `MenuItem` accende `AltSullaVoce` prima che parta il comando, e la spegne subito dopo:
+
+```csharp
+_viewModel.AltSullaVoce = true;
+Dispatcher.UIThread.Post(() => _viewModel.AltSullaVoce = false, DispatcherPriority.Background);
+```
+
+**Le scelte:** un timbro nuovo va sopra tutto il gruppo di ritaglio, mai in mezzo, perché i ritagliati sopra cambierebbero fondo; un livello ritagliato su un fondo nascosto non conta come visibile, perché il risultato non si vedrebbe; Timbra ha voci sue in tutti i menu; la domanda di Unisci immagine elenca i livelli che si perdono; quando non si può, la barra di stato dice perché.
 
 <div style="page-break-after: always;"></div>
 
@@ -1545,10 +1608,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `UnisciLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -1610,6 +1673,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | Le tendine e i suggerimenti sono finestre a parte; portare in primo piano la principale chiude i riquadri a comparsa. | Nelle prove automatiche, mandare tasti e clic ai menu aperti senza cambiare primo piano. |
 | Un errore interno di Dock (trascinando una scheda) chiuderebbe l'app. | `App` lo segna come gestito se la traccia contiene ` Dock.`. |
 | Alt premuto da solo porta il fuoco sul menu: i tasti seguenti non arrivano più al controllo che trascina. | Ascoltarli dalla finestra con `RoutingStrategies.Tunnel` (vedi `LivelliView`). |
+| In un menu a comparsa la finestra principale non riceve i tasti: Alt tenuto premuto non si vede. | Leggerlo dal clic, con un gestore di classe su `MenuItem` (§ 9.20). |
 | Invio su una `CheckBox` con il fuoco la cambia, invece di premere il pulsante predefinito. | Risolto per tutte le finestre da `InvioConferma` (§ 5.4). Vale anche per i `RadioButton`. |
 | Il trattino basso in un titolo di menu diventa tasto di accesso. | Raddoppiarlo (`__`). |
 
@@ -1617,6 +1681,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Unisci e timbra i livelli: § 9.20, blocchi (§ 9.19), mappa dei file, insidia di Alt nei menu a comparsa. |
 | Dicembre 2026 | AppImage per Linux e `Sistema.CartellaDati` (§ 2.2). |
 | Dicembre 2026 | Versione per Linux: pacchetto, `Servizi/Sistema.cs`, barra del titolo (§ 2.2). |
 | Dicembre 2026 | Preparare la versione da distribuire (§ 2.2). |

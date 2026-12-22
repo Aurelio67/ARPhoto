@@ -37,6 +37,7 @@ public static partial class CatalogoFunzioni
          F("layer.filter", "Filtra livelli", 2),
          F("layer.cleanup", "Pulizia livelli…", 2, icona: MaterialIconKind.Broom),
          F("layer.panelOptions", "Opzioni pannello…", 2, stato: StatoFunzione.Completata),
+         F("layer.mergeLayers", "Unisci livelli", 2, stato: StatoFunzione.Completata),
          F("layer.moveTo", "Riordina livello", 2, stato: StatoFunzione.Completata),
          F("layer.translate", "Sposta livello", 3),
          F("layer.setExpanded", "Espandi/comprimi gruppo", 5),

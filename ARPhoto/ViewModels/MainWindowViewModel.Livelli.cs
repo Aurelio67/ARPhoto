@@ -9,7 +9,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, unisci e timbra, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -143,6 +143,16 @@ public sealed partial class MainWindowViewModel
             //Si sceglie, e si trascina, nel pannello: il comando lo mostra
             MostraAreaDiLavoro();
             _factory.MostraPannello("livelli");
+            return true;
+         //Dal menu, con Alt premuto, Unisci diventa Timbra
+         case "layer.mergeDown" or "layer.mergeLayers" or "layer.stampDown":
+            Unisci(timbra: funzione.Id == "layer.stampDown" || AltSullaVoce);
+            return true;
+         case "layer.mergeVisible" or "layer.stampVisible":
+            UnisciVisibili(timbra: funzione.Id == "layer.stampVisible" || AltSullaVoce);
+            return true;
+         case "layer.flattenImage":
+            _ = UnisciImmagine();
             return true;
          case "layer.lockLayers":
             _ = BloccaConFinestra();
@@ -563,6 +573,118 @@ public sealed partial class MainWindowViewModel
 
    #endregion
 
+   #region Unisci e timbra
+
+   /// <summary>Il comando viene da una voce di menu scelta con Alt premuto (lo dice la finestra): Unisci diventa Timbra</summary>
+   public bool AltSullaVoce { get; set; }
+
+   /// <summary>Unisci sotto, livelli o maschera di ritaglio, secondo i livelli selezionati; con <paramref name="timbra"/> gli originali restano</summary>
+   private void Unisci(bool timbra)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      TipoUnione tipo = UnisciLivelli.Tipo(stato);
+      if (tipo == TipoUnione.Nessuna)
+      {
+         Messaggio = MotivoNoUnisci(stato);
+         return;
+      }
+
+      string id = timbra ? "layer.stampDown" : tipo == TipoUnione.Livelli ? "layer.mergeLayers" : "layer.mergeDown";
+      Modifica(documento, timbra ? LivelliViewModel.TitoloTimbra(stato) : LivelliViewModel.TitoloUnisci(stato), id, s => timbra
+         ? UnisciLivelli.Timbra(s, Lingua.Istanza.F("livelli.unisci.nomeTimbro", s.LivelloAttivo!.Nome))
+         : UnisciLivelli.Unisci(s));
+   }
+
+   private void UnisciVisibili(bool timbra)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      if (!UnisciLivelli.PossibileVisibili(stato))
+      {
+         Messaggio = UnisciLivelli.Visibili(stato).Count < 2
+            ? Lingua.Istanza.T("livelli.unisci.pochiVisibili", "Servono almeno due livelli visibili")
+            : Lingua.Istanza.T("livelli.unisci.attivoNascosto", "Il livello attivo non si vede: per unire i visibili va mostrato, o ne va scelto uno visibile");
+         return;
+      }
+
+      string id = timbra ? "layer.stampVisible" : "layer.mergeVisible";
+      Modifica(documento, CatalogoFunzioni.Trova(id)?.Titolo ?? string.Empty, id, s => timbra
+         ? UnisciLivelli.TimbraVisibili(s, NuovoLivello.NomeProposto(s, Lingua.Istanza.T("livello.nome", "Livello {0}")))
+         : UnisciLivelli.UnisciVisibili(s));
+   }
+
+   /// <summary>Tutto diventa lo Sfondo; se ci sono livelli nascosti, che si perdono, prima lo chiede</summary>
+   private async Task UnisciImmagine()
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      if (!UnisciLivelli.PossibileImmagine(stato))
+      {
+         Messaggio = Lingua.Istanza.T("livelli.unisci.soloSfondo", "Il documento ha già solo lo Sfondo");
+         return;
+      }
+
+      string titolo = CatalogoFunzioni.Trova("layer.flattenImage")?.Titolo ?? string.Empty;
+      OpzioniPannelloLivelli opzioni = _impostazioni.Impostazioni.PannelloLivelli;
+      IReadOnlyList<int> nascosti = EliminaLivelli.Nascosti(stato);
+      if (nascosti.Count > 0 && opzioni.ChiediUnisciImmagine && RichiestaConfermaElimina is not null)
+      {
+         RispostaConferma risposta = await RichiestaConfermaElimina(titolo, DomandaElenco("livelli.unisci.domandaNascosti", stato, nascosti));
+         if (!risposta.Conferma)
+         {
+            return;
+         }
+
+         if (risposta.NonChiederePiu)
+         {
+            opzioni.ChiediUnisciImmagine = false;
+            _impostazioni.Salva();
+         }
+      }
+
+      //Il bianco non dipende dal colore di sfondo scelto negli strumenti
+      Modifica(documento, titolo, "layer.flattenImage", s => UnisciLivelli.UnisciImmagine(s, Lingua.Istanza.T("livello.sfondo", "Sfondo"), SKColors.White));
+   }
+
+   /// <summary>Perché i livelli selezionati non si possono unire: nessuno, nascosti, bloccati, gruppi di ritaglio a metà o niente sotto</summary>
+   internal static string MotivoNoUnisci(StatoDocumento stato)
+   {
+      if (stato.LivelloAttivo is not Livello livello)
+      {
+         return MotivoNoElimina(stato);
+      }
+
+      if (stato.Selezionati.Count > 1)
+      {
+         return stato.Selezionati.Any(i => stato.Livelli[i].Visibile)
+            ? Lingua.Istanza.T("livelli.unisci.gruppoParziale", "Un livello e quelli ritagliati su di lui si uniscono insieme: vanno selezionati tutti")
+            : Lingua.Istanza.T("livelli.unisci.nascosti", "I livelli selezionati sono nascosti: ne serve almeno uno visibile");
+      }
+
+      Livello? sotto = stato.IndiceAttivo > 0 ? stato.Livelli[stato.IndiceAttivo - 1] : null;
+      return !livello.Visibile ? Lingua.Istanza.F("livelli.unisci.nascosto", livello.Nome)
+         : BlocchiLivelli.Vale(livello, BlocchiLivello.Tutto) ? Lingua.Istanza.F("livelli.unisci.bloccato", livello.Nome)
+         : sotto is null ? Lingua.Istanza.T("livelli.unisci.nienteSotto", "Sotto non c'è nessun livello con cui unirlo")
+         : !sotto.Visibile ? Lingua.Istanza.F("livelli.unisci.nascosto", sotto.Nome)
+         : BlocchiLivelli.Vale(sotto, BlocchiLivello.Immagine) ? Lingua.Istanza.F("livelli.unisci.bloccato", sotto.Nome)
+         : Lingua.Istanza.F("livelli.unisci.sottoRitagliato", sotto.Nome);
+   }
+
+   #endregion
+
    private static string NomeDuplica(string idFunzione, int quanti) => idFunzione switch
    {
       "layer.copyToDocument" => Lingua.Istanza.T("duplica.titoloCopia", "Copia livelli nel documento"),
@@ -659,9 +781,14 @@ public sealed partial class MainWindowViewModel
          return Lingua.Istanza.F("livelli.elimina.domanda", stato.Livelli[indici[0]].Nome);
       }
 
+      return DomandaElenco(nascosti ? "livelli.eliminaNascosti.domanda" : "livelli.elimina.domandaPiu", stato, indici);
+   }
+
+   private static string DomandaElenco(string chiave, StatoDocumento stato, IReadOnlyList<int> indici)
+   {
       const int massimo = 10;
       string nomi = string.Join(Environment.NewLine, indici.Reverse().Take(massimo).Select(i => "• " + stato.Livelli[i].Nome));
-      return Lingua.Istanza.F(nascosti ? "livelli.eliminaNascosti.domanda" : "livelli.elimina.domandaPiu", indici.Count) + Environment.NewLine + nomi
+      return Lingua.Istanza.F(chiave, indici.Count) + Environment.NewLine + nomi
          + (indici.Count > massimo ? Environment.NewLine + Lingua.Istanza.F("livelli.eliminaNascosti.altri", indici.Count - massimo) : string.Empty);
    }
 
@@ -765,6 +892,20 @@ public sealed partial class MainWindowViewModel
             break;
          case "layer.deleteHidden":
             voce.Attiva = stato is not null && EliminaLivelli.PossibileNascosti(stato);
+            break;
+         case "layer.mergeDown":
+            voce.Attiva = stato is not null && UnisciLivelli.Tipo(stato) != TipoUnione.Nessuna;
+            voce.Titolo = LivelliViewModel.TitoloUnisci(stato);
+            break;
+         case "layer.stampDown":
+            voce.Attiva = stato is not null && UnisciLivelli.Tipo(stato) != TipoUnione.Nessuna;
+            voce.Titolo = LivelliViewModel.TitoloTimbra(stato);
+            break;
+         case "layer.mergeVisible" or "layer.stampVisible":
+            voce.Attiva = stato is not null && UnisciLivelli.PossibileVisibili(stato);
+            break;
+         case "layer.flattenImage":
+            voce.Attiva = stato is not null && UnisciLivelli.PossibileImmagine(stato);
             break;
          case "layer.hideLayers":
             voce.Attiva = stato?.Selezionati.Any(i => stato.Livelli[i].Visibile) == true;
