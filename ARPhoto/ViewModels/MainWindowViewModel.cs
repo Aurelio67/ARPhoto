@@ -286,7 +286,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
    /// <summary>Riallinea le schede della Home e il menu Apri recenti all'elenco salvato</summary>
    private void AggiornaRecenti()
    {
-      Dictionary<string, RecenteViewModel> esistenti = Recenti.ToDictionary(r => r.Percorso, StringComparer.OrdinalIgnoreCase);
+      Dictionary<string, RecenteViewModel> esistenti = Recenti.ToDictionary(r => r.Percorso, Sistema.Percorsi);
       List<RecenteViewModel> nuovi = [];
       foreach (FileRecente file in _recenti.Elenco)
       {
@@ -344,30 +344,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
       }
    }
 
-   /// <summary>Esplora file nella cartella del file, con il file selezionato</summary>
+   /// <summary>Gestore di file del sistema nella cartella del file, con il file selezionato</summary>
    [RelayCommand]
-   private static void MostraNellaCartella(RecenteViewModel? scheda)
+   private static async Task MostraNellaCartella(RecenteViewModel? scheda)
    {
-      if (scheda is null)
+      if (scheda is not null)
       {
-         return;
-      }
-
-      try
-      {
-         string? cartella = Path.GetDirectoryName(scheda.Percorso);
-         if (File.Exists(scheda.Percorso))
-         {
-            _ = System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{scheda.Percorso}\"");
-         }
-         else if (Directory.Exists(cartella))
-         {
-            _ = System.Diagnostics.Process.Start("explorer.exe", $"\"{cartella}\"");
-         }
-      }
-      catch (System.ComponentModel.Win32Exception ex)
-      {
-         Log.Warning(ex, "Esplora file non avviato per {File}", scheda.Percorso);
+         await Sistema.MostraNellaCartella(scheda.Percorso);
       }
    }
 

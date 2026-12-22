@@ -15,7 +15,7 @@ public static class MiniatureService
    public const int Lato = 320;
 
    private static readonly string _cartella = Path.Combine(
-      Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ARPhoto", "Miniature");
+      Sistema.CartellaUtente(Environment.SpecialFolder.LocalApplicationData), "Miniature");
 
    /// <summary>
    /// Percorso del PNG della miniatura, creato se manca; null se il file non esiste o non si legge.
@@ -88,7 +88,7 @@ public static class MiniatureService
    //Percorso, data di modifica e dimensione: se il file cambia, il nome cambia e la miniatura si rifà
    private static string NomeMiniatura(FileInfo file)
    {
-      string chiave = $"{file.FullName.ToUpperInvariant()}|{file.LastWriteTimeUtc.Ticks}|{file.Length}";
+      string chiave = $"{(OperatingSystem.IsLinux() ? file.FullName : file.FullName.ToUpperInvariant())}|{file.LastWriteTimeUtc.Ticks}|{file.Length}";
       return Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(chiave))) + ".png";
    }
 }

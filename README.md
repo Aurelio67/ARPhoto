@@ -4,14 +4,15 @@
 
 # ARPhoto
 
-**Un editor di immagini a livelli per Windows, scritto in C# con Avalonia.**<br>
+**Un editor di immagini a livelli per Windows e Linux, scritto in C# con Avalonia.**<br>
 Tutto resta sul tuo computer: nessun account, nessun servizio in rete.
 
-![Versione](https://img.shields.io/badge/versione-0.1.0-4FB3FF)
+![Versione](https://img.shields.io/badge/versione-0.2.0-4FB3FF)
 ![Stato](https://img.shields.io/badge/stato-in%20sviluppo-F2A33A)
 ![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
-![Piattaforma](https://img.shields.io/badge/Windows-10%20%7C%2011-4FB3FF)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-4FB3FF)
+![Linux](https://img.shields.io/badge/Linux-sperimentale-F2A33A)
 
 **[Scarica ARPhoto](https://github.com/Aurelio67/ARPhoto/releases/latest)**
 
@@ -21,12 +22,12 @@ Tutto resta sul tuo computer: nessun account, nessun servizio in rete.
 
 </div>
 
-> **In English:** ARPhoto is a layer-based image editor for Windows, built with C#, .NET 10 and Avalonia 12. It is at an early stage: documents, layers, history and 21 export formats work; selections, painting and filters are still to come. The interface is available in Italian and English; the documentation is in Italian. The source is available under MIT with the Commons Clause: free to use, modify and share, but not to sell.
+> **In English:** ARPhoto is a layer-based image editor for Windows and (experimentally) Linux, built with C#, .NET 10 and Avalonia 12. It is at an early stage: documents, layers, history and 21 export formats work; selections, painting and filters are still to come. The interface is available in Italian and English; the documentation is in Italian. The source is available under MIT with the Commons Clause: free to use, modify and share, but not to sell.
 
 ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte le sue opzioni prima di passare alla successiva. L'obiettivo è un editor completo che possa ospitare anche funzioni personali, create su misura.
 
 > [!NOTE]
-> ARPhoto è alla versione 0.1.0. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
+> ARPhoto è alla versione 0.2.0. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
 
 ## Cosa sa fare
 
@@ -61,15 +62,25 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 
 ## Avviarlo
 
-Serve **Windows 10 o 11 a 64 bit**. Per le immagini grandi sono consigliati almeno 8 GB di memoria.
+Serve **Windows 10 o 11 a 64 bit**, oppure un **Linux a 64 bit** (x64) con interfaccia grafica. Per le immagini grandi sono consigliati almeno 8 GB di memoria.
 
-### Versione pronta
+### Versione pronta per Windows
 
 1. Scarica lo ZIP dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
 2. Estrailo tutto in una cartella tua, per esempio in Documenti.
 3. Apri `ARPhoto.exe`: non serve installare altro.
 
 Il programma non ha ancora una firma digitale, quindi Windows può mostrare un avviso al primo avvio: scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+### Versione pronta per Linux
+
+La versione per Linux è **sperimentale**: è stata provata su Ubuntu 24.04.
+
+1. Scarica il file `linux-x64.tar.gz` dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
+2. Estrailo in una cartella tua, per esempio nella Home.
+3. Apri `ARPhoto`, anche dal terminale con `./ARPhoto`: non serve installare .NET.
+
+Se non parte, di solito manca una libreria di sistema. Su Ubuntu 24.04: `sudo apt install libicu74 libx11-6 libice6 libsm6 libfontconfig1`.
 
 ### Dai sorgenti
 

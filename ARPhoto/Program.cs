@@ -10,6 +10,9 @@ internal static class Program
    [STAThread]
    public static void Main(string[] args)
    {
+      //I file indicati nella riga di comando partono dalla cartella di chi avvia, prima che cambi qui sotto
+      args = [.. args.Select(a => !a.StartsWith("--", StringComparison.Ordinal) && File.Exists(a) ? Path.GetFullPath(a) : a)];
+
       //Percorsi relativi (log, appsettings, Lingue) sempre dalla cartella dell'eseguibile
       Environment.CurrentDirectory = AppContext.BaseDirectory;
 

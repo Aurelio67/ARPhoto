@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.1.0** · Edizione di dicembre 2026<br>
+**Versione 0.2.0** · Edizione di dicembre 2026<br>
 Avalonia 12 · .NET 10 · C# 14
 
 <br><br>
@@ -25,7 +25,7 @@ Avalonia 12 · .NET 10 · C# 14
 
 *ARPhoto — Manuale del programmatore*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.1.0 dell'applicazione
+Riferita alla versione 0.2.0 dell'applicazione
 
 </div>
 
@@ -124,6 +124,18 @@ dotnet publish ARPhoto/ARPhoto.csproj -c Release -r win-x64 --self-contained tru
 ```
 
 Si pubblica da un clone pulito. Nello ZIP vanno `ARPhoto.exe`, `appsettings.json`, `LEGGIMI.txt`, `LICENSE.txt` e la cartella `Licenze` con i testi delle librerie, compreso il contratto di `Semi.Avalonia.Dock`; i file `.pdb` no. Prima di pubblicarlo si aggiorna `Version` in `ARPhoto.csproj` e si prova l'exe, salvataggi compresi.
+
+**Per Linux** il comando è lo stesso con `-r linux-x64`, e si lancia anche da Windows. Il pacchetto è un `.tar.gz`, non uno ZIP: conserva il permesso di esecuzione di `ARPhoto` (`755`), che da Windows va scritto nell'archivio. Si prova su un Linux vero o in un contenitore con uno schermo virtuale.
+
+Le differenze fra i due sistemi stanno in `Servizi/Sistema.cs`, da usare al posto delle chiamate dirette:
+
+| Membro | Perché |
+|---|---|
+| `Percorsi` | Confronta i percorsi: su Linux maiuscole e minuscole contano |
+| `CartellaUtente` | Cartella di ARPhoto fra quelle dell'utente, creata se manca (senza `~/.config` il percorso sarebbe vuoto) |
+| `MostraNellaCartella` | `explorer.exe` su Windows; su Linux D-Bus (`FileManager1.ShowItems`) o, se nessuno risponde, `xdg-open` sulla cartella |
+
+Su Linux la barra del titolo è quella del sistema: `MainWindow` toglie dalla sua il titolo e lo spazio dei pulsanti, e rimette il titolo solo a schermo intero. `Program.cs` rende assoluti i file della riga di comando prima di cambiare cartella corrente. Quando il sistema chiede di chiudere (`SIGTERM`), `App` chiude la finestra come con la X: con modifiche non salvate la domanda compare lo stesso.
 
 ### 2.3 Pacchetti
 
@@ -835,7 +847,7 @@ Un'opzione o una voce che aspetta un'altra funzione si lega al suo ID (`Funzione
 **Il peso stimato:** la finestra chiama `SalvataggioImmagini.Codifica` con un'istantanea delle opzioni 300 ms dopo l'ultimo cambio, una codifica alla volta.
 
 > [!NOTE]
-> Magick.NET (pacchetto `Magick.NET-Q8-x64`) serve solo per i formati che Skia non scrive. Insidie: `Interlace` si imposta su `Settings`; la quantizzazione in Lab lascia i pixel in Lab (poi `ColorSpace = sRGB`); la qualità del JPEG 2000 è in decibel (`DecibelJpeg2000`); lo zlib al livello 9 del PNG è lentissimo sulle immagini grandi (≈70 s su 21 megapixel): per questo il PNG ha uno scrittore proprio.
+> Magick.NET (pacchetto `Magick.NET-Q8-AnyCPU`, che comprende le librerie native di Windows e Linux) serve solo per i formati che Skia non scrive. Insidie: `Interlace` si imposta su `Settings`; la quantizzazione in Lab lascia i pixel in Lab (poi `ColorSpace = sRGB`); la qualità del JPEG 2000 è in decibel (`DecibelJpeg2000`); lo zlib al livello 9 del PNG è lentissimo sulle immagini grandi (≈70 s su 21 megapixel): per questo il PNG ha uno scrittore proprio.
 
 ### 9.7 Chiusura con le modifiche non salvate (fase 2)
 
@@ -1374,30 +1386,7 @@ F("file.revealInExplorer", "Mostra in Esplora file", 2, icona: MaterialIconKind.
 
 ### Passo 2 — Il codice
 
-La logica esiste già per le schede dei recenti (`MostraNellaCartella`): si estrae in un metodo che riceve il percorso, e lo si usa da entrambe le parti.
-
-```csharp
-/// <summary>Esplora file nella cartella del file, con il file selezionato (o solo la cartella, se il file non c'è più)</summary>
-private static void MostraInEsplora(string percorso)
-{
-   try
-   {
-      string? cartella = Path.GetDirectoryName(percorso);
-      if (File.Exists(percorso))
-      {
-         _ = System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{percorso}\"");
-      }
-      else if (Directory.Exists(cartella))
-      {
-         _ = System.Diagnostics.Process.Start("explorer.exe", $"\"{cartella}\"");
-      }
-   }
-   catch (System.ComponentModel.Win32Exception ex)
-   {
-      Log.Warning(ex, "Esplora file non avviato per {File}", percorso);
-   }
-}
-```
+La logica esiste già per le schede dei recenti: `Sistema.MostraNellaCartella(percorso)` apre il gestore di file del sistema, su Windows e su Linux. Basta richiamarla.
 
 Il ramo in `Esegui`: un documento mai salvato non ha un file da mostrare, e lo si dice.
 
@@ -1405,7 +1394,7 @@ Il ramo in `Esegui`: un documento mai salvato non ha un file da mostrare, e lo s
 case "file.revealInExplorer":
    if (_factory.DocumentoAttivo?.Percorso is string percorso)
    {
-      MostraInEsplora(percorso);
+      _ = Sistema.MostraNellaCartella(percorso);
    }
    else
    {
@@ -1557,6 +1546,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
 | `ARPhoto/Servizi/Salvataggio/` | Opzioni dei formati e scrittori (Magick.NET e propri) |
 | `ARPhoto/Servizi/FileRecentiService.cs` | Elenco dei recenti |
+| `ARPhoto/Servizi/Sistema.cs` | Differenze fra Windows e Linux |
 | `ARPhoto/Servizi/MiniatureService.cs` | Miniature dei recenti |
 | `ARPhoto/Servizi/LogAvalonia.cs` | Messaggi di Avalonia nel log |
 | `ARPhoto/Styles/` | `Stili.axaml`, `DockItaliano.axaml` |
@@ -1618,6 +1608,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Versione per Linux: pacchetto, `Servizi/Sistema.cs`, barra del titolo (§ 2.2). |
 | Dicembre 2026 | Preparare la versione da distribuire (§ 2.2). |
 | Dicembre 2026 | README del progetto; figure con soli disegni di prova (§ 13.3); processo e regole senza file locali (capitoli 10 e 12). |
 | Dicembre 2026 | Invio nelle finestre di dialogo: `InvioConferma` (§ 5.4), mappa dei file. |

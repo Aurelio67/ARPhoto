@@ -67,6 +67,10 @@ public partial class App : Application
             MainWindowViewModel finestra = Services.GetRequiredService<MainWindowViewModel>();
             desktop.MainWindow = new MainWindow { DataContext = finestra };
 
+            //Il sistema chiede di chiudere (su Linux SIGTERM, anche all'uscita dalla sessione): la finestra si chiude come con la X
+            _ = Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(
+               () => Avalonia.Threading.Dispatcher.UIThread.Post(() => desktop.MainWindow?.Close()));
+
             //ARPhoto.exe foto.jpg altra.png (anche "Apri con" di Esplora file): i file si aprono appena la finestra è pronta
             string[] file = [.. Argomenti.Where(a => !a.StartsWith("--", StringComparison.Ordinal) && File.Exists(a))];
             if (file.Length > 0)

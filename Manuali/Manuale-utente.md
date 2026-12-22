@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.1.0** · Edizione di dicembre 2026
+**Versione 0.2.0** · Edizione di dicembre 2026
 
 <br><br>
 
@@ -24,7 +24,7 @@
 
 *ARPhoto — Manuale dell'utente*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.1.0 dell'applicazione
+Riferita alla versione 0.2.0 dell'applicazione
 
 </div>
 
@@ -119,13 +119,13 @@ Questo manuale descrive soltanto le funzioni già realizzate. Il [capitolo 12](#
 
 ## 1. Benvenuto in ARPhoto
 
-ARPhoto è un editor di immagini per Windows, pensato per lavorare sulle foto e sulla grafica con gli strumenti di un programma professionale e, in più, con funzioni personali create su misura. Ogni documento è fatto di **livelli**, il programma è disponibile in **italiano e in inglese** (e in altre lingue che si possono aggiungere senza reinstallarlo) e tutto il lavoro resta **sul tuo computer**: nessun servizio in rete, nessun account.
+ARPhoto è un editor di immagini per Windows e, in forma sperimentale, per Linux, pensato per lavorare sulle foto e sulla grafica con gli strumenti di un programma professionale e, in più, con funzioni personali create su misura. Ogni documento è fatto di **livelli**, il programma è disponibile in **italiano e in inglese** (e in altre lingue che si possono aggiungere senza reinstallarlo) e tutto il lavoro resta **sul tuo computer**: nessun servizio in rete, nessun account.
 
 ### 1.1 Requisiti
 
 | Elemento | Requisito |
 |---|---|
-| Sistema operativo | Windows 10 o Windows 11, a 64 bit |
+| Sistema operativo | Windows 10 o Windows 11, a 64 bit; oppure Linux a 64 bit (x64) con interfaccia grafica, in forma sperimentale (provato su Ubuntu 24.04) |
 | Memoria | 8 GB consigliati; le immagini molto grandi ne richiedono di più (vedi [Appendice C](#appendice-c--limiti-dellapplicazione)) |
 | Schermo | Qualsiasi risoluzione; ARPhoto si adatta alla scala dello schermo di Windows (100%, 150%, 200%…) |
 | Mouse | Consigliato con rotellina e tasto centrale; il touchpad funziona per scorrere e per lo zoom |
@@ -138,6 +138,11 @@ Si avvia come qualsiasi programma: con un doppio clic su **ARPhoto.exe** o sul s
 
 - **trascinare una o più immagini** sull'icona di ARPhoto: il programma si apre e le mostra subito;
 - usare **Apri con › ARPhoto** dal menu del tasto destro di Esplora file.
+
+**Su Linux** si scarica dalla stessa pagina il file `linux-x64.tar.gz`, lo si estrae in una cartella propria e si apre **ARPhoto** (dal terminale: `./ARPhoto`, anche seguito dai file da aprire). Se non parte, di solito manca una libreria di sistema: su Ubuntu 24.04 si installano con `sudo apt install libicu74 libx11-6 libice6 libsm6 libfontconfig1`.
+
+> [!NOTE]
+> Questo manuale descrive ARPhoto su Windows. Su Linux cambia poco: il titolo e i pulsanti della finestra stanno nella barra del sistema, sopra i menu; le finestre per scegliere i file sono quelle del desktop in uso; al posto di Esplora file si apre il gestore di file del sistema.
 
 ### 1.3 Il primo avvio
 
@@ -1455,6 +1460,8 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Lingue aggiunte | cartella `Lingue` accanto a `ARPhoto.exe` |
 | Registro degli eventi (utile per segnalare un problema) | cartella `Logs` accanto a `ARPhoto.exe` |
 
+Su Linux le impostazioni sono in `~/.config/ARPhoto` e le miniature in `~/.local/share/ARPhoto/Miniature`; il resto è accanto ad `ARPhoto`, come su Windows.
+
 Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `impostazioni.json`.
 
 ## Appendice E — Glossario
@@ -1485,6 +1492,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.2.0 | ARPhoto su Linux: requisiti, avvio e cartelle (§ 1.1, § 1.2, appendice D). |
 | Dicembre 2026 | 0.1.0 | Scaricare e avviare la versione pronta (§ 1.2). |
 | Dicembre 2026 | 0.1.0 | Figure 2.1, 3.1, 6.1, 9.1, 9.2, 10.1, 12.1, 13.2, 15.6, 15.8 e 15.17 rifatte con un disegno di prova. |
 | Dicembre 2026 | 0.1.0 | <kbd>Invio</kbd> conferma in ogni finestra, anche con il fuoco su una casella (appendice A). |

@@ -45,7 +45,7 @@ public sealed class FileRecentiService(ImpostazioniService impostazioni)
    }
 
    private void TogliDallElenco(string percorso) =>
-      Recenti.RemoveAll(f => string.Equals(f.Percorso, percorso, StringComparison.OrdinalIgnoreCase));
+      Recenti.RemoveAll(f => Sistema.Percorsi.Equals(f.Percorso, percorso));
 
    private void Salva()
    {

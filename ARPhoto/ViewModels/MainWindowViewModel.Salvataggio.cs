@@ -131,7 +131,7 @@ public sealed partial class MainWindowViewModel
       return true;
    }
 
-   //PDF con "Apri dopo il salvataggio": lo apre il programma che Windows usa per quel tipo di file
+   //PDF con "Apri dopo il salvataggio": lo apre il programma che il sistema usa per quel tipo di file
    private static void ApriConIlProgrammaPredefinito(string percorso)
    {
       try

@@ -322,7 +322,7 @@ public sealed class ARPhotoDockFactory : Factory
    {
       string completo = Path.GetFullPath(percorso);
       return _documenti?.VisibleDockables?.OfType<DocumentoViewModel>()
-         .FirstOrDefault(d => string.Equals(d.Percorso, completo, StringComparison.OrdinalIgnoreCase));
+         .FirstOrDefault(d => Servizi.Sistema.Percorsi.Equals(d.Percorso, completo));
    }
 
    /// <summary>Porta in primo piano la scheda del documento</summary>

@@ -41,6 +41,13 @@ public partial class MainWindow : Window
    {
       InitializeComponent();
 
+      //Linux: titolo e pulsanti della finestra stanno nella barra del sistema, sopra quella di ARPhoto. Qui non si ripetono
+      if (OperatingSystem.IsLinux())
+      {
+         BarraTitolo.ColumnDefinitions[^1].Width = new GridLength(8);
+         TitoloAlCentro.IsVisible = false;
+      }
+
       foreach (Funzione funzione in CatalogoFunzioni.Tutte)
       {
          if (Convertitori.ParseGesto(funzione.Scorciatoia) is not KeyGesture gesto)
@@ -110,6 +117,12 @@ public partial class MainWindow : Window
          }
 
          _viewModel.FinestraASchermoIntero(WindowState == WindowState.FullScreen);
+
+         //A schermo intero la barra del sistema non c'è: il titolo torna in quella di ARPhoto
+         if (OperatingSystem.IsLinux())
+         {
+            TitoloAlCentro.IsVisible = WindowState == WindowState.FullScreen;
+         }
       }
    }
 

@@ -20,6 +20,7 @@
    d:DesignWidth="1440"
    x:DataType="vm:MainWindowViewModel"
    Background="{DynamicResource SemiColorBackground0}"
+   Icon="/Assets/ARPhoto.ico"
    ExtendClientAreaTitleBarHeightHint="38"
    ExtendClientAreaToDecorationsHint="True"
    WindowStartupLocation="CenterScreen"
@@ -81,7 +82,8 @@
          Il ruolo TitleBar dice a Windows che lo sfondo trascina la finestra (doppio clic: ingrandisci/ripristina);
          menu e pulsante hanno il ruolo User, così ricevono i clic
       -->
-      <Grid Grid.Row="0"
+      <Grid x:Name="BarraTitolo"
+         Grid.Row="0"
          Height="38"
          chrome:WindowDecorationProperties.ElementRole="TitleBar"
          Background="{DynamicResource SfondoBarre}"
@@ -113,7 +115,8 @@
             VerticalAlignment="Center"
             ItemsSource="{Binding Menu}" />
 
-         <TextBlock Grid.Column="2"
+         <TextBlock x:Name="TitoloAlCentro"
+            Grid.Column="2"
             Margin="12,0"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"

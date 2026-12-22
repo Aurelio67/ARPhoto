@@ -63,13 +63,13 @@ public sealed class FileRecente
    public DateTime Aperto { get; set; }
 }
 
-/// <summary>Legge e salva le impostazioni in %APPDATA%\ARPhoto\impostazioni.json</summary>
+/// <summary>Legge e salva le impostazioni in %APPDATA%\ARPhoto\impostazioni.json (su Linux ~/.config/ARPhoto)</summary>
 public sealed class ImpostazioniService
 {
    private static readonly JsonSerializerOptions _opzioni = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
    private readonly string _percorso = Path.Combine(
-      Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ARPhoto", "impostazioni.json");
+      Sistema.CartellaUtente(Environment.SpecialFolder.ApplicationData), "impostazioni.json");
 
    public Impostazioni Impostazioni { get; }
 
