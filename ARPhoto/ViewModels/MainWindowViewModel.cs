@@ -130,7 +130,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
       }
 
       Log.Debug("Comando {Comando}", funzione.Id);
-      //Il nome o l'opacità che si stanno scrivendo nel pannello Livelli valgono già per il comando (Salva, Duplica...)
+      //Il nome, l'opacità o il riempimento che si stanno scrivendo nel pannello Livelli valgono già per il comando (Salva, Duplica...)
       _factory.Livelli.ConfermaInSospeso();
       if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiLivelli(funzione))
       {

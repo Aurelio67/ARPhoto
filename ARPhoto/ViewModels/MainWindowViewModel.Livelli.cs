@@ -9,7 +9,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), opacità (pannello e tasti numerici), blocchi, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), metodo di fusione, opacità e riempimento (pannello e tastiera), blocchi, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -84,7 +84,9 @@ public sealed partial class MainWindowViewModel
       pannello.EliminaSubito = indici => Elimina(indici ?? Selezionati, nascosti: false);
       pannello.Rinomina = (documento, indice, nome) =>
          Modifica(documento, Lingua.Istanza.T("livelli.rinomina", "Rinomina livello"), "layer.rename", s => RinominaLivelli.Rinomina(s, indice, nome));
-      pannello.ImpostaOpacita = (documento, percento) => ImpostaOpacita(documento, percento, continua: true);
+      pannello.Opacita.Imposta = (documento, percento) => ImpostaPercento(documento, PercentualeLivelli.Opacita, percento, continua: true);
+      pannello.Riempimento.Imposta = (documento, percento) => ImpostaPercento(documento, PercentualeLivelli.Riempimento, percento, continua: true);
+      pannello.ImpostaMetodo = (documento, metodo) => ImpostaMetodo(documento, metodo, continua: true);
       pannello.Sblocca = indici => CambiaBlocchi("layer.unlock", s => BlocchiLivelli.Sblocca(s, indici), indici.Count);
       pannello.ImpostaColore = ImpostaColore;
       pannello.Avvisa = testo => Messaggio = testo;
@@ -200,18 +202,13 @@ public sealed partial class MainWindowViewModel
             CambiaBlocchi(funzione.Id, s => BlocchiLivelli.Sblocca(s, scelti));
             return true;
          case "layer.setOpacity":
-            //Si scrive nel pannello: il comando porta nel campo
-            MostraAreaDiLavoro();
-            _factory.MostraPannello("livelli");
-            if (documento is not null && !OpacitaLivelli.Possibile(documento.Stato))
-            {
-               Messaggio = MotivoNoOpacita(documento.Stato);
-            }
-            else
-            {
-               _factory.Livelli.ScriviOpacita();
-            }
-
+            VaiAspetto("opacita", _factory.Livelli.Opacita.Scrivi);
+            return true;
+         case "layer.setFill":
+            VaiAspetto("riempimento", _factory.Livelli.Riempimento.Scrivi);
+            return true;
+         case "layer.setBlendMode":
+            VaiAspetto("metodo", _factory.Livelli.ScegliMetodo);
             return true;
          case "layer.selectAbove":
             //Dall'ultimo in cima si ricomincia dal fondo, e viceversa
@@ -485,12 +482,12 @@ public sealed partial class MainWindowViewModel
       }
    }
 
-   #region Opacità
+   #region Opacità e riempimento
 
    //Due cifre entro questo tempo fanno un numero solo
    private const long TempoCifre = 700;
 
-   //Con questi strumenti i tasti numerici sono dello strumento (opacità, intensità), non del livello
+   //Con questi strumenti i tasti numerici e quelli del metodo di fusione sono dello strumento (opacità, flusso, intensità), non del livello
    private static readonly HashSet<string> _strumentiPittura =
    [
       "tool.brush", "tool.pencil", "tool.colorReplacement", "tool.mixerBrush", "tool.adjustmentBrush", "tool.cloneStamp", "tool.patternStamp",
@@ -498,39 +495,51 @@ public sealed partial class MainWindowViewModel
       "tool.blur", "tool.sharpen", "tool.smudge", "tool.dodge", "tool.burn", "tool.sponge"
    ];
 
-   //L'ultima cifra premuta: quando e su quali livelli
-   private (int Cifra, long Ora, DocumentoViewModel Documento, IReadOnlyList<int> Livelli)? _ultimaCifra;
+   //L'ultima cifra premuta: quando, per quale valore e su quali livelli
+   private (int Cifra, long Ora, PercentualeLivelli Regola, DocumentoViewModel Documento, IReadOnlyList<int> Livelli)? _ultimaCifra;
 
-   /// <summary>Tasto numerico fuori dai campi di testo: l'opacità dei livelli selezionati. Falso se il tasto non serve qui</summary>
-   public bool TastoOpacita(int cifra)
+   /// <summary>Tasto numerico fuori dai campi di testo: l'opacità dei livelli selezionati o, con Shift, il riempimento. Falso se il tasto non serve qui</summary>
+   public bool TastoPercento(int cifra, bool riempimento)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento)
       {
          return false;
       }
 
+      PercentualeLivelli regola = riempimento ? PercentualeLivelli.Riempimento : PercentualeLivelli.Opacita;
       if (_strumentiPittura.Contains(StrumentoAttivo.Id))
       {
-         Messaggio = Lingua.Istanza.F("livelli.opacita.strumento", StrumentoAttivo.Titolo);
+         Messaggio = Lingua.Istanza.F($"livelli.{ChiaveAspetto(regola)}.strumento", StrumentoAttivo.Titolo);
          return true;
       }
 
       _factory.Livelli.ConfermaInSospeso();
       IReadOnlyList<int> livelli = documento.Documento.Stato.Selezionati;
       long ora = Environment.TickCount64;
-      int? prima = _ultimaCifra is { } ultima && ora - ultima.Ora <= TempoCifre && ultima.Documento == documento && ultima.Livelli.SequenceEqual(livelli) ? ultima.Cifra : null;
-      _ultimaCifra = (cifra, ora, documento, livelli);
+      int? prima = _ultimaCifra is { } ultima && ora - ultima.Ora <= TempoCifre && ultima.Regola == regola && ultima.Documento == documento && ultima.Livelli.SequenceEqual(livelli)
+         ? ultima.Cifra : null;
+      _ultimaCifra = (cifra, ora, regola, documento, livelli);
       //La seconda cifra corregge la riga della prima; un numero nuovo ne ha una sua
-      ImpostaOpacita(documento, OpacitaLivelli.DaCifre(prima, cifra), continua: prima is not null);
+      ImpostaPercento(documento, regola, PercentualeLivelli.DaCifre(prima, cifra), continua: prima is not null);
       return true;
    }
 
-   private void ImpostaOpacita(DocumentoViewModel documento, int percento, bool continua)
+   private static string ChiaveAspetto(PercentualeLivelli regola) => regola == PercentualeLivelli.Riempimento ? "riempimento" : "opacita";
+
+   private void ImpostaPercento(DocumentoViewModel documento, PercentualeLivelli regola, int percento, bool continua)
+   {
+      string chiave = ChiaveAspetto(regola);
+      CambiaAspetto(documento, chiave, regola == PercentualeLivelli.Riempimento ? "layer.setFill" : "layer.setOpacity", s => regola.Imposta(s, percento),
+         Lingua.Istanza.F("livelli." + chiave, $"{Math.Clamp(percento, 0, 100)}%"), continua);
+   }
+
+   //Opacità, riempimento o metodo di fusione dei livelli selezionati: quelli bloccati del tutto restano com'erano, e lo si dice
+   private void CambiaAspetto(DocumentoViewModel documento, string chiave, string id, Func<StatoDocumento, StatoDocumento> operazione, string messaggio, bool continua)
    {
       StatoDocumento stato = documento.Documento.Stato;
-      if (!OpacitaLivelli.Possibile(stato))
+      if (!AspettoLivelli.Possibile(stato))
       {
-         Messaggio = MotivoNoOpacita(stato);
+         Messaggio = MotivoNoAspetto(stato, chiave);
          return;
       }
 
@@ -539,18 +548,89 @@ public sealed partial class MainWindowViewModel
          documento.Documento.Cronologia.ChiudiRiga();
       }
 
-      Modifica(documento, Lingua.Istanza.T("cronologia.opacita", "Opacità livello"), "layer.setOpacity", s => OpacitaLivelli.Imposta(s, percento),
-         OpacitaLivelli.Modificabili(stato), continua);
+      Modifica(documento, Lingua.Istanza.T("cronologia." + chiave), id, operazione, AspettoLivelli.Modificabili(stato), continua);
       int bloccati = EliminaLivelli.Bloccati(stato, stato.Selezionati).Count;
-      Messaggio = Lingua.Istanza.F("livelli.opacita", $"{Math.Clamp(percento, 0, 100)}%")
-         + (bloccati > 0 ? " · " + Lingua.Istanza.F("livelli.blocchi.saltati", bloccati) : string.Empty);
+      Messaggio = messaggio + (bloccati > 0 ? " · " + Lingua.Istanza.F("livelli.blocchi.saltati", bloccati) : string.Empty);
    }
 
-   /// <summary>Perché l'opacità non si può cambiare: nessun livello selezionato, solo lo Sfondo o solo livelli bloccati</summary>
-   internal static string MotivoNoOpacita(StatoDocumento stato) => stato.Selezionati.Count == 0
+   /// <summary>Perché opacità, riempimento o metodo ("opacita", "riempimento", "metodo") non si possono cambiare: nessun livello selezionato, solo lo Sfondo o solo livelli bloccati</summary>
+   internal static string MotivoNoAspetto(StatoDocumento stato, string chiave) => stato.Selezionati.Count == 0
       ? MotivoNoElimina(stato)
-      : BlocchiLivelli.Possibile(stato) ? Lingua.Istanza.T("livelli.opacita.bloccato", "Con il blocco Tutto l'opacità non cambia: prima va tolto (lucchetto della riga)")
-      : Lingua.Istanza.T("livelli.opacita.sfondo", "Lo Sfondo è sempre opaco: per renderlo trasparente va prima trasformato in un livello (doppio clic sulla sua riga)");
+      : Lingua.Istanza.T($"livelli.{chiave}.{(BlocchiLivelli.Possibile(stato) ? "bloccato" : "sfondo")}");
+
+   //Il comando porta nel pannello, dove il valore si scrive o si sceglie
+   private void VaiAspetto(string chiave, Action scegli)
+   {
+      MostraAreaDiLavoro();
+      _factory.MostraPannello("livelli");
+      if (DocumentoPerCronologia?.Documento.Stato is StatoDocumento stato && !AspettoLivelli.Possibile(stato))
+      {
+         Messaggio = MotivoNoAspetto(stato, chiave);
+      }
+      else
+      {
+         scegli();
+      }
+   }
+
+   #endregion
+
+   #region Metodo di fusione
+
+   /// <summary>Shift+Alt+lettera: il metodo di quella lettera. Falso se la lettera è libera o non c'è un documento</summary>
+   public bool TastoMetodo(char lettera)
+   {
+      if (NomiLivelli.MetodoDaLettera(lettera) is not MetodoFusione metodo || !MetodoDaTastiera(out DocumentoViewModel? documento))
+      {
+         return false;
+      }
+
+      if (documento is not null)
+      {
+         ImpostaMetodo(documento, metodo, continua: false);
+      }
+
+      return true;
+   }
+
+   /// <summary>Shift+più e Shift+meno: il metodo dopo o prima nell'elenco. Falso se non c'è un documento</summary>
+   public bool TastoMetodoVicino(bool avanti)
+   {
+      if (!MetodoDaTastiera(out DocumentoViewModel? documento))
+      {
+         return false;
+      }
+
+      if (documento is not null)
+      {
+         ImpostaMetodo(documento, AspettoLivelli.MetodoVicino(documento.Documento.Stato, avanti), continua: true);
+      }
+
+      return true;
+   }
+
+   //Con uno strumento che dipinge i tasti sono del suo metodo: vero, ma senza documento. Il pennello miscelatore non ne ha uno
+   private bool MetodoDaTastiera(out DocumentoViewModel? documento)
+   {
+      documento = DocumentoPerCronologia;
+      if (documento is null)
+      {
+         return false;
+      }
+
+      if (StrumentoAttivo.Id != "tool.mixerBrush" && _strumentiPittura.Contains(StrumentoAttivo.Id))
+      {
+         Messaggio = Lingua.Istanza.F("livelli.metodo.strumento", StrumentoAttivo.Titolo);
+         documento = null;
+         return true;
+      }
+
+      _factory.Livelli.ConfermaInSospeso();
+      return true;
+   }
+
+   private void ImpostaMetodo(DocumentoViewModel documento, MetodoFusione metodo, bool continua) =>
+      CambiaAspetto(documento, "metodo", "layer.setBlendMode", s => AspettoLivelli.ImpostaMetodo(s, metodo), Lingua.Istanza.F("livelli.metodo", NomiLivelli.Metodo(metodo)), continua);
 
    #endregion
 

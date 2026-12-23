@@ -16,7 +16,7 @@ public static class SfondoLivello
 
    /// <summary>
    /// Il livello attivo diventa lo Sfondo e va in fondo alla pila: visibile, normale, senza etichetta. Lo Sfondo non ha trasparenza:
-   /// metodo e opacità si applicano sul colore indicato, che riempie anche le parti vuote. Un livello ritagliato si libera;
+   /// metodo, opacità e riempimento si applicano sul colore indicato, che riempie anche le parti vuote. Un livello ritagliato si libera;
    /// i livelli ritagliati su quello attivo scendono con lui
    /// </summary>
    public static StatoDocumento DaLivello(StatoDocumento stato, string nome, SKColor colore)
@@ -79,7 +79,7 @@ public static class SfondoLivello
    //Un livello già pieno e normale tiene la sua bitmap: non serve altra memoria
    private static SKBitmap Riempi(Livello livello, SKColor colore)
    {
-      if (livello is { Metodo: MetodoFusione.Normale or MetodoFusione.Dissolvi, Opacita: >= 1 } && Pieno(livello.Pixel))
+      if (livello is { Metodo: MetodoFusione.Normale or MetodoFusione.Dissolvi, Opacita: >= 1, Riempimento: >= 1 } && Pieno(livello.Pixel))
       {
          return livello.Pixel;
       }

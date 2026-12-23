@@ -457,7 +457,7 @@ Ogni **area** ha il suo file parziale con un metodo `EseguiArea(Funzione) : bool
 - **con modificatori o tasti funzione** (`Ctrl+S`, `F12`): valgono sempre;
 - **tasti della vista senza modificatori** (`F`, `Tab`, `Esc`): valgono solo quando il fuoco non è in un campo di testo.
 
-Le lettere singole degli strumenti passano da `TastoStrumento(tasto, shift)`: sceglie il gruppo con quel tasto e, con Shift, la variante successiva. La barra spaziatrice tenuta accende `ManoTemporanea`. I numeri senza modificatori, fuori dai campi di testo, vanno a `TastoOpacita(cifra)` (§ 9.18).
+Le lettere singole degli strumenti passano da `TastoStrumento(tasto, shift)`: sceglie il gruppo con quel tasto e, con Shift, la variante successiva. La barra spaziatrice tenuta accende `ManoTemporanea`. I numeri senza modificatori, fuori dai campi di testo, vanno a `TastoPercento(cifra, riempimento)`: l'opacità, o il riempimento con Shift (§ 9.18). Shift con più o meno e Shift+Alt con una lettera cambiano il metodo di fusione (§ 9.25).
 
 La barra `/` nel catalogo è `Divide`, il tasto del tastierino. `Corrisponde` accetta anche `Oem2`, che la scrive sulle tastiere americane: senza Ctrl solo se il tasto scrive davvero `/`, con Ctrl sempre, perché in quel caso il sistema non dice quale carattere sarebbe.
 
@@ -581,6 +581,7 @@ public sealed class Documento : IDisposable
 - `Componi` divide l'immagine in strisce di 256 righe composte in parallelo direttamente nella memoria del risultato (21 megapixel: circa 10-170 ms per due livelli, secondo il metodo).
 - `Disegna` disegna la pila su una tela; con un rettangolo la riduce (miniature). Un livello non ritagliato e i ritagliati sopra di lui si uniscono in un gruppo (`SaveLayer`), che entra nell'immagine con metodo e opacità del fondo. Fondo nascosto: sparisce tutto il gruppo.
 - Ogni metodo è una formula SkSL (`Formula`) su colori non premoltiplicati, `b` sotto e `s` sopra. `Fusore` la compila la prima volta in uno `SKBlender`, in due versioni: libera e ritagliata (l'alfa resta quella di sotto).
+- Il riempimento sotto il 100% ha formule sue per otto metodi (`FormulaRiempimento`, § 9.25); per gli altri si moltiplica con l'opacità.
 
 ```csharp
 MetodoFusione.Moltiplica => "b * s",
@@ -995,7 +996,7 @@ public static StatoDocumento Applica(StatoDocumento stato, TipoRotazione tipo)
 
 ### 9.10 Il pannello Livelli (fase 2)
 
-**ID:** `window.panel.livelli` (F7), `layer.select`, `layer.selectAbove`, `layer.selectBelow`, `layer.selectTop`, `layer.selectBottom`, `layer.hideLayers` (Ctrl+,), `layer.showLayers`, `layer.showOnly`, `layer.panelOptions`. Nuovi nel catalogo ma da realizzare: `layer.setBlendMode`, `layer.setFill`. I controlli del pannello legati a funzioni non realizzate si vedono spenti.
+**ID:** `window.panel.livelli` (F7), `layer.select`, `layer.selectAbove`, `layer.selectBelow`, `layer.selectTop`, `layer.selectBottom`, `layer.hideLayers` (Ctrl+,), `layer.showLayers`, `layer.showOnly`, `layer.panelOptions`. Metodo e riempimento sono al § 9.25. I controlli del pannello legati a funzioni non realizzate si vedono spenti.
 
 **File:**
 
@@ -1032,7 +1033,7 @@ else
 
 **Le miniature** stanno in una `ConditionalWeakTable<SKBitmap, Bitmap>`: la chiave è la bitmap del livello, che non cambia mai, quindi valgono anche annullando o cambiando scheda e spariscono con i pixel. Le righe si rifanno solo se cambiano pixel, nomi o numero dei livelli.
 
-**Accendere un controllo spento:** quando la sua funzione diventa `Completata`, `PulsanteLivelli.Attivo` e `PannelloViewModel.Voce` lo accendono da soli. L'elenco del metodo di fusione e il riempimento vanno invece collegati a mano (per il riempimento si riprende l'opacità, § 9.18), e così le caselle di `OpzioniLivelliWindow` (`Spegni`).
+**Accendere un controllo spento:** quando la sua funzione diventa `Completata`, `PulsanteLivelli.Attivo` e `PannelloViewModel.Voce` lo accendono da soli. Le caselle di `OpzioniLivelliWindow` (`Spegni`) vanno invece collegate a mano.
 
 ### 9.11 Nuovo livello (fase 2)
 
@@ -1259,23 +1260,25 @@ documento.MostraAnteprima(DisponiLivelli.Sposta(documento.Documento.Stato, indic
 
 | File | Cosa fa |
 |---|---|
-| `Modello/OpacitaLivelli.cs` | `Imposta`, `Modificabili` (i selezionati senza lo Sfondo e senza quelli con il blocco `Tutto`), `Valore`, `Comune`, `Leggi` (il testo scritto), `DaCifre` |
+| `Modello/PercentualeLivelli.cs` | Le regole comuni a opacità e riempimento, nelle istanze `Opacita` e `Riempimento`: `Imposta`, `Valore`, `Comune`, `Leggi` (il testo scritto), `DaCifre` |
+| `Modello/AspettoLivelli.cs` | `Modificabili`: i selezionati senza lo Sfondo e senza quelli con il blocco `Tutto` |
 | `Modello/Cronologia.cs`, `Documento.cs` | La riga che continua (§ 7.5) |
-| `ViewModels/MainWindowViewModel.Livelli.cs` | `ImpostaOpacita`, `TastoOpacita`, `MotivoNoOpacita`, gli strumenti di pittura |
-| `ViewModels/Pannelli/LivelliViewModel.cs` | `CampoOpacita`, `CursoreOpacita`, `ProvaOpacita`, `PassoOpacita`, `ConfermaOpacita`, `AnnullaOpacita`, `ConfermaInSospeso` |
-| `Views/Pannelli/LivelliView.axaml(.cs)` | Campo, etichetta che si trascina, tendina con il cursore |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `ImpostaPercento`, `TastoPercento`, `CambiaAspetto`, `MotivoNoAspetto`, gli strumenti di pittura |
+| `ViewModels/Pannelli/CampoPercento.cs` | Il valore in prova: `Campo`, `Cursore`, `Prova`, `Passo`, `Conferma`, `Annulla` |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | I due campi, `Opacita` e `Riempimento`; `ConfermaInSospeso` |
+| `Views/Pannelli/CampoPercentoView.axaml(.cs)` | Campo, etichetta che si trascina, tendina con il cursore |
 | `Views/MainWindow.axaml.cs` | `Cifra`: i numeri della tastiera e del tastierino |
 
-**Prova, poi conferma.** Cursore, frecce, rotella ed etichetta chiamano `ProvaOpacita`: il valore sta in `_provaOpacita` e si vede con `MostraAnteprima`, ma il documento non cambia. `ConfermaOpacita` fa una sola operazione con il valore in prova o quello scritto; `AnnullaOpacita` torna indietro.
+**Prova, poi conferma.** Cursore, frecce, rotella ed etichetta chiamano `CampoPercento.Prova`: il valore sta in `_prova` e si vede con `MostraAnteprima`, ma il documento non cambia. `Conferma` fa una sola operazione con il valore in prova o quello scritto; `Annulla` torna indietro.
 
 ```csharp
 //Da un controllo nuovo del pannello: si prova quanto serve, si conferma una volta
-vm.ProvaOpacita(65);
-vm.ConfermaOpacita();
+vm.Opacita.Prova(65);
+vm.Opacita.Conferma();
 ```
 
 > [!IMPORTANT]
-> Quello che si sta scrivendo nel pannello va confermato prima di ogni altra cosa: lo fa `ConfermaInSospeso` (nome e opacità), chiamato da `Esegui`, da `ChiudiDocumenti`, dal clic altrove e dal cambio di scheda. Un campo nuovo del pannello va aggiunto lì.
+> Quello che si sta scrivendo nel pannello va confermato prima di ogni altra cosa: lo fa `ConfermaInSospeso` (nome, opacità e riempimento), chiamato da `Esegui`, da `ChiudiDocumenti`, dal clic altrove e dal cambio di scheda. Un campo nuovo del pannello va aggiunto lì.
 
 **Le regole:**
 
@@ -1302,7 +1305,7 @@ vm.ConfermaOpacita();
 | `Enums/BlocchiLivello.cs` | `[Flags]`: `Trasparenza` 1, `Immagine` 2, `Posizione` 4, `Annidamento` 8, `Tutto` 16 |
 | `Modello/BlocchiLivelli.cs` | `Vale`, `Di`, `Comune`, `ComuneProprio`, `Imposta`, `Commuta`, `CommutaUltimi`, `Sblocca` |
 | `Modello/Livello.cs` | `Blocchi`, i blocchi scritti nel livello |
-| `Modello/EliminaLivelli.cs`, `OpacitaLivelli.cs`, `DuplicaLivelli.cs` | Rispettano `Tutto`; `senzaBlocchi` per Ctrl+J su un livello |
+| `Modello/EliminaLivelli.cs`, `AspettoLivelli.cs`, `DuplicaLivelli.cs` | Rispettano `Tutto`; `senzaBlocchi` per Ctrl+J su un livello |
 | `ViewModels/MainWindowViewModel.Livelli.cs` | `ComandiBlocco`, `CambiaBlocchi`, `BloccaConFinestra`, `MotivoNoBlocchi`, `_ultimiBlocchi` |
 | `ViewModels/NomiLivelli.cs` | Nomi, spiegazioni e icone dei blocchi |
 | `ViewModels/Pannelli/LivelliViewModel.cs` | I cinque pulsanti (`PulsanteLivelli` con `Acceso` e `Misto`), `RigaLivello.Lucchetto` |
@@ -1331,7 +1334,7 @@ bool soloSulPieno = BlocchiLivelli.Vale(livello, BlocchiLivello.Trasparenza);
 | `Immagine` | Unisci sotto verso quel livello, Unisci maschera di ritaglio (§ 9.20); (*) pittura, riempimento dei pixel, cancellazione, filtri, regolazioni distruttive | Opacità, metodo, spostamento |
 | `Posizione` | (*) Sposta e trasforma | Unisci sotto |
 | `Annidamento` | (*) Entrare o uscire da soli da tavole e cornici | Tutto il resto |
-| `Tutto` | Elimina (anche fra i nascosti), opacità, Unisci sotto in tutti e due i sensi; (*) riempimento, metodo di fusione, stili, maschere, oggetti avanzati, e ciò che fermano gli altri | Vedi sotto |
+| `Tutto` | Elimina (anche fra i nascosti), opacità, riempimento, metodo di fusione, Unisci sotto in tutti e due i sensi; (*) stili, maschere, oggetti avanzati, e ciò che fermano gli altri | Vedi sotto |
 
 Nessun blocco ferma nome, etichetta, visibilità, ordine, ritaglio, copie, gruppi, Sfondo da livello, rotazione e misure di tutta l'immagine, Unisci visibili, Unisci livelli selezionati, Unisci immagine.
 
@@ -1380,7 +1383,7 @@ voce.Titolo = LivelliViewModel.TitoloUnisci(stato);
 
 | Operazione | Resta |
 |---|---|
-| Sotto | Il livello che riceve, con nome, metodo, etichetta e blocchi. L'opacità passa nei pixel, tranne se l'altro era ritagliato su di lui |
+| Sotto | Il livello che riceve, con nome, metodo, etichetta e blocchi. Opacità e riempimento passano nei pixel, tranne se l'altro era ritagliato su di lui |
 | Ritaglio | Il fondo, con tutte le sue proprietà |
 | Livelli | Nome e posto del più alto, tutto il resto come un livello nuovo; oppure lo Sfondo, se è selezionato e visibile |
 | Visibili | Nome, etichetta e posto dell'attivo (senza selezione, del più alto); oppure lo Sfondo, se è visibile |
@@ -1572,6 +1575,60 @@ Un AppImage aperto senza FUSE si estrae in una cartella temporanea, che dipende 
 L'impronta arriva da GitHub insieme al file: protegge da uno scaricamento rovinato, non da chi prendesse il controllo del repository.
 
 **Provarlo senza pubblicare:** si compilano due versioni con `-p:Version=`, si mette lo ZIP della nuova in un server locale con un JSON come quello di GitHub (`tag_name`, `html_url`, `body`, `assets` con `name`, `size`, `digest`, `browser_download_url`) e si avvia la vecchia con la variabile d'ambiente `Aggiornamenti__Indirizzo`, che passa anche al programma riavviato. Il registro dell'installazione è `Logs/Aggiornamento.log`.
+
+### 9.25 Metodo di fusione dal pannello e riempimento (fase 5)
+
+**ID:** `layer.setBlendMode` (come comando apre l'elenco), `layer.setFill` (porta nel campo). I tasti li legge la finestra.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/AspettoLivelli.cs` | Chi può cambiare (`Modificabili`, `Possibile`), `MetodoComune`, `ImpostaMetodo`, `MetodoVicino` |
+| `Modello/PercentualeLivelli.cs`, `ViewModels/Pannelli/CampoPercento.cs`, `Views/Pannelli/CampoPercentoView` | Il riempimento, con lo stesso codice dell'opacità (§ 9.18) |
+| `Modello/Fusione.cs` | `FormulaRiempimento` e l'uniform `pieno` |
+| `ViewModels/Pannelli/LivelliViewModel.Metodo.cs` | `VociMetodo`, `MetodoScelto`, `ProvaMetodo`, `FermaProvaMetodo` |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `CambiaAspetto`, `TastoMetodo`, `TastoMetodoVicino` |
+| `ViewModels/NomiLivelli.cs` | Le lettere dei metodi e le spiegazioni (`fusione.<metodo>.descrizione`) |
+| `Servizi/Salvataggio/FormatoPsd.cs` | Il riempimento nel blocco `iOpa` |
+
+**L'elenco prova la voce prima di sceglierla.** Il puntatore o le frecce chiamano `ProvaMetodo`, che mostra uno stato non confermato; alla chiusura `FermaProvaMetodo` lo toglie. Il documento cambia solo quando cambia `MetodoScelto`:
+
+```csharp
+StatoDocumento prova = AspettoLivelli.ImpostaMetodo(stato, metodo);
+Anteprima(prova == stato ? null : prova);
+```
+
+**Un'altra percentuale dei livelli** si aggiunge con un'istanza di `PercentualeLivelli` e un `CampoPercento`; regole, tasti e controlli sono già pronti:
+
+```csharp
+public static PercentualeLivelli Riempimento { get; } = new(l => l.Riempimento, (l, v) => l with { Riempimento = v });
+```
+
+**Le formule del riempimento** `f`, con `b` sotto e `s` sopra:
+
+| Metodo | Formula |
+|---|---|
+| Colore brucia | `brucia(b, 1 - f(1 - s))` |
+| Lineare brucia | `b - f(1 - s)` |
+| Colore scherma | `scherma(b, f·s)` |
+| Lineare scherma | `b + f·s` |
+| Luce vivida | `vivida(b, 0.5 + f(s - 0.5))` |
+| Luce lineare | `b + f(2s - 1)` |
+| Miscela dura (`f` < 1) | `(b - f(1 - s)) / (1 - f)` |
+| Differenza | `abs(b - f·s)` |
+
+Il colore del livello va verso il neutro del metodo, e dove c'è qualcosa sotto l'effetto ha peso intero. L'alfa finale è `ab + as·f·(1 - ab)`; per un livello ritagliato resta `ab`. Con gli altri metodi, *Dissolvi* compreso, il riempimento si moltiplica con l'opacità.
+
+> [!IMPORTANT]
+> Verificate su 134 confronti: 121 entro 3 su 255. Gli altri 13 sono pochi punti (al massimo lo 0,6%) di *Colore più scuro*, *Colore più chiaro*, *Dividi* e *Tonalità*, che con il riempimento non hanno formule nuove. Chi tocca una formula ripete la verifica.
+
+**Le scelte:** Unisci sotto porta il riempimento nei pixel e lo rimette al 100%, così l'immagine non cambia; se il livello unito era ritagliato sull'altro, il fondo lo tiene. Con gli strumenti di `_strumentiPittura` i tasti non toccano il livello.
+
+> [!NOTE]
+> `Fusione.Presente` salta i livelli con il riempimento a 0. Quando arriveranno gli stili di livello non sarà più vero: gli effetti si vedono anche senza contenuto.
+
+**Un limite:** con BlocNum acceso, Shift e un numero del tastierino arrivano ad Avalonia come Fine, Freccia giù e così via. Per il riempimento valgono solo i numeri in alto.
 
 <div style="page-break-after: always;"></div>
 
@@ -1799,7 +1856,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -1822,7 +1879,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
 | `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista |
-| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`), `VoceFiltro`, `OpzioniPannelloLivelli` |
+| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`), `CampoPercento`, `VoceFiltro`, `OpzioniPannelloLivelli` |
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
 | `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `Documenti/`, `Pannelli/`) |
@@ -1875,13 +1932,14 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | Invio su una `CheckBox` con il fuoco la cambia, invece di premere il pulsante predefinito. | Risolto per tutte le finestre da `InvioConferma` (§ 5.4). Vale anche per i `RadioButton` e per i `ComboBox` chiusi. |
 | In un pannello staccato i menu a comparsa mostrano "View non trovata", oppure i tasti non fanno niente. | È un'altra finestra: gli stili vanno in `Styles/Stili.axaml`, non in `MainWindow.axaml`, e i tasti si collegano con `AscoltaTasti` (§ 5.4). |
 | Un elenco (`ComboBox`) di oggetti `ObservableObject` sotto `ViewModels` mostra "View non trovata". | Il `ViewLocator` li prende per ViewModel: serve `DisplayMemberBinding` o un `ItemTemplate`. |
-| Sostituendo le voci di un `ComboBox` la scelta resta vuota, anche se la proprietà è giusta. | Mentre le voci cambiano la proprietà deve valere `null`, poi si avvisa di nuovo (`_aggiornaFiltro` in `LivelliViewModel.Filtro.cs`). |
+| Sostituendo le voci di un `ComboBox` la scelta resta vuota, anche se la proprietà è giusta. | Mentre le voci cambiano la proprietà deve valere `null`, poi si avvisa di nuovo (`_aggiornaFiltro` in `LivelliViewModel.Filtro.cs`, `RifaiVociMetodo` al cambio di lingua). |
 | Il trattino basso in un titolo di menu diventa tasto di accesso. | Raddoppiarlo (`__`). |
 
 ## Appendice D — Cronologia delle edizioni
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Metodo di fusione dal pannello e riempimento: § 9.25, formule con il riempimento (§ 7.2), § 9.18 riscritto su `PercentualeLivelli` e `CampoPercento`, tasti (§ 5.4), mappa dei file, figure dei livelli rifatte. |
 | Dicembre 2026 | Aggiornamenti: § 9.24, pubblicazione automatica (§ 2.2), servizi all'avvio (§ 3.2), mappa dei file, prefisso `aggiornamenti.`. |
 | Dicembre 2026 | Pannelli staccati (`AscoltaTasti`, stili dei menu) e Invio sugli elenchi a discesa (§ 5.4), due insidie, figure dei livelli rifatte. |
 | Dicembre 2026 | Pulizia livelli: § 9.23, mappa dei file, prefissi `pulizia.`, `contenuto.`, `tinta.` e `posto.`. |

@@ -149,9 +149,9 @@ public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, A
 /// Clic su una riga: è il livello su cui si lavora; con Ctrl si aggiunge o si toglie, con Shift si prendono tutti quelli in mezzo. Clic sull'occhio: mostra o nasconde (trascinando, più livelli insieme; con Alt, solo quello).
 /// Doppio clic sul nome: si scrive quello nuovo.
 /// Una riga trascinata (o tutte quelle selezionate) fra le altre cambia posto, con Alt ci va una copia; sul cestino si elimina, sul pulsante Nuovo livello si duplica.
-/// L'opacità dei livelli selezionati si scrive nel campo, si cambia con le frecce o la rotella, trascinando l'etichetta o con il cursore: finché non si conferma si vede solo sul quadro.
+/// Opacità e riempimento dei livelli selezionati si scrivono nei campi (<see cref="CampoPercento"/>), il metodo di fusione si sceglie nell'elenco: finché non si conferma si vedono solo sul quadro.
 /// I pulsanti Blocca valgono per tutti i livelli selezionati; il lucchetto di una riga sblocca quel livello.
-/// Il filtro in alto sceglie quali righe si vedono. Metodo di fusione e pulsanti in basso si vedono già, spenti finché la loro funzione non è realizzata.
+/// Il filtro in alto sceglie quali righe si vedono. I pulsanti in basso si vedono già, spenti finché la loro funzione non è realizzata.
 /// </summary>
 public sealed partial class LivelliViewModel : PannelloViewModel
 {
@@ -209,8 +209,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
                : MainWindowViewModel.MotivoNoElimina(Stato!),
             () => PuoEliminare)
       ];
-      Metodo = new("layer.setBlendMode", MaterialIconKind.LayersOutline, Esegui);
-      Riempimento = new("layer.setFill", MaterialIconKind.FormatColorFill, Esegui);
+      Opacita = new(this, PercentualeLivelli.Opacita, "opacita");
+      Riempimento = new(this, PercentualeLivelli.Riempimento, "riempimento");
    }
 
    /// <summary>Mostra o nasconde i livelli indicati (posti nella pila): lo fa la finestra principale</summary>
@@ -281,9 +281,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>La scopa: si spegne con il solo Sfondo</summary>
    public PulsanteLivelli Pulizia { get; }
 
-   public PulsanteLivelli Metodo { get; }
+   public CampoPercento Opacita { get; }
 
-   public PulsanteLivelli Riempimento { get; }
+   public CampoPercento Riempimento { get; }
 
    public OpzioniPannelloLivelli Opzioni { get; private set; } = new();
 
@@ -328,18 +328,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    public string TestoNessunDocumento => Lingua.Istanza.T("livelli.nessunDocumento", "Apri o crea un documento: qui compaiono i suoi livelli.");
 
    //Con più livelli diversi fra loro non c'è un valore da mostrare: un trattino
-   private const string Diversi = "—";
-
-   public string TestoMetodo => Comune(l => l.Metodo, MetodoFusione.Normale) is MetodoFusione metodo ? NomiLivelli.Metodo(metodo) : Diversi;
-
-   //Il valore dei livelli selezionati se è lo stesso per tutti (null = diversi); senza selezione, quello indicato
-   private T? Comune<T>(Func<Livello, T> valore, T senza) where T : struct
-   {
-      T[] valori = Stato is StatoDocumento s ? [.. s.Selezionati.Select(i => valore(s.Livelli[i])).Distinct()] : [];
-      return valori.Length switch { 0 => senza, 1 => valori[0], _ => null };
-   }
-
-   public string TestoRiempimento => Lingua.Istanza.F("livelli.riempimento", Percento(1));
+   internal const string Diversi = "—";
 
    public string TestoBlocca => Lingua.Istanza.T("livelli.blocca", "Blocca:");
 
@@ -371,7 +360,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    public override void AggiornaTesti()
    {
       base.AggiornaTesti();
-      foreach (PulsanteLivelli pulsante in Blocchi.Concat(Pulsanti).Append(Metodo).Append(Riempimento))
+      foreach (PulsanteLivelli pulsante in Blocchi.Concat(Pulsanti))
       {
          pulsante.AggiornaTesti();
       }
@@ -382,9 +371,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       OnPropertyChanged(nameof(TestoCercaNome));
       //Gli elenchi si rifanno nella lingua nuova
       Criteri = [];
-      OnPropertyChanged(nameof(TestoMetodo));
-      OnPropertyChanged(nameof(EtichettaOpacita));
-      OnPropertyChanged(nameof(TestoRiempimento));
+      RifaiVociMetodo();
+      Opacita.AggiornaTesti();
+      Riempimento.AggiornaTesti();
       OnPropertyChanged(nameof(TestoBlocca));
       OnPropertyChanged(nameof(TitoloMenu));
       Righe.Clear();
@@ -409,13 +398,15 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       _occhiVisibili = null;
       _occhiToccati.Clear();
       _daMostrare = null;
-      _provaOpacita = null;
+      _provaMetodo = false;
+      Opacita.Lascia();
+      Riempimento.Lascia();
       TogliNascosti();
       IReadOnlyList<Livello> livelli = Stato?.Livelli ?? [];
       IReadOnlyList<int> mostrati = Documento?.Mostrati ?? [];
       bool stesse = Righe.Select(r => r.Indice).SequenceEqual(mostrati.Reverse())
-         && Righe.All(r => r.Livello with { Nome = string.Empty, Visibile = true, Opacita = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
-            == livelli[r.Indice] with { Nome = string.Empty, Visibile = true, Opacita = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
+         && Righe.All(r => r.Livello with { Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
+            == livelli[r.Indice] with { Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
             && r.Fondo == Ritaglia(livelli, r.Indice));
       if (!stesse)
       {
@@ -431,7 +422,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       {
          riga.Livello = livelli[riga.Indice];
          riga.Visibile = riga.Livello.Visibile;
-         riga.Suggerimento = Lingua.Istanza.F("livelli.suggerimento", riga.Nome, NomiLivelli.Metodo(riga.Livello.Metodo), Percento(riga.Livello.Opacita),
+         riga.Suggerimento = Lingua.Istanza.F("livelli.suggerimento", riga.Nome, NomiLivelli.Metodo(riga.Livello.Metodo), Percento(riga.Livello.Opacita), Percento(riga.Livello.Riempimento),
             MainWindowViewModel.FormattaMemoria((long)riga.Livello.Pixel.RowBytes * riga.Livello.Pixel.Height));
          if (riga.Ritagliato && Stato is StatoDocumento stato)
          {
@@ -494,8 +485,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       }
 
       OnPropertyChanged(nameof(Riepilogo));
-      AggiornaOpacita();
-      OnPropertyChanged(nameof(TestoMetodo));
+      Opacita.Aggiorna();
+      Riempimento.Aggiorna();
+      AggiornaMetodo();
    }
 
    //Il livello non è ritagliato e quello sopra sì
@@ -592,7 +584,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    public void FermaAnteprima() => Anteprima(null);
 
    //Comporre un'immagine grande richiede tempo: prima si muove la riga, poi si mostra solo l'ultimo stato chiesto
-   private void Anteprima(StatoDocumento? stato)
+   internal void Anteprima(StatoDocumento? stato)
    {
       _daMostrare = stato;
       if (_anteprimaInCoda || Documento is not DocumentoViewModel documento)
@@ -622,135 +614,16 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    #endregion
 
-   /// <summary>Si è cliccato altrove o parte un altro comando: il nome e l'opacità che si stavano scrivendo valgono</summary>
+   /// <summary>Si è cliccato altrove o parte un altro comando: il nome, l'opacità e il riempimento che si stavano scrivendo valgono</summary>
    public void ConfermaInSospeso()
    {
       ConfermaRinomina();
-      ConfermaOpacita();
+      Opacita.Conferma();
+      Riempimento.Conferma();
    }
-
-   #region Opacità
-
-   //L'opacità che si sta provando (cursore, frecce, rotella, etichetta): si vede sul quadro ma non è ancora del documento
-   private int? _provaOpacita;
-
-   /// <summary>Dà l'opacità ai livelli selezionati di un documento, in una sola operazione</summary>
-   public Action<DocumentoViewModel, int>? ImpostaOpacita { get; set; }
 
    /// <summary>Un messaggio per la barra di stato</summary>
    public Action<string>? Avvisa { get; set; }
-
-   /// <summary>Il comando Opacità: il fuoco va nel campo</summary>
-   public event Action? OpacitaDaScrivere;
-
-   public string EtichettaOpacita => Lingua.Istanza.T("nuovoLivello.opacita", "Opacità:");
-
-   public bool PuoOpacita => Stato is StatoDocumento s && OpacitaLivelli.Possibile(s);
-
-   /// <summary>Come si usa il campo o, se è spento, perché</summary>
-   public string SuggerimentoOpacita => Stato is StatoDocumento s && !PuoOpacita
-      ? MainWindowViewModel.MotivoNoOpacita(s)
-      : Lingua.Istanza.T("livelli.opacita.suggerimento",
-         "Opacità dei livelli selezionati, da 0 a 100\nFrecce e rotella nel campo: 1 alla volta, con Shift 10\nTrascina l'etichetta: di più o di meno (Shift veloce, Alt fine)\nTasti numerici fuori dai campi: 5 = 50%, 25 = 25%, 0 = 100%");
-
-   /// <summary>Il testo del campo: lo scrive l'utente, e il pannello quando il valore cambia altrove</summary>
-   [ObservableProperty]
-   public partial string CampoOpacita { get; set; } = string.Empty;
-
-   /// <summary>L'opacità da cui si parte: quella in prova o quella del più alto dei livelli selezionati</summary>
-   public int ValoreOpacita => _provaOpacita ?? (Stato is StatoDocumento s ? OpacitaLivelli.Valore(s) : null) ?? 100;
-
-   /// <summary>Il cursore della tendina: muovendolo si prova</summary>
-   public double CursoreOpacita
-   {
-      get => ValoreOpacita;
-      set
-      {
-         if ((int)Math.Round(value) != ValoreOpacita)
-         {
-            ProvaOpacita(value);
-         }
-      }
-   }
-
-   //Con lo Sfondo o senza livelli selezionati il campo, spento, mostra 100%; con livelli bloccati, la loro
-   private string TestoOpacita => _provaOpacita is int prova ? $"{prova}%"
-      : Stato is not StatoDocumento s || OpacitaLivelli.Valore(s) is null ? "100%"
-      : OpacitaLivelli.Comune(s) is int comune ? $"{comune}%" : Diversi;
-
-   /// <summary>C'è un valore scritto o in prova che non è ancora del documento</summary>
-   public bool OpacitaInSospeso => _provaOpacita is not null || CampoOpacita != TestoOpacita;
-
-   private void AggiornaOpacita()
-   {
-      CampoOpacita = TestoOpacita;
-      OnPropertyChanged(nameof(CursoreOpacita));
-      OnPropertyChanged(nameof(PuoOpacita));
-      OnPropertyChanged(nameof(SuggerimentoOpacita));
-   }
-
-   public void ScriviOpacita() => OpacitaDaScrivere?.Invoke();
-
-   /// <summary>Fa vedere sul quadro i livelli selezionati con quest'opacità; il documento cambia con <see cref="ConfermaOpacita"/></summary>
-   public void ProvaOpacita(double percento)
-   {
-      if (Stato is StatoDocumento stato && PuoOpacita)
-      {
-         int valore = (int)Math.Round(Math.Clamp(percento, 0, 100), MidpointRounding.AwayFromZero);
-         _provaOpacita = valore;
-         Anteprima(OpacitaLivelli.Imposta(stato, valore));
-         AggiornaOpacita();
-      }
-   }
-
-   /// <summary>Freccia o rotella: parte da quello che è scritto nel campo, se è un numero</summary>
-   public void PassoOpacita(int passo) => ProvaOpacita((OpacitaLivelli.Leggi(CampoOpacita) ?? ValoreOpacita) + passo);
-
-   /// <summary>Invio, clic altrove, cursore chiuso: vale quello che è scritto o in prova. Fuori da 0–100 si usa il limite, un testo che non è un numero non cambia niente</summary>
-   public void ConfermaOpacita()
-   {
-      bool scritto = CampoOpacita != TestoOpacita;
-      int? valore = scritto ? OpacitaLivelli.Leggi(CampoOpacita) : _provaOpacita;
-      if (Documento is not DocumentoViewModel documento || !PuoOpacita || (!scritto && valore is null))
-      {
-         return;
-      }
-
-      bool inProva = _provaOpacita is not null;
-      _provaOpacita = null;
-      if (valore is int percento)
-      {
-         ImpostaOpacita?.Invoke(documento, percento);
-      }
-
-      //Dopo l'operazione: così il quadro non torna un attimo com'era
-      if (inProva)
-      {
-         FermaAnteprima();
-      }
-
-      AggiornaOpacita();
-      if (valore is null or < 0 or > 100)
-      {
-         Avvisa?.Invoke(valore is int limite
-            ? Lingua.Istanza.F("livelli.opacita.limite", Math.Clamp(limite, 0, 100))
-            : Lingua.Istanza.T("livelli.opacita.nonValida", "L'opacità è un numero da 0 a 100: è rimasta com'era"));
-      }
-   }
-
-   /// <summary>Esc: l'opacità resta quella del documento</summary>
-   public void AnnullaOpacita()
-   {
-      if (_provaOpacita is not null)
-      {
-         _provaOpacita = null;
-         FermaAnteprima();
-      }
-
-      AggiornaOpacita();
-   }
-
-   #endregion
 
    #region Rinomina
 

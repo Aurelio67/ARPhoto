@@ -93,14 +93,14 @@ public static class UnisciLivelli
       }
    }
 
-   //Chi era ritagliato sul livello che riceve entra nel suo gruppo, che tiene la sua opacità; altrimenti l'opacità passa nei pixel
+   //Chi era ritagliato sul livello che riceve entra nel suo gruppo, che tiene opacità e riempimento; altrimenti passano nei pixel, e il livello torna al 100%
    private static Livello InSotto(StatoDocumento stato, int indice)
    {
       Livello livello = stato.Livelli[indice], sotto = stato.Livelli[indice - 1];
       bool sulFondo = livello.Ritaglio && !sotto.Ritaglio;
       SKBitmap pixel = Componi(stato,
-         [sotto with { Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita }, livello with { Ritaglio = sulFondo }]);
-      return sotto with { Pixel = pixel, Opacita = sulFondo ? sotto.Opacita : 1 };
+         [sotto with { Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita, Riempimento = sulFondo ? 1 : sotto.Riempimento }, livello with { Ritaglio = sulFondo }]);
+      return sotto with { Pixel = pixel, Opacita = sulFondo ? sotto.Opacita : 1, Riempimento = sulFondo ? sotto.Riempimento : 1 };
    }
 
    private static Livello InFondo(StatoDocumento stato, int indice)
@@ -108,7 +108,7 @@ public static class UnisciLivelli
       Livello fondo = stato.Livelli[indice];
       return fondo with
       {
-         Pixel = Componi(stato, [fondo with { Metodo = MetodoFusione.Normale, Opacita = 1 }, .. stato.Livelli.Take(FineGruppo(stato, indice)).Skip(indice + 1)])
+         Pixel = Componi(stato, [fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1 }, .. stato.Livelli.Take(FineGruppo(stato, indice)).Skip(indice + 1)])
       };
    }
 
@@ -169,7 +169,7 @@ public static class UnisciLivelli
       int indice = stato.IndiceAttivo;
       SKBitmap pixel = stato.Unisci();
       return stato.LivelloAttivo is { Sfondo: false } attivo && !BlocchiLivelli.Vale(attivo, BlocchiLivello.Trasparenza) && Vuoto(attivo.Pixel)
-         ? Con(stato, indice, attivo with { Pixel = pixel, Opacita = 1, Metodo = MetodoFusione.Normale }).ConSelezionati([indice])
+         ? Con(stato, indice, attivo with { Pixel = pixel, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale }).ConSelezionati([indice])
          : Inserisci(stato, new Livello(nome, pixel, Sfondo: false) { Colore = stato.LivelloAttivo?.Colore ?? ColoreLivello.Nessuno });
    }
 

@@ -137,6 +137,11 @@ internal static class FormatoPsd
             e.Byte(unicode.ToArray());
          }
 
+         //Riempimento
+         e.Byte("8BIMiOpa"u8);
+         e.U32(4);
+         e.Byte([(byte)Math.Clamp(Math.Round(livello.Riempimento * 255), 0, 255), 0, 0, 0]);
+
          //Colore dell'etichetta
          e.Byte("8BIMlclr"u8);
          e.U32(8);

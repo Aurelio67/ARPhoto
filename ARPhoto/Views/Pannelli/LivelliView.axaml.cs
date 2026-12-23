@@ -17,7 +17,7 @@ namespace ARPhoto.Views.Pannelli;
 /// Pannello Livelli: clic su una riga per lavorare su quel livello (Ctrl aggiunge o toglie, Shift prende quelli in mezzo, clic sotto le righe nessuno), clic sull'occhio per mostrarlo o nasconderlo
 /// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia), sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, Shift+frecce ne aggiunge.
 /// In cima il filtro sceglie quali righe si vedono.
-/// In alto l'opacità dei livelli selezionati: campo, etichetta da trascinare, cursore sotto la freccia.
+/// In alto il metodo di fusione dei livelli selezionati, che si prova passando sulle voci dell'elenco, e la loro opacità e il loro riempimento (<see cref="CampoPercentoView"/>).
 /// </summary>
 public partial class LivelliView : UserControl
 {
@@ -51,12 +51,11 @@ public partial class LivelliView : UserControl
       //Alt e Ctrl sul pulsante Nuovo livello: il clic del pulsante non li dice
       AddHandler(PointerPressedEvent, (_, e) => RicordaTasti(e.KeyModifiers), RoutingStrategies.Tunnel, handledEventsToo: true);
       AddHandler(KeyDownEvent, (_, e) => RicordaTasti(e.KeyModifiers), RoutingStrategies.Tunnel, handledEventsToo: true);
-      CampoOpacita.AddHandler(KeyDownEvent, CampoOpacita_KeyDown, RoutingStrategies.Tunnel);
-      CampoOpacita.AddHandler(TextInputEvent, CampoOpacita_TextInput, RoutingStrategies.Tunnel);
-      CampoOpacita.AddHandler(PointerWheelChangedEvent, CampoOpacita_PointerWheelChanged, RoutingStrategies.Tunnel);
-      CursoreOpacita.AddHandler(KeyDownEvent, CursoreOpacita_KeyDown, RoutingStrategies.Tunnel);
+      //I tasti numerici e le frecce tornano ai livelli
+      Opacita.Finito += (_, _) => Scorrimento.Focus();
+      Riempimento.Finito += (_, _) => Scorrimento.Focus();
+      ElencoMetodi.ContainerPrepared += ElencoMetodi_ContainerPrepared;
       CampoFiltro.AddHandler(KeyDownEvent, CampoFiltro_KeyDown, RoutingStrategies.Tunnel);
-      CursoreOpacita.AddHandler(PointerWheelChangedEvent, CampoOpacita_PointerWheelChanged, RoutingStrategies.Tunnel);
       _scorrimentoAutomatico.Tick += (_, _) => ScorriDaSolo();
    }
 
@@ -93,7 +92,6 @@ public partial class LivelliView : UserControl
    {
       base.OnDetachedFromVisualTree(e);
       FineTrascinamento();
-      FineEtichetta(conferma: false);
       _finestra?.RemoveHandler(PointerPressedEvent, Finestra_PointerPressed);
       _finestra?.RemoveHandler(KeyDownEvent, Finestra_KeyDown);
       _finestra?.RemoveHandler(KeyUpEvent, Finestra_KeyUp);
@@ -106,7 +104,7 @@ public partial class LivelliView : UserControl
       if (_collegato is not null)
       {
          _collegato.AttivoDaMostrare -= MostraRiga;
-         _collegato.OpacitaDaScrivere -= ScriviOpacita;
+         _collegato.MetodoDaScegliere -= ScegliMetodo;
          _collegato.NomeDaScrivere -= ScriviNomeFiltro;
       }
 
@@ -114,7 +112,7 @@ public partial class LivelliView : UserControl
       if (nuovo is not null)
       {
          nuovo.AttivoDaMostrare += MostraRiga;
-         nuovo.OpacitaDaScrivere += ScriviOpacita;
+         nuovo.MetodoDaScegliere += ScegliMetodo;
          nuovo.NomeDaScrivere += ScriviNomeFiltro;
       }
    }
@@ -373,13 +371,11 @@ public partial class LivelliView : UserControl
    private void Finestra_KeyDown(object? sender, KeyEventArgs e)
    {
       TastoNelTrascinamento(e, premuto: true);
-      TastoSullEtichetta(e, premuto: true);
    }
 
    private void Finestra_KeyUp(object? sender, KeyEventArgs e)
    {
       TastoNelTrascinamento(e, premuto: false);
-      TastoSullEtichetta(e, premuto: false);
    }
 
    /// <summary>Durante un trascinamento Esc lo annulla e Alt, premuto o lasciato senza muovere il mouse, passa da spostare a copiare</summary>
@@ -499,237 +495,48 @@ public partial class LivelliView : UserControl
 
    #endregion
 
-   #region Opacità
+   #region Metodo di fusione
 
-   //L'etichetta premuta: dov'era il puntatore, il valore (con i decimali, per i passi fini) e se si è già mosso
-   private (IPointer Puntatore, double X, double Valore, bool Mosso)? _etichetta;
-
-   //La tendina si chiude con Esc: il valore di prima resta
-   private bool _tendinaAnnullata;
-
-   private void Opacita_PointerPressed(object? sender, PointerPressedEventArgs e)
+   //Il pannello può essersi appena aperto, e chiudendosi un menu rimette il fuoco dov'era
+   private void ScegliMetodo() => Dispatcher.UIThread.Post(() =>
    {
-      if (ViewModel is LivelliViewModel vm && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-      {
-         _etichetta = (e.Pointer, e.GetPosition(this).X, vm.ValoreOpacita, false);
-         e.Pointer.Capture(EtichettaOpacita);
-         e.Handled = true;
-      }
-   }
-
-   private void Opacita_PointerMoved(object? sender, PointerEventArgs e)
-   {
-      const double soglia = 3;
-      if (_etichetta is not { } etichetta || ViewModel is not LivelliViewModel vm)
-      {
-         return;
-      }
-
-      double x = e.GetPosition(this).X, spostamento = x - etichetta.X;
-      if (!etichetta.Mosso && Math.Abs(spostamento) < soglia)
-      {
-         return;
-      }
-
-      if (!etichetta.Mosso)
-      {
-         vm.InTrascinamento = true;
-         ToolTip.SetIsOpen(GruppoOpacita, false);
-         ToolTip.SetServiceEnabled(GruppoOpacita, false);
-      }
-
-      double passo = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 10 : e.KeyModifiers.HasFlag(KeyModifiers.Alt) ? 0.1 : 1;
-      double valore = Math.Clamp(etichetta.Valore + spostamento * passo, 0, 100);
-      _etichetta = (etichetta.Puntatore, x, valore, true);
-      vm.ProvaOpacita(valore);
-   }
-
-   private void Opacita_PointerReleased(object? sender, PointerReleasedEventArgs e)
-   {
-      if (_etichetta is { } etichetta && e.InitialPressMouseButton == MouseButton.Left)
-      {
-         FineEtichetta(conferma: true);
-         e.Handled = true;
-         //Un clic senza muoversi porta nel campo
-         if (!etichetta.Mosso)
-         {
-            ScriviOpacita();
-         }
-      }
-   }
-
-   private void Opacita_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => FineEtichetta(conferma: false);
-
-   private void FineEtichetta(bool conferma)
-   {
-      if (_etichetta is not { } etichetta)
-      {
-         return;
-      }
-
-      _etichetta = null;
-      etichetta.Puntatore.Capture(null);
-      if (!etichetta.Mosso || ViewModel is not LivelliViewModel vm)
-      {
-         return;
-      }
-
-      vm.InTrascinamento = false;
-      ToolTip.SetServiceEnabled(GruppoOpacita, true);
-      if (conferma)
-      {
-         vm.ConfermaOpacita();
-      }
-      else
-      {
-         vm.AnnullaOpacita();
-      }
-   }
-
-   /// <summary>Mentre si trascina l'etichetta Esc annulla, e Alt (passi fini) non porta il fuoco al menu</summary>
-   private void TastoSullEtichetta(KeyEventArgs e, bool premuto)
-   {
-      if (_etichetta is null)
-      {
-         return;
-      }
-
-      if (e.Key == Key.Escape && premuto)
-      {
-         FineEtichetta(conferma: false);
-         e.Handled = true;
-      }
-      else if (e.Key is Key.LeftAlt or Key.RightAlt)
-      {
-         e.Handled = true;
-      }
-   }
-
-   //Dopo il resto: il pannello può essersi appena aperto, e il clic che porta qui sposta il fuoco
-   private void ScriviOpacita() => Dispatcher.UIThread.Post(() =>
-   {
-      _ = CampoOpacita.Focus();
-      CampoOpacita.SelectAll();
+      _ = ElencoMetodi.Focus();
+      ElencoMetodi.IsDropDownOpen = true;
    }, DispatcherPriority.Background);
 
-   private void CampoOpacita_KeyDown(object? sender, KeyEventArgs e)
+   /// <summary>Le voci dell'elenco si provano sul quadro passandoci sopra, con il puntatore o con le frecce</summary>
+   private void ElencoMetodi_ContainerPrepared(object? sender, ContainerPreparedEventArgs e)
    {
-      if (ViewModel is not LivelliViewModel vm)
-      {
-         return;
-      }
+      e.Container.PointerEntered -= VoceMetodo_PointerEntered;
+      e.Container.PointerEntered += VoceMetodo_PointerEntered;
+      e.Container.GotFocus -= VoceMetodo_GotFocus;
+      e.Container.GotFocus += VoceMetodo_GotFocus;
+   }
 
-      if (e.Key is Key.Enter or Key.Escape)
-      {
-         if (e.Key == Key.Enter)
-         {
-            vm.ConfermaOpacita();
-         }
-         else
-         {
-            vm.AnnullaOpacita();
-         }
+   private void VoceMetodo_PointerEntered(object? sender, PointerEventArgs e) => ProvaMetodo(sender);
 
-         //I tasti numerici e le frecce tornano ai livelli
-         _ = Scorrimento.Focus();
-         e.Handled = true;
-      }
-      else if (e.Key is Key.Up or Key.Down && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+   //Aprendosi l'elenco dà il fuoco a una voce da solo: con metodi diversi il quadro cambierebbe senza motivo
+   private void VoceMetodo_GotFocus(object? sender, FocusChangedEventArgs e)
+   {
+      if (e.NavigationMethod == NavigationMethod.Directional)
       {
-         vm.PassoOpacita(Passo(e.KeyModifiers, su: e.Key == Key.Up));
-         CampoOpacita.SelectAll();
-         e.Handled = true;
-      }
-      else if (e.Key == Key.Z && e.KeyModifiers is KeyModifiers.Control or (KeyModifiers.Control | KeyModifiers.Shift))
-      {
-         AnnullaNelCampo(vm, ripeti: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
-         e.Handled = true;
+         ProvaMetodo(sender);
       }
    }
 
-   /// <summary>Ctrl+Z nel campo: toglie quello che si sta scrivendo o provando; se non c'è niente in sospeso annulla (con Shift ripete) l'ultima operazione del documento</summary>
-   private void AnnullaNelCampo(LivelliViewModel vm, bool ripeti)
+   private void ProvaMetodo(object? sender)
    {
-      if (vm.OpacitaInSospeso)
+      if (ElencoMetodi.IsDropDownOpen && (sender as Control)?.DataContext is VoceFiltro voce)
       {
-         vm.AnnullaOpacita();
-      }
-      else
-      {
-         vm.Comando?.Invoke(ripeti ? "edit.redo" : "edit.undo");
-      }
-
-      CampoOpacita.SelectAll();
-   }
-
-   private static int Passo(KeyModifiers tasti, bool su) => (tasti.HasFlag(KeyModifiers.Shift) ? 10 : 1) * (su ? 1 : -1);
-
-   //Nel campo ci stanno solo i numeri
-   private void CampoOpacita_TextInput(object? sender, TextInputEventArgs e) =>
-      e.Handled = e.Text?.All(c => char.IsAsciiDigit(c) || c is ',' or '.' or '%' or '-') == false;
-
-   /// <summary>La rotella vale solo con il fuoco nel campo, o sul cursore aperto: passandoci sopra per caso non cambia niente</summary>
-   private void CampoOpacita_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
-   {
-      //Con Shift la rotella può arrivare in orizzontale
-      double giro = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
-      if (giro != 0 && (sender == CursoreOpacita || CampoOpacita.IsFocused))
-      {
-         ViewModel?.PassoOpacita(Passo(e.KeyModifiers, su: giro > 0));
-         if (sender == CampoOpacita)
-         {
-            CampoOpacita.SelectAll();
-         }
-
-         e.Handled = true;
+         ViewModel?.ProvaMetodo(voce);
       }
    }
 
-   private void CampoOpacita_LostFocus(object? sender, RoutedEventArgs e)
+   //Scelto o no, il quadro torna al documento e i tasti ai livelli
+   private void ElencoMetodi_DropDownClosed(object? sender, EventArgs e)
    {
-      //Il menu del campo (Taglia, Copia, Incolla) prende il fuoco ma non lo fa finire
-      if (CampoOpacita.ContextFlyout?.IsOpen != true && CampoOpacita.ContextMenu?.IsOpen != true)
-      {
-         ViewModel?.ConfermaOpacita();
-      }
-   }
-
-   private void FrecciaOpacita_Click(object? sender, RoutedEventArgs e)
-   {
-      _tendinaAnnullata = false;
-      TendinaOpacita.IsOpen = true;
-   }
-
-   private void TendinaOpacita_Opened(object? sender, EventArgs e) => _ = CursoreOpacita.Focus();
-
-   private void TendinaOpacita_Closed(object? sender, EventArgs e)
-   {
-      if (_tendinaAnnullata)
-      {
-         ViewModel?.AnnullaOpacita();
-      }
-      else
-      {
-         ViewModel?.ConfermaOpacita();
-      }
-
+      ViewModel?.FermaProvaMetodo();
       _ = Scorrimento.Focus();
-   }
-
-   private void CursoreOpacita_KeyDown(object? sender, KeyEventArgs e)
-   {
-      if (e.Key is Key.Enter or Key.Escape)
-      {
-         _tendinaAnnullata = e.Key == Key.Escape;
-         TendinaOpacita.IsOpen = false;
-         e.Handled = true;
-      }
-      else if (e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown)
-      {
-         int passo = Passo(e.KeyModifiers, su: e.Key is Key.Up or Key.Right or Key.PageUp);
-         ViewModel?.PassoOpacita(e.Key is Key.PageUp or Key.PageDown ? Math.Sign(passo) * 10 : passo);
-         e.Handled = true;
-      }
    }
 
    #endregion

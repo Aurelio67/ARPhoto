@@ -95,11 +95,14 @@ public static class DatiAnteprima
          DocumentoViewModel documento = DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 640, 480, 72);
          documento.Documento.Esegui("Livelli", null, s => s
             .ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 1), StatoDocumento.NuovaBitmap(640, 480), false) { Visibile = false })
-            .ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 2), StatoDocumento.NuovaBitmap(640, 480), false) { Opacita = 0.6, Blocchi = BlocchiLivello.Posizione }));
+            .ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 2), StatoDocumento.NuovaBitmap(640, 480), false) { Opacita = 0.6, Riempimento = 0.8, Metodo = MetodoFusione.Moltiplica, Blocchi = BlocchiLivello.Posizione }));
          livelli.Documento = documento;
          return livelli;
       }
    }
+
+   /// <summary>L'opacità dei livelli di esempio</summary>
+   public static CampoPercento CampoPercento => Livelli.Opacita;
 
    /// <summary>Opzioni della cronologia predefinite (finestra Opzioni cronologia)</summary>
    public static OpzioniCronologia OpzioniCronologia => new();

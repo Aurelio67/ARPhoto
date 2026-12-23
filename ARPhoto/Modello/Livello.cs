@@ -24,6 +24,12 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    /// <summary>Opacità da 0 a 1</summary>
    public double Opacita { get; init; } = 1;
 
+   /// <summary>
+   /// Riempimento da 0 a 1: quanto si vede il contenuto del livello. Con otto metodi agisce sul colore prima della fusione (<see cref="Fusione"/>),
+   /// con gli altri è come l'opacità. Gli stili di livello, quando ci saranno, non lo seguono
+   /// </summary>
+   public double Riempimento { get; init; } = 1;
+
    /// <summary>Come si mescola con i livelli sotto</summary>
    public MetodoFusione Metodo { get; init; }
 

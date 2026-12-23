@@ -936,14 +936,14 @@ Ogni riga ha, da sinistra:
 |---|---|
 | **Occhio** | Il livello è visibile; con l'occhio barrato è nascosto e la riga è attenuata. |
 | **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. |
-| **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
+| **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità, riempimento e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.5). |
 | **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine (§ 15.14). |
 | **Lucchetto** | Il livello è bloccato: vuoto se solo in parte, pieno se del tutto. Fermando il puntatore si legge che cosa è bloccato; un clic lo sblocca (§ 15.12). Sullo *Sfondo* c'è sempre, e un clic lo trasforma in un livello (§ 15.8). |
 
 In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili e, se non è uno solo, quanti sono selezionati. Con il filtro acceso dice invece quanti se ne vedono (*Filtro: 2 su 5*).
 
-La prima riga in alto è il **filtro**, che sceglie quali livelli si vedono nell'elenco (§ 15.15). Sotto si cambiano l'**opacità** (§ 15.11) e i **blocchi** (§ 15.12) dei livelli selezionati. Gli altri controlli in alto (metodo di fusione, riempimento) e alcuni pulsanti in basso si vedono già ma sono **grigi**: si accendono quando la loro funzione viene realizzata. Fermandoci sopra il puntatore si legge in quale fase arrivano.
+La prima riga in alto è il **filtro**, che sceglie quali livelli si vedono nell'elenco (§ 15.15). Sotto si cambiano il **metodo di fusione** (§ 15.17), l'**opacità** (§ 15.11), i **blocchi** (§ 15.12) e il **riempimento** (§ 15.18) dei livelli selezionati. Alcuni pulsanti in basso si vedono già ma sono **grigi**: si accendono quando la loro funzione viene realizzata. Fermandoci sopra il puntatore si legge in quale fase arrivano.
 
 ### 15.2 Scegliere i livelli su cui lavorare
 
@@ -1007,7 +1007,7 @@ Con il **tasto destro sull'occhio** si apre un piccolo menu: nascondi o mostra q
 
 <p align="center">
   <img src="immagini/livelli-menu-occhio.png" width="60%" alt="Menu del tasto destro sull'occhio">
-  <br><em>Figura 15.3 — Il tasto destro sull'occhio, con Prato e Monti selezionati: solo Monti è verde, quindi *Verde* e *Nessun colore* hanno un trattino.</em>
+  <br><em>Figura 15.3 — Il tasto destro sull'occhio, con Prato e Cielo selezionati: uno è verde e l'altro è blu, quindi i due colori hanno un trattino.</em>
 </p>
 
 Con il **tasto destro sulla riga**, o dal menu ☰ in basso a destra, si trovano tutte le operazioni sul livello: le voci grigie sono quelle ancora da realizzare.
@@ -1148,7 +1148,7 @@ Lo *Sfondo* è un livello speciale: sta in fondo alla pila, non ha trasparenza, 
 **Livello › Nuovo › Sfondo da livello** trasforma il livello attivo (con più selezionati, il più alto) e lo porta in fondo alla pila. La voce è grigia se il documento ha già uno *Sfondo*.
 
 - **Le parti trasparenti diventano bianche**; la barra di stato lo ricorda. Il colore di sfondo da usare al posto del bianco si potrà scegliere quando arriveranno i colori degli strumenti (fase 4).
-- Opacità e metodo di fusione si applicano su quel bianco, poi tornano al 100% e *Normale*. L'etichetta colorata si toglie e un livello nascosto diventa visibile.
+- Opacità, riempimento e metodo di fusione si applicano su quel bianco, poi tornano al 100% e *Normale*. L'etichetta colorata si toglie e un livello nascosto diventa visibile.
 - Perde i suoi blocchi e prende quelli fissi dello *Sfondo*. Nell'altro senso, il livello nato dallo *Sfondo* è sbloccato (§ 15.12).
 - Se il livello era ritagliato si libera, e si vede per intero. Se ne ritagliava altri, questi scendono con lui e restano ritagliati.
 
@@ -1231,7 +1231,7 @@ L'**opacità** dice quanto un livello copre quelli sotto: al 100% li nasconde, a
 
 <p align="center">
   <img src="immagini/livelli-opacita.png" width="95%" alt="Il cursore dell'opacità nel pannello Livelli, con il quadro in anteprima">
-  <br><em>Figura 15.14 — Casa al 65%: mentre si muove il cursore il quadro mostra già il risultato.</em>
+  <br><em>Figura 15.14 — Casa al 60%: mentre si muove il cursore il quadro mostra già il risultato.</em>
 </p>
 
 **Nel pannello**
@@ -1359,7 +1359,7 @@ I primi tre sono **una voce sola**, che cambia nome secondo i livelli selezionat
 
 | Comando | Il livello che resta |
 |---|---|
-| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta e blocchi. La sua opacità passa nei pixel e torna al 100%; se il livello unito era ritagliato su di lui, resta com'è |
+| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta e blocchi. Opacità e riempimento passano nei pixel e tornano al 100%; se il livello unito era ritagliato su di lui, resta com'è |
 | **Unisci maschera di ritaglio** | Quello che ritagliava, con tutte le sue proprietà |
 | **Unisci livelli** | Uno nuovo con il nome e il posto del più alto: metodo *Normale*, 100%, senza etichetta né blocchi. Se fra i selezionati c'è lo *Sfondo* visibile, si unisce tutto lì |
 | **Unisci visibili** | Uno con il nome, l'etichetta e il posto del livello attivo, in *Normale* e senza blocchi. Se lo *Sfondo* è visibile, si unisce tutto lì |
@@ -1570,7 +1570,67 @@ Due livelli non prendono lo stesso nome: se si somigliano si aggiunge **dove si 
 | Confronta | **Differenza**, **Esclusione**, **Sottrai**; **Dividi** (neutro bianco) | nero |
 | Prende una componente | **Tonalità**, **Saturazione**, **Colore**, **Luminosità** | — |
 
-Il metodo di un livello già creato si vede nel pannello; cambiarlo arriva con una delle prossime funzioni. In PSD e PSB si salvano anche metodo, ritaglio, blocchi e colore dell'etichetta; nei formati a immagine unica il risultato è quello che si vede.
+**Cambiare il metodo dal pannello**
+
+L'elenco in alto nel pannello Livelli dà il metodo a **tutti i livelli selezionati**.
+
+<p align="center">
+  <img src="immagini/livelli-metodi.png" width="95%" alt="L'elenco dei metodi aperto nel pannello Livelli, con il quadro in anteprima">
+  <br><em>Figura 15.28 — Con l'elenco aperto su Moltiplica il quadro mostra già Monti moltiplicato; il documento non è ancora cambiato.</em>
+</p>
+
+| Per | Fare |
+|---|---|
+| Provare un metodo | Aprire l'elenco e passare sulle voci con il puntatore, o con <kbd>↑</kbd> / <kbd>↓</kbd>: il quadro lo mostra subito |
+| Sceglierlo | Clic sulla voce, o <kbd>Invio</kbd> |
+| Rinunciare | <kbd>Esc</kbd>, o un clic fuori: tutto torna com'era |
+| Passare al metodo dopo o prima | <kbd>Shift</kbd>+<kbd>più</kbd> / <kbd>Shift</kbd>+<kbd>meno</kbd>: dall'ultimo si torna al primo |
+| Sceglierne uno preciso | <kbd>Shift</kbd>+<kbd>Alt</kbd> e una lettera, dalla tabella qui sotto |
+
+Fermando il puntatore su una voce si legge che cosa fa quel metodo e con che tasti si sceglie.
+
+| Metodo | <kbd>Shift</kbd>+<kbd>Alt</kbd>+ | Metodo | <kbd>Shift</kbd>+<kbd>Alt</kbd>+ | Metodo | <kbd>Shift</kbd>+<kbd>Alt</kbd>+ | Metodo | <kbd>Shift</kbd>+<kbd>Alt</kbd>+ |
+|---|---|---|---|---|---|---|---|
+| Normale | <kbd>N</kbd> | Dissolvi | <kbd>I</kbd> | Scurisci | <kbd>K</kbd> | Moltiplica | <kbd>M</kbd> |
+| Colore brucia | <kbd>B</kbd> | Lineare brucia | <kbd>A</kbd> | Schiarisci | <kbd>G</kbd> | Scolora | <kbd>S</kbd> |
+| Colore scherma | <kbd>D</kbd> | Lineare scherma | <kbd>W</kbd> | Sovrapponi | <kbd>O</kbd> | Luce soffusa | <kbd>F</kbd> |
+| Luce intensa | <kbd>H</kbd> | Luce vivida | <kbd>V</kbd> | Luce lineare | <kbd>J</kbd> | Luce puntiforme | <kbd>Z</kbd> |
+| Miscela dura | <kbd>L</kbd> | Differenza | <kbd>E</kbd> | Esclusione | <kbd>X</kbd> | Tonalità | <kbd>U</kbd> |
+| Saturazione | <kbd>T</kbd> | Colore | <kbd>C</kbd> | Luminosità | <kbd>Y</kbd> |  |  |
+
+*Colore più scuro*, *Colore più chiaro*, *Sottrai* e *Dividi* non hanno una lettera.
+
+**Da sapere**
+
+- **Con metodi diversi** fra i livelli selezionati l'elenco mostra un trattino: quello scelto vale per tutti. <kbd>Shift</kbd>+<kbd>più</kbd> e <kbd>Shift</kbd>+<kbd>meno</kbd> partono dal livello più alto.
+- **Lo Sfondo** è sempre *Normale*, e i livelli con il blocco *Tutto* tengono il loro metodo: gli altri cambiano, e la barra di stato dice quanti sono rimasti com'erano. Se non può cambiare nessuno l'elenco è grigio.
+- **I livelli nascosti** cambiano come gli altri, anche se non si vede.
+- **Con gli strumenti di pittura** i tasti sono riservati allo strumento; il metodo del livello si cambia dal pannello.
+- <kbd>Shift</kbd>+<kbd>più</kbd> e <kbd>Shift</kbd>+<kbd>meno</kbd> premuti di seguito occupano una riga sola nella Cronologia.
+
+In PSD e PSB si salvano anche metodo, riempimento, ritaglio, blocchi e colore dell'etichetta; nei formati a immagine unica il risultato è quello che si vede.
+
+### 15.18 Il riempimento
+
+Il **riempimento** (*Riemp.*), sotto l'opacità, dice quanto si vede il **contenuto** del livello, da 0 a 100. Si cambia come l'opacità (§ 15.11): campo, frecce, rotellina, etichetta da trascinare e cursore, con il quadro che mostra subito il risultato.
+
+<p align="center">
+  <img src="immagini/livelli-riempimento.png" width="95%" alt="Il cursore del riempimento nel pannello Livelli, con il quadro in anteprima">
+  <br><em>Figura 15.29 — Monti in Luce lineare con il riempimento al 40%.</em>
+</p>
+
+**Che differenza c'è con l'opacità**
+
+- Con otto metodi, **Colore brucia**, **Lineare brucia**, **Colore scherma**, **Lineare scherma**, **Luce vivida**, **Luce lineare**, **Miscela dura** e **Differenza**, il riempimento ammorbidisce l'effetto invece di sfumare il risultato, e l'immagine è diversa da quella che si ha con la stessa opacità.
+- Con tutti gli altri metodi, per ora, fa lo stesso dell'opacità. Quando arriveranno gli stili di livello (ombre, tracce, bagliori) il riempimento non li toccherà, l'opacità sì.
+- I due valori si combinano: opacità 50% e riempimento 50%, in *Normale*, danno 25%.
+
+**Con i tasti:** <kbd>Shift</kbd> e i numeri, con le stesse regole dell'opacità: <kbd>Shift</kbd>+<kbd>5</kbd> è 50%, <kbd>Shift</kbd>+<kbd>0</kbd> è 100%, due cifre veloci danno il numero intero. Valgono i numeri in alto sulla tastiera: con <kbd>Shift</kbd> il tastierino numerico fa altro.
+
+**Da sapere**
+
+- Livelli nascosti, *Sfondo*, blocco *Tutto*, valori diversi, numeri fuori misura e righe della Cronologia (*Riempimento livello*) seguono le regole dell'opacità.
+- Un livello duplicato tiene il suo riempimento. **Unisci sotto** lo fa entrare nei pixel e lo riporta al 100%, così l'immagine non cambia.
 
 <div style="page-break-after: always;"></div>
 
@@ -1617,6 +1677,9 @@ Il metodo di un livello già creato si vede nel pannello; cambiarlo arriva con u
 | Porta avanti / indietro i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>[</kbd> |
 | Porta in primo piano / in fondo | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> |
 | Opacità dei livelli selezionati | <kbd>1</kbd>…<kbd>9</kbd> (10–90%), <kbd>0</kbd> (100%), due cifre veloci (numero intero) |
+| Riempimento dei livelli selezionati | <kbd>Shift</kbd> e i numeri in alto, come l'opacità |
+| Metodo di fusione dopo / prima | <kbd>Shift</kbd>+<kbd>più</kbd> / <kbd>Shift</kbd>+<kbd>meno</kbd> |
+| Un metodo di fusione preciso | <kbd>Shift</kbd>+<kbd>Alt</kbd> e una lettera (§ 15.17) |
 | Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
 | Toglie tutti i blocchi, poi li rimette | <kbd>/</kbd> (tastierino) |
 | Seleziona tutti i livelli | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> |
@@ -1756,6 +1819,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Timbrare** | Mettere in un livello il risultato di più livelli, lasciando gli originali (§ 15.13). |
 | **Livello vuoto** | Un livello senza nemmeno un pixel; *Pulizia livelli* li elimina tutti insieme (§ 15.16). |
 | **Filtro dei livelli** | La scelta di quali livelli si vedono nel pannello Livelli; l'immagine non cambia (§ 15.15). |
+| **Riempimento** | Quanto si vede il contenuto di un livello. Con otto metodi di fusione ha un effetto diverso dall'opacità (§ 15.18). |
 | **Colore neutro** | Il colore che, con un certo metodo di fusione, non cambia i livelli sotto. |
 | **Sfondo** | Il livello di fondo, senza trasparenza e bloccato in fondo alla pila. Si può trasformare in un livello, e viceversa (§ 15.8). |
 | **Quadro** | L'immagine così come appare sul tavolo. |
@@ -1774,6 +1838,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Diciannovesima edizione: il metodo di fusione dal pannello (§ 15.17, figura 15.28) e il riempimento (§ 15.18, figura 15.29); figure 3.1, 10.1 e quelle del pannello Livelli rifatte; scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Diciottesima edizione: gli aggiornamenti (§ 11.4, figura 11.1), dove si conservano (appendice D); figura 12.1 rifatta. |
 | Dicembre 2026 | 0.2.1 | Tasti e menu nei pannelli staccati (capitolo 3), <kbd>Invio</kbd> sugli elenchi a discesa (appendice A); figure 3.1, 10.1 e quelle del pannello Livelli rifatte. |
 | Dicembre 2026 | 0.2.1 | Diciassettesima edizione: Pulizia livelli (§ 15.16, figure 15.25 e 15.26); i metodi di fusione passano al § 15.17. |

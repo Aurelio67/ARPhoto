@@ -1,0 +1,86 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.CampoPercentoView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:CampoPercento">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.CampoPercento" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <!--  Un numero nel pannello, con la freccia che apre il suo cursore  -->
+      <Style Selector="TextBox.valore">
+         <Setter Property="Width" Value="46" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="MinHeight" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="Padding" Value="6,0" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="VerticalContentAlignment" Value="Center" />
+      </Style>
+      <Style Selector="Button.icona.freccia">
+         <Setter Property="Width" Value="18" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="MinHeight" Value="24" />
+         <Setter Property="Padding" Value="0" />
+      </Style>
+   </UserControl.Styles>
+
+   <!--  L'etichetta si trascina, il campo si scrive, la freccia apre il cursore. Il suggerimento sta a sinistra di tutto: sopra una parte ne prenderebbe i clic  -->
+   <StackPanel x:Name="Gruppo"
+      Background="Transparent"
+      Orientation="Horizontal"
+      Spacing="4"
+      ToolTip.Placement="Left"
+      ToolTip.Tip="{Binding Suggerimento}">
+      <TextBlock x:Name="Etichetta"
+         VerticalAlignment="Center"
+         Background="Transparent"
+         Classes="secondario"
+         Cursor="SizeWestEast"
+         FontSize="12"
+         IsEnabled="{Binding Possibile}"
+         PointerCaptureLost="Etichetta_PointerCaptureLost"
+         PointerMoved="Etichetta_PointerMoved"
+         PointerPressed="Etichetta_PointerPressed"
+         PointerReleased="Etichetta_PointerReleased"
+         Text="{Binding Etichetta}" />
+      <StackPanel Orientation="Horizontal">
+         <TextBox x:Name="Campo"
+            Classes="valore"
+            IsEnabled="{Binding Possibile}"
+            IsUndoEnabled="False"
+            LostFocus="Campo_LostFocus"
+            Text="{Binding Campo}" />
+         <Button x:Name="Freccia"
+            Classes="icona freccia"
+            Click="Freccia_Click"
+            IsEnabled="{Binding Possibile}">
+            <mi:MaterialIcon Kind="ChevronDown" />
+         </Button>
+      </StackPanel>
+      <Popup x:Name="Tendina"
+         Closed="Tendina_Closed"
+         IsLightDismissEnabled="True"
+         Opened="Tendina_Opened"
+         Placement="BottomEdgeAlignedRight"
+         PlacementTarget="{Binding #Freccia}">
+         <Border Padding="12,4"
+            Background="{DynamicResource SemiColorBackground2}"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <Slider x:Name="Cursore"
+               Width="180"
+               IsSnapToTickEnabled="True"
+               Maximum="100"
+               Minimum="0"
+               TickFrequency="1"
+               Value="{Binding Cursore}" />
+         </Border>
+      </Popup>
+   </StackPanel>
+</UserControl>

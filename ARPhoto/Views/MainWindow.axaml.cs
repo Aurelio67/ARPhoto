@@ -91,7 +91,7 @@ public partial class MainWindow : Window
       AddHandler(MenuItem.SubmenuOpenedEvent, (_, _) => _viewModel?.AggiornaSpunte(), RoutingStrategies.Bubble, handledEventsToo: true);
    }
 
-   /// <summary>Scorciatoie, tasti della vista, strumenti e numeri dell'opacità valgono nella finestra principale e in quelle dei pannelli staccati</summary>
+   /// <summary>Scorciatoie, tasti della vista, strumenti, numeri dell'opacità e del riempimento e metodi di fusione valgono nella finestra principale e in quelle dei pannelli staccati</summary>
    public void AscoltaTasti(Window finestra)
    {
       //Prima dei controlli: altrimenti Tab sposterebbe il fuoco al controllo successivo
@@ -532,10 +532,23 @@ public partial class MainWindow : Window
          }
       }
 
-      //Numeri, anche del tastierino, fuori dai campi: l'opacità dei livelli selezionati
-      if (e.KeyModifiers == KeyModifiers.None && !SiStaScrivendo(sender) && Cifra(e.Key) is int cifra)
+      //Numeri, anche del tastierino, fuori dai campi: l'opacità dei livelli selezionati; con Shift il riempimento
+      if (e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift && !SiStaScrivendo(sender) && Cifra(e.Key) is int cifra)
       {
-         e.Handled = _viewModel.TastoOpacita(cifra);
+         e.Handled = _viewModel.TastoPercento(cifra, riempimento: e.KeyModifiers == KeyModifiers.Shift);
+         return;
+      }
+
+      //Shift+più e Shift+meno: il metodo di fusione dopo o prima; Shift+Alt+lettera: quello della lettera
+      if (e.KeyModifiers == KeyModifiers.Shift && !SiStaScrivendo(sender) && e.Key is Key.OemPlus or Key.Add or Key.OemMinus or Key.Subtract)
+      {
+         e.Handled = _viewModel.TastoMetodoVicino(avanti: e.Key is Key.OemPlus or Key.Add);
+         return;
+      }
+
+      if (e.KeyModifiers == (KeyModifiers.Shift | KeyModifiers.Alt) && !SiStaScrivendo(sender) && e.Key is >= Key.A and <= Key.Z)
+      {
+         e.Handled = _viewModel.TastoMetodo(e.Key.ToString()[0]);
          return;
       }
 

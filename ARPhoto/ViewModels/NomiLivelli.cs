@@ -34,6 +34,25 @@ public static class NomiLivelli
 
    public static string Metodo(MetodoFusione metodo) => Lingua.Istanza.T("fusione." + Chiave(metodo.ToString()), metodo.ToString());
 
+   //La lettera che, con Shift e Alt, dà il metodo ai livelli selezionati. Quattro metodi non ne hanno una
+   private static readonly Dictionary<MetodoFusione, char> _lettere = new()
+   {
+      [MetodoFusione.Normale] = 'N', [MetodoFusione.Dissolvi] = 'I',
+      [MetodoFusione.Scurisci] = 'K', [MetodoFusione.Moltiplica] = 'M', [MetodoFusione.ColoreBrucia] = 'B', [MetodoFusione.LineareBrucia] = 'A',
+      [MetodoFusione.Schiarisci] = 'G', [MetodoFusione.Scolora] = 'S', [MetodoFusione.ColoreScherma] = 'D', [MetodoFusione.LineareScherma] = 'W',
+      [MetodoFusione.Sovrapponi] = 'O', [MetodoFusione.LuceSoffusa] = 'F', [MetodoFusione.LuceIntensa] = 'H', [MetodoFusione.LuceVivida] = 'V',
+      [MetodoFusione.LuceLineare] = 'J', [MetodoFusione.LucePuntiforme] = 'Z', [MetodoFusione.MiscelaDura] = 'L',
+      [MetodoFusione.Differenza] = 'E', [MetodoFusione.Esclusione] = 'X',
+      [MetodoFusione.Tonalita] = 'U', [MetodoFusione.Saturazione] = 'T', [MetodoFusione.Colore] = 'C', [MetodoFusione.Luminosita] = 'Y'
+   };
+
+   /// <summary>Il metodo che si sceglie con Shift, Alt e questa lettera; null se la lettera è libera</summary>
+   public static MetodoFusione? MetodoDaLettera(char lettera) => _lettere.Where(v => v.Value == lettera).Select(v => (MetodoFusione?)v.Key).FirstOrDefault();
+
+   /// <summary>Che cosa fa il metodo e, se li ha, i suoi tasti</summary>
+   public static string SpiegaMetodo(MetodoFusione metodo) => Lingua.Istanza.T("fusione." + Chiave(metodo.ToString()) + ".descrizione", Metodo(metodo))
+      + (_lettere.TryGetValue(metodo, out char lettera) ? Environment.NewLine + "Shift+Alt+" + lettera : string.Empty);
+
    public static string Colore(ColoreLivello colore) => Lingua.Istanza.T("coloreLivello." + Chiave(colore.ToString()), colore.ToString());
 
    /// <summary>Tinta dell'etichetta; null senza colore</summary>

@@ -14,6 +14,15 @@ public static class Fusione
    private const int RigheStriscia = 256;
 
    private static readonly ConcurrentDictionary<(MetodoFusione Metodo, bool Ritaglio), SKBlender> _fusori = new();
+
+   //Con un riempimento sotto il 100% questi metodi ammorbidiscono il colore del livello, invece di renderlo trasparente
+   private static readonly HashSet<MetodoFusione> _conRiempimento =
+   [
+      MetodoFusione.ColoreBrucia, MetodoFusione.LineareBrucia, MetodoFusione.ColoreScherma, MetodoFusione.LineareScherma,
+      MetodoFusione.LuceVivida, MetodoFusione.LuceLineare, MetodoFusione.MiscelaDura, MetodoFusione.Differenza
+   ];
+
+   private static readonly ConcurrentDictionary<(MetodoFusione Metodo, bool Ritaglio), SKRuntimeEffect> _fusoriRiempimento = new();
    private static readonly Lazy<SKRuntimeEffect> _dissolvi = new(() =>
       SKRuntimeEffect.CreateShader(Dissolvenza, out string errori) ?? throw new InvalidOperationException(errori));
 
@@ -113,27 +122,28 @@ public static class Fusione
 
          if (ritagliati.Count == 0)
          {
-            Livello(tela, fondo, destinazione, fondo.Metodo, fondo.Opacita, ritaglio: false);
+            Livello(tela, fondo, destinazione, fondo.Metodo, fondo.Opacita, fondo.Riempimento, ritaglio: false);
             continue;
          }
 
-         //Il fondo e i suoi ritagliati si uniscono fra loro, poi entrano nell'immagine con il metodo e l'opacità del fondo
+         //Il fondo e i suoi ritagliati si uniscono fra loro, poi entrano nell'immagine con il metodo, l'opacità e il riempimento del fondo
          bool dissolvi = fondo.Metodo == MetodoFusione.Dissolvi;
-         using SKPaint gruppo = Pennello(dissolvi ? MetodoFusione.Normale : fondo.Metodo, dissolvi ? 1 : fondo.Opacita, ritaglio: false);
+         using SKPaint gruppo = Pennello(dissolvi ? MetodoFusione.Normale : fondo.Metodo, dissolvi ? 1 : fondo.Opacita, dissolvi ? 1 : fondo.Riempimento, ritaglio: false);
          _ = tela.SaveLayer(gruppo);
-         Livello(tela, fondo, destinazione, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, ritaglio: false);
+         Livello(tela, fondo, destinazione, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1, ritaglio: false);
          foreach (Livello livello in ritagliati)
          {
-            Livello(tela, livello, destinazione, livello.Metodo, livello.Opacita, ritaglio: true);
+            Livello(tela, livello, destinazione, livello.Metodo, livello.Opacita, livello.Riempimento, ritaglio: true);
          }
 
          tela.Restore();
       }
    }
 
-   private static bool Presente(Livello livello) => livello is { Visibile: true, Opacita: > 0 };
+   //Senza riempimento il contenuto non cambia niente, con nessun metodo. Gli stili di livello si vedranno lo stesso: con loro va rivisto
+   private static bool Presente(Livello livello) => livello is { Visibile: true, Opacita: > 0, Riempimento: > 0 };
 
-   private static void Livello(SKCanvas tela, Livello livello, SKRect? destinazione, MetodoFusione metodo, double opacita, bool ritaglio)
+   private static void Livello(SKCanvas tela, Livello livello, SKRect? destinazione, MetodoFusione metodo, double opacita, double riempimento, bool ritaglio)
    {
       //L'immagine legge direttamente i pixel del livello, senza copiarli
       using SKPixmap mappa = livello.Pixel.PeekPixels();
@@ -142,24 +152,31 @@ public static class Fusione
       SKRect rettangolo = destinazione ?? SKRect.Create(immagine.Width, immagine.Height);
       if (metodo != MetodoFusione.Dissolvi)
       {
-         using SKPaint pennello = Pennello(metodo, opacita, ritaglio);
+         using SKPaint pennello = Pennello(metodo, opacita, riempimento, ritaglio);
          tela.DrawImage(immagine, rettangolo, campionamento, pennello);
          return;
       }
 
       using SKShader originale = immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, campionamento,
          SKMatrix.CreateScale(rettangolo.Width / immagine.Width, rettangolo.Height / immagine.Height));
-      using SKRuntimeEffectUniforms valori = new(_dissolvi.Value) { ["opacita"] = (float)opacita };
+      using SKRuntimeEffectUniforms valori = new(_dissolvi.Value) { ["opacita"] = (float)(opacita * riempimento) };
       using SKRuntimeEffectChildren figli = new(_dissolvi.Value) { ["immagine"] = originale };
       using SKShader puntini = _dissolvi.Value.ToShader(valori, figli);
-      using SKPaint aPuntini = Pennello(MetodoFusione.Normale, 1, ritaglio);
+      using SKPaint aPuntini = Pennello(MetodoFusione.Normale, 1, 1, ritaglio);
       aPuntini.Shader = puntini;
       tela.DrawRect(rettangolo, aPuntini);
    }
 
-   private static SKPaint Pennello(MetodoFusione metodo, double opacita, bool ritaglio)
+   private static SKPaint Pennello(MetodoFusione metodo, double opacita, double riempimento, bool ritaglio)
    {
-      SKPaint pennello = new() { Color = SKColors.White.WithAlpha((byte)Math.Round(opacita * 255)) };
+      if (riempimento < 1 && _conRiempimento.Contains(metodo))
+      {
+         SKRuntimeEffect effetto = _fusoriRiempimento.GetOrAdd((metodo, ritaglio), chiave => Compila(chiave.Metodo, chiave.Ritaglio, conRiempimento: true));
+         using SKRuntimeEffectUniforms valori = new(effetto) { ["pieno"] = (float)riempimento };
+         return new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(opacita * 255)), Blender = effetto.ToBlender(valori) };
+      }
+
+      SKPaint pennello = new() { Color = SKColors.White.WithAlpha((byte)Math.Round(opacita * riempimento * 255)) };
       if (metodo != MetodoFusione.Normale)
       {
          pennello.Blender = _fusori.GetOrAdd((metodo, ritaglio), chiave => Fusore(chiave.Metodo, chiave.Ritaglio));
@@ -203,23 +220,46 @@ public static class Fusione
       _ => "s"
    };
 
-   //Dove i due livelli si incontrano vale la formula, altrove il colore di quello che c'è. Con il ritaglio la trasparenza resta quella del fondo
+   //Come Formula, con il colore del livello portato verso quello neutro del metodo: "pieno" è il riempimento, da 0 a 1 (1 escluso)
+   private static string FormulaRiempimento(MetodoFusione metodo) => metodo switch
+   {
+      MetodoFusione.ColoreBrucia => "float3(brucia(b.r, piena(s).r), brucia(b.g, piena(s).g), brucia(b.b, piena(s).b))",
+      MetodoFusione.LineareBrucia => "b + piena(s) - 1.0",
+      MetodoFusione.ColoreScherma => "float3(scherma(b.r, pieno * s.r), scherma(b.g, pieno * s.g), scherma(b.b, pieno * s.b))",
+      MetodoFusione.LineareScherma => "b + pieno * s",
+      MetodoFusione.LuceVivida => "float3(vivida(b.r, media(s).r), vivida(b.g, media(s).g), vivida(b.b, media(s).b))",
+      MetodoFusione.LuceLineare => "b + 2.0 * media(s) - 1.0",
+      MetodoFusione.MiscelaDura => "(b - pieno * (1.0 - s)) / (1.0 - pieno)",
+      MetodoFusione.Differenza => "abs(b - pieno * s)",
+      _ => throw new ArgumentOutOfRangeException(nameof(metodo), metodo, null)
+   };
+
    private static SKBlender Fusore(MetodoFusione metodo, bool ritaglio)
    {
-      string programma = Comuni + $$"""
+      using SKRuntimeEffect effetto = Compila(metodo, ritaglio, conRiempimento: false);
+      return effetto.ToBlender();
+   }
+
+   //Dove i due livelli si incontrano vale la formula, altrove il colore di quello che c'è. Con il ritaglio la trasparenza resta quella del fondo
+   //Con il riempimento il livello da solo è più trasparente, ma sull'altro la formula vale per intero: ci pensa già il colore
+   private static SKRuntimeEffect Compila(MetodoFusione metodo, bool ritaglio, bool conRiempimento)
+   {
+      string valore = conRiempimento
+         ? "uniform float pieno;\nfloat3 piena(float3 s) { return 1.0 - pieno * (1.0 - s); }\nfloat3 media(float3 s) { return 0.5 + pieno * (meta(s) - 0.5); }\n"
+         : "const float pieno = 1.0;\n";
+      string programma = Comuni + valore + $$"""
          half4 main(half4 sopra, half4 sotto) {
             if (sopra.a <= 0.0) { return sotto; }
-            if (sotto.a <= 0.0) { return {{(ritaglio ? "sotto" : "sopra")}}; }
+            if (sotto.a <= 0.0) { return {{(ritaglio ? "sotto" : "sopra * half(pieno)")}}; }
             float3 s = clamp(float3(sopra.rgb) / sopra.a, 0.0, 1.0);
             float3 b = clamp(float3(sotto.rgb) / sotto.a, 0.0, 1.0);
-            float3 r = clamp({{Formula(metodo)}}, 0.0, 1.0);
+            float3 r = clamp({{(conRiempimento ? FormulaRiempimento(metodo) : Formula(metodo))}}, 0.0, 1.0);
             float3 insieme = r * sopra.a * sotto.a + sotto.rgb * (1.0 - sopra.a);
             return {{(ritaglio
                ? "half4(half3(insieme), sotto.a)"
-               : "half4(half3(insieme + sopra.rgb * (1.0 - sotto.a)), sopra.a + sotto.a - sopra.a * sotto.a)")}};
+               : "half4(half3(insieme + sopra.rgb * pieno * (1.0 - sotto.a)), sotto.a + sopra.a * pieno * (1.0 - sotto.a))")}};
          }
          """;
-      using SKRuntimeEffect effetto = SKRuntimeEffect.CreateBlender(programma, out string errori) ?? throw new InvalidOperationException($"{metodo}: {errori}");
-      return effetto.ToBlender();
+      return SKRuntimeEffect.CreateBlender(programma, out string errori) ?? throw new InvalidOperationException($"{metodo}: {errori}");
    }
 }

@@ -39,12 +39,13 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Selezionarne più di uno e lavorarci insieme.
 - Riordinarli trascinando le righe, con l'anteprima sul quadro mentre li sposti.
 - Regolare l'opacità con il cursore, trascinando l'etichetta o dai tasti numerici.
-- Scegliere fra 27 metodi di fusione e la maschera di ritaglio quando crei un livello.
+- Scegliere fra 27 metodi di fusione, provandoli sul quadro mentre scorri l'elenco, e regolare il riempimento.
+- Ritagliare un livello sulla forma di quello sotto.
 - Dare un colore a quelli da riconoscere nel pannello, anche a più livelli insieme.
 - Pulire la pila: eliminare i livelli vuoti e dare agli altri un nome secondo il contenuto, con l'elenco da correggere prima di applicare. Tutto in locale.
 - Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, ritagliati), oppure isolare quelli selezionati.
 - Unirli (sotto, selezionati, visibili o tutta l'immagine) o timbrarli in un livello, lasciando gli originali.
-- Bloccare trasparenza, immagine, posizione, annidamento o tutto. *Tutto* protegge già da eliminazione, opacità e unione; *Immagine* dall'unione; gli altri blocchi si salvano nel livello e avranno effetto con i loro strumenti.
+- Bloccare trasparenza, immagine, posizione, annidamento o tutto. *Tutto* protegge già da eliminazione, unione e cambi di opacità, riempimento e metodo; *Immagine* dall'unione; gli altri blocchi si salvano nel livello e avranno effetto con i loro strumenti.
 
 ### Documenti
 
@@ -116,7 +117,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1322 funzioni, e a dicembre 2026 ne sono pronte 124. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1322 funzioni, e a dicembre 2026 ne sono pronte 126. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -125,14 +126,14 @@ Il catalogo contiene 1322 funzioni, e a dicembre 2026 ne sono pronte 124. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 100 |
 | 4 | Pittura e colore | 0 / 117 |
-| 5 | Livelli avanzati | 0 / 161 |
+| 5 | Livelli avanzati | 2 / 161 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Il prossimo passo è cambiare il metodo di fusione e il riempimento dal pannello Livelli.
+Il prossimo passo sono i gruppi di livelli.
 
 ## Manuali
 
