@@ -273,6 +273,7 @@ public sealed partial class AggiornamentiService : IDisposable
             avvio.ArgumentList.Add(argomento);
          }
 
+         Installatore.SenzaFuse(avvio, Path.Combine(i.Cartella, "temporanea"));
          using Process? processo = Process.Start(avvio);
          Log.Information("Alla chiusura si installa la versione {Versione}", i.Versione);
       }

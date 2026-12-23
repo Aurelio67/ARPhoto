@@ -1,10 +1,17 @@
 # Pubblica una versione: parte quando si carica un'etichetta come v0.3.0.
+# Su develop, quando cambia ciò che serve a pubblicare o ad aggiornarsi, fa i pacchetti e le prove senza pubblicare.
 # Prima: Version in ARPhoto.csproj e le novità in Pacchetti/novita/<versione>.md
 name: Pubblica versione
 
 on:
   push:
     tags: ['v*.*.*']
+    branches: [develop]
+    # I percorsi valgono solo per il ramo, non per le etichette
+    paths:
+      - .github/workflows/pubblica.yml
+      - Pacchetti/**
+      - ARPhoto/Servizi/Aggiornamenti/**
 
 permissions:
   contents: read
@@ -65,9 +72,9 @@ jobs:
           cp -r Pacchetti/Licenze licenze/Licenze
           rm -f pubblicazione/*.pdb
           bash Pacchetti/linux/crea-appimage.sh pubblicazione licenze "$VERSIONE" .
-      # La versione nuova prende il posto di un'altra copia e deve aprire la finestra. Un errore si vede ma non ferma la pubblicazione
+      # La versione nuova prende il posto di un'altra copia e deve aprire la finestra. Su develop un errore ferma il lavoro; con l'etichetta non ferma la pubblicazione
       - name: Prova dell'aggiornamento
-        continue-on-error: true
+        continue-on-error: ${{ github.ref_type == 'tag' }}
         timeout-minutes: 5
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
@@ -88,6 +95,7 @@ jobs:
 
   pubblica:
     needs: [windows, linux]
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

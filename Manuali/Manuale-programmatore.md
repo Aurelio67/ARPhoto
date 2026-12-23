@@ -129,7 +129,7 @@ git tag v0.3.0
 git push origin v0.3.0
 ```
 
-L'etichetta fa partire tre lavori: ZIP per Windows, AppImage per Linux (con una prova dell'aggiornamento in uno schermo virtuale) e pubblicazione con il testo di `Pacchetti/pagina-versione.md`. `Pacchetti/controlla-versione.sh` ferma tutto se il numero non è quello del progetto o mancano le novità. Appena pubblicata, la versione arriva a tutti quelli che hanno ARPhoto: prima si prova l'exe, salvataggi compresi.
+L'etichetta fa partire tre lavori: ZIP per Windows, AppImage per Linux (con una prova dell'aggiornamento in uno schermo virtuale) e pubblicazione con il testo di `Pacchetti/pagina-versione.md`. `Pacchetti/controlla-versione.sh` ferma tutto se il numero non è quello del progetto o mancano le novità. Su `develop` lo stesso lavoro fa pacchetti e prove, senza pubblicare, quando cambiano `Pacchetti`, `Servizi/Aggiornamenti` o il lavoro stesso: conviene guardarne l'esito in *Actions* prima di caricare l'etichetta. Con l'etichetta un errore nella prova su Linux non ferma la pubblicazione. Appena pubblicata, la versione arriva a tutti quelli che hanno ARPhoto: prima si prova l'exe, salvataggi compresi.
 
 > [!IMPORTANT]
 > `AggiornamentiService` riconosce i file dalla fine del nome, `-win-x64.zip` e `-x86_64.AppImage`, e legge le novità dalla sezione `## Novità`. Cambiandoli, chi ha già ARPhoto non si aggiorna più.
@@ -1559,6 +1559,8 @@ if (args.Length > 0 && args[0] == Installatore.Comando)
 ```
 
 `Sostituisci` copia prima tutto accanto (`.nuovo`), poi scambia i nomi e tiene i file di prima come `.precedente`. Se lo scambio fallisce, o se ARPhoto riavviato si chiude prima di aprire la finestra, `Ripristina` rimette i file di prima; la versione finisce in `Impostazioni.VersioneSaltata`, così non si riprova a ogni avvio. I file che non sono nel pacchetto (`Logs`, `Lingue`) non si toccano; `appsettings.json` viene sostituito.
+
+Un AppImage aperto senza FUSE si estrae in una cartella temporanea, che dipende dal contenuto del file, e la cancella alla chiusura. Chi installa e il programma riaperto sono lo stesso file: `SenzaFuse` dà a ognuno la sua cartella, altrimenti il primo toglierebbe le librerie al secondo.
 
 **Le regole:**
 

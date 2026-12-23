@@ -185,7 +185,7 @@ public static class Installatore
    //Aspetta che la versione nuova apra la finestra; false se si chiude prima. Se è solo lenta, la si lascia fare
    private static bool SiApre(string programma, string[] file)
    {
-      string segnale = Path.Combine(AggiornamentiService.Cartella, "avviata");
+      string segnale = Path.Combine(Directory.CreateDirectory(AggiornamentiService.Cartella).FullName, "avviata");
       File.Delete(segnale);
       using Process? nuova = Avvia(programma, file, _variabileAvviata, segnale);
       if (nuova is null)
@@ -209,6 +209,19 @@ public static class Installatore
       return true;
    }
 
+   /// <summary>
+   /// Un AppImage aperto senza FUSE si estrae in una cartella temporanea, uguale per i file uguali, e la cancella quando si chiude:
+   /// chi installa e il programma riaperto sono lo stesso file, quindi ognuno ha la sua. Il modo senza FUSE vale anche per loro.
+   /// </summary>
+   public static void SenzaFuse(ProcessStartInfo avvio, string temporanea)
+   {
+      if (Environment.GetEnvironmentVariable("APPDIR")?.Contains("appimage_extracted_", StringComparison.Ordinal) == true)
+      {
+         avvio.Environment["APPIMAGE_EXTRACT_AND_RUN"] = "1";
+         avvio.Environment["TMPDIR"] = temporanea;
+      }
+   }
+
    private static Process? Avvia(string programma, string[] file, string variabile, string valore)
    {
       ProcessStartInfo avvio = new(programma) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(programma) };
@@ -218,6 +231,7 @@ public static class Installatore
       }
 
       avvio.Environment[variabile] = valore;
+      SenzaFuse(avvio, Path.Combine(Path.GetTempPath(), "arphoto"));
       try
       {
          return Process.Start(avvio);
