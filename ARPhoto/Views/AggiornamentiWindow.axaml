@@ -1,0 +1,104 @@
+<Window x:Class="ARPhoto.Views.AggiornamentiWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Title="{loc:T aggiornamenti.titolo}"
+   Width="660"
+   x:DataType="vm:AggiornamentiViewModel"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="Height"
+   WindowStartupLocation="CenterOwner">
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Aggiornamenti" />
+   </Design.DataContext>
+   <StackPanel Margin="20" Spacing="14">
+      <StackPanel Spacing="4">
+         <TextBlock FontSize="16"
+            FontWeight="SemiBold"
+            Text="{Binding Titolo}"
+            TextWrapping="Wrap" />
+         <TextBlock Classes="secondario"
+            FontSize="12"
+            Text="{Binding Dettaglio}"
+            TextWrapping="Wrap" />
+      </StackPanel>
+
+      <ProgressBar IsVisible="{Binding StaScaricando}"
+         Maximum="1"
+         Value="{Binding Avanzamento}" />
+
+      <StackPanel IsVisible="{Binding HaNovita}" Spacing="6">
+         <TextBlock FontWeight="SemiBold" Text="{loc:T aggiornamenti.novita}" />
+         <Border MaxHeight="220"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <ScrollViewer>
+               <SelectableTextBlock Margin="12,8"
+                  FontSize="13"
+                  Text="{Binding Ultima.Novita}"
+                  TextWrapping="Wrap" />
+            </ScrollViewer>
+         </Border>
+      </StackPanel>
+
+      <TextBlock FontSize="12"
+         Foreground="{DynamicResource SemiColorWarning}"
+         IsVisible="{Binding AvvisoAltroAperto}"
+         Text="{loc:T aggiornamenti.altroAperto}"
+         TextWrapping="Wrap" />
+
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+         <TextBlock VerticalAlignment="Center" Text="{loc:T aggiornamenti.allAvvio}" />
+         <!--  Nell'ordine di ControlloAggiornamenti  -->
+         <ComboBox Grid.Column="1"
+            HorizontalAlignment="Stretch"
+            SelectedIndex="{Binding Controllo}">
+            <ComboBoxItem Content="{loc:T aggiornamenti.allAvvio.scarica}" />
+            <ComboBoxItem Content="{loc:T aggiornamenti.allAvvio.avvisa}" />
+            <ComboBoxItem Content="{loc:T aggiornamenti.allAvvio.mai}" />
+         </ComboBox>
+      </Grid>
+
+      <!--  Solo i pulsanti che servono in questo momento; quello principale è sempre il primo  -->
+      <StackPanel HorizontalAlignment="Right"
+         Orientation="Horizontal"
+         Spacing="8">
+         <Button Command="{Binding ScaricaCommand}"
+            Content="{loc:T aggiornamenti.scarica}"
+            IsDefault="{Binding PuoScaricare}"
+            IsVisible="{Binding PuoScaricare}"
+            Theme="{DynamicResource SolidButton}" />
+         <Button Command="{Binding InstallaERiavviaCommand}"
+            Content="{loc:T aggiornamenti.riavvia}"
+            IsDefault="{Binding PuoInstallare}"
+            IsVisible="{Binding PuoInstallare}"
+            Theme="{DynamicResource SolidButton}" />
+         <Button Click="AllaChiusura_Click"
+            Content="{loc:T aggiornamenti.installaAllaChiusura}"
+            IsVisible="{Binding PuoRimandare}" />
+         <Button Command="{Binding FermaScaricamentoCommand}"
+            Content="{loc:T aggiornamenti.ferma}"
+            IsVisible="{Binding StaScaricando}" />
+         <Button Click="Pagina_Click"
+            Content="{loc:T aggiornamenti.pagina}"
+            IsVisible="{Binding MostraPagina}" />
+         <Button Command="{Binding CercaCommand}"
+            Content="{loc:T aggiornamenti.ricontrolla}"
+            IsVisible="{Binding PuoControllare}" />
+         <Button Click="Salta_Click"
+            Content="{loc:T aggiornamenti.salta}"
+            IsVisible="{Binding PuoSaltare}"
+            ToolTip.Tip="{loc:T aggiornamenti.salta.descrizione}" />
+         <Button MinWidth="90"
+            Click="Chiudi_Click"
+            Content="{loc:T aggiornamenti.chiudi}"
+            IsCancel="True" />
+      </StackPanel>
+   </StackPanel>
+</Window>

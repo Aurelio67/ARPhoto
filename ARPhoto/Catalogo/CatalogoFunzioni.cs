@@ -940,7 +940,7 @@ public static partial class CatalogoFunzioni
       F("help.tutorials", "Esercitazioni", 1),
       F("help.whatsNew", "Novità", 1),
       S,
-      F("help.updates", "Aggiornamenti…", 1),
+      F("help.updates", "Aggiornamenti…", 1, icona: MaterialIconKind.Update, stato: StatoFunzione.Completata),
       F("help.gpuCompatibility", "Compatibilità GPU…", 2),
       F("help.pluginsInfo", "Informazioni sui plug-in…", 1),
       S,

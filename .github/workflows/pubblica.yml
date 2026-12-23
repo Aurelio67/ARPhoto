@@ -1,0 +1,108 @@
+# Pubblica una versione: parte quando si carica un'etichetta come v0.3.0.
+# Prima: Version in ARPhoto.csproj e le novità in Pacchetti/novita/<versione>.md
+name: Pubblica versione
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Versione
+        run: bash Pacchetti/controlla-versione.sh "$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+      - name: Compila
+        run: >
+          dotnet publish ARPhoto/ARPhoto.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none -o "pacchetto/ARPhoto-$VERSIONE"
+      - name: ZIP
+        run: |
+          cartella="pacchetto/ARPhoto-$VERSIONE"
+          rm -f "${cartella:?}"/*.pdb
+          sed "s/{VERSIONE}/$VERSIONE/" Pacchetti/windows/LEGGIMI.txt > "$cartella/LEGGIMI.txt"
+          cp LICENSE "$cartella/LICENSE.txt"
+          cp -r Pacchetti/Licenze "$cartella/Licenze"
+          cd pacchetto && 7z a -tzip "../ARPhoto-$VERSIONE-win-x64.zip" "ARPhoto-$VERSIONE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: ARPhoto-*-win-x64.zip
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Versione
+        run: bash Pacchetti/controlla-versione.sh "$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+      - name: Compila
+        run: dotnet publish ARPhoto/ARPhoto.csproj -c Release -r linux-x64 --self-contained true -p:DebugType=none -o pubblicazione
+      - name: Strumenti per l'AppImage
+        run: bash Pacchetti/linux/scarica-strumenti.sh strumenti
+      - name: AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          APPIMAGETOOL: ./strumenti/appimagetool
+          RUNTIME: ./strumenti/runtime-x86_64
+        run: |
+          mkdir licenze
+          cp LICENSE licenze/LICENSE.txt
+          cp -r Pacchetti/Licenze licenze/Licenze
+          rm -f pubblicazione/*.pdb
+          bash Pacchetti/linux/crea-appimage.sh pubblicazione licenze "$VERSIONE" .
+      # La versione nuova prende il posto di un'altra copia e deve aprire la finestra. Un errore si vede ma non ferma la pubblicazione
+      - name: Prova dell'aggiornamento
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libx11-6 libice6 libsm6 libfontconfig1
+          mkdir copia
+          cp "ARPhoto-$VERSIONE-x86_64.AppImage" copia/ARPhoto.AppImage
+          esito=0
+          xvfb-run -a "./ARPhoto-$VERSIONE-x86_64.AppImage" --installa-aggiornamento "$PWD/copia/ARPhoto.AppImage" 999999999 "$VERSIONE" riavvia || esito=$?
+          cat ~/.local/share/ARPhoto/Logs/Aggiornamento.log
+          exit $esito
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: ARPhoto-*-x86_64.AppImage
+          if-no-files-found: error
+
+  pubblica:
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: file
+          merge-multiple: true
+      - name: Pagina della versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash Pacchetti/controlla-versione.sh "$GITHUB_REF_NAME" > versione.env
+          . ./versione.env
+          sed -e "/{NOVITA}/{r Pacchetti/novita/$VERSIONE.md
+          d}" -e "s/{VERSIONE}/$VERSIONE/g" Pacchetti/pagina-versione.md > pagina.md
+          gh release create "$GITHUB_REF_NAME" file/* --verify-tag --title "ARPhoto $VERSIONE" --notes-file pagina.md

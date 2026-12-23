@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.2.1** · Edizione di dicembre 2026<br>
+**Versione 0.3.0** · Edizione di dicembre 2026<br>
 Avalonia 12 · .NET 10 · C# 14
 
 <br><br>
@@ -25,7 +25,7 @@ Avalonia 12 · .NET 10 · C# 14
 
 *ARPhoto — Manuale del programmatore*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.2.1 dell'applicazione
+Riferita alla versione 0.3.0 dell'applicazione
 
 </div>
 
@@ -117,22 +117,40 @@ L'ultimo comando salva `Lingue\en.da-tradurre.json` con i testi che mancano alla
 > [!NOTE]
 > Non ci sono test automatici: dopo ogni modifica all'interfaccia si avvia l'app e si controlla la sua finestra.
 
-**La versione da distribuire** è un solo `ARPhoto.exe` autonomo, con .NET incluso:
+**Pubblicare una versione** è automatico ([pubblica.yml](../.github/workflows/pubblica.yml), GitHub Actions):
+
+1. si aggiorna `Version` in `ARPhoto.csproj`;
+2. si scrivono le novità in `Pacchetti/novita/<versione>.md`, un elenco per chi usa ARPhoto: compare nella finestra Aggiornamenti e nella pagina della versione;
+3. si fa il commit e lo si carica;
+4. si crea e si carica l'etichetta con lo stesso numero:
+
+```powershell
+git tag v0.3.0
+git push origin v0.3.0
+```
+
+L'etichetta fa partire tre lavori: ZIP per Windows, AppImage per Linux (con una prova dell'aggiornamento in uno schermo virtuale) e pubblicazione con il testo di `Pacchetti/pagina-versione.md`. `Pacchetti/controlla-versione.sh` ferma tutto se il numero non è quello del progetto o mancano le novità. Appena pubblicata, la versione arriva a tutti quelli che hanno ARPhoto: prima si prova l'exe, salvataggi compresi.
+
+> [!IMPORTANT]
+> `AggiornamentiService` riconosce i file dalla fine del nome, `-win-x64.zip` e `-x86_64.AppImage`, e legge le novità dalla sezione `## Novità`. Cambiandoli, chi ha già ARPhoto non si aggiorna più.
+
+Gli stessi passi si possono fare a mano. **La versione da distribuire** è un solo `ARPhoto.exe` autonomo, con .NET incluso:
 
 ```powershell
 dotnet publish ARPhoto/ARPhoto.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o Pubblicazione
 ```
 
-Si pubblica da un clone pulito. Nello ZIP vanno `ARPhoto.exe`, `appsettings.json`, `LEGGIMI.txt`, `LICENSE.txt` e la cartella `Licenze` con i testi delle librerie, compreso il contratto di `Semi.Avalonia.Dock`; i file `.pdb` no. Prima di pubblicarlo si aggiorna `Version` in `ARPhoto.csproj` e si prova l'exe, salvataggi compresi.
+Si pubblica da un clone pulito. Nello ZIP vanno `ARPhoto.exe`, `appsettings.json`, `LEGGIMI.txt` (da `Pacchetti/windows`), `LICENSE.txt` e la cartella `Licenze` (da `Pacchetti/Licenze`) con i testi delle librerie, compreso il contratto di `Semi.Avalonia.Dock`; i file `.pdb` no. Una libreria nuova o aggiornata richiede il suo testo in `Pacchetti/Licenze`.
 
 **Per Linux** si distribuisce un AppImage, un file solo che si monta da sé in sola lettura. Si pubblica senza file unico (anche da Windows), poi su Linux o in un contenitore si lancia lo script:
 
 ```bash
 dotnet publish ARPhoto/ARPhoto.csproj -c Release -r linux-x64 --self-contained true -p:DebugType=none -o pubblicazione
-APPIMAGETOOL=./appimagetool-x86_64.AppImage RUNTIME=./runtime-x86_64 Pacchetti/linux/crea-appimage.sh pubblicazione licenze 0.2.1 .
+bash Pacchetti/linux/scarica-strumenti.sh strumenti
+APPIMAGETOOL=./strumenti/appimagetool RUNTIME=./strumenti/runtime-x86_64 Pacchetti/linux/crea-appimage.sh pubblicazione licenze 0.3.0 .
 ```
 
-`appimagetool` e `runtime-x86_64` si scaricano da `github.com/AppImage` (`appimagetool` e `type2-runtime`), controllandone l'impronta. In un contenitore, dove FUSE manca, serve `APPIMAGE_EXTRACT_AND_RUN=1`. `licenze` contiene `LICENSE.txt` e la cartella `Licenze`, compresa la licenza del runtime di AppImage. Si prova su un Linux vero o in un contenitore con uno schermo virtuale.
+`scarica-strumenti.sh` prende `appimagetool` e `runtime-x86_64` da `github.com/AppImage`, in versioni fisse e con l'impronta controllata. In un contenitore, dove FUSE manca, serve `APPIMAGE_EXTRACT_AND_RUN=1`. `licenze` contiene `LICENSE.txt` e la cartella `Licenze`, compresa la licenza del runtime di AppImage. Si prova su un Linux vero o in un contenitore con uno schermo virtuale.
 
 Le differenze fra i due sistemi stanno in `Servizi/Sistema.cs`, da usare al posto delle chiamate dirette:
 
@@ -208,6 +226,8 @@ private static IHost CreaHost(string[] args) => Host.CreateDefaultBuilder(args)
    {
       _ = services.AddSingleton<ImpostazioniService>();
       _ = services.AddSingleton<FileRecentiService>();
+      _ = services.AddSingleton<AggiornamentiService>();
+      _ = services.AddSingleton<AggiornamentiViewModel>();
       _ = services.AddSingleton<ARPhotoDockFactory>();
       _ = services.AddSingleton<MainWindowViewModel>();
    })
@@ -1498,6 +1518,59 @@ Modifica(documento, "Pulizia livelli", "layer.cleanup", s => PulisciLivelli.Appl
 
 **Le scelte:** l'elenco si vede e si corregge prima di applicare; nessun limite al numero di livelli; niente servizi in rete; due nomi uguali si distinguono con il posto sul quadro prima che con un numero.
 
+### 9.24 Aggiornamenti (fase 1)
+
+**ID:** `help.updates`. Si apre dal menu Aiuto e dal pulsante della barra del titolo, che compare quando c'è una versione nuova.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Servizi/Aggiornamenti/AggiornamentiService.cs` | `Cerca` (l'ultima versione pubblicata), `Scarica` (file, impronta, preparazione), `AvviaInstallazione` |
+| `Servizi/Aggiornamenti/Installatore.cs` | La sostituzione dei file, il riavvio e il ritorno alla versione di prima |
+| `Servizi/Aggiornamenti/VersionePubblicata.cs` | Numero, novità, file e impronta |
+| `Enums/StatoAggiornamento.cs`, `ControlloAggiornamenti.cs` | A che punto è; che cosa fare all'avvio |
+| `ViewModels/AggiornamentiViewModel.cs`, `Views/AggiornamentiWindow` | Lo stato, che vive quanto l'app, e la finestra |
+| `ViewModels/MainWindowViewModel.Aggiornamenti.cs` | Controllo all'avvio, `RiavviaAggiornato` |
+
+**Il flusso:**
+
+```mermaid
+sequenceDiagram
+   participant V as ARPhoto vecchio
+   participant I as ARPhoto nuovo, dalla cartella Aggiornamenti
+   participant N as ARPhoto nuovo, al suo posto
+   V->>V: Cerca, Scarica, controlla l'impronta
+   V->>I: --installa-aggiornamento (all'uscita)
+   I->>I: aspetta la chiusura, sostituisce i file
+   I->>N: avvia
+   N->>I: finestra aperta (file "avviata")
+   N->>N: toglie i file .precedente e quelli scaricati
+```
+
+Un exe unico carica le sue librerie dal proprio file mentre lavora: rinominarlo mentre è aperto le romperebbe. Per questo la sostituzione la fa la **versione nuova**, avviata senza finestra dalla cartella di preparazione quando la vecchia è già uscita. `Program.Main` la riconosce dal primo argomento, prima di creare l'Host:
+
+```csharp
+if (args.Length > 0 && args[0] == Installatore.Comando)
+{
+   Environment.ExitCode = Installatore.Esegui(args);
+   return;
+}
+```
+
+`Sostituisci` copia prima tutto accanto (`.nuovo`), poi scambia i nomi e tiene i file di prima come `.precedente`. Se lo scambio fallisce, o se ARPhoto riavviato si chiude prima di aprire la finestra, `Ripristina` rimette i file di prima; la versione finisce in `Impostazioni.VersioneSaltata`, così non si riprova a ogni avvio. I file che non sono nel pacchetto (`Logs`, `Lingue`) non si toccano; `appsettings.json` viene sostituito.
+
+**Le regole:**
+
+- senza impronta SHA-256, o con un'impronta diversa, non si installa niente;
+- si aggiornano solo l'exe unico e l'AppImage in una cartella scrivibile (`Programma`, `PuoInstallare`): una copia compilata dai sorgenti apre la pagina;
+- all'avvio gli errori vanno solo nel registro;
+- gli argomenti di `Installatore` li scrive la versione vecchia e li legge la nuova: non vanno cambiati.
+
+L'impronta arriva da GitHub insieme al file: protegge da uno scaricamento rovinato, non da chi prendesse il controllo del repository.
+
+**Provarlo senza pubblicare:** si compilano due versioni con `-p:Version=`, si mette lo ZIP della nuova in un server locale con un JSON come quello di GitHub (`tag_name`, `html_url`, `body`, `assets` con `name`, `size`, `digest`, `browser_download_url`) e si avvia la vecchia con la variabile d'ambiente `Aggiornamenti__Indirizzo`, che passa anche al programma riavviato. Il registro dell'installazione è `Logs/Aggiornamento.log`.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -1721,7 +1794,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
 | `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `OpacitaLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `Fusione`, `FormatoDocumento`, `Misure` |
@@ -1731,6 +1804,9 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Servizi/Salvataggio/` | Opzioni dei formati e scrittori (Magick.NET e propri) |
 | `ARPhoto/Servizi/FileRecentiService.cs` | Elenco dei recenti |
 | `ARPhoto/Servizi/Sistema.cs` | Differenze fra Windows e Linux |
+| `ARPhoto/Servizi/Aggiornamenti/` | Ricerca, scaricamento e installazione delle versioni nuove |
+| `.github/workflows/pubblica.yml` | Pubblicazione automatica di una versione |
+| `Pacchetti/` | `controlla-versione.sh`, `pagina-versione.md`, `novita/` (una per versione), `Licenze/`, `windows/LEGGIMI.txt` |
 | `Pacchetti/linux/` | Script, scheda del programma e icona per l'AppImage |
 | `ARPhoto/Servizi/MiniatureService.cs` | Miniature dei recenti |
 | `ARPhoto/Servizi/LogAvalonia.cs` | Messaggi di Avalonia nel log |
@@ -1741,6 +1817,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
+| `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
 | `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista |
 | `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`), `VoceFiltro`, `OpzioniPannelloLivelli` |
@@ -1773,6 +1850,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `filtro.<chiave>` | Filtro dei livelli: criteri, tipi, attributi (`filtro.con.`, `filtro.senza.`), messaggi |
 | `pulizia.<chiave>` | Finestra Pulizia livelli e i suoi messaggi |
 | `contenuto.<forma>`, `tinta.<colore>`, `posto.<riga><colonna>` | I pezzi dei nomi secondo il contenuto (§ 9.23) |
+| `aggiornamenti.<chiave>` | Finestra Aggiornamenti e pulsante della barra del titolo |
 | `nuovoLivello.<chiave>` | Finestra Nuovo livello |
 | `duplica.<chiave>` | Finestra Duplica livello, suffisso delle copie |
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
@@ -1802,6 +1880,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Aggiornamenti: § 9.24, pubblicazione automatica (§ 2.2), servizi all'avvio (§ 3.2), mappa dei file, prefisso `aggiornamenti.`. |
 | Dicembre 2026 | Pannelli staccati (`AscoltaTasti`, stili dei menu) e Invio sugli elenchi a discesa (§ 5.4), due insidie, figure dei livelli rifatte. |
 | Dicembre 2026 | Pulizia livelli: § 9.23, mappa dei file, prefissi `pulizia.`, `contenuto.`, `tinta.` e `posto.`. |
 | Dicembre 2026 | Filtro dei livelli: § 9.22, `Livello.Id` (§ 7.1), `mostrati` nella selezione (§ 9.16), due insidie degli elenchi (appendice C), mappa dei file, prefisso `filtro.`. |

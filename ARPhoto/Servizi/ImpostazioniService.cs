@@ -50,6 +50,12 @@ public sealed class Impostazioni
    /// <summary>Le ultime scelte di Pulizia livelli</summary>
    public OpzioniPulizia PuliziaLivelli { get; set; } = new();
 
+   /// <summary>Che cosa fare all'avvio se c'è una versione nuova di ARPhoto</summary>
+   public ControlloAggiornamenti Aggiornamenti { get; set; } = ControlloAggiornamenti.Scarica;
+
+   /// <summary>Versione che l'utente non vuole (o che non si è installata): all'avvio non si propone</summary>
+   public string? VersioneSaltata { get; set; }
+
    /// <summary>File aperti di recente, dal più recente (File › Apri recenti, Home): vedi FileRecentiService</summary>
    public List<FileRecente> Recenti { get; set; } = [];
 

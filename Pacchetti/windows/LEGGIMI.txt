@@ -1,0 +1,29 @@
+﻿ARPhoto {VERSIONE}
+Editor di immagini a livelli per Windows 10 e 11 a 64 bit
+Copyright (c) 2026 Aurelio Righetti
+
+COME SI USA
+  1. Estrai tutto lo ZIP in una cartella tua, per esempio Documenti\ARPhoto.
+     Non usare Programmi: ARPhoto scrive il suo registro accanto all'exe e deve potersi aggiornare.
+  2. Apri ARPhoto.exe. Non serve installare altro.
+
+  Il programma non ha una firma digitale: Windows può avvisarti al primo avvio.
+  Se lo hai scaricato da github.com/Aurelio67/ARPhoto, scegli
+  "Ulteriori informazioni" e poi "Esegui comunque".
+
+COME SI AGGIORNA
+  Da solo: ARPhoto scarica le versioni nuove e chiede quando installarle.
+  Si sceglie in Aiuto > Aggiornamenti.
+
+COME SI TOGLIE
+  Cancella la cartella. Le impostazioni sono in %APPDATA%\ARPhoto e le
+  miniature in %LOCALAPPDATA%\ARPhoto: puoi cancellare anche quelle.
+
+MANUALE E SEGNALAZIONI
+  https://github.com/Aurelio67/ARPhoto
+
+LICENZA
+  MIT con Commons Clause (LICENSE.txt): puoi usarlo, anche per lavoro, e
+  condividerlo gratis; non puoi venderlo né togliere il nome dell'autore.
+  Le licenze delle librerie sono nella cartella Licenze. Usando ARPhoto accetti
+  anche il contratto di Semi.Avalonia.Dock (Licenze\Semi.Avalonia.Dock.txt).

@@ -83,14 +83,35 @@
             Text="{Binding TitoloFinestra}"
             TextTrimming="CharacterEllipsis" />
 
-         <Button Grid.Column="3"
-            chrome:WindowDecorationProperties.ElementRole="User"
-            Classes="icona"
-            Command="{Binding EseguiCommand}"
-            CommandParameter="{x:Static conv:Funzioni.Tema}"
-            ToolTip.Tip="{loc:T barra.tema}">
-            <mi:MaterialIcon Kind="ThemeLightDark" />
-         </Button>
+         <StackPanel Grid.Column="3"
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            Spacing="4">
+            <!--  C'è una versione nuova: resta qui finché non si installa o si salta  -->
+            <Button chrome:WindowDecorationProperties.ElementRole="User"
+               Height="28"
+               Padding="10,0"
+               VerticalAlignment="Center"
+               AutomationProperties.Name="{Binding Aggiornamenti.TestoSegnale}"
+               Command="{Binding MostraAggiornamentiCommand}"
+               FontSize="12"
+               IsVisible="{Binding Aggiornamenti.Segnala}"
+               ToolTip.Tip="{loc:T aggiornamenti.segnale.suggerimento}">
+               <StackPanel Orientation="Horizontal" Spacing="6">
+                  <mi:MaterialIcon Width="16"
+                     Height="16"
+                     Kind="Update" />
+                  <TextBlock VerticalAlignment="Center" Text="{Binding Aggiornamenti.TestoSegnale}" />
+               </StackPanel>
+            </Button>
+            <Button chrome:WindowDecorationProperties.ElementRole="User"
+               Classes="icona"
+               Command="{Binding EseguiCommand}"
+               CommandParameter="{x:Static conv:Funzioni.Tema}"
+               ToolTip.Tip="{loc:T barra.tema}">
+               <mi:MaterialIcon Kind="ThemeLightDark" />
+            </Button>
+         </StackPanel>
       </Grid>
 
       <!--  ═══ Barra delle opzioni dello strumento ═══  -->

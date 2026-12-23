@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.2.1** · Edizione di dicembre 2026
+**Versione 0.3.0** · Edizione di dicembre 2026
 
 <br><br>
 
@@ -24,7 +24,7 @@
 
 *ARPhoto — Manuale dell'utente*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.2.1 dell'applicazione
+Riferita alla versione 0.3.0 dell'applicazione
 
 </div>
 
@@ -119,7 +119,7 @@ Questo manuale descrive soltanto le funzioni già realizzate. Il [capitolo 12](#
 
 ## 1. Benvenuto in ARPhoto
 
-ARPhoto è un editor di immagini per Windows e, in forma sperimentale, per Linux, pensato per lavorare sulle foto e sulla grafica con gli strumenti di un programma professionale e, in più, con funzioni personali create su misura. Ogni documento è fatto di **livelli**, il programma è disponibile in **italiano e in inglese** (e in altre lingue che si possono aggiungere senza reinstallarlo) e tutto il lavoro resta **sul tuo computer**: nessun servizio in rete, nessun account.
+ARPhoto è un editor di immagini per Windows e, in forma sperimentale, per Linux, pensato per lavorare sulle foto e sulla grafica con gli strumenti di un programma professionale e, in più, con funzioni personali create su misura. Ogni documento è fatto di **livelli**, il programma è disponibile in **italiano e in inglese** (e in altre lingue che si possono aggiungere senza reinstallarlo) e tutto il lavoro resta **sul tuo computer**: nessun account, nessuna immagine inviata. ARPhoto usa la rete solo per cercare e scaricare le proprie versioni nuove ([§ 11.4](#114-gli-aggiornamenti)), e il controllo si può spegnere.
 
 ### 1.1 Requisiti
 
@@ -133,6 +133,8 @@ ARPhoto è un editor di immagini per Windows e, in forma sperimentale, per Linux
 ### 1.2 Avviare ARPhoto
 
 ARPhoto non si installa: si scarica lo ZIP dalla [pagina delle versioni](https://github.com/Aurelio67/ARPhoto/releases/latest), lo si estrae tutto in una cartella propria (per esempio in Documenti, non in Programmi) e si apre **ARPhoto.exe**. Il programma non ha una firma digitale: se al primo avvio Windows mostra un avviso, si sceglie **Ulteriori informazioni** e poi **Esegui comunque**.
+
+Le versioni successive arrivano da sole ([§ 11.4](#114-gli-aggiornamenti)); chi ha una versione precedente alla 0.3.0 deve sostituirla a mano una volta.
 
 Si avvia come qualsiasi programma: con un doppio clic su **ARPhoto.exe** o sul suo collegamento. Si può anche:
 
@@ -699,6 +701,40 @@ Un testo che manca nella lingua scelta si vede in italiano. Un file nella cartel
 | **Finestra › *nome del pannello*** | Mostra il pannello (la spunta indica quelli aperti). |
 | **Finestra › Area di lavoro › Essenziali** / **Ripristina Essenziali** | Ritorna alla disposizione iniziale dei pannelli. |
 
+### 11.4 Gli aggiornamenti
+
+A ogni avvio ARPhoto guarda se è uscita una versione nuova. Se c'è, la **scarica in sottofondo** mentre lavori e mostra il pulsante **Aggiorna a…** in alto a destra, nella barra del titolo. Non si installa mai senza che tu lo chieda. Il pulsante, o **Aiuto › Aggiornamenti…**, apre la finestra con le novità.
+
+<p align="center">
+  <img src="immagini/aggiornamenti.png" width="70%" alt="La finestra Aggiornamenti con una versione pronta">
+  <br><em>Figura 11.1 — La finestra Aggiornamenti: la versione nuova è già scaricata.</em>
+</p>
+
+| Pulsante | Effetto |
+|---|---|
+| **Scarica** | Scarica la versione. La finestra si può chiudere: lo scaricamento continua. **Interrompi** lo ferma. |
+| **Installa e riavvia** | Chiede delle modifiche non salvate, chiude ARPhoto, lo aggiorna e lo riapre con i file che erano aperti. |
+| **Installa alla chiusura** | Continui a lavorare; la versione nuova prende il posto della vecchia quando chiudi ARPhoto. |
+| **Salta questa versione** | Non la segnala più. La successiva sì. |
+| **Controlla di nuovo** | Ripete il controllo. |
+| **Apri la pagina** | Apre nel browser la pagina della versione, per scaricarla a mano. |
+
+**All'avvio** sceglie che cosa fare da solo:
+
+| Scelta | Effetto |
+|---|---|
+| **Scarica la versione nuova e avvisa** | La scelta iniziale. Ogni versione pesa circa 60 MB. |
+| **Avvisa soltanto** | Segnala la versione nuova, ma la scarica solo se lo chiedi. |
+| **Non controllare** | Nessun collegamento all'avvio. Il controllo si fa solo da **Aiuto › Aggiornamenti…**. |
+
+**Se qualcosa non va.** Senza Internet ARPhoto si apre come sempre, senza avvisi. Un file scaricato male viene scartato. Con *Installa e riavvia*, se la versione nuova non riesce ad aprirsi, torna da sola quella di prima e un avviso lo dice. Con *Installa alla chiusura* questo controllo non c'è: fino al primo avvio riuscito la versione di prima resta accanto a quella nuova, con il nome `ARPhoto.exe.precedente`.
+
+> [!NOTE]
+> ARPhoto non può aggiornarsi da solo se la sua cartella è protetta (per esempio *Programmi*) o se è stato compilato dai sorgenti: in questi casi avvisa e apre la pagina. Se è aperta un'altra finestra dello stesso ARPhoto, prima va chiusa. Su Linux il file AppImage conserva il suo nome, anche se contiene il numero della versione vecchia.
+
+> [!NOTE]
+> **La tua riservatezza.** Il controllo legge l'elenco pubblico delle versioni su GitHub e non invia immagini, nomi di file o altri dati tuoi. Come per ogni sito, GitHub vede l'indirizzo Internet da cui arriva la richiesta e la versione di ARPhoto.
+
 <div style="page-break-after: always;"></div>
 
 ## 12. La Roadmap delle funzioni
@@ -707,7 +743,7 @@ ARPhoto mostra in ogni momento a che punto è il suo sviluppo. **Aiuto › Roadm
 
 <p align="center">
   <img src="immagini/menu-aiuto.png" width="40%" alt="Il menu Aiuto">
-  <br><em>Figura 12.1 — Il menu Aiuto: Home, Roadmap funzioni, Esporta testi da tradurre, Informazioni su ARPhoto.</em>
+  <br><em>Figura 12.1 — Il menu Aiuto: Home, Roadmap funzioni, Aggiornamenti, Esporta testi da tradurre, Informazioni su ARPhoto.</em>
 </p>
 
 <p align="center">
@@ -1696,12 +1732,13 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 
 | Cosa | Dove |
 |---|---|
-| Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
+| Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
+| Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
 | Lingue aggiunte | cartella `Lingue` accanto a `ARPhoto.exe` |
 | Registro degli eventi (utile per segnalare un problema) | cartella `Logs` accanto a `ARPhoto.exe` |
 
-Su Linux le impostazioni sono in `~/.config/ARPhoto`; `Miniature`, `Lingue` e `Logs` sono in `~/.local/share/ARPhoto`.
+Su Linux le impostazioni sono in `~/.config/ARPhoto`; `Miniature`, `Aggiornamenti`, `Lingue` e `Logs` sono in `~/.local/share/ARPhoto`.
 
 Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `impostazioni.json`.
 
@@ -1737,6 +1774,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Diciottesima edizione: gli aggiornamenti (§ 11.4, figura 11.1), dove si conservano (appendice D); figura 12.1 rifatta. |
 | Dicembre 2026 | 0.2.1 | Tasti e menu nei pannelli staccati (capitolo 3), <kbd>Invio</kbd> sugli elenchi a discesa (appendice A); figure 3.1, 10.1 e quelle del pannello Livelli rifatte. |
 | Dicembre 2026 | 0.2.1 | Diciassettesima edizione: Pulizia livelli (§ 15.16, figure 15.25 e 15.26); i metodi di fusione passano al § 15.17. |
 | Dicembre 2026 | 0.2.1 | Sedicesima edizione: il filtro dei livelli, Trova livelli e Isola livelli (§ 15.15, figure 15.22–15.24; figure 15.1, 15.2 e 15.21 rifatte); i metodi di fusione passano al § 15.16. |

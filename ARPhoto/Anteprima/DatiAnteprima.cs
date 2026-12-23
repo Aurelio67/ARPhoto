@@ -2,11 +2,13 @@
 using ARPhoto.Enums;
 using ARPhoto.Modello;
 using ARPhoto.Servizi;
+using ARPhoto.Servizi.Aggiornamenti;
 using ARPhoto.Servizi.Salvataggio;
 using ARPhoto.ViewModels;
 using ARPhoto.ViewModels.Dock;
 using ARPhoto.ViewModels.Documenti;
 using ARPhoto.ViewModels.Pannelli;
+using Microsoft.Extensions.Configuration;
 
 namespace ARPhoto.Anteprima;
 
@@ -58,6 +60,13 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Una versione nuova da scaricare</summary>
+   public static AggiornamentiViewModel Aggiornamenti => new(new AggiornamentiService(new ConfigurationBuilder().Build()), new ImpostazioniService())
+   {
+      Ultima = new VersionePubblicata(new Version(9, 9, 9), "• Una funzione nuova\n• Un errore corretto", new Uri("https://github.com/Aurelio67/ARPhoto/releases"), null, 60 * 1048576, null),
+      Stato = StatoAggiornamento.Disponibile
+   };
+
    public static PannelloViewModel Pannello => PannelloDellaDisposizione("canali");
 
    public static RoadmapViewModel Roadmap => (RoadmapViewModel)PannelloDellaDisposizione("roadmap");
@@ -106,6 +115,6 @@ public static class DatiAnteprima
    private static MainWindowViewModel NuovaFinestra()
    {
       ImpostazioniService impostazioni = new();
-      return new MainWindowViewModel(impostazioni, new ARPhotoDockFactory(), new FileRecentiService(impostazioni));
+      return new MainWindowViewModel(impostazioni, new ARPhotoDockFactory(), new FileRecentiService(impostazioni), Aggiornamenti);
    }
 }

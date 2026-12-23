@@ -1,5 +1,6 @@
 using Avalonia;
 using ARPhoto.Servizi;
+using ARPhoto.Servizi.Aggiornamenti;
 using ARPhoto.ViewModels;
 using ARPhoto.ViewModels.Dock;
 
@@ -10,6 +11,13 @@ internal static class Program
    [STAThread]
    public static void Main(string[] args)
    {
+      //Avviato dalla versione vecchia per prendere il suo posto: niente finestra
+      if (args.Length > 0 && args[0] == Installatore.Comando)
+      {
+         Environment.ExitCode = Installatore.Esegui(args);
+         return;
+      }
+
       //I file indicati nella riga di comando partono dalla cartella di chi avvia, prima che cambi qui sotto
       args = [.. args.Select(a => !a.StartsWith("--", StringComparison.Ordinal) && File.Exists(a) ? Path.GetFullPath(a) : a)];
 
@@ -39,6 +47,7 @@ internal static class Program
       {
          Log.Information("Avvio ARPhoto {Versione}", typeof(Program).Assembly.GetName().Version);
          _ = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+         host.Services.GetRequiredService<AggiornamentiService>().AvviaInstallazione();
       }
       catch (Exception ex)
       {
@@ -66,6 +75,8 @@ internal static class Program
       {
          _ = services.AddSingleton<ImpostazioniService>();
          _ = services.AddSingleton<FileRecentiService>();
+         _ = services.AddSingleton<AggiornamentiService>();
+         _ = services.AddSingleton<AggiornamentiViewModel>();
          _ = services.AddSingleton<ARPhotoDockFactory>();
          _ = services.AddSingleton<MainWindowViewModel>();
       })

@@ -7,7 +7,7 @@
       <ImplicitUsings>enable</ImplicitUsings>
       <AssemblyName>ARPhoto</AssemblyName>
       <RootNamespace>ARPhoto</RootNamespace>
-      <Version>0.2.1</Version>
+      <Version>0.3.0</Version>
       <!--  Binding compilati: errori di binding segnalati in compilazione e niente reflection a runtime  -->
       <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
       <SatelliteResourceLanguages>it</SatelliteResourceLanguages>

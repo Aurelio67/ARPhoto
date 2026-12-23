@@ -1,0 +1,31 @@
+﻿LIBRERIE USATE DA ARPHOTO
+
+Ogni libreria mantiene la sua licenza. I testi sono in questa cartella.
+
+MIT
+  Avalonia ............................ Avalonia.txt
+  CommunityToolkit.Mvvm ............... CommunityToolkit.Mvvm.txt
+  Dock ................................ Dock.txt
+  Irihi.Avalonia.Shared ............... Irihi.Avalonia.Shared.txt
+  Material.Icons, Material.Icons.Avalonia  Material.Icons.txt
+  MicroCom.Runtime .................... MicroCom.txt
+  .NET e Microsoft.Extensions ......... NET.txt, NET-componenti.txt
+  Semi.Avalonia, ColorPicker .......... Semi.Avalonia.txt
+  SkiaSharp, HarfBuzzSharp ............ SkiaSharp.txt, *-componenti.txt
+  Tmds.DBus.Protocol .................. Tmds.DBus.txt
+
+Apache 2.0 (testo in Apache-2.0.txt)
+  Magick.NET - Copyright 2013-2026 Dirk Lemstra (anche Magick.NET-componenti.txt)
+  MetadataExtractor - Copyright 2002-2023 Drew Noakes
+  Serilog - Copyright Serilog Contributors
+
+BSD
+  ANGLE ............................... ANGLE.txt
+  XmpCore ............................. XmpCore.txt
+
+SIL Open Font License 1.1
+  Carattere Inter ..................... Inter-font.txt
+
+Contratto proprio, a codice chiuso
+  Semi.Avalonia.Dock .................. Semi.Avalonia.Dock.txt
+  Usando ARPhoto accetti anche questo contratto, che riguarda solo questa libreria.

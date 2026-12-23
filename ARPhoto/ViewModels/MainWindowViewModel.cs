@@ -22,11 +22,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
    private readonly ARPhotoDockFactory _factory;
    private readonly FileRecentiService _recenti;
 
-   public MainWindowViewModel(ImpostazioniService impostazioni, ARPhotoDockFactory factory, FileRecentiService recenti)
+   public MainWindowViewModel(ImpostazioniService impostazioni, ARPhotoDockFactory factory, FileRecentiService recenti,
+      AggiornamentiViewModel aggiornamenti)
    {
       _impostazioni = impostazioni;
       _factory = factory;
       _recenti = recenti;
+      Aggiornamenti = aggiornamenti;
+      Aggiornamenti.RichiestaRiavvio += () => _ = RiavviaAggiornato();
 
       Strumenti = [.. CatalogoFunzioni.Strumenti.Select(g => new GruppoStrumentiViewModel(g))];
       GruppoAttivo = Strumenti[0];
@@ -171,6 +174,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
          case "help.roadmap" or "window.panel.roadmap":
             MostraAreaDiLavoro();
             _factory.MostraPannello("roadmap");
+            return;
+         case "help.updates":
+            _ = MostraAggiornamenti();
             return;
          case "help.about":
             Avviso?.Invoke("ARPhoto", Lingua.Istanza.F("about.testo", typeof(MainWindowViewModel).Assembly.GetName().Version?.ToString(3)));

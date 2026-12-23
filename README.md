@@ -5,9 +5,9 @@
 # ARPhoto
 
 **Un editor di immagini a livelli per Windows e Linux, scritto in C# con Avalonia.**<br>
-Tutto resta sul tuo computer: nessun account, nessun servizio in rete.
+Tutto resta sul tuo computer: nessun account, nessuna immagine inviata in rete.
 
-![Versione](https://img.shields.io/badge/versione-0.2.1-4FB3FF)
+![Versione](https://img.shields.io/badge/versione-0.3.0-4FB3FF)
 ![Stato](https://img.shields.io/badge/stato-in%20sviluppo-F2A33A)
 ![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
@@ -27,7 +27,7 @@ Tutto resta sul tuo computer: nessun account, nessun servizio in rete.
 ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte le sue opzioni prima di passare alla successiva. L'obiettivo è un editor completo che possa ospitare anche funzioni personali, create su misura.
 
 > [!NOTE]
-> ARPhoto è alla versione 0.2.1. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
+> ARPhoto è alla versione 0.3.0. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
 
 ## Cosa sa fare
 
@@ -62,6 +62,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - **Rotazione** di 90° e 180° e riflessione del quadro.
 - **Zoom** dall'1% al 6400%, mano temporanea con la barra spaziatrice e tre modi schermo.
 - **Pannelli agganciabili**, tema chiaro e scuro, colore del tavolo a scelta.
+- **Aggiornamenti**: scarica da solo le versioni nuove e chiede quando installarle. Il controllo si può spegnere, e non invia dati tuoi.
 - **Italiano e inglese**; una lingua nuova si aggiunge con un file JSON, senza ricompilare.
 
 ## Avviarlo
@@ -75,6 +76,8 @@ Serve **Windows 10 o 11 a 64 bit**, oppure un **Linux a 64 bit** (x64) con inter
 3. Apri `ARPhoto.exe`: non serve installare altro.
 
 Il programma non ha ancora una firma digitale, quindi Windows può mostrare un avviso al primo avvio: scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+Dalla 0.3.0 ARPhoto si aggiorna da solo, anche su Linux (**Aiuto › Aggiornamenti…**). Le versioni precedenti vanno sostituite a mano una volta.
 
 ### Versione pronta per Linux
 
@@ -113,12 +116,12 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1322 funzioni, e a dicembre 2026 ne sono pronte 123. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1322 funzioni, e a dicembre 2026 ne sono pronte 124. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
 | 0 | Finestra, menu, pannelli, Home, lingue | 28 / 28 |
-| 1 | Motore dei comandi ed estensioni | 0 / 52 |
+| 1 | Motore dei comandi ed estensioni | 1 / 52 |
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 100 |
 | 4 | Pittura e colore | 0 / 117 |

@@ -122,6 +122,7 @@ public partial class MainWindow : Window
       base.OnOpened(e);
       _avvisi = new WindowNotificationManager(this) { Position = NotificationPosition.BottomRight, MaxItems = 3 };
       _viewModel?.AvvisaModoAllAvvio();
+      _ = _viewModel?.AvviaAggiornamenti();
    }
 
    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -168,6 +169,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaOpzioniLivelli -= MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi -= ChiediBlocchi;
          _viewModel.RichiestaPulizia -= ChiediPulizia;
+         _viewModel.RichiestaAggiornamenti -= MostraAggiornamenti;
          _viewModel.RichiestaNuovoLivello -= ChiediNuovoLivello;
          _viewModel.RichiestaLivelloDaSfondo -= ChiediLivelloDaSfondo;
          _viewModel.RichiestaDuplicaLivello -= ChiediDuplicaLivello;
@@ -192,6 +194,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaOpzioniLivelli += MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi += ChiediBlocchi;
          _viewModel.RichiestaPulizia += ChiediPulizia;
+         _viewModel.RichiestaAggiornamenti += MostraAggiornamenti;
          _viewModel.RichiestaNuovoLivello += ChiediNuovoLivello;
          _viewModel.RichiestaLivelloDaSfondo += ChiediLivelloDaSfondo;
          _viewModel.RichiestaDuplicaLivello += ChiediDuplicaLivello;
@@ -311,6 +314,8 @@ public partial class MainWindow : Window
 
    private Task<(IReadOnlyList<VocePulizia> Voci, OpzioniPulizia Opzioni)?> ChiediPulizia(StatoDocumento stato, OpzioniPulizia opzioni) =>
       PuliziaLivelliWindow.Chiedi(this, stato, opzioni);
+
+   private Task MostraAggiornamenti(AggiornamentiViewModel vm) => AggiornamentiWindow.Mostra(this, vm);
 
    private Task<bool> ChiediConferma(string titolo, string testo) => ConfermaWindow.Chiedi(this, titolo, testo);
 
