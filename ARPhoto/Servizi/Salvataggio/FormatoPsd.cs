@@ -9,7 +9,7 @@ using static ARPhoto.Servizi.Salvataggio.Opz;
 namespace ARPhoto.Servizi.Salvataggio;
 
 /// <summary>
-/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza e blocchi, il livello di sfondo,
+/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza e blocchi, i gruppi, il livello di sfondo,
 /// la risoluzione e, per la massima compatibilità, l'immagine unita che leggono i programmi senza livelli
 /// </summary>
 internal static class FormatoPsd
@@ -84,23 +84,40 @@ internal static class FormatoPsd
       //Livelli
       using MemoryStream livelli = new();
       Scrittore lv = new(livelli);
-      List<(Livello Livello, byte[][] Canali, short[] Id)> dati = [];
-      foreach (Livello livello in documento.Livelli)
+      List<(Livello Livello, byte[][] Canali, short[] Id, int Sezione)> dati = [];
+      //Le parti senza pixel di un gruppo: quattro canali vuoti (solo il tipo di compressione)
+      byte[][] nessuno = [[0, 0], [0, 0], [0, 0], [0, 0]];
+      Livello fineGruppo = new("</Layer group>", documento.Livelli[0].Pixel, Sfondo: false);
+      ILookup<int, int> gruppi = Enumerable.Range(0, documento.Livelli.Count).Where(i => documento.Livelli[i].Gruppo).ToLookup(i => GruppiLivelli.Inizio(documento.Livelli, i));
+      for (int n = 0; n < documento.Livelli.Count; n++)
       {
+         Livello livello = documento.Livelli[n];
+         //Un gruppo è una riga sopra il contenuto e una, nascosta, che lo chiude sotto
+         foreach (int _ in gruppi[n])
+         {
+            dati.Add((fineGruppo, nessuno, [-1, 0, 1, 2], 3));
+         }
+
+         if (livello.Gruppo)
+         {
+            dati.Add((livello, nessuno, [-1, 0, 1, 2], livello.Aperto ? 1 : 2));
+            continue;
+         }
+
          byte[] rgba = Rgba(livello.Pixel);
          bool sfondo = livello.Sfondo;
          short[] id = sfondo ? [0, 1, 2] : [-1, 0, 1, 2];
          byte[][] canali = [.. id.Select(c => Canale(rgba, l, a, c == -1 ? 3 : c, rle, grande))];
-         dati.Add((livello, canali, id));
+         dati.Add((livello, canali, id, 0));
       }
 
       lv.U16(unchecked((ushort)(short)(trasparente ? -dati.Count : dati.Count)));
-      foreach ((Livello livello, byte[][] canali, short[] id) in dati)
+      foreach ((Livello livello, byte[][] canali, short[] id, int sezione) in dati)
       {
          lv.U32(0);
          lv.U32(0);
-         lv.U32((uint)a);
-         lv.U32((uint)l);
+         lv.U32(sezione == 0 ? (uint)a : 0);
+         lv.U32(sezione == 0 ? (uint)l : 0);
          lv.U16((ushort)id.Length);
          for (int i = 0; i < id.Length; i++)
          {
@@ -109,6 +126,7 @@ internal static class FormatoPsd
          }
 
          lv.Byte("8BIM"u8);
+         //Attraversa si scrive solo nella sezione del gruppo: qui i programmi che non la leggono trovano Normale
          lv.Byte(Encoding.ASCII.GetBytes(Metodo(livello.Metodo)));
          lv.Byte([(byte)Math.Clamp(Math.Round(livello.Opacita * 255), 0, 255), (byte)(livello.Ritaglio ? 1 : 0),
             (byte)((BlocchiLivelli.Vale(livello, BlocchiLivello.Trasparenza) ? 0x01 : 0) | (livello.Visibile ? 0 : 0x02)), 0]);
@@ -142,6 +160,19 @@ internal static class FormatoPsd
          e.U32(4);
          e.Byte([(byte)Math.Clamp(Math.Round(livello.Riempimento * 255), 0, 255), 0, 0, 0]);
 
+         //Gruppo: aperto, chiuso o la sua fine, con il metodo di fusione
+         if (sezione != 0)
+         {
+            e.Byte("8BIMlsct"u8);
+            e.U32(sezione == 3 ? 4u : 12u);
+            e.U32((uint)sezione);
+            if (sezione != 3)
+            {
+               e.Byte("8BIM"u8);
+               e.Byte(Encoding.ASCII.GetBytes(livello.Metodo == MetodoFusione.Attraversa ? "pass" : Metodo(livello.Metodo)));
+            }
+         }
+
          //Colore dell'etichetta
          e.Byte("8BIMlclr"u8);
          e.U32(8);
@@ -158,7 +189,7 @@ internal static class FormatoPsd
          lv.Byte(extra.ToArray());
       }
 
-      foreach ((_, byte[][] canali, _) in dati)
+      foreach ((_, byte[][] canali, _, _) in dati)
       {
          foreach (byte[] canale in canali)
          {

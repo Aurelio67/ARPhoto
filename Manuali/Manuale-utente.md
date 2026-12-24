@@ -938,10 +938,11 @@ Ogni riga ha, da sinistra:
 | **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. |
 | **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità, riempimento e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.5). |
+| **Cartella** | Al posto della miniatura, per un **gruppo** (§ 15.19). La freccia davanti lo apre e lo chiude. |
 | **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine (§ 15.14). |
 | **Lucchetto** | Il livello è bloccato: vuoto se solo in parte, pieno se del tutto. Fermando il puntatore si legge che cosa è bloccato; un clic lo sblocca (§ 15.12). Sullo *Sfondo* c'è sempre, e un clic lo trasforma in un livello (§ 15.8). |
 
-In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili e, se non è uno solo, quanti sono selezionati. Con il filtro acceso dice invece quanti se ne vedono (*Filtro: 2 su 5*).
+In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili, quanti gruppi ci sono e, se non è uno solo, quanti sono selezionati. Con il filtro acceso dice invece quanti se ne vedono (*Filtro: 2 su 5*).
 
 La prima riga in alto è il **filtro**, che sceglie quali livelli si vedono nell'elenco (§ 15.15). Sotto si cambiano il **metodo di fusione** (§ 15.17), l'**opacità** (§ 15.11), i **blocchi** (§ 15.12) e il **riempimento** (§ 15.18) dei livelli selezionati. Alcuni pulsanti in basso si vedono già ma sono **grigi**: si accendono quando la loro funzione viene realizzata. Fermandoci sopra il puntatore si legge in quale fase arrivano.
 
@@ -1177,6 +1178,7 @@ Tutte e due si annullano con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
 - Dopo, il livello attivo è quello subito sotto (con più livelli eliminati, sotto il più alto di loro); se era in fondo alla pila, quello sopra.
 - Eliminando un livello che ne **ritaglia** altri, questi restano e non sono più ritagliati. Se invece è nascosto e si usa *Livelli nascosti*, vanno via anche loro: non si vedevano.
 - Un livello con il blocco **Tutto** non si elimina, e ferma anche gli altri selezionati con lui: la barra di stato dice quale va sbloccato (§ 15.12).
+- Per un **gruppo** la domanda chiede se eliminare anche il contenuto, e non si può spegnere (§ 15.19).
 - Si può eliminare anche lo *Sfondo*. L'**unico** livello di un documento no, né tutti insieme, e nemmeno i nascosti se sono nascosti tutti: in questi casi i comandi sono grigi.
 - Si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>, come ogni altra operazione.
 
@@ -1405,7 +1407,7 @@ La voce è grigia; provando con i tasti, la barra di stato dice perché.
 - Ogni unione o timbro è una riga della Cronologia e si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
 - Con **Unisci visibili** un livello nascosto, ritagliato su uno che è stato unito, torna libero.
 - Un livello ritagliato su uno nascosto non si vede, quindi non conta fra i visibili.
-- **Unisci gruppo** arriva insieme ai gruppi di livelli.
+- Con un gruppo selezionato la prima voce diventa **Unisci gruppo** (§ 15.19).
 
 ### 15.14 Il colore dei livelli
 
@@ -1462,7 +1464,8 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 | **Attributo** | I livelli che hanno una caratteristica, o che non l'hanno |
 | **Colore** | I livelli con un'etichetta (§ 15.14); *Nessuno*: quelli senza |
 | **Selezionati** | I livelli selezionati nel momento in cui si sceglie la voce, come *Isola livelli* |
-| **Effetto**, **Oggetto avanzato**, **Tavola**, **Gruppo** | Arrivano con gli stili di livello, gli oggetti avanzati, le tavole da disegno e i gruppi |
+| **Gruppo** | I gruppi, con i loro livelli (§ 15.19) |
+| **Effetto**, **Oggetto avanzato**, **Tavola** | Arrivano con gli stili di livello, gli oggetti avanzati e le tavole da disegno |
 
 **Gli attributi:**
 
@@ -1596,7 +1599,7 @@ Fermando il puntatore su una voce si legge che cosa fa quel metodo e con che tas
 | Colore scherma | <kbd>D</kbd> | Lineare scherma | <kbd>W</kbd> | Sovrapponi | <kbd>O</kbd> | Luce soffusa | <kbd>F</kbd> |
 | Luce intensa | <kbd>H</kbd> | Luce vivida | <kbd>V</kbd> | Luce lineare | <kbd>J</kbd> | Luce puntiforme | <kbd>Z</kbd> |
 | Miscela dura | <kbd>L</kbd> | Differenza | <kbd>E</kbd> | Esclusione | <kbd>X</kbd> | Tonalità | <kbd>U</kbd> |
-| Saturazione | <kbd>T</kbd> | Colore | <kbd>C</kbd> | Luminosità | <kbd>Y</kbd> |  |  |
+| Saturazione | <kbd>T</kbd> | Colore | <kbd>C</kbd> | Luminosità | <kbd>Y</kbd> | Attraversa (solo gruppi) | <kbd>P</kbd> |
 
 *Colore più scuro*, *Colore più chiaro*, *Sottrai* e *Dividi* non hanno una lettera.
 
@@ -1631,6 +1634,82 @@ Il **riempimento** (*Riemp.*), sotto l'opacità, dice quanto si vede il **conten
 
 - Livelli nascosti, *Sfondo*, blocco *Tutto*, valori diversi, numeri fuori misura e righe della Cronologia (*Riempimento livello*) seguono le regole dell'opacità.
 - Un livello duplicato tiene il suo riempimento. **Unisci sotto** lo fa entrare nei pixel e lo riporta al 100%, così l'immagine non cambia.
+
+### 15.19 I gruppi
+
+Un **gruppo** è una cartella che contiene livelli e altri gruppi. Serve a tenere in ordine la pila e a lavorare su più livelli insieme: spostare, nascondere, bloccare o rendere trasparente il gruppo vale per tutto ciò che contiene.
+
+<p align="center">
+  <img src="immagini/livelli-gruppi.png" width="60%" alt="Il pannello Livelli con un gruppo che ne contiene un altro">
+  <br><em>Figura 15.30 — Il gruppo Primo piano, con dentro Prato e il gruppo Edifici. Il contenuto è rientrato; il colore dato al gruppo va anche a ciò che contiene.</em>
+</p>
+
+**Creare un gruppo**
+
+| Per | Fare |
+|---|---|
+| Un gruppo vuoto | Clic sulla **cartella** in fondo al pannello; con <kbd>Alt</kbd> si apre la finestra delle opzioni |
+| Un gruppo vuoto, scegliendo le opzioni | **Livello › Nuovo › Gruppo…**, il menu ☰ o il tasto destro |
+| Raggruppare i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>G</kbd>, o **Livello › Raggruppa livelli** |
+| Raggrupparli scegliendo le opzioni | **Livello › Nuovo › Gruppo da livelli…** |
+| Raggrupparli con il mouse | **Trascinare** le righe sulla cartella in fondo al pannello; con <kbd>Alt</kbd> si scelgono le opzioni |
+
+<p align="center">
+  <img src="immagini/gruppo-da-livelli.png" width="75%" alt="La finestra Gruppo da livelli">
+  <br><em>Figura 15.31 — Le opzioni di un gruppo: nome, colore, metodo e opacità.</em>
+</p>
+
+I livelli raggruppati vanno al posto del più alto, nel loro ordine, anche se erano sparsi. Lo *Sfondo* non può stare in un gruppo: prima va trasformato in un livello (§ 15.8).
+
+**Aprire e chiudere**
+
+| Per | Fare |
+|---|---|
+| Aprire o chiudere un gruppo | Clic sulla **freccia** davanti alla cartella, o <kbd>→</kbd> / <kbd>←</kbd> con il gruppo selezionato |
+| Anche i gruppi che contiene | <kbd>Alt</kbd>+clic sulla freccia |
+| Tutti i gruppi allo stesso livello | <kbd>Ctrl</kbd>+clic sulla freccia |
+| Tutti i gruppi del documento | Menu ☰: **Espandi tutti i gruppi**, **Comprimi tutti i gruppi** |
+
+Aprire e chiudere non cambia l'immagine e non occupa righe nella Cronologia. Un livello nuovo va **dentro** il gruppo selezionato se è aperto, **sopra** se è chiuso; dentro un gruppo prende il suo colore.
+
+**Mettere e togliere livelli**
+
+<p align="center">
+  <img src="immagini/livelli-gruppo-trascina.png" width="60%" alt="Un livello trascinato su un gruppo">
+  <br><em>Figura 15.32 — Monti trascinato sul gruppo Primo piano, che si evidenzia: rilasciandolo va dentro, in cima.</em>
+</p>
+
+- **Al centro della riga** di un gruppo il livello va dentro, in cima. **Fra due righe** va dove indica la linea, che parte più a destra quando il posto è dentro un gruppo.
+- Per farlo **uscire**, si trascina fra due righe fuori dal gruppo.
+- Con <kbd>Alt</kbd> si trascina una copia. Un gruppo si sposta e si copia con tutto il contenuto.
+
+**Separare, unire, eliminare**
+
+| Comando | Effetto |
+|---|---|
+| **Livello › Separa livelli**, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> | Toglie il gruppo selezionato e lascia il contenuto al suo posto |
+| **Unisci gruppo**, <kbd>Ctrl</kbd>+<kbd>E</kbd> | Fa del gruppo un livello solo, con il suo nome. Il gruppo deve essere visibile |
+| **Timbra gruppo**, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> | Mette il risultato in un livello nuovo, sopra il gruppo, che resta |
+| **Elimina gruppo** | Chiede che cosa eliminare; con <kbd>Canc</kbd> o <kbd>Alt</kbd>+clic sul cestino va via tutto, senza domanda |
+
+<p align="center">
+  <img src="immagini/elimina-gruppo.png" width="55%" alt="La domanda di Elimina gruppo">
+  <br><em>Figura 15.33 — Con Solo il gruppo i livelli restano al suo posto.</em>
+</p>
+
+**Il metodo Attraversa**
+
+Un gruppo nuovo ha il metodo **Attraversa** (<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>), che è solo dei gruppi: i livelli si mescolano con quelli sotto come se il gruppo non ci fosse. Con qualunque altro metodo, *Normale* compreso, il gruppo si compone prima da solo e poi si mescola con il resto: un livello in *Moltiplica* dentro il gruppo, per esempio, non scurisce più ciò che sta sotto il gruppo.
+
+**Da sapere**
+
+- **L'occhio** del gruppo nasconde tutto il contenuto; ogni livello tiene il suo occhio per quando il gruppo torna visibile.
+- **I blocchi** di un gruppo sono due: *annidamento* e *Tutto*. *Tutto* blocca anche il contenuto, che mostra un lucchetto attenuato: si sblocca dalla riga del gruppo.
+- **L'opacità** e il **riempimento** del gruppo valgono per l'insieme.
+- Si può **ritagliare** un livello su un gruppo: ne prende la forma.
+- Il filtro (§ 15.15) con il criterio **Gruppo** mostra i gruppi con i loro livelli; con gli altri criteri si vedono solo i livelli trovati.
+- **Pulizia livelli** (§ 15.16) elimina anche i gruppi vuoti, o che resterebbero vuoti.
+- In **PSD** e **PSB** i gruppi si salvano con nome, metodo, opacità, blocchi, colore e stato aperto o chiuso.
 
 <div style="page-break-after: always;"></div>
 
@@ -1669,6 +1748,9 @@ Il **riempimento** (*Riemp.*), sotto l'opacità, dice quanto si vede il **conten
 | Nuovo livello senza finestra | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> |
 | Duplica subito i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>J</kbd> |
 | Rinomina il livello attivo | <kbd>F2</kbd> |
+| Raggruppa i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>G</kbd> |
+| Separa i livelli del gruppo | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> |
+| Apri / chiudi il gruppo selezionato | <kbd>→</kbd> / <kbd>←</kbd> nel pannello |
 | Elimina i livelli selezionati, senza conferma | <kbd>Canc</kbd> o <kbd>Backspace</kbd> |
 | Nascondi o mostra i livelli selezionati | <kbd>Ctrl</kbd>+<kbd>,</kbd> |
 | Livello sopra / sotto | <kbd>Alt</kbd>+<kbd>]</kbd> / <kbd>Alt</kbd>+<kbd>[</kbd> |
@@ -1684,9 +1766,9 @@ Il **riempimento** (*Riemp.*), sotto l'opacità, dice quanto si vede il **conten
 | Toglie tutti i blocchi, poi li rimette | <kbd>/</kbd> (tastierino) |
 | Seleziona tutti i livelli | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> |
 | Trova livelli, per nome | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> |
-| Unisci sotto, i livelli selezionati o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>E</kbd> |
+| Unisci sotto, i livelli selezionati, il gruppo o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>E</kbd> |
 | Unisci visibili | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
-| Timbra sotto, i livelli selezionati o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> |
+| Timbra sotto, i livelli selezionati, il gruppo o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> |
 | Timbra visibili | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
 
 ### Vista
@@ -1811,6 +1893,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 |---|---|
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
+| **Gruppo** | Una cartella che contiene livelli e altri gruppi (§ 15.19). |
+| **Attraversa** | Il metodo dei gruppi che lascia i loro livelli mescolarsi con quelli sotto (§ 15.19). |
 | **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto. |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
@@ -1838,6 +1922,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Ventesima edizione: i gruppi (§ 15.19, figure 15.30–15.33); §§ 15.1, 15.9, 15.13, 15.15 e 15.17, scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Diciannovesima edizione: il metodo di fusione dal pannello (§ 15.17, figura 15.28) e il riempimento (§ 15.18, figura 15.29); figure 3.1, 10.1 e quelle del pannello Livelli rifatte; scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Diciottesima edizione: gli aggiornamenti (§ 11.4, figura 11.1), dove si conservano (appendice D); figura 12.1 rifatta. |
 | Dicembre 2026 | 0.2.1 | Tasti e menu nei pannelli staccati (capitolo 3), <kbd>Invio</kbd> sugli elenchi a discesa (appendice A); figure 3.1, 10.1 e quelle del pannello Livelli rifatte. |

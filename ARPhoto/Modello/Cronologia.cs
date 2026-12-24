@@ -171,7 +171,7 @@ public sealed class Cronologia : IDisposable
       _continuabile = null;
       _precedente = Selezionato;
       Selezionato = voce;
-      _documento.Imposta(DocumentoDi(voce));
+      _documento.Torna(DocumentoDi(voce));
       Libera();
       Cambiata?.Invoke();
    }
@@ -203,7 +203,7 @@ public sealed class Cronologia : IDisposable
          _stati.Clear();
          _stati.AddRange(stati);
          Selezionato = selezionato;
-         _documento.Imposta(DocumentoDi(Selezionato!));
+         _documento.Torna(DocumentoDi(Selezionato!));
          Cambiata?.Invoke();
       }
       else if (IndiceCorrente > 0)

@@ -32,9 +32,12 @@ public static class NomiLivelli
       MetodoFusione.Scurisci, MetodoFusione.Schiarisci, MetodoFusione.Sovrapponi, MetodoFusione.Differenza, MetodoFusione.Tonalita
    };
 
+   /// <summary>Prima del metodo va una riga di separazione; con Attraversa in cima anche prima di Normale</summary>
+   public static bool Separato(MetodoFusione metodo, bool conAttraversa) => IniziGruppo.Contains(metodo) || (conAttraversa && metodo == MetodoFusione.Normale);
+
    public static string Metodo(MetodoFusione metodo) => Lingua.Istanza.T("fusione." + Chiave(metodo.ToString()), metodo.ToString());
 
-   //La lettera che, con Shift e Alt, dà il metodo ai livelli selezionati. Quattro metodi non ne hanno una
+   //La lettera che, con Shift e Alt, dà il metodo ai livelli selezionati. Quattro metodi non ne hanno una; Attraversa vale solo per i gruppi
    private static readonly Dictionary<MetodoFusione, char> _lettere = new()
    {
       [MetodoFusione.Normale] = 'N', [MetodoFusione.Dissolvi] = 'I',
@@ -43,7 +46,8 @@ public static class NomiLivelli
       [MetodoFusione.Sovrapponi] = 'O', [MetodoFusione.LuceSoffusa] = 'F', [MetodoFusione.LuceIntensa] = 'H', [MetodoFusione.LuceVivida] = 'V',
       [MetodoFusione.LuceLineare] = 'J', [MetodoFusione.LucePuntiforme] = 'Z', [MetodoFusione.MiscelaDura] = 'L',
       [MetodoFusione.Differenza] = 'E', [MetodoFusione.Esclusione] = 'X',
-      [MetodoFusione.Tonalita] = 'U', [MetodoFusione.Saturazione] = 'T', [MetodoFusione.Colore] = 'C', [MetodoFusione.Luminosita] = 'Y'
+      [MetodoFusione.Tonalita] = 'U', [MetodoFusione.Saturazione] = 'T', [MetodoFusione.Colore] = 'C', [MetodoFusione.Luminosita] = 'Y',
+      [MetodoFusione.Attraversa] = 'P'
    };
 
    /// <summary>Il metodo che si sceglie con Shift, Alt e questa lettera; null se la lettera è libera</summary>

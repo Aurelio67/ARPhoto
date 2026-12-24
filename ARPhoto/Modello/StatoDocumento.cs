@@ -42,8 +42,11 @@ public sealed class StatoDocumento
 
    public Livello? LivelloAttivo => IndiceAttivo >= 0 ? Livelli[IndiceAttivo] : null;
 
+   /// <summary>Fra i livelli selezionati ce n'è uno così</summary>
+   public bool HaSelezionato(Func<Livello, bool> come) => Selezionati.Any(i => come(Livelli[i]));
+
    /// <summary>Le bitmap usate da questo stato</summary>
-   public IEnumerable<SKBitmap> Bitmap => Livelli.Select(l => l.Pixel);
+   public IEnumerable<SKBitmap> Bitmap => Livelli.Where(l => !l.Gruppo).Select(l => l.Pixel);
 
    /// <summary>Lo stesso documento con un livello in più in cima, che diventa quello attivo</summary>
    public StatoDocumento ConLivello(Livello livello) => new(Larghezza, Altezza, Risoluzione, [.. Livelli, livello], Livelli.Count);
@@ -60,12 +63,13 @@ public sealed class StatoDocumento
    /// <summary>Lo stesso documento con un'altra pila di livelli e altri livelli selezionati</summary>
    public StatoDocumento ConLivelli(IReadOnlyList<Livello> livelli, IEnumerable<int> selezionati) => new(Larghezza, Altezza, Risoluzione, livelli, selezionati);
 
-   /// <summary>I due stati hanno la stessa immagine e gli stessi livelli: la selezione non conta, scegliere altri livelli non è una modifica da salvare</summary>
+   /// <summary>I due stati hanno la stessa immagine e gli stessi livelli: la selezione e i gruppi aperti o chiusi non contano, non sono modifiche da salvare</summary>
    public bool StessoContenuto(StatoDocumento? altro) => altro is not null
       && (ReferenceEquals(this, altro)
-         || (Larghezza == altro.Larghezza && Altezza == altro.Altezza && Risoluzione == altro.Risoluzione && Livelli.SequenceEqual(altro.Livelli)));
+         || (Larghezza == altro.Larghezza && Altezza == altro.Altezza && Risoluzione == altro.Risoluzione && Livelli.Count == altro.Livelli.Count
+            && Livelli.Zip(altro.Livelli).All(c => ReferenceEquals(c.First, c.Second) || c.First with { Aperto = c.Second.Aperto } == c.Second)));
 
-   /// <summary>Immagine finale su una bitmap grande quanto il documento: i livelli visibili uno sopra l'altro, dal basso, con metodo di fusione, opacità e ritaglio</summary>
+   /// <summary>Immagine finale su una bitmap grande quanto il documento: i livelli visibili uno sopra l'altro, dal basso, con gruppi, metodo di fusione, opacità e ritaglio</summary>
    public void ComponiSu(SKBitmap risultato) => Fusione.Componi(Livelli, risultato);
 
    /// <summary>

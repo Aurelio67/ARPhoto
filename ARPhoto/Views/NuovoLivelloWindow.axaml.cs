@@ -16,7 +16,7 @@ public sealed record VoceColoreLivello(ColoreLivello Colore, string Nome, IBrush
 /// <summary>
 /// Nuovo livello: nome, colore dell'etichetta, maschera di ritaglio, metodo di fusione, opacità,
 /// riempimento con il colore neutro del metodo e posizione rispetto al livello attivo.
-/// Serve anche per Livello da sfondo: lì il livello ha già i suoi pixel e il suo posto, e non c'è su cosa ritagliarlo.
+/// Serve anche per Livello da sfondo (lì il livello ha già i suoi pixel e il suo posto, e non c'è su cosa ritagliarlo), Nuovo gruppo e Gruppo da livelli.
 /// </summary>
 public partial class NuovoLivelloWindow : Window
 {
@@ -30,6 +30,9 @@ public partial class NuovoLivelloWindow : Window
 
    //Livello da sfondo
    private bool _daSfondo;
+
+   //Nuovo gruppo, o Gruppo da livelli
+   private bool _gruppo;
 
    public NuovoLivelloWindow()
    {
@@ -59,6 +62,21 @@ public partial class NuovoLivelloWindow : Window
       return finestra.Mostra(proprietaria, nomeProposto);
    }
 
+   /// <summary>Le scelte per un gruppo vuoto o, con <paramref name="daLivelli"/>, per quello in cui vanno i livelli selezionati: nome, colore, metodo e opacità</summary>
+   public static Task<OpzioniNuovoLivello?> ChiediGruppo(Window proprietaria, StatoDocumento stato, string nomeProposto, bool daLivelli)
+   {
+      NuovoLivelloWindow finestra = new() { _gruppo = true };
+      finestra.Prepara(stato, nomeProposto, sotto: false);
+      finestra.Title = daLivelli ? Lingua.Istanza.T("nuovoGruppo.daLivelli", "Gruppo da livelli") : Lingua.Istanza.T("nuovoGruppo.titolo", "Nuovo gruppo");
+      finestra.Ritaglio.IsVisible = false;
+      finestra.RigaNeutro.IsVisible = false;
+      finestra.TestoPosizione.IsVisible = false;
+      finestra.RigaPosizione.IsVisible = false;
+      //Restano due righe: nome e colore, metodo e opacità
+      finestra.Griglia.RowDefinitions.RemoveRange(2, 3);
+      return finestra.Mostra(proprietaria, nomeProposto);
+   }
+
    private async Task<OpzioniNuovoLivello?> Mostra(Window proprietaria, string nomeProposto)
    {
       Opened += (_, _) =>
@@ -74,11 +92,12 @@ public partial class NuovoLivelloWindow : Window
    {
       Nome.Text = nomeProposto;
       Colore.ItemsSource = Enum.GetValues<ColoreLivello>().Select(c => new VoceColoreLivello(c, NomiLivelli.Colore(c), NomiLivelli.Pennello(c))).ToList();
-      Colore.SelectedIndex = 0;
-      foreach (MetodoFusione metodo in Enum.GetValues<MetodoFusione>())
+      //Accanto a livelli di un gruppo colorato si propone il suo colore
+      Colore.SelectedIndex = _daSfondo ? 0 : (int)GruppiLivelli.ColoreDelGruppo(stato, _gruppo, sotto);
+      foreach (MetodoFusione metodo in _gruppo ? AspettoLivelli.MetodiGruppo : AspettoLivelli.Metodi)
       {
          ComboBoxItem voce = new() { Content = NomiLivelli.Metodo(metodo), Tag = metodo, MinHeight = 0, Padding = new Thickness(12, 3) };
-         voce.Classes.Set("inizioGruppo", NomiLivelli.IniziGruppo.Contains(metodo));
+         voce.Classes.Set("inizioGruppo", NomiLivelli.Separato(metodo, _gruppo));
          _ = Metodo.Items.Add(voce);
       }
 

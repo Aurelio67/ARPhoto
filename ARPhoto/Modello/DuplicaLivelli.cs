@@ -8,11 +8,12 @@ namespace ARPhoto.Modello;
 public static class DuplicaLivelli
 {
    /// <summary>
-   /// Lo stato con le copie, nello stesso ordine, subito sopra il più alto degli originali (posti dal basso, un nome per ognuno);
+   /// Lo stato con le copie, nello stesso ordine, subito sopra il più alto degli originali e nello stesso gruppo (posti dal basso, un nome per ognuno);
    /// diventano i livelli selezionati. Copia e originale usano la stessa bitmap, finché uno non cambia. Dello Sfondo si ha
    /// un livello normale. I ritagliati sopra un originale restano ritagliati (sulla copia).
    /// Le copie hanno i blocchi degli originali, tranne con <paramref name="senzaBlocchi"/>
    /// </summary>
+   /// <param name="indici">Senza livelli compresi in un gruppo indicato (<see cref="GruppiLivelli.Principali"/>)</param>
    public static StatoDocumento Duplica(StatoDocumento stato, IReadOnlyList<int> indici, IReadOnlyList<string> nomi, bool senzaBlocchi = false)
    {
       if (indici.Count == 0)
@@ -20,79 +21,103 @@ public static class DuplicaLivelli
          return stato;
       }
 
-      IReadOnlyList<Livello> copie = Scelti(stato, indici);
-      int posto = indici[^1] + 1;
+      AlberoLivelli albero = AlberoLivelli.Da(stato);
+      List<NodoLivello> copie = Copie(albero, indici, nomi, senzaBlocchi);
+      NodoLivello alto = albero.Nodi[indici[^1]];
+      int posto = alto.Indice + 1;
       //Una copia non ritagliata in mezzo a un gruppo di ritaglio altrui ne staccherebbe i livelli sopra: si va sopra il gruppo
-      if (indici.Count > 1 && !indici.Contains(VisibilitaLivelli.Fondo(stato, indici[^1])) && copie.Any(c => !c.Ritaglio))
+      if (indici.Count > 1 && !indici.Contains((alto.Fondo ?? alto).Posto) && copie.Exists(c => !c.Livello.Ritaglio))
       {
-         while (posto < stato.Livelli.Count && stato.Livelli[posto].Ritaglio)
-         {
-            posto++;
-         }
+         posto += AlberoLivelli.RitagliatiSopra(alto).Count();
       }
 
-      List<Livello> livelli = [.. stato.Livelli];
-      livelli.InsertRange(posto, copie.Select((c, n) => c with { Nome = nomi[n], Sfondo = false, Blocchi = senzaBlocchi ? BlocchiLivello.Nessuno : c.Blocchi }));
-      return stato.ConLivelli(livelli, Enumerable.Range(posto, copie.Count));
+      alto.Padre!.Inserisci(posto, copie);
+      return albero.Stato(stato, copie);
    }
 
    /// <summary>
-   /// I livelli indicati, pronti da copiare. Uno solo diventa visibile e tiene il suo ritaglio; di più insieme restano nascosti se lo erano,
-   /// e quelli ritagliati lo restano se si copia anche il loro fondo (o se sono tutti dello stesso gruppo)
+   /// Le copie dei livelli indicati, da mettere nell'albero; di un gruppo cambia nome solo lui, non quello che contiene. Un livello solo diventa visibile
+   /// e tiene il suo ritaglio; di più insieme restano nascosti se lo erano, e quelli ritagliati lo restano se si copia anche il loro fondo
+   /// (o se sono tutti dello stesso gruppo di ritaglio)
    /// </summary>
-   public static IReadOnlyList<Livello> Scelti(StatoDocumento stato, IReadOnlyList<int> indici)
+   internal static List<NodoLivello> Copie(AlberoLivelli albero, IReadOnlyList<int> indici, IReadOnlyList<string> nomi, bool senzaBlocchi = false)
    {
-      if (indici.Count == 1)
+      List<NodoLivello> originali = [.. indici.Select(i => albero.Nodi[i])];
+      bool stessoGruppo = originali.TrueForAll(n => n.Fondo is not null) && originali.Select(n => n.Fondo).Distinct().Count() == 1;
+      Dictionary<NodoLivello, NodoLivello> copie = [];
+      return [.. originali.Select((nodo, i) =>
       {
-         return [stato.Livelli[indici[0]] with { Visibile = true }];
-      }
+         NodoLivello copia = Copia(nodo);
+         copia.Fondo = nodo.Fondo is null ? null : copie.GetValueOrDefault(nodo.Fondo) ?? (stessoGruppo ? nodo.Fondo : null);
+         copia.Livello = copia.Livello with
+         {
+            Nome = nomi[i],
+            Sfondo = false,
+            Visibile = nodo.Livello.Visibile || (originali.Count == 1 && !nodo.Livello.Gruppo),
+            Ritaglio = copia.Fondo is not null,
+            Blocchi = senzaBlocchi ? BlocchiLivello.Nessuno : nodo.Livello.Blocchi
+         };
+         return copie[nodo] = copia;
+      })];
 
-      bool stessoGruppo = indici.All(i => stato.Livelli[i].Ritaglio) && indici.Select(i => VisibilitaLivelli.Fondo(stato, i)).Distinct().Count() == 1;
-      return [.. indici.Select(i => stato.Livelli[i] with { Ritaglio = stato.Livelli[i].Ritaglio && (stessoGruppo || indici.Contains(VisibilitaLivelli.Fondo(stato, i))) })];
-   }
-
-   /// <summary>Le copie di più livelli in un altro documento, nello stesso ordine: diventano i livelli selezionati</summary>
-   public static StatoDocumento CopiaIn(StatoDocumento destinazione, IReadOnlyList<Livello> livelli, IReadOnlyList<string> nomi, bool alCentro)
-   {
-      int posto = NuovoLivello.Posto(destinazione, sotto: false);
-      for (int n = 0; n < livelli.Count; n++)
+      static NodoLivello Copia(NodoLivello nodo)
       {
-         destinazione = CopiaIn(destinazione, livelli[n], nomi[n], alCentro);
-      }
+         NodoLivello copia = new(nodo.Livello, -1);
+         Dictionary<NodoLivello, NodoLivello> dentro = nodo.Figli.ToDictionary(f => f, Copia);
+         copia.Inserisci(0, nodo.Figli.Select(f => dentro[f]));
+         foreach ((NodoLivello originale, NodoLivello figlio) in dentro)
+         {
+            figlio.Fondo = originale.Fondo is null ? null : dentro[originale.Fondo];
+         }
 
-      return destinazione.ConSelezionati(Enumerable.Range(posto, livelli.Count));
+         return copia;
+      }
    }
 
    /// <summary>
-   /// Lo stato di <paramref name="destinazione"/> con la copia di un livello di un altro documento, sopra i suoi livelli selezionati.
+   /// Le copie di più livelli di <paramref name="origine"/> in un altro documento, nello stesso ordine, dove nascerebbe un livello nuovo: diventano i livelli selezionati.
    /// I pixel non si ridimensionano: partono dallo stesso angolo in alto a sinistra o vanno al centro, e quello che esce dai bordi si perde
    /// </summary>
-   private static StatoDocumento CopiaIn(StatoDocumento destinazione, Livello livello, string nome, bool alCentro)
+   public static StatoDocumento CopiaIn(StatoDocumento destinazione, StatoDocumento origine, IReadOnlyList<int> indici, IReadOnlyList<string> nomi, bool alCentro)
    {
-      SKBitmap pixel = StatoDocumento.NuovaBitmap(destinazione.Larghezza, destinazione.Altezza);
-      pixel.Erase(SKColors.Transparent);
-      (int x, int y) = alCentro ? Centro(destinazione, livello) : (0, 0);
-      using (SKCanvas tela = new(pixel))
+      (int x, int y) = alCentro ? Centro(destinazione, origine) : (0, 0);
+      List<NodoLivello> copie = Copie(AlberoLivelli.Da(origine), indici, nomi);
+      foreach (NodoLivello nodo in copie.SelectMany(c => c.Tutti()).Where(n => !n.Livello.Gruppo))
       {
-         tela.DrawBitmap(livello.Pixel, x, y);
+         SKBitmap pixel = StatoDocumento.NuovaBitmap(destinazione.Larghezza, destinazione.Altezza);
+         pixel.Erase(SKColors.Transparent);
+         using SKCanvas tela = new(pixel);
+         tela.DrawBitmap(nodo.Livello.Pixel, x, y);
+         nodo.Livello = nodo.Livello with { Pixel = pixel };
       }
 
-      int posto = NuovoLivello.Posto(destinazione, sotto: false);
-      List<Livello> livelli = [.. destinazione.Livelli];
-      livelli.Insert(posto, livello with
+      AlberoLivelli albero = AlberoLivelli.Da(destinazione);
+      (NodoLivello padre, int posto) = albero.PostoNuovo(destinazione, sotto: false);
+      //Fra livelli già ritagliati entrano nel ritaglio, come un livello nuovo; un gruppo lo interrompe
+      bool dentro = NuovoLivello.DentroRitaglio(padre, posto);
+      padre.Inserisci(posto, copie);
+      for (int n = 0; n < copie.Count; n++)
       {
-         Nome = nome,
-         Pixel = pixel,
-         Sfondo = false,
-         //Fra livelli già ritagliati entra nel ritaglio, come un livello nuovo
-         Ritaglio = posto > 0 && (livello.Ritaglio || NuovoLivello.DentroRitaglio(destinazione, sotto: false))
-      });
-      return destinazione.ConLivelli(livelli, posto);
+         Livello livello = copie[n].Livello;
+         dentro &= !livello.Gruppo;
+         copie[n].Livello = livello with { Ritaglio = posto + n > 0 && !livello.Gruppo && (livello.Ritaglio || dentro) };
+      }
+
+      return albero.Stato(destinazione, copie);
    }
 
    /// <summary>Documento nuovo grande come quello di partenza, con le copie dei livelli (lo Sfondo resta Sfondo)</summary>
-   public static Documento InDocumentoNuovo(StatoDocumento stato, IReadOnlyList<int> indici, IReadOnlyList<string> nomi) =>
-      Documento.DaStato(stato.ConLivelli([.. Scelti(stato, indici).Select((l, n) => l with { Nome = nomi[n], Ritaglio = n > 0 && l.Ritaglio })], Enumerable.Range(0, indici.Count)));
+   public static Documento InDocumentoNuovo(StatoDocumento stato, IReadOnlyList<int> indici, IReadOnlyList<string> nomi)
+   {
+      List<NodoLivello> copie = Copie(AlberoLivelli.Da(stato), indici, nomi);
+      for (int n = 0; n < copie.Count; n++)
+      {
+         copie[n].Livello = copie[n].Livello with { Sfondo = stato.Livelli[indici[n]].Sfondo, Ritaglio = n > 0 && copie[n].Livello.Ritaglio };
+      }
+
+      IReadOnlyList<Livello> livelli = AlberoLivelli.Pila(copie);
+      return Documento.DaStato(stato.ConLivelli(livelli, Enumerable.Range(0, livelli.Count).Where(i => livelli[i].Profondita == 0)));
+   }
 
    /// <summary>
    /// Nome della copia: "A" → "A copia", "A copia" → "A copia 2", "A copia 7" → "A copia 8"; se c'è già, il primo numero libero dopo quello
@@ -126,6 +151,6 @@ public static class DuplicaLivelli
       return copia;
    }
 
-   private static (int X, int Y) Centro(StatoDocumento destinazione, Livello livello) =>
-      ((int)Math.Floor((destinazione.Larghezza - livello.Pixel.Width) / 2.0), (int)Math.Floor((destinazione.Altezza - livello.Pixel.Height) / 2.0));
+   private static (int X, int Y) Centro(StatoDocumento destinazione, StatoDocumento origine) =>
+      ((int)Math.Floor((destinazione.Larghezza - origine.Larghezza) / 2.0), (int)Math.Floor((destinazione.Altezza - origine.Altezza) / 2.0));
 }

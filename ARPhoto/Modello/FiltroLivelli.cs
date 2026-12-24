@@ -54,33 +54,43 @@ public sealed record FiltroLivelli
       Esclusi = stato.Livelli.Where((_, i) => !stato.Selezionati.Contains(i)).Select(l => l.Id).ToHashSet()
    };
 
-   public bool Mostra(Livello livello) => !Attivo || Criterio switch
+   /// <summary>Il livello risponde al filtro (anche se il suo gruppo è chiuso)</summary>
+   public bool Mostra(StatoDocumento stato, int indice) => !Attivo || Risponde(stato, indice, stato.Livelli[indice]);
+
+   private bool Risponde(StatoDocumento stato, int indice, Livello livello) => Criterio switch
    {
       CriterioFiltro.Tipo => (Tipi & TipoDi(livello)) != 0,
       CriterioFiltro.Nome => NomeContiene(livello.Nome),
       CriterioFiltro.Metodo => livello.Metodo == Metodo,
-      CriterioFiltro.Attributo => Ha(livello, Attributo) != SenzaAttributo,
+      CriterioFiltro.Attributo => Ha(stato, indice, Attributo) != SenzaAttributo,
       CriterioFiltro.Colore => livello.Colore == Colore,
       CriterioFiltro.Selezionati => !Esclusi.Contains(livello.Id),
-      //Effetti, oggetti avanzati, tavole e gruppi: arrivano con le loro funzioni, e fino ad allora il criterio non si può scegliere
+      CriterioFiltro.Gruppo => livello.Profondita > 0 || livello.Gruppo,
+      //Effetti, oggetti avanzati e tavole: arrivano con le loro funzioni, e fino ad allora il criterio non si può scegliere
       _ => true
    };
 
-   /// <summary>Posti nella pila, dal basso, dei livelli da mostrare</summary>
-   public IReadOnlyList<int> Mostrati(StatoDocumento stato) => [.. Enumerable.Range(0, stato.Livelli.Count).Where(i => Mostra(stato.Livelli[i]))];
+   /// <summary>Posti nella pila, dal basso, dei livelli che rispondono al filtro, anche se il loro gruppo è chiuso</summary>
+   public IReadOnlyList<int> Trovati(StatoDocumento stato) => [.. Enumerable.Range(0, stato.Livelli.Count).Where(i => Mostra(stato, i))];
+
+   /// <summary>Posti nella pila, dal basso, delle righe del pannello. Il contenuto di un gruppo chiuso non si vede, ma un livello trovato con il filtro sì</summary>
+   public IReadOnlyList<int> Mostrati(StatoDocumento stato) =>
+      [.. Enumerable.Range(0, stato.Livelli.Count).Where(i => Mostra(stato, i) && ((Attivo && Criterio != CriterioFiltro.Gruppo) || GruppiLivelli.InVista(stato, i)))];
 
    /// <summary>Dei livelli selezionati, quelli che si vedono: gli altri smettono di esserlo</summary>
-   public IReadOnlyList<int> Selezione(StatoDocumento stato) => [.. stato.Selezionati.Where(i => Mostra(stato.Livelli[i]))];
+   public IReadOnlyList<int> Selezione(StatoDocumento stato) => [.. stato.Selezionati.Where(i => Mostra(stato, i))];
 
-   /// <summary>Testo, forme, regolazioni e oggetti avanzati arrivano con le loro funzioni</summary>
-   public static TipoLivello TipoDi(Livello _) => TipoLivello.Pixel;
+   /// <summary>Un gruppo non è di nessun tipo. Testo, forme, regolazioni e oggetti avanzati arrivano con le loro funzioni</summary>
+   public static TipoLivello TipoDi(Livello livello) => livello.Gruppo ? TipoLivello.Nessuno : TipoLivello.Pixel;
 
-   /// <summary>Il livello ha l'attributo. Lo Sfondo è sempre bloccato; per gli attributi che arrivano con altre funzioni la risposta è no</summary>
-   public static bool Ha(Livello livello, AttributoLivello attributo) => attributo switch
+   /// <summary>Il livello ha l'attributo. Lo Sfondo è sempre bloccato, un gruppo è vuoto se non contiene niente; per gli attributi che arrivano con altre funzioni la risposta è no</summary>
+   public static bool Ha(StatoDocumento stato, int indice, AttributoLivello attributo) => Ha(stato, indice, stato.Livelli[indice], attributo);
+
+   private static bool Ha(StatoDocumento stato, int indice, Livello livello, AttributoLivello attributo) => attributo switch
    {
       AttributoLivello.Visibile => livello.Visibile,
       AttributoLivello.Bloccato => BlocchiLivelli.Di(livello) != BlocchiLivello.Nessuno,
-      AttributoLivello.Vuoto => Vuoto(livello.Pixel),
+      AttributoLivello.Vuoto => livello.Gruppo ? !GruppiLivelli.Contenuto(stato, indice).Any() : Vuoto(livello.Pixel),
       AttributoLivello.Ritagliato => livello.Ritaglio,
       _ => false
    };

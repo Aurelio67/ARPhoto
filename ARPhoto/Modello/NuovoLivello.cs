@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace ARPhoto.Modello;
 
-/// <summary>Le scelte della finestra Nuovo livello</summary>
+/// <summary>Le scelte della finestra Nuovo livello, che è anche quella di Nuovo gruppo</summary>
 public sealed record OpzioniNuovoLivello(string Nome)
 {
    /// <summary>Il livello si vede solo dov'è il livello sotto (maschera di ritaglio)</summary>
@@ -28,36 +28,39 @@ public sealed record OpzioniNuovoLivello(string Nome)
 public static class NuovoLivello
 {
    /// <summary>
-   /// Lo stato con il livello nuovo, che diventa l'attivo. Sotto lo Sfondo non si può andare: in quel caso va sopra.
+   /// Lo stato con il livello nuovo, che diventa l'attivo: in cima al gruppo selezionato, se è aperto, altrimenti accanto ai selezionati. Sotto lo Sfondo non si può andare: in quel caso va sopra.
    /// In mezzo a livelli già ritagliati il nuovo entra nel ritaglio, altrimenti quelli sopra cambierebbero fondo
    /// </summary>
    public static StatoDocumento Aggiungi(StatoDocumento stato, OpzioniNuovoLivello opzioni)
    {
-      int posto = Posto(stato, opzioni.Sotto);
+      AlberoLivelli albero = AlberoLivelli.Da(stato);
+      (NodoLivello padre, int posto) = albero.PostoNuovo(stato, opzioni.Sotto);
       SKBitmap pixel = StatoDocumento.NuovaBitmap(stato.Larghezza, stato.Altezza);
       pixel.Erase(opzioni.RiempiNeutro ? Fusione.ColoreNeutro(opzioni.Metodo) ?? SKColors.Transparent : SKColors.Transparent);
       Livello nuovo = new(opzioni.Nome, pixel, Sfondo: false)
       {
-         Ritaglio = posto > 0 && (opzioni.Ritaglio || DentroRitaglio(stato, opzioni.Sotto)),
+         Ritaglio = posto > 0 && (opzioni.Ritaglio || DentroRitaglio(padre, posto)),
          Colore = opzioni.Colore,
          Metodo = opzioni.Metodo,
          Opacita = Math.Clamp(opzioni.Opacita, 0, 1)
       };
 
-      List<Livello> livelli = [.. stato.Livelli];
-      livelli.Insert(posto, nuovo);
-      return stato.ConLivelli(livelli, posto);
+      NodoLivello nodo = new(nuovo, -1);
+      padre.Inserisci(posto, [nodo]);
+      return albero.Stato(stato, [nodo]);
    }
 
    /// <summary>Il livello nuovo capita fra un fondo e i suoi ritagliati (o fra due ritagliati): sarà ritagliato anche lui</summary>
    public static bool DentroRitaglio(StatoDocumento stato, bool sotto)
    {
-      int posto = Posto(stato, sotto);
-      return posto > 0 && posto < stato.Livelli.Count && stato.Livelli[posto].Ritaglio;
+      (NodoLivello padre, int posto) = AlberoLivelli.Da(stato).PostoNuovo(stato, sotto);
+      return DentroRitaglio(padre, posto);
    }
 
-   /// <summary>Si può ritagliare: serve un livello sotto</summary>
-   public static bool PuoRitagliare(StatoDocumento stato, bool sotto) => Posto(stato, sotto) > 0;
+   internal static bool DentroRitaglio(NodoLivello padre, int posto) => posto > 0 && posto < padre.Figli.Count && padre.Figli[posto].Livello.Ritaglio;
+
+   /// <summary>Si può ritagliare: serve un livello, o un gruppo, sotto nello stesso gruppo</summary>
+   public static bool PuoRitagliare(StatoDocumento stato, bool sotto) => AlberoLivelli.Da(stato).PostoNuovo(stato, sotto).Indice > 0;
 
    /// <summary>Si può mettere sotto i livelli selezionati: non se fra loro c'è lo Sfondo</summary>
    public static bool PuoStareSotto(StatoDocumento stato) => stato.Selezionati.Count > 0 && !stato.Livelli[stato.Selezionati[0]].Sfondo;
@@ -79,8 +82,4 @@ public static class NuovoLivello
 
       return string.Format(CultureInfo.CurrentCulture, modello, massimo == int.MaxValue ? massimo : massimo + 1);
    }
-
-   /// <summary>Dove va: sopra il più alto dei selezionati, o sotto il più basso; senza selezione, in cima</summary>
-   public static int Posto(StatoDocumento stato, bool sotto) =>
-      stato.Selezionati.Count == 0 ? stato.Livelli.Count : sotto && PuoStareSotto(stato) ? stato.Selezionati[0] : stato.IndiceAttivo + 1;
 }

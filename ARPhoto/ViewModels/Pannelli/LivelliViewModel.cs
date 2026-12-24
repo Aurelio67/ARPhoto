@@ -12,7 +12,7 @@ using SkiaSharp;
 
 namespace ARPhoto.ViewModels.Pannelli;
 
-/// <summary>Una riga del pannello Livelli: occhio, miniatura, nome e, se il livello è bloccato, il lucchetto</summary>
+/// <summary>Una riga del pannello Livelli: occhio, miniatura (di un gruppo, la freccia e la cartella), nome e, se il livello è bloccato, il lucchetto</summary>
 public sealed partial class RigaLivello : ObservableObject
 {
    /// <summary>Posto del livello nella pila, dal basso (0 = in fondo)</summary>
@@ -30,6 +30,10 @@ public sealed partial class RigaLivello : ObservableObject
          OnPropertyChanged(nameof(Bloccato));
          OnPropertyChanged(nameof(Lucchetto));
          OnPropertyChanged(nameof(SuggerimentoLucchetto));
+         OnPropertyChanged(nameof(Aperto));
+         OnPropertyChanged(nameof(IconaFreccia));
+         OnPropertyChanged(nameof(IconaCartella));
+         OnPropertyChanged(nameof(SuggerimentoFreccia));
       }
    }
 
@@ -38,14 +42,48 @@ public sealed partial class RigaLivello : ObservableObject
    /// <summary>È lo Sfondo: resta in fondo e non ha trasparenza</summary>
    public bool Sfondo => Livello.Sfondo;
 
-   /// <summary>Ha almeno un blocco (lo Sfondo ha sempre i suoi): la riga ha il lucchetto</summary>
-   public bool Bloccato => BlocchiLivelli.Di(Livello) != BlocchiLivello.Nessuno;
+   /// <summary>Quanto rientra la riga per ogni gruppo che la contiene</summary>
+   public const double Passo = 16;
+
+   public bool Gruppo => Livello.Gruppo;
+
+   /// <summary>Il gruppo è aperto: sotto si vedono i livelli che contiene</summary>
+   public bool Aperto => Livello.Aperto;
+
+   public MaterialIconKind IconaFreccia => Aperto ? MaterialIconKind.ChevronDown : MaterialIconKind.ChevronRight;
+
+   public MaterialIconKind IconaCartella => Aperto ? MaterialIconKind.FolderOpenOutline : MaterialIconKind.Folder;
+
+   public string SuggerimentoFreccia => (Aperto ? Lingua.Istanza.T("livelli.gruppo.chiudi", "Chiudi il gruppo") : Lingua.Istanza.T("livelli.gruppo.apri", "Apri il gruppo"))
+      + Environment.NewLine + Lingua.Istanza.T("livelli.gruppo.freccia", "Alt+clic: anche i gruppi che contiene · Ctrl+clic: tutti i gruppi allo stesso livello");
+
+   /// <summary>Spazio a sinistra: la riga rientra di un passo per ogni gruppo che la contiene</summary>
+   public Avalonia.Thickness Rientro => new(Livello.Profondita * Passo, 0, 0, 0);
+
+   /// <summary>Un gruppo chiuso con dentro dei livelli selezionati: la cartella è colorata</summary>
+   [ObservableProperty]
+   public partial bool ConSelezionati { get; set; }
+
+   /// <summary>Lo si sta trascinando sopra: rilasciando le righe ci vanno dentro</summary>
+   [ObservableProperty]
+   public partial bool Bersaglio { get; set; }
+
+   /// <summary>Nome del gruppo con il blocco Tutto che lo contiene: vale anche per lui</summary>
+   [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(Bloccato), nameof(Lucchetto), nameof(SuggerimentoLucchetto), nameof(BloccatoSoloDalGruppo))]
+   public partial string? BloccatoDa { get; set; }
+
+   public bool BloccatoSoloDalGruppo => BloccatoDa is not null && BlocchiLivelli.Di(Livello) == BlocchiLivello.Nessuno;
+
+   /// <summary>Ha almeno un blocco (lo Sfondo ha sempre i suoi), o ce l'ha il suo gruppo: la riga ha il lucchetto</summary>
+   public bool Bloccato => BloccatoDa is not null || BlocchiLivelli.Di(Livello) != BlocchiLivello.Nessuno;
 
    /// <summary>Lucchetto pieno se è bloccato tutto, vuoto se solo in parte</summary>
-   public MaterialIconKind Lucchetto => BlocchiLivelli.Vale(Livello, BlocchiLivello.Tutto) ? MaterialIconKind.Lock : MaterialIconKind.LockOutline;
+   public MaterialIconKind Lucchetto => BloccatoSoloDalGruppo || BlocchiLivelli.Vale(Livello, BlocchiLivello.Tutto) ? MaterialIconKind.Lock : MaterialIconKind.LockOutline;
 
    public string SuggerimentoLucchetto => Sfondo
       ? Lingua.Istanza.T("livelli.bloccato", "Lo Sfondo è bloccato: resta in fondo alla pila e non ha trasparenza · Clic: diventa subito un livello")
+      : BloccatoSoloDalGruppo ? Lingua.Istanza.F("livelli.blocchi.gruppo", BloccatoDa)
       : Lingua.Istanza.F("livelli.blocchi.riga", NomiLivelli.Blocchi(Livello.Blocchi));
 
    /// <summary>Si vede solo dov'è il livello che lo ritaglia: la riga è rientrata, con la freccia</summary>
@@ -67,9 +105,10 @@ public sealed partial class RigaLivello : ObservableObject
    /// <summary>Lato del riquadro della miniatura (0 = senza miniature)</summary>
    public int Lato { get; init; }
 
-   public bool HaMiniatura => Lato > 0;
+   public bool HaMiniatura => Lato > 0 && !Gruppo;
 
-   public double Altezza => Math.Max(30, Lato + 8);
+   /// <summary>Un gruppo non ha miniatura: la sua riga è bassa</summary>
+   public double Altezza => Gruppo ? 30 : Math.Max(30, Lato + 8);
 
    /// <summary>Si sta scrivendo il nome nuovo</summary>
    [ObservableProperty]
@@ -151,6 +190,7 @@ public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, A
 /// Una riga trascinata (o tutte quelle selezionate) fra le altre cambia posto, con Alt ci va una copia; sul cestino si elimina, sul pulsante Nuovo livello si duplica.
 /// Opacità e riempimento dei livelli selezionati si scrivono nei campi (<see cref="CampoPercento"/>), il metodo di fusione si sceglie nell'elenco: finché non si conferma si vedono solo sul quadro.
 /// I pulsanti Blocca valgono per tutti i livelli selezionati; il lucchetto di una riga sblocca quel livello.
+/// Un gruppo ha la freccia che lo apre e lo chiude; il suo contenuto sta sotto, rientrato. Una riga trascinata su un gruppo ci va dentro.
 /// Il filtro in alto sceglie quali righe si vedono. I pulsanti in basso si vedono già, spenti finché la loro funzione non è realizzata.
 /// </summary>
 public sealed partial class LivelliViewModel : PannelloViewModel
@@ -177,7 +217,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Blocco("layer.toggleLockAll", BlocchiLivello.Tutto)
       ];
       PulsanteLivelli Blocco(string id, BlocchiLivello blocco) => new(id, NomiLivelli.Icona(blocco), Esegui, () => SuggerimentoBlocco(blocco),
-         () => Stato is StatoDocumento s && BlocchiLivelli.Possibile(s) && Compreso(blocco) is null,
+         () => Stato is StatoDocumento s && BlocchiLivelli.Possibile(s, blocco) && Compreso(blocco) is null,
          () => Stato is StatoDocumento s ? BlocchiLivelli.Comune(s, blocco) : false);
       Pulsanti =
       [
@@ -190,7 +230,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          new("layer.layerStyle.opzioniDiFusione", MaterialIconKind.AutoFix, Esegui),
          new("layer.layerMask.mostraTutto", MaterialIconKind.CircleBoxOutline, Esegui),
          new("layer.newAdjustmentLayer.curve", MaterialIconKind.CircleHalfFull, Esegui),
-         new("layer.new.group", MaterialIconKind.FolderOutline, Esegui),
+         Gruppo = new("layer.new.group", MaterialIconKind.FolderOutline, _ => NuovoGruppoDalPulsante?.Invoke(ConAlt),
+            () => Lingua.Istanza.T("livelli.nuovoGruppo.pulsante", "Nuovo gruppo · Alt+clic: con la finestra delle opzioni · trascina qui i livelli per metterli in un gruppo (con Alt: scegliendo le opzioni)")),
          Nuovo = new("layer.new.layer", MaterialIconKind.PlusBoxOutline, _ => NuovoLivelloDalPulsante?.Invoke(ConAlt, ConCtrl),
             () => Lingua.Istanza.T("livelli.nuovoLivello.pulsante", "Nuovo livello · Alt+clic: con la finestra delle opzioni · Ctrl+clic: sotto i livelli selezionati · trascina qui i livelli per duplicarli (con Alt: scegliendo nome e documento)")),
          Cestino = new("layer.delete", MaterialIconKind.DeleteOutline, id =>
@@ -219,6 +260,12 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Pulsante +: livello nuovo con la finestra (Alt) e sotto quello attivo (Ctrl)</summary>
    public Action<bool, bool>? NuovoLivelloDalPulsante { get; set; }
 
+   /// <summary>Pulsante della cartella: gruppo nuovo, con la finestra se c'è Alt</summary>
+   public Action<bool>? NuovoGruppoDalPulsante { get; set; }
+
+   /// <summary>Righe trascinate sul pulsante della cartella: vanno in un gruppo nuovo, con la finestra se c'è Alt</summary>
+   public Action<IReadOnlyList<int>, bool>? RaggruppaTrascinati { get; set; }
+
    /// <summary>Lo Sfondo diventa un livello: con la finestra (doppio clic) o subito (lucchetto, Alt+doppio clic)</summary>
    public Action<bool>? LivelloDaSfondo { get; set; }
 
@@ -228,8 +275,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Righe trascinate sul pulsante +: le duplica subito o, con Alt, con la finestra</summary>
    public Action<IReadOnlyList<int>, bool>? DuplicaTrascinato { get; set; }
 
-   /// <summary>Righe trascinate fra le altre: i livelli vanno nello spazio indicato (contato dal basso) o, con true, ci vanno delle copie</summary>
-   public Action<IReadOnlyList<int>, int, bool>? Riordina { get; set; }
+   /// <summary>Righe trascinate fra le altre: i livelli vanno nello spazio indicato o, con true, ci vanno delle copie</summary>
+   public Action<IReadOnlyList<int>, PostoPila, bool>? Riordina { get; set; }
 
    /// <summary>I nomi che avrebbero le copie dei livelli indicati</summary>
    public Func<IReadOnlyList<int>, IReadOnlyList<string>>? NomiCopie { get; set; }
@@ -243,8 +290,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Clic sul lucchetto di una riga: toglie tutti i blocchi ai livelli indicati</summary>
    public Action<IReadOnlyList<int>>? Sblocca { get; set; }
 
-   /// <summary>I livelli selezionati si possono eliminare: ce n'è almeno uno, non sono tutti e nessuno è bloccato del tutto</summary>
-   public bool PuoEliminare => PuoEliminareQuesti(Selezionati);
+   /// <summary>I livelli selezionati si possono eliminare: ce n'è almeno uno, non sono tutti e nessuno è bloccato del tutto. Di un gruppo, anche solo il gruppo</summary>
+   public bool PuoEliminare => Stato is StatoDocumento s && EliminaLivelli.PossibileInParte(s, Selezionati);
 
    /// <summary>C'è almeno un livello che la pulizia può guardare: non solo lo Sfondo</summary>
    public bool PuoPulire => Stato is StatoDocumento s && PulisciLivelli.Possibile(s);
@@ -274,6 +321,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>Nuovo livello: trascinandoci una riga la si duplica</summary>
    public PulsanteLivelli Nuovo { get; }
+
+   /// <summary>Nuovo gruppo: trascinandoci delle righe vanno in un gruppo</summary>
+   public PulsanteLivelli Gruppo { get; }
 
    /// <summary>Elimina livello: è anche dove si trascinano le righe</summary>
    public PulsanteLivelli Cestino { get; }
@@ -305,14 +355,14 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          if (field is not null)
          {
             field.Documento.Cambiato -= Aggiorna;
-            field.Documento.AttivoCambiato -= AggiornaAttivo;
+            field.Documento.AttivoCambiato -= AggiornaRighe;
          }
 
          field = value;
          if (value is not null)
          {
             value.Documento.Cambiato += Aggiorna;
-            value.Documento.AttivoCambiato += AggiornaAttivo;
+            value.Documento.AttivoCambiato += AggiornaRighe;
          }
 
          _ancora = -1;
@@ -344,6 +394,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       string testo = NomiLivelli.SpiegaBlocco(blocco);
       return Stato is not StatoDocumento s ? testo
          : !BlocchiLivelli.Possibile(s) ? testo + Environment.NewLine + MainWindowViewModel.MotivoNoBlocchi(s)
+         : !BlocchiLivelli.Possibile(s, blocco) ? testo + Environment.NewLine + Lingua.Istanza.T("livelli.blocchi.soloLivelli", "Non vale per i gruppi")
          : Compreso(blocco) is BlocchiLivello altro ? testo + Environment.NewLine + Lingua.Istanza.F("livelli.blocchi.compreso", NomiLivelli.Blocco(altro))
          : BlocchiLivelli.Comune(s, blocco) is null ? testo + Environment.NewLine + Lingua.Istanza.T("livelli.blocchi.misto", "Ora vale solo per alcuni dei livelli selezionati · Clic: vale per tutti")
          : testo;
@@ -351,9 +402,10 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    public string TitoloMenu => Lingua.Istanza.T("cronologia.menu", "Menu del pannello");
 
-   /// <summary>Quanti livelli, quanti visibili e, se non è uno solo, quanti selezionati</summary>
+   /// <summary>Quanti livelli, quanti visibili, quanti gruppi e, se non è uno solo, quanti selezionati</summary>
    public string Riepilogo => Stato is StatoDocumento s
-      ? (FiltroAttivo ? Lingua.Istanza.F("filtro.riepilogo", Righe.Count, s.Livelli.Count) : Lingua.Istanza.F("livelli.riepilogo", s.Livelli.Count, s.Livelli.Count(l => l.Visibile)))
+      ? (FiltroAttivo ? Lingua.Istanza.F("filtro.riepilogo", Righe.Count, s.Livelli.Count) : Lingua.Istanza.F("livelli.riepilogo", s.Livelli.Count(l => !l.Gruppo), Enumerable.Range(0, s.Livelli.Count).Count(i => !s.Livelli[i].Gruppo && GruppiLivelli.Visibile(s, i))))
+         + (s.Livelli.Any(l => l.Gruppo) && !FiltroAttivo ? " · " + Lingua.Istanza.F("livelli.riepilogo.gruppi", s.Livelli.Count(l => l.Gruppo)) : string.Empty)
          + (s.Selezionati.Count == 1 ? string.Empty : " · " + Lingua.Istanza.F("livelli.riepilogo.selezionati", s.Selezionati.Count))
       : string.Empty;
 
@@ -405,8 +457,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       IReadOnlyList<Livello> livelli = Stato?.Livelli ?? [];
       IReadOnlyList<int> mostrati = Documento?.Mostrati ?? [];
       bool stesse = Righe.Select(r => r.Indice).SequenceEqual(mostrati.Reverse())
-         && Righe.All(r => r.Livello with { Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
-            == livelli[r.Indice] with { Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
+         && Righe.All(r => r.Livello with { Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
+            == livelli[r.Indice] with { Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
             && r.Fondo == Ritaglia(livelli, r.Indice));
       if (!stesse)
       {
@@ -423,7 +475,13 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          riga.Livello = livelli[riga.Indice];
          riga.Visibile = riga.Livello.Visibile;
          riga.Suggerimento = Lingua.Istanza.F("livelli.suggerimento", riga.Nome, NomiLivelli.Metodo(riga.Livello.Metodo), Percento(riga.Livello.Opacita), Percento(riga.Livello.Riempimento),
-            MainWindowViewModel.FormattaMemoria((long)riga.Livello.Pixel.RowBytes * riga.Livello.Pixel.Height));
+            MainWindowViewModel.FormattaMemoria((riga.Gruppo ? GruppiLivelli.Contenuto(Stato!, riga.Indice).Where(i => !livelli[i].Gruppo) : [riga.Indice]).Sum(i => (long)livelli[i].Pixel.RowBytes * livelli[i].Pixel.Height)));
+         riga.BloccatoDa = GruppiLivelli.Contenitori(Stato!, riga.Indice).Select(i => livelli[i]).FirstOrDefault(l => BlocchiLivelli.Vale(l, BlocchiLivello.Tutto))?.Nome;
+         if (riga.Gruppo)
+         {
+            riga.Suggerimento += Environment.NewLine + Lingua.Istanza.F("livelli.gruppo.contiene", GruppiLivelli.Contenuto(Stato!, riga.Indice).Count(i => !livelli[i].Gruppo));
+         }
+
          if (riga.Ritagliato && Stato is StatoDocumento stato)
          {
             riga.Suggerimento += Environment.NewLine + Lingua.Istanza.F("livelli.ritagliatoSu", livelli[VisibilitaLivelli.Fondo(stato, riga.Indice)].Nome);
@@ -436,7 +494,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
          if (!riga.Sfondo)
          {
-            if (riga.Bloccato)
+            if (riga.Livello.Blocchi != BlocchiLivello.Nessuno)
             {
                riga.Suggerimento += Environment.NewLine + Lingua.Istanza.F("livelli.blocchi.elenco", NomiLivelli.Blocchi(riga.Livello.Blocchi));
             }
@@ -455,6 +513,21 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       AggiornaAttivo();
    }
 
+   //I livelli selezionati sono cambiati, o si è aperto o chiuso un gruppo: allora cambiano anche le righe
+   private void AggiornaRighe()
+   {
+      if (Stato is StatoDocumento stato && Documento is DocumentoViewModel documento
+          && (!Righe.Select(r => r.Indice).SequenceEqual(documento.Mostrati.Reverse()) || Righe.Any(r => r.Aperto != stato.Livelli[r.Indice].Aperto)))
+      {
+         ConfermaInSospeso();
+         Aggiorna();
+      }
+      else
+      {
+         AggiornaAttivo();
+      }
+   }
+
    private void AggiornaAttivo()
    {
       IReadOnlyList<int> selezionati = Selezionati;
@@ -469,6 +542,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
          riga.Attivo = scelta;
          riga.Unico = scelta && selezionati.Count == 1;
+         riga.ConSelezionati = riga is { Gruppo: true, Aperto: false } && GruppiLivelli.Contenuto(Stato!, riga.Indice).Any(selezionati.Contains);
       }
 
       //Con più righe insieme (Tutti i livelli, Shift) il pannello resta dov'è
@@ -490,9 +564,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       AggiornaMetodo();
    }
 
-   //Il livello non è ritagliato e quello sopra sì
+   //Il livello o il gruppo non è ritagliato e quello sopra, nello stesso gruppo, sì
    private static bool Ritaglia(IReadOnlyList<Livello> livelli, int indice) =>
-      indice + 1 < livelli.Count && livelli[indice + 1].Ritaglio && (indice == 0 || !livelli[indice].Ritaglio);
+      indice + 1 < livelli.Count && livelli[indice + 1].Ritaglio && livelli[indice + 1].Profondita == livelli[indice].Profondita && (indice == 0 || !livelli[indice].Ritaglio);
 
    /// <summary>Clic su una riga: è selezionato solo quel livello</summary>
    public void Seleziona(RigaLivello riga)
@@ -528,6 +602,42 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       Documento?.Documento.SelezionaLivelli(SelezioneLivelli.Intervallo(stato, _ancora, riga.Indice, aggiungi, Documento?.Mostrati));
    }
 
+   /// <summary>Clic sulla freccia di un gruppo: lo apre o lo chiude. Con Alt anche quelli che contiene, con Ctrl tutti quelli alla stessa profondità</summary>
+   public void ApriChiudi(RigaLivello riga, bool conContenuto, bool tutti)
+   {
+      if (Stato is not StatoDocumento stato || !riga.Gruppo)
+      {
+         return;
+      }
+
+      IEnumerable<int> gruppi = tutti ? Enumerable.Range(0, stato.Livelli.Count).Where(i => stato.Livelli[i].Profondita == riga.Livello.Profondita) : [riga.Indice];
+      if (conContenuto)
+      {
+         gruppi = gruppi.SelectMany(i => GruppiLivelli.Contenuto(stato, i).Append(i));
+      }
+
+      Documento?.Documento.ApriGruppi([.. gruppi.Where(i => stato.Livelli[i].Gruppo)], !riga.Aperto);
+   }
+
+   /// <summary>Freccia destra: il gruppo selezionato si apre. Freccia sinistra: si chiude o, se è già chiuso o è un livello, si passa al gruppo che lo contiene</summary>
+   public void FrecciaLato(bool destra)
+   {
+      if (Stato is not StatoDocumento { IndiceAttivo: >= 0 } stato)
+      {
+         return;
+      }
+
+      int[] gruppi = [.. stato.Selezionati.Where(i => stato.Livelli[i].Gruppo && stato.Livelli[i].Aperto != destra)];
+      if (gruppi.Length > 0)
+      {
+         Documento?.Documento.ApriGruppi(gruppi, destra);
+      }
+      else if (!destra && GruppiLivelli.Padre(stato, stato.IndiceAttivo) is >= 0 and int padre && Filtro.Mostra(stato, padre))
+      {
+         Documento?.Documento.SelezionaLivello(padre);
+      }
+   }
+
    /// <summary>Clic sotto le righe: nessun livello selezionato</summary>
    public void Deseleziona() => RipristinaSelezione([]);
 
@@ -554,17 +664,18 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>
    /// Le righe trascinate sono sopra uno spazio fra due livelli: il quadro mostra come verrebbe, se l'opzione è accesa.
-   /// Dice se i livelli ci entrerebbero ritagliati; null se non cambierebbe niente (o se c'è lo Sfondo, che non si sposta)
+   /// Dice se i livelli ci entrerebbero ritagliati e in quanti gruppi; null se non cambierebbe niente (o se c'è lo Sfondo, che non si sposta)
    /// </summary>
-   public bool? ProvaPosto(IReadOnlyList<int> indici, int posto, bool copia)
+   public (bool Ritagliati, int Profondita)? ProvaPosto(IReadOnlyList<int> indici, PostoPila posto, bool copia)
    {
       if (Stato is not StatoDocumento stato)
       {
          return null;
       }
 
+      IReadOnlyList<int> principali = GruppiLivelli.Principali(stato, indici);
       StatoDocumento prova = copia
-         ? DisponiLivelli.Copia(stato, indici, posto, NomiCopie?.Invoke(indici) ?? [.. indici.Select(i => stato.Livelli[i].Nome)])
+         ? DisponiLivelli.Copia(stato, principali, posto, NomiCopie?.Invoke(principali) ?? [.. principali.Select(i => stato.Livelli[i].Nome)])
          : DisponiLivelli.Sposta(stato, indici, posto);
       if (prova == stato)
       {
@@ -577,7 +688,28 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Anteprima(prova);
       }
 
-      return prova.Livelli[prova.Selezionati[0]].Ritaglio;
+      return (prova.Livelli[prova.IndiceAttivo].Ritaglio, prova.Livelli[prova.IndiceAttivo].Profondita);
+   }
+
+   /// <summary>Lo spazio della pila fra due righe, con la profondità voluta (si ferma a quelle possibili lì)</summary>
+   public PostoPila? PostoFra(RigaLivello? sopra, RigaLivello? sotto, IReadOnlyList<int> trascinati, Func<int, int, int> profondita)
+   {
+      if (Stato is not StatoDocumento stato)
+      {
+         return null;
+      }
+
+      (int minima, int massima) = DisponiLivelli.Profondita(stato, sopra?.Indice, sotto?.Indice);
+      return DisponiLivelli.PostoFraRighe(stato, sopra?.Indice, sotto?.Indice, trascinati, profondita(minima, massima));
+   }
+
+   /// <summary>Segna il gruppo in cui andrebbero le righe trascinate (null = nessuno)</summary>
+   public void SegnaBersaglio(RigaLivello? gruppo)
+   {
+      foreach (RigaLivello riga in Righe)
+      {
+         riga.Bersaglio = riga == gruppo;
+      }
    }
 
    /// <summary>Il quadro torna a mostrare il documento com'è</summary>
@@ -764,10 +896,16 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    #region Menu
 
+   /// <summary>È selezionato solo un gruppo: i nomi dei comandi parlano di lui</summary>
+   public static bool SoloGruppo(StatoDocumento? stato) => stato is { Selezionati.Count: 1, LivelloAttivo.Gruppo: true };
+
    /// <summary>Menu ☰ del pannello</summary>
    public IReadOnlyList<VoceMenu> VociMenu() =>
    [
       .. VociLivello(),
+      VoceMenu.Separatore,
+      Voce("layer.expandAllGroups", Stato is StatoDocumento g && g.Livelli.Any(l => l is { Gruppo: true, Aperto: false })),
+      Voce("layer.collapseAllGroups", Stato is StatoDocumento a && a.Livelli.Any(l => l is { Gruppo: true, Aperto: true })),
       VoceMenu.Separatore,
       VociOpzioniFiltro(),
       Voce("layer.panelOptions")
@@ -777,6 +915,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    public IReadOnlyList<VoceMenu> VociLivello()
    {
       bool scelti = Selezionati.Count > 0;
+      bool gruppo = SoloGruppo(Stato);
       bool visibile = !scelti || Selezionati.Any(i => Stato!.Livelli[i].Visibile);
       bool unione = Stato is StatoDocumento u && UnisciLivelli.Tipo(u) != TipoUnione.Nessuna;
       bool visibili = Stato is StatoDocumento v && UnisciLivelli.PossibileVisibili(v);
@@ -791,8 +930,10 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.new.group", HaDocumento, TitoloNuovo("layer.new.group")),
          Voce("layer.duplicate", scelti, TitoloDuplica(Stato)),
          Voce("layer.copyToDocument", scelti),
-         Voce("layer.delete", PuoEliminare, Selezionati.Count > 1 ? Lingua.Istanza.T("livelli.eliminaPiu", "Elimina livelli") : Lingua.Istanza.T("livelli.elimina", "Elimina livello")),
+         Voce("layer.delete", PuoEliminare, gruppo ? Lingua.Istanza.T("livelli.eliminaGruppo", "Elimina gruppo") : Selezionati.Count > 1 ? Lingua.Istanza.T("livelli.eliminaPiu", "Elimina livelli") : Lingua.Istanza.T("livelli.elimina", "Elimina livello")),
          Voce("layer.deleteHidden", Stato is StatoDocumento s && EliminaLivelli.PossibileNascosti(s), Lingua.Istanza.T("livelli.eliminaNascosti", "Elimina livelli nascosti")),
+         Voce("layer.groupLayers", HaDocumento && (!scelti || GruppiLivelli.Raggruppabili(Stato!))),
+         Voce("layer.ungroupLayers", scelti && GruppiLivelli.Separabili(Stato!)),
          VoceMenu.Separatore,
          Voce("layer.quickExportAsPng", HaDocumento),
          Voce("layer.exportAs", HaDocumento),
@@ -803,9 +944,10 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.stampDown", unione, TitoloTimbra(Stato)),
          Voce("layer.stampVisible", visibili),
          VoceMenu.Separatore,
-         Voce("layer.lockLayers", Stato is StatoDocumento b && BlocchiLivelli.Possibile(b)),
-         Voce("layer.rename", Stato is StatoDocumento a && RinominaLivelli.Possibile(a, a.IndiceAttivo)),
-         Voce(visibile ? "layer.hideLayers" : "layer.showLayers", scelti),
+         Voce("layer.lockLayers", Stato is StatoDocumento b && BlocchiLivelli.Possibile(b), gruppo ? Lingua.Istanza.T("livelli.bloccaGruppo", "Blocca gruppo…") : null),
+         Voce("layer.rename", Stato is StatoDocumento a && RinominaLivelli.Possibile(a, a.IndiceAttivo), TitoloRinomina(Stato)),
+         Voce(visibile ? "layer.hideLayers" : "layer.showLayers", scelti, !gruppo ? null
+            : visibile ? Lingua.Istanza.T("livelli.nascondiGruppo", "Nascondi gruppo") : Lingua.Istanza.T("livelli.mostraGruppo", "Mostra gruppo")),
          Voce("layer.showOnly", scelti && Stato!.Livelli.Count > 1, TitoloMostraSolo(Stato)),
          VoceIsola(),
          new VoceMenu
@@ -817,7 +959,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          },
          VoceMenu.Separatore,
          Voce("layer.layerStyle.opzioniDiFusione", HaDocumento),
-         Voce("layer.new.groupFromLayers", HaDocumento),
+         Voce("layer.new.groupFromLayers", Stato is StatoDocumento r && GruppiLivelli.Raggruppabili(r), Lingua.Istanza.T("livelli.gruppoDaLivelli", "Nuovo gruppo da livelli…")),
          Voce("layer.new.frameFromLayers", HaDocumento),
          Voce("layer.new.artboard", HaDocumento),
          Voce("layer.new.artboardFromLayers", HaDocumento),
@@ -873,9 +1015,15 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       }
    }
 
-   /// <summary>"Duplica livello…" o, con più livelli selezionati, "Duplica livelli…"</summary>
+   /// <summary>"Rinomina livello…" o "Rinomina gruppo…"</summary>
+   public static string TitoloRinomina(StatoDocumento? stato) => stato?.LivelloAttivo?.Gruppo == true
+      ? Lingua.Istanza.T("livelli.menuRinominaGruppo", "Rinomina gruppo…")
+      : CatalogoFunzioni.Trova("layer.rename")?.Titolo ?? string.Empty;
+
+   /// <summary>"Duplica livello…", "Duplica gruppo…" o, con più livelli selezionati, "Duplica livelli…"</summary>
    public static string TitoloDuplica(StatoDocumento? stato) => stato?.Selezionati.Count > 1
       ? Lingua.Istanza.T("livelli.menuDuplica", "Duplica livelli…")
+      : SoloGruppo(stato) ? Lingua.Istanza.T("livelli.menuDuplicaGruppo", "Duplica gruppo…")
       : CatalogoFunzioni.Trova("layer.duplicate")?.Titolo ?? string.Empty;
 
    /// <summary>"Mostra solo questo livello" o, con più livelli selezionati, "Mostra solo questi livelli"</summary>
@@ -883,15 +1031,17 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       ? Lingua.Istanza.T("livelli.menuMostraSolo", "Mostra solo questi livelli")
       : CatalogoFunzioni.Trova("layer.showOnly")?.Titolo ?? string.Empty;
 
-   /// <summary>"Unisci sotto" o, secondo i livelli selezionati, "Unisci livelli" o "Unisci maschera di ritaglio"</summary>
+   /// <summary>"Unisci sotto" o, secondo i livelli selezionati, "Unisci livelli", "Unisci gruppo" o "Unisci maschera di ritaglio"</summary>
    public static string TitoloUnisci(StatoDocumento? stato) =>
       stato?.Selezionati.Count > 1 ? CatalogoFunzioni.Trova("layer.mergeLayers")?.Titolo ?? string.Empty
+      : SoloGruppo(stato) ? CatalogoFunzioni.Trova("layer.mergeGroup")?.Titolo ?? string.Empty
       : stato is not null && UnisciLivelli.Tipo(stato) == TipoUnione.Ritaglio ? Lingua.Istanza.T("livelli.unisci.ritaglio", "Unisci maschera di ritaglio")
       : CatalogoFunzioni.Trova("layer.mergeDown")?.Titolo ?? string.Empty;
 
-   /// <summary>"Timbra sotto" o, secondo i livelli selezionati, "Timbra livelli" o "Timbra maschera di ritaglio"</summary>
+   /// <summary>"Timbra sotto" o, secondo i livelli selezionati, "Timbra livelli", "Timbra gruppo" o "Timbra maschera di ritaglio"</summary>
    public static string TitoloTimbra(StatoDocumento? stato) =>
       stato?.Selezionati.Count > 1 ? Lingua.Istanza.T("livelli.timbra.livelli", "Timbra livelli")
+      : SoloGruppo(stato) ? Lingua.Istanza.T("livelli.timbra.gruppo", "Timbra gruppo")
       : stato is not null && UnisciLivelli.Tipo(stato) == TipoUnione.Ritaglio ? Lingua.Istanza.T("livelli.timbra.ritaglio", "Timbra maschera di ritaglio")
       : CatalogoFunzioni.Trova("layer.stampDown")?.Titolo ?? string.Empty;
 
@@ -906,7 +1056,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    //Il doppio dei pixel, per gli schermi ad alta densità
    private Bitmap? MiniaturaDi(Livello livello)
    {
-      if (Opzioni.Lato == 0)
+      if (Opzioni.Lato == 0 || livello.Gruppo)
       {
          return null;
       }

@@ -23,6 +23,9 @@ public sealed partial class RigaPulizia(Livello livello, VocePulizia voce) : Obs
    /// <summary>Il nome proposto; null se il livello si elimina</summary>
    public string? NomeProposto { get; } = voce.Nome;
 
+   /// <summary>Un gruppo non ha miniatura: si vede la cartella</summary>
+   public bool Gruppo { get; } = livello.Gruppo;
+
    public bool SiElimina => NomeProposto is null;
 
    public bool SiRinomina => !SiElimina;
@@ -45,6 +48,11 @@ public sealed partial class RigaPulizia(Livello livello, VocePulizia voce) : Obs
    {
       get
       {
+         if (Gruppo)
+         {
+            return null;
+         }
+
          try
          {
             return _miniature.GetValue(livello.Pixel, _ =>

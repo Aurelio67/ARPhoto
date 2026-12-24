@@ -171,6 +171,8 @@ public partial class MainWindow : Window
          _viewModel.RichiestaPulizia -= ChiediPulizia;
          _viewModel.RichiestaAggiornamenti -= MostraAggiornamenti;
          _viewModel.RichiestaNuovoLivello -= ChiediNuovoLivello;
+         _viewModel.RichiestaNuovoGruppo -= ChiediNuovoGruppo;
+         _viewModel.RichiestaEliminaGruppo -= ChiediEliminaGruppo;
          _viewModel.RichiestaLivelloDaSfondo -= ChiediLivelloDaSfondo;
          _viewModel.RichiestaDuplicaLivello -= ChiediDuplicaLivello;
       }
@@ -196,6 +198,8 @@ public partial class MainWindow : Window
          _viewModel.RichiestaPulizia += ChiediPulizia;
          _viewModel.RichiestaAggiornamenti += MostraAggiornamenti;
          _viewModel.RichiestaNuovoLivello += ChiediNuovoLivello;
+         _viewModel.RichiestaNuovoGruppo += ChiediNuovoGruppo;
+         _viewModel.RichiestaEliminaGruppo += ChiediEliminaGruppo;
          _viewModel.RichiestaLivelloDaSfondo += ChiediLivelloDaSfondo;
          _viewModel.RichiestaDuplicaLivello += ChiediDuplicaLivello;
          ApplicaModoSchermo();
@@ -303,6 +307,10 @@ public partial class MainWindow : Window
    private Task<SceltaIstantanea?> ChiediNuovaIstantanea(string nome) => NuovaIstantaneaWindow.Chiedi(this, nome);
 
    private Task<OpzioniNuovoLivello?> ChiediNuovoLivello(StatoDocumento stato, string nome, bool sotto) => NuovoLivelloWindow.Chiedi(this, stato, nome, sotto);
+
+   private Task<OpzioniNuovoLivello?> ChiediNuovoGruppo(StatoDocumento stato, string nome, bool daLivelli) => NuovoLivelloWindow.ChiediGruppo(this, stato, nome, daLivelli);
+
+   private Task<RispostaGruppo> ChiediEliminaGruppo(string titolo, string testo, bool tutto, bool solo) => ConfermaWindow.ChiediGruppo(this, titolo, testo, tutto, solo);
 
    private Task<OpzioniNuovoLivello?> ChiediLivelloDaSfondo(StatoDocumento stato, string nome) => NuovoLivelloWindow.ChiediDaSfondo(this, stato, nome);
 

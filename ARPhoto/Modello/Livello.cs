@@ -41,4 +41,13 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
 
    /// <summary>Cosa non si può cambiare. Lo Sfondo ha blocchi suoi, che qui non si vedono: si chiede sempre a <see cref="BlocchiLivelli.Vale"/></summary>
    public BlocchiLivello Blocchi { get; init; }
+
+   /// <summary>È un gruppo: non ha pixel suoi, contiene i livelli subito sotto di lui con una <see cref="Profondita"/> maggiore (<see cref="GruppiLivelli"/>)</summary>
+   public bool Gruppo { get; init; }
+
+   /// <summary>In quanti gruppi sta, uno dentro l'altro: 0 = in nessuno</summary>
+   public int Profondita { get; init; }
+
+   /// <summary>Per un gruppo: il pannello Livelli mostra quello che contiene. Non è una modifica del documento</summary>
+   public bool Aperto { get; init; }
 }

@@ -15,7 +15,7 @@ namespace ARPhoto.Views.Pannelli;
 
 /// <summary>
 /// Pannello Livelli: clic su una riga per lavorare su quel livello (Ctrl aggiunge o toglie, Shift prende quelli in mezzo, clic sotto le righe nessuno), clic sull'occhio per mostrarlo o nasconderlo
-/// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia), sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, Shift+frecce ne aggiunge.
+/// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, clic sulla freccia di un gruppo per aprirlo o chiuderlo, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia) o su un gruppo per metterle dentro, sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, destra e sinistra aprono e chiudono un gruppo, Shift+frecce ne aggiunge.
 /// In cima il filtro sceglie quali righe si vedono.
 /// In alto il metodo di fusione dei livelli selezionati, che si prova passando sulle voci dell'elenco, e la loro opacità e il loro riempimento (<see cref="CampoPercentoView"/>).
 /// </summary>
@@ -36,7 +36,7 @@ public partial class LivelliView : UserControl
    //Durante il trascinamento: la riga presa e il puntatore che la tiene, dov'è (nel pannello), lo spazio della pila su cui sta e se ci va una copia
    private (Control Riga, IPointer Puntatore)? _trascinato;
    private Avalonia.Point _ultimo;
-   private int? _posto;
+   private PostoPila? _posto;
    private bool _copia;
    private StandardCursorType? _cursore;
    private readonly DispatcherTimer _scorrimentoAutomatico = new() { Interval = TimeSpan.FromMilliseconds(30) };
@@ -208,6 +208,10 @@ public partial class LivelliView : UserControl
          {
             vm.LivelloDaSfondo?.Invoke(false);
          }
+         else if (riga.BloccatoSoloDalGruppo)
+         {
+            vm.Avvisa?.Invoke(riga.SuggerimentoLucchetto);
+         }
          else
          {
             vm.Sblocca?.Invoke([riga.Indice]);
@@ -215,7 +219,18 @@ public partial class LivelliView : UserControl
       }
    }
 
-   #region Trascinamento: nella pila, sul cestino e su Nuovo livello
+   /// <summary>La freccia apre e chiude il gruppo senza selezionarlo; i doppi clic veloci contano come due clic</summary>
+   private void Freccia_PointerPressed(object? sender, PointerPressedEventArgs e)
+   {
+      if (ViewModel is LivelliViewModel vm && Riga(sender) is RigaLivello riga && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+      {
+         _ = Scorrimento.Focus();
+         vm.ApriChiudi(riga, conContenuto: e.KeyModifiers.HasFlag(KeyModifiers.Alt), tutti: e.KeyModifiers.HasFlag(KeyModifiers.Control));
+         e.Handled = true;
+      }
+   }
+
+   #region Trascinamento: nella pila, in un gruppo, sul cestino, su Nuovo livello e su Nuovo gruppo
 
    private void Riga_PointerMoved(object? sender, PointerEventArgs e)
    {
@@ -238,8 +253,9 @@ public partial class LivelliView : UserControl
          _trascinato = (controllo, e.Pointer);
          vm.InTrascinamento = true;
          vm.SegnaTrascinate(premuta.Trascinati);
-         //I suggerimenti coprirebbero i pulsanti
+         //I suggerimenti coprirebbero le righe e i pulsanti
          ToolTip.SetServiceEnabled(Barra, false);
+         ToolTip.SetServiceEnabled(Elenco, false);
          vm.RipristinaSelezione(premuta.Prima);
          FantasmaImmagine.Source = premuta.Riga.Miniatura;
          FantasmaImmagine.IsVisible = premuta.Riga.HaMiniatura;
@@ -263,31 +279,38 @@ public partial class LivelliView : UserControl
       bool suNuovo = Sopra(vm.Nuovo);
       vm.Cestino.Bersaglio = sulCestino;
       vm.Nuovo.Bersaglio = suNuovo;
+      bool suGruppo = Sopra(vm.Gruppo);
+      vm.Gruppo.Bersaglio = suGruppo;
 
-      _posto = sulCestino || suNuovo ? null : PostoSotto();
-      bool? ritagliate = _posto is int posto ? vm.ProvaPosto(premuta.Trascinati, posto, copia) : null;
+      RigaLivello? gruppo = null;
+      _posto = sulCestino || suNuovo || suGruppo ? null : PostoSotto(out gruppo);
+      (bool Ritagliati, int Profondita)? arrivo = _posto is PostoPila posto ? vm.ProvaPosto(premuta.Trascinati, posto, copia) : null;
       if (_posto is null)
       {
          vm.FermaAnteprima();
       }
 
-      Indicatore.IsVisible = ritagliate is not null;
-      if (ritagliate is not null)
+      //In un gruppo si va dal centro della sua riga, che si evidenzia, o da uno spazio fra le righe
+      vm.SegnaBersaglio(arrivo is null ? null : gruppo);
+      Indicatore.IsVisible = arrivo is not null && gruppo is null;
+      if (arrivo is { } dove)
       {
-         //Dopo la colonna dell'occhio se le righe ci entrano ritagliate
-         double y = vm.Righe.Where(r => r.Indice >= _posto).Sum(r => r.Altezza);
-         Indicatore.Margin = new Avalonia.Thickness(ritagliate == true ? 54 : 0, Math.Clamp(y - 2, 0, Math.Max(0, vm.Righe.Sum(r => r.Altezza) - 4)), 0, 0);
+         //Rientrata secondo il gruppo; dopo la colonna dell'occhio se le righe ci entrano ritagliate
+         double y = vm.Righe.Where(r => r.Indice >= _posto!.Value.Posto).Sum(r => r.Altezza);
+         double rientro = dove.Profondita == 0 && !dove.Ritagliati ? 0 : 32 + dove.Profondita * RigaLivello.Passo + (dove.Ritagliati ? 22 : 0);
+         Indicatore.Margin = new Avalonia.Thickness(rientro, Math.Clamp(y - 2, 0, Math.Max(0, vm.Righe.Sum(r => r.Altezza) - 4)), 0, 0);
       }
 
       Avalonia.Point area = this.TranslatePoint(_ultimo, Area) ?? default;
       Fantasma.RenderTransform = new TranslateTransform(area.X + 14, area.Y + 10);
       Fantasma.IsVisible = true;
-      FantasmaCopia.IsVisible = copia || suNuovo;
+      FantasmaCopia.IsVisible = (copia && !suGruppo) || suNuovo;
 
       //Lo Sfondo non si sposta, se ne può solo mettere una copia
-      bool fermo = _posto is not null && ritagliate is null && premuta.Trascinati.Any(i => vm.Righe.Any(r => r.Indice == i && r.Sfondo));
+      bool fermo = _posto is not null && arrivo is null && premuta.Trascinati.Any(i => vm.Righe.Any(r => r.Indice == i && r.Sfondo));
       ImpostaCursore(sulCestino ? StandardCursorType.DragMove
          : suNuovo ? StandardCursorType.DragCopy
+         : suGruppo ? StandardCursorType.DragMove
          : _posto is null || fermo ? StandardCursorType.No
          : copia ? StandardCursorType.DragCopy : StandardCursorType.DragMove);
    }
@@ -316,7 +339,8 @@ public partial class LivelliView : UserControl
       //Anche se non si può: la barra di stato dice perché
       bool elimina = _trascina && vm is not null && Sopra(vm.Cestino);
       bool duplica = _trascina && vm is not null && Sopra(vm.Nuovo);
-      if (_posto is int posto)
+      bool raggruppa = _trascina && vm is not null && Sopra(vm.Gruppo);
+      if (_posto is PostoPila posto)
       {
          //Prima si riordina, poi finisce l'anteprima: così il quadro non torna un attimo all'ordine di prima
          vm?.Riordina?.Invoke(premuta.Trascinati, posto, conAlt);
@@ -335,6 +359,10 @@ public partial class LivelliView : UserControl
       else if (duplica)
       {
          vm?.DuplicaTrascinato?.Invoke(premuta.Trascinati, conAlt);
+      }
+      else if (raggruppa)
+      {
+         vm?.RaggruppaTrascinati?.Invoke(premuta.Trascinati, conAlt);
       }
    }
 
@@ -356,11 +384,14 @@ public partial class LivelliView : UserControl
          vm.InTrascinamento = false;
          vm.Cestino.Bersaglio = false;
          vm.Nuovo.Bersaglio = false;
+         vm.Gruppo.Bersaglio = false;
+         vm.SegnaBersaglio(null);
          vm.SegnaTrascinate([]);
          vm.FermaAnteprima();
       }
 
       ToolTip.SetServiceEnabled(Barra, true);
+      ToolTip.SetServiceEnabled(Elenco, true);
       if (_trascinato is { } trascinato)
       {
          trascinato.Riga.Cursor = null;
@@ -417,9 +448,13 @@ public partial class LivelliView : UserControl
       }
    }
 
-   //Lo spazio fra due righe più vicino al puntatore, contato dal basso; null fuori dall'elenco. Sopra lo Sfondo e sotto di lui vale lo spazio subito sopra
-   private int? PostoSotto()
+   //Quanto è alta, sopra e sotto, la parte della riga di un gruppo che vale come spazio fra le righe: il centro è il gruppo
+   private const double BordoGruppo = 0.27;
+
+   //Lo spazio fra due righe più vicino al puntatore, o il gruppo su cui sta; null fuori dall'elenco. Sopra lo Sfondo e sotto di lui vale lo spazio subito sopra
+   private PostoPila? PostoSotto(out RigaLivello? gruppo)
    {
+      gruppo = null;
       const double tolleranza = 30;
       if (ViewModel is not LivelliViewModel vm || vm.Righe.Count == 0 || this.TranslatePoint(_ultimo, Scorrimento) is not Avalonia.Point qui
           || this.TranslatePoint(_ultimo, Elenco) is not Avalonia.Point punto
@@ -433,16 +468,29 @@ public partial class LivelliView : UserControl
       double inizio = 0;
       foreach (RigaLivello riga in vm.Righe)
       {
-         if (punto.Y < inizio + riga.Altezza / 2 || riga.Sfondo)
+         double dentro = (punto.Y - inizio) / riga.Altezza;
+         if (riga.Gruppo && dentro is > BordoGruppo and < 1 - BordoGruppo && !trascinati.Contains(riga.Indice))
          {
-            return DisponiLivelli.PostoFraRighe(sopra?.Indice, riga.Indice, trascinati);
+            gruppo = riga;
+            return new PostoPila(riga.Indice, riga.Livello.Profondita + 1);
+         }
+
+         if (dentro < 0.5 || riga.Sfondo)
+         {
+            return vm.PostoFra(sopra, riga, trascinati, Profondita(riga.Livello.Profondita, punto.Y < inizio));
          }
 
          sopra = riga;
          inizio += riga.Altezza;
       }
 
-      return DisponiLivelli.PostoFraRighe(sopra?.Indice, null, trascinati);
+      return vm.PostoFra(sopra, null, trascinati, Profondita(0, punto.Y < inizio));
+
+      //Fra due righe di gruppi diversi si resta con quella su cui sta il puntatore; se in mezzo ce ne sono altri decide quanto è a destra
+      Func<int, int, int> Profondita(int sotto, bool sullaRigaSopra) => (minima, massima) =>
+         massima - minima > 1 ? (int)Math.Floor((punto.X - 32) / RigaLivello.Passo)
+         : !sullaRigaSopra ? sotto
+         : sotto == minima ? massima : minima;
    }
 
    //Il puntatore è della riga premuta: il pulsante si trova dalla posizione
@@ -643,6 +691,13 @@ public partial class LivelliView : UserControl
          Key.End => "layer.selectBottom",
          _ => null
       };
+      if (e.KeyModifiers == KeyModifiers.None && e.Key is Key.Left or Key.Right)
+      {
+         ViewModel?.FrecciaLato(destra: e.Key == Key.Right);
+         e.Handled = true;
+         return;
+      }
+
       if (id is not null)
       {
          ViewModel?.Comando?.Invoke(id);

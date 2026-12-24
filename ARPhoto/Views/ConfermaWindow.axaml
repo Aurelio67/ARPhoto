@@ -31,11 +31,17 @@
       <StackPanel HorizontalAlignment="Right"
          Orientation="Horizontal"
          Spacing="8">
-         <Button MinWidth="90"
+         <Button x:Name="Ok"
+            MinWidth="90"
             Click="Ok_Click"
             Content="{loc:T colore.ok}"
             IsDefault="True"
             Theme="{DynamicResource SolidButton}" />
+         <!--  Seconda risposta possibile: solo per le domande che ne hanno due  -->
+         <Button x:Name="Altra"
+            MinWidth="90"
+            Click="Altra_Click"
+            IsVisible="False" />
          <Button MinWidth="90"
             Click="Annulla_Click"
             Content="{loc:T colore.annulla}"

@@ -262,7 +262,7 @@ public sealed partial class LivelliViewModel
       _valoriDi = Filtro.Criterio;
       Valori = Filtro.Criterio switch
       {
-         CriterioFiltro.Metodo => [.. Enum.GetValues<MetodoFusione>().Select(m => new VoceFiltro(m, NomiLivelli.Metodo(m)) { InizioGruppo = NomiLivelli.IniziGruppo.Contains(m) })],
+         CriterioFiltro.Metodo => [.. AspettoLivelli.MetodiGruppo.Select(m => new VoceFiltro(m, NomiLivelli.Metodo(m)) { InizioGruppo = NomiLivelli.Separato(m, conAttraversa: true) })],
          CriterioFiltro.Colore => [.. Enum.GetValues<ColoreLivello>().Select(c => new VoceFiltro(c, NomiLivelli.Colore(c))
             {
                Tinta = NomiLivelli.Pennello(c),

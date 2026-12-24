@@ -26,7 +26,7 @@ public static class RotazioneImmagine
 
       //I livelli sono indipendenti: si ruotano insieme
       Livello[] ruotati = new Livello[stato.Livelli.Count];
-      _ = Parallel.For(0, ruotati.Length, i => ruotati[i] = stato.Livelli[i] with { Pixel = Ruota(stato.Livelli[i].Pixel, tipo, larghezza, altezza) });
+      _ = Parallel.For(0, ruotati.Length, i => ruotati[i] = stato.Livelli[i] is { Gruppo: true } gruppo ? gruppo : stato.Livelli[i] with { Pixel = Ruota(stato.Livelli[i].Pixel, tipo, larghezza, altezza) });
       return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati);
    }
 

@@ -5,14 +5,14 @@ using SkiaSharp;
 namespace ARPhoto.Modello;
 
 /// <summary>
-/// Più livelli in uno: Unisci sotto, livelli selezionati, maschera di ritaglio, visibili, tutta l'immagine.
+/// Più livelli in uno: Unisci sotto, livelli selezionati, maschera di ritaglio, gruppo, visibili, tutta l'immagine.
 /// Timbra fa lo stesso, ma gli originali restano
 /// </summary>
 public static class UnisciLivelli
 {
    #region Sotto, livelli selezionati, maschera di ritaglio
 
-   /// <summary>Cosa succede unendo i livelli selezionati: dipende da quanti sono, da cosa hanno sotto e dai blocchi</summary>
+   /// <summary>Cosa succede unendo i livelli selezionati: dipende da quanti sono, da cosa hanno sotto e dai blocchi. Un gruppo selezionato comprende il suo contenuto</summary>
    public static TipoUnione Tipo(StatoDocumento stato)
    {
       if (stato.Selezionati.Count == 0)
@@ -20,126 +20,176 @@ public static class UnisciLivelli
          return TipoUnione.Nessuna;
       }
 
-      if (stato.Selezionati.Count > 1)
+      AlberoLivelli albero = AlberoLivelli.Da(stato);
+      List<NodoLivello> scelti = albero.Scelti(stato.Selezionati);
+      if (scelti.Count > 1)
       {
-         return stato.Selezionati.Any(i => stato.Livelli[i].Visibile) && GruppiInteri(stato) ? TipoUnione.Livelli : TipoUnione.Nessuna;
+         return scelti.Exists(n => n.Livello.Visibile) && RitagliInteri(albero, scelti) ? TipoUnione.Livelli : TipoUnione.Nessuna;
       }
 
-      int indice = stato.IndiceAttivo;
-      Livello livello = stato.Livelli[indice];
-      if (!livello.Visibile || BlocchiLivelli.Vale(livello, BlocchiLivello.Tutto))
+      NodoLivello nodo = scelti[0];
+      if (nodo.Livello.Gruppo)
+      {
+         return nodo.Livello.Visibile ? TipoUnione.Gruppo : TipoUnione.Nessuna;
+      }
+
+      if (!nodo.Livello.Visibile || BlocchiLivelli.Vale(stato, nodo.Posto, BlocchiLivello.Tutto))
       {
          return TipoUnione.Nessuna;
       }
 
       //Un fondo bloccato non assorbe i suoi ritagliati, ma può ancora entrare nel livello sotto
-      if (FineGruppo(stato, indice) > indice + 1 && !livello.Ritaglio && !BlocchiLivelli.Vale(livello, BlocchiLivello.Immagine))
+      if (nodo.Fondo is null && AlberoLivelli.RitagliatiSopra(nodo).Any() && !BlocchiLivelli.Vale(nodo.Livello, BlocchiLivello.Immagine))
       {
          return TipoUnione.Ritaglio;
       }
 
-      return indice > 0 && stato.Livelli[indice - 1] is { Visibile: true } sotto && !BlocchiLivelli.Vale(sotto, BlocchiLivello.Immagine)
-         && (livello.Ritaglio || !sotto.Ritaglio) ? TipoUnione.Sotto : TipoUnione.Nessuna;
+      return Sotto(nodo)?.Livello is { Visibile: true, Gruppo: false } sotto && !BlocchiLivelli.Vale(sotto, BlocchiLivello.Immagine)
+         && (nodo.Fondo is not null || !sotto.Ritaglio) ? TipoUnione.Sotto : TipoUnione.Nessuna;
    }
 
-   /// <summary>I livelli selezionati formano gruppi di ritaglio interi, o sono tutti ritagliati sullo stesso fondo: altrimenti il ritaglio di chi resta cambierebbe</summary>
-   public static bool GruppiInteri(StatoDocumento stato) => SoloRitagliati(stato)
-      || Enumerable.Range(0, stato.Livelli.Count).All(i => stato.Selezionati.Contains(i) == stato.Selezionati.Contains(VisibilitaLivelli.Fondo(stato, i)));
+   /// <summary>Il posto del livello, o del gruppo, subito sotto quello attivo nello stesso gruppo (-1 = nessuno)</summary>
+   public static int PostoSotto(StatoDocumento stato) =>
+      stato.IndiceAttivo < 0 ? -1 : Sotto(AlberoLivelli.Da(stato).Nodi[stato.IndiceAttivo])?.Posto ?? -1;
+
+   private static NodoLivello? Sotto(NodoLivello nodo) => nodo.Indice > 0 ? nodo.Padre!.Figli[nodo.Indice - 1] : null;
+
+   //I livelli selezionati formano gruppi di ritaglio interi, o sono tutti ritagliati sullo stesso fondo: altrimenti il ritaglio di chi resta cambierebbe
+   private static bool RitagliInteri(AlberoLivelli albero, List<NodoLivello> scelti)
+   {
+      HashSet<NodoLivello> tutti = [.. scelti.SelectMany(n => n.Tutti())];
+      return SoloRitagliati(scelti) || albero.Nodi.All(n => n.Fondo is null || tutti.Contains(n) == tutti.Contains(n.Fondo));
+   }
 
    /// <summary>
    /// Unisce i livelli selezionati secondo <see cref="Tipo"/>. Sotto: resta il livello che riceve, con nome, metodo, etichetta e blocchi.
-   /// Ritaglio: resta il fondo, con tutte le sue proprietà. Livelli: uno normale al posto e con il nome del più alto, o lo Sfondo se è fra loro.
-   /// I selezionati nascosti spariscono. Lo stesso stato se non si può
+   /// Ritaglio: resta il fondo, con tutte le sue proprietà. Gruppo: un livello con nome e proprietà del gruppo. Livelli: uno normale al posto e con il nome
+   /// del più alto, o lo Sfondo se è fra loro. I selezionati nascosti spariscono. Lo stesso stato se non si può
    /// </summary>
    public static StatoDocumento Unisci(StatoDocumento stato)
    {
-      int indice = stato.IndiceAttivo;
-      switch (Tipo(stato))
+      TipoUnione tipo = Tipo(stato);
+      if (tipo == TipoUnione.Nessuna)
+      {
+         return stato;
+      }
+
+      AlberoLivelli albero = AlberoLivelli.Da(stato);
+      List<NodoLivello> scelti = albero.Scelti(stato.Selezionati);
+      NodoLivello nodo = scelti[^1];
+      switch (tipo)
       {
          case TipoUnione.Sotto:
-            return Sostituisci(stato, indice - 1, InSotto(stato, indice), i => i == indice);
+            NodoLivello sotto = Sotto(nodo)!;
+            return Sostituisci(stato, albero, sotto, InSotto(stato, nodo, sotto), [nodo]);
          case TipoUnione.Ritaglio:
-            int fine = FineGruppo(stato, indice);
-            return Sostituisci(stato, indice, InFondo(stato, indice), i => i > indice && i < fine);
-         case TipoUnione.Livelli:
-            int posto = PostoSfondo(stato) ?? indice;
-            Livello livello = stato.Livelli[posto];
-            return Sostituisci(stato, posto,
-               new Livello(livello.Nome, ComponiScelti(stato), livello.Sfondo) { Ritaglio = SoloRitagliati(stato) }, stato.Selezionati.Contains);
+            return Sostituisci(stato, albero, nodo, InFondo(stato, nodo), [.. AlberoLivelli.RitagliatiSopra(nodo)]);
+         case TipoUnione.Gruppo:
+            return Sostituisci(stato, albero, nodo, InLivello(stato, nodo), []);
          default:
-            return stato;
+            NodoLivello posto = PostoSfondo(scelti) ?? nodo;
+            return Sostituisci(stato, albero, posto,
+               new Livello(posto.Livello.Nome, ComponiScelti(stato, scelti), posto.Livello.Sfondo) { Ritaglio = SoloRitagliati(scelti) }, scelti);
       }
    }
 
    /// <summary>
    /// Come <see cref="Unisci"/>, ma gli originali restano: un livello solo si stampa in quello sotto (il fondo prende i suoi ritagliati),
-   /// più livelli in uno nuovo sopra il più alto, o nello Sfondo se è fra loro
+   /// un gruppo in un livello nuovo sopra di lui, con le sue proprietà, più livelli in uno nuovo sopra il più alto, o nello Sfondo se è fra loro
    /// </summary>
    public static StatoDocumento Timbra(StatoDocumento stato, string nome)
    {
-      int indice = stato.IndiceAttivo;
-      switch (Tipo(stato))
+      TipoUnione tipo = Tipo(stato);
+      if (tipo == TipoUnione.Nessuna)
+      {
+         return stato;
+      }
+
+      AlberoLivelli albero = AlberoLivelli.Da(stato);
+      List<NodoLivello> scelti = albero.Scelti(stato.Selezionati);
+      NodoLivello nodo = scelti[^1];
+      switch (tipo)
       {
          case TipoUnione.Sotto:
-            return Con(stato, indice - 1, InSotto(stato, indice));
+            NodoLivello sotto = Sotto(nodo)!;
+            return Con(stato, sotto.Posto, InSotto(stato, nodo, sotto));
          case TipoUnione.Ritaglio:
-            return Con(stato, indice, InFondo(stato, indice));
-         case TipoUnione.Livelli when PostoSfondo(stato) is int sfondo:
-            return Con(stato, sfondo, stato.Livelli[sfondo] with { Pixel = ComponiScelti(stato) }).ConSelezionati([indice]);
-         case TipoUnione.Livelli:
-            return Inserisci(stato, new Livello(nome, ComponiScelti(stato), Sfondo: false));
+            return Con(stato, nodo.Posto, InFondo(stato, nodo));
+         case TipoUnione.Gruppo:
+            Livello timbro = InLivello(stato, nodo);
+            return Inserisci(stato, new Livello(nome, timbro.Pixel, Sfondo: false)
+            {
+               Opacita = timbro.Opacita, Riempimento = timbro.Riempimento, Metodo = timbro.Metodo, Colore = timbro.Colore, Blocchi = timbro.Blocchi
+            });
          default:
-            return stato;
+            return PostoSfondo(scelti) is NodoLivello sfondo
+               ? Con(stato, sfondo.Posto, sfondo.Livello with { Pixel = ComponiScelti(stato, scelti) }).ConSelezionati([nodo.Posto])
+               : Inserisci(stato, new Livello(nome, ComponiScelti(stato, scelti), Sfondo: false));
       }
    }
 
    //Chi era ritagliato sul livello che riceve entra nel suo gruppo, che tiene opacità e riempimento; altrimenti passano nei pixel, e il livello torna al 100%
-   private static Livello InSotto(StatoDocumento stato, int indice)
+   private static Livello InSotto(StatoDocumento stato, NodoLivello nodo, NodoLivello nodoSotto)
    {
-      Livello livello = stato.Livelli[indice], sotto = stato.Livelli[indice - 1];
+      Livello livello = nodo.Livello, sotto = nodoSotto.Livello;
       bool sulFondo = livello.Ritaglio && !sotto.Ritaglio;
       SKBitmap pixel = Componi(stato,
-         [sotto with { Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita, Riempimento = sulFondo ? 1 : sotto.Riempimento }, livello with { Ritaglio = sulFondo }]);
+         [
+            sotto with { Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita, Riempimento = sulFondo ? 1 : sotto.Riempimento, Profondita = 0 },
+            livello with { Ritaglio = sulFondo, Profondita = 0 }
+         ]);
       return sotto with { Pixel = pixel, Opacita = sulFondo ? sotto.Opacita : 1, Riempimento = sulFondo ? sotto.Riempimento : 1 };
    }
 
-   private static Livello InFondo(StatoDocumento stato, int indice)
+   private static Livello InFondo(StatoDocumento stato, NodoLivello nodo)
    {
-      Livello fondo = stato.Livelli[indice];
+      Livello fondo = nodo.Livello;
       return fondo with
       {
-         Pixel = Componi(stato, [fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1 }, .. stato.Livelli.Take(FineGruppo(stato, indice)).Skip(indice + 1)])
+         Pixel = Componi(stato,
+            [
+               fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1, Profondita = 0 },
+               .. AlberoLivelli.RitagliatiSopra(nodo).Select(n => n.Livello with { Profondita = 0 })
+            ])
       };
    }
 
-   private static SKBitmap ComponiScelti(StatoDocumento stato)
+   //Il contenuto si unisce da solo, senza quello che c'è sotto il gruppo: le proprietà del gruppo passano al livello
+   private static Livello InLivello(StatoDocumento stato, NodoLivello nodo) => nodo.Livello with
    {
-      bool liberi = SoloRitagliati(stato);
-      return Componi(stato, [.. stato.Selezionati.Select(i => liberi ? stato.Livelli[i] with { Ritaglio = false } : stato.Livelli[i])]);
+      Pixel = Componi(stato, AlberoLivelli.Pila(nodo.Figli)),
+      Gruppo = false,
+      Aperto = false,
+      Metodo = nodo.Livello.Metodo == MetodoFusione.Attraversa ? MetodoFusione.Normale : nodo.Livello.Metodo
+   };
+
+   private static SKBitmap ComponiScelti(StatoDocumento stato, List<NodoLivello> scelti)
+   {
+      bool liberi = SoloRitagliati(scelti);
+      return Componi(stato, [.. AlberoLivelli.Pila(scelti).Select(l => liberi ? l with { Ritaglio = false } : l)]);
    }
 
-   private static bool SoloRitagliati(StatoDocumento stato) => stato.Selezionati.All(i => stato.Livelli[i].Ritaglio)
-      && stato.Selezionati.Select(i => VisibilitaLivelli.Fondo(stato, i)).Distinct().Count() == 1;
+   private static bool SoloRitagliati(List<NodoLivello> scelti) => scelti[0].Fondo is NodoLivello fondo && scelti.TrueForAll(n => n.Fondo == fondo);
 
    //Lo Sfondo selezionato riceve gli altri; se è nascosto sparisce come loro
-   private static int? PostoSfondo(StatoDocumento stato) =>
-      stato.Selezionati.Where(i => stato.Livelli[i] is { Sfondo: true, Visibile: true }).Select(i => (int?)i).FirstOrDefault();
+   private static NodoLivello? PostoSfondo(List<NodoLivello> scelti) => scelti.Find(n => n.Livello is { Sfondo: true, Visibile: true });
 
    #endregion
 
    #region Visibili
 
-   /// <summary>Posti dei livelli che si vedono: chi è ritagliato su un livello nascosto non si vede</summary>
+   /// <summary>Posti dei livelli e dei gruppi che si vedono: chi è ritagliato su un livello nascosto, o sta in un gruppo nascosto, non si vede</summary>
    public static IReadOnlyList<int> Visibili(StatoDocumento stato) =>
-      [.. Enumerable.Range(0, stato.Livelli.Count).Where(i => stato.Livelli[i].Visibile && stato.Livelli[VisibilitaLivelli.Fondo(stato, i)].Visibile)];
+      [.. Enumerable.Range(0, stato.Livelli.Count).Where(i => GruppiLivelli.Visibile(stato, i))];
 
    /// <summary>Si possono unire (o timbrare) i visibili: sono almeno due e il livello attivo, se c'è, è uno di loro</summary>
    public static bool PossibileVisibili(StatoDocumento stato) =>
       Visibili(stato) is { Count: > 1 } visibili && (stato.IndiceAttivo < 0 || visibili.Contains(stato.IndiceAttivo));
 
    /// <summary>
-   /// I livelli visibili diventano uno solo, normale: lo Sfondo se c'è, altrimenti al posto del livello attivo (senza selezione, del più alto) con il suo nome
-   /// e la sua etichetta. Quelli nascosti restano; chi era ritagliato su un livello unito torna libero, a meno che il suo fondo sia proprio quello che resta
+   /// I livelli visibili diventano uno solo, normale e fuori da ogni gruppo: lo Sfondo se c'è, altrimenti al posto del livello attivo (senza selezione, del più alto)
+   /// con il suo nome e la sua etichetta. Quelli nascosti restano, ed escono dai gruppi visibili, che spariscono; chi era ritagliato su un livello unito
+   /// torna libero, a meno che il suo fondo sia proprio quello che resta
    /// </summary>
    public static StatoDocumento UnisciVisibili(StatoDocumento stato)
    {
@@ -149,10 +199,40 @@ public static class UnisciLivelli
       }
 
       IReadOnlyList<int> visibili = Visibili(stato);
-      int posto = stato.Livelli[visibili[0]].Sfondo ? visibili[0] : stato.IndiceAttivo >= 0 ? stato.IndiceAttivo : visibili[^1];
-      Livello livello = stato.Livelli[posto];
-      Livello unito = new(livello.Nome, stato.Unisci(), livello.Sfondo) { Colore = livello.Colore };
-      return Sostituisci(stato, posto, unito, visibili.Contains, liberaOrfani: true);
+      AlberoLivelli albero = AlberoLivelli.Da(stato);
+      NodoLivello posto = albero.Nodi[stato.Livelli[visibili[0]].Sfondo ? visibili[0] : stato.IndiceAttivo >= 0 ? stato.IndiceAttivo : visibili[^1]];
+      HashSet<NodoLivello> uniti = [.. visibili.Select(i => albero.Nodi[i])];
+      Livello livello = posto.Livello;
+      NodoLivello unito = new(new Livello(livello.Nome, stato.Unisci(), livello.Sfondo) { Colore = livello.Colore }, -1);
+      List<NodoLivello> restano = [];
+      Raccogli(albero.Radice);
+      albero.Radice.Figli.Clear();
+      albero.Radice.Inserisci(0, restano);
+      return albero.Stato(stato, [unito]);
+
+      void Raccogli(NodoLivello padre)
+      {
+         foreach (NodoLivello nodo in padre.Figli)
+         {
+            if (uniti.Contains(nodo))
+            {
+               Raccogli(nodo);
+               if (nodo == posto)
+               {
+                  restano.Add(unito);
+               }
+            }
+            else
+            {
+               if (nodo.Fondo is NodoLivello fondo && fondo != posto && uniti.Contains(fondo))
+               {
+                  nodo.Livello = nodo.Livello with { Ritaglio = false };
+               }
+
+               restano.Add(nodo);
+            }
+         }
+      }
    }
 
    /// <summary>
@@ -168,7 +248,7 @@ public static class UnisciLivelli
 
       int indice = stato.IndiceAttivo;
       SKBitmap pixel = stato.Unisci();
-      return stato.LivelloAttivo is { Sfondo: false } attivo && !BlocchiLivelli.Vale(attivo, BlocchiLivello.Trasparenza) && Vuoto(attivo.Pixel)
+      return stato.LivelloAttivo is { Sfondo: false, Gruppo: false } attivo && !BlocchiLivelli.Vale(stato, indice, BlocchiLivello.Trasparenza) && Vuoto(attivo.Pixel)
          ? Con(stato, indice, attivo with { Pixel = pixel, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale }).ConSelezionati([indice])
          : Inserisci(stato, new Livello(nome, pixel, Sfondo: false) { Colore = stato.LivelloAttivo?.Colore ?? ColoreLivello.Nessuno });
    }
@@ -197,50 +277,35 @@ public static class UnisciLivelli
 
    #endregion
 
-   //Il primo posto dopo il livello e i ritagliati che lo seguono
-   private static int FineGruppo(StatoDocumento stato, int indice)
-   {
-      int fine = indice + 1;
-      while (fine < stato.Livelli.Count && stato.Livelli[fine].Ritaglio)
-      {
-         fine++;
-      }
-
-      return fine;
-   }
-
    private static StatoDocumento Con(StatoDocumento stato, int indice, Livello livello) =>
       stato.ConLivelli([.. stato.Livelli.Select((l, i) => i == indice ? livello : l)]);
 
-   //Il livello unito prende un posto, e resta il solo selezionato; gli altri uniti spariscono.
-   //Chi era ritagliato su uno di loro può tornare libero; altrimenti passa al livello che ha preso il suo fondo
-   private static StatoDocumento Sostituisci(StatoDocumento stato, int posto, Livello unito, Func<int, bool> uniti, bool liberaOrfani = false)
+   //Il livello unito prende il posto di un nodo, e resta il solo selezionato; gli altri uniti spariscono.
+   //Chi era ritagliato su uno di loro passa al livello che ha preso il suo fondo. Un gruppo rimasto vuoto resta
+   private static StatoDocumento Sostituisci(StatoDocumento stato, AlberoLivelli albero, NodoLivello posto, Livello unito, List<NodoLivello> uniti)
    {
-      List<Livello> livelli = [];
-      int attivo = 0;
-      for (int i = 0; i < stato.Livelli.Count; i++)
-      {
-         Livello livello = stato.Livelli[i];
-         if (i == posto)
-         {
-            attivo = livelli.Count;
-            livelli.Add(unito);
-         }
-         else if (!uniti(i))
-         {
-            int fondo = VisibilitaLivelli.Fondo(stato, i);
-            livelli.Add(liberaOrfani && livello.Ritaglio && fondo != posto && uniti(fondo) ? livello with { Ritaglio = false } : livello);
-         }
-      }
-
-      return stato.ConLivelli(livelli, attivo);
+      posto.Figli.Clear();
+      posto.Livello = unito;
+      uniti.Where(n => n != posto).ToList().ForEach(n => n.Togli());
+      return albero.Stato(stato, [posto]);
    }
 
-   //Sopra il più alto dei selezionati, o in cima. Mai in mezzo a un gruppo di ritaglio: i ritagliati sopra cambierebbero fondo
+   //Sopra il più alto dei selezionati, nello stesso gruppo, o in cima. Mai in mezzo a un gruppo di ritaglio: i ritagliati sopra cambierebbero fondo
    private static StatoDocumento Inserisci(StatoDocumento stato, Livello livello)
    {
-      int posto = stato.IndiceAttivo < 0 ? stato.Livelli.Count : FineGruppo(stato, stato.IndiceAttivo);
-      return stato.ConLivelli([.. stato.Livelli.Take(posto), livello, .. stato.Livelli.Skip(posto)], posto);
+      AlberoLivelli albero = AlberoLivelli.Da(stato);
+      NodoLivello nuovo = new(livello, -1);
+      if (stato.IndiceAttivo < 0)
+      {
+         albero.Radice.Inserisci(albero.Radice.Figli.Count, [nuovo]);
+      }
+      else
+      {
+         NodoLivello attivo = albero.Scelti(stato.Selezionati)[^1];
+         attivo.Padre!.Inserisci(attivo.Indice + 1 + AlberoLivelli.RitagliatiSopra(attivo).Count(), [nuovo]);
+      }
+
+      return albero.Stato(stato, [nuovo]);
    }
 
    private static SKBitmap Componi(StatoDocumento stato, IReadOnlyList<Livello> livelli)

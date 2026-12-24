@@ -7,21 +7,29 @@ public static class VisibilitaLivelli
    public static StatoDocumento Imposta(StatoDocumento stato, IReadOnlyCollection<int> indici, bool visibile) =>
       Con(stato, [.. stato.Livelli.Select((l, i) => indici.Contains(i) ? visibile : l.Visibile)]);
 
-   /// <summary>Sono visibili solo i livelli indicati (con il fondo del loro ritaglio: senza, non si vedrebbero)</summary>
-   public static bool Solo(StatoDocumento stato, IReadOnlyCollection<int> indici)
+   /// <summary>Sono visibili solo i livelli indicati, con il fondo del loro ritaglio e i gruppi che li contengono: senza, non si vedrebbero</summary>
+   public static bool Solo(StatoDocumento stato, IReadOnlyCollection<int> indici) => indici.Count > 0 && Con(stato, SoloLoro(stato, indici)) == stato;
+
+   //Quello che un gruppo indicato contiene resta com'è: si vede solo ciò che nel gruppo si vedeva già
+   private static bool[] SoloLoro(StatoDocumento stato, IReadOnlyCollection<int> indici)
    {
-      HashSet<int> visti = ConFondi(stato, indici);
-      return visti.Count > 0 && stato.Livelli.Select((l, i) => l.Visibile == visti.Contains(i)).All(uguale => uguale);
+      int[] suoi = [.. indici.SelectMany(i => GruppiLivelli.Contenitori(stato, i).Append(i))];
+      HashSet<int> visti = [.. suoi, .. suoi.Select(i => Fondo(stato, i))], contenuti = [.. visti.Where(i => !suoi.Contains(i) || indici.Contains(i)).SelectMany(i => GruppiLivelli.Contenuto(stato, i))];
+      return [.. stato.Livelli.Select((l, i) => visti.Contains(i) || (contenuti.Contains(i) && l.Visibile))];
    }
 
-   private static HashSet<int> ConFondi(StatoDocumento stato, IReadOnlyCollection<int> indici) => [.. indici, .. indici.Select(i => Fondo(stato, i))];
-
-   /// <summary>Il livello che ritaglia quello indicato; lui stesso se non è ritagliato</summary>
+   /// <summary>Il livello, o il gruppo, che ritaglia quello indicato; lui stesso se non è ritagliato</summary>
    public static int Fondo(StatoDocumento stato, int indice)
    {
+      int profondita = stato.Livelli[indice].Profondita;
       while (indice > 0 && stato.Livelli[indice].Ritaglio)
       {
-         indice--;
+         //Il contenuto di un gruppo si salta: conta il gruppo
+         do
+         {
+            indice--;
+         }
+         while (indice > 0 && stato.Livelli[indice].Profondita > profondita);
       }
 
       return indice;
@@ -40,8 +48,7 @@ public static class VisibilitaLivelli
 
       if (!Solo(stato, indici))
       {
-         HashSet<int> visti = ConFondi(stato, indici);
-         return Con(stato, [.. stato.Livelli.Select((_, i) => visti.Contains(i))]);
+         return Con(stato, SoloLoro(stato, indici));
       }
 
       return Con(stato, prima?.Count == stato.Livelli.Count

@@ -30,7 +30,7 @@ public sealed class Documento : IDisposable
    /// <summary>Lo stato è cambiato (operazione, annulla, ripeti, clic nella cronologia): l'immagine va ridisegnata</summary>
    public event Action? Cambiato;
 
-   /// <summary>È cambiata solo la selezione dei livelli: l'immagine è la stessa e non va ridisegnata</summary>
+   /// <summary>È cambiata solo la selezione dei livelli, o un gruppo si è aperto o chiuso: l'immagine è la stessa e non va ridisegnata</summary>
    public event Action? AttivoCambiato;
 
    public int Larghezza => Stato.Larghezza;
@@ -82,7 +82,7 @@ public sealed class Documento : IDisposable
    public static Documento DaStato(StatoDocumento stato)
    {
       Documento documento = new(stato.Larghezza, stato.Altezza, stato.Risoluzione);
-      List<Livello> livelli = [.. stato.Livelli.Select(l => l with { Pixel = l.Pixel.Copy() })];
+      List<Livello> livelli = [.. stato.Livelli.Select(l => l.Gruppo ? l : l with { Pixel = l.Pixel.Copy() })];
       documento.Stato = new StatoDocumento(stato.Larghezza, stato.Altezza, stato.Risoluzione, livelli, stato.Selezionati);
       return documento;
    }
@@ -145,6 +145,21 @@ public sealed class Documento : IDisposable
    }
 
    /// <summary>
+   /// Apre o chiude i gruppi indicati nel pannello Livelli. Come la selezione, non è un'operazione e il documento non risulta modificato
+   /// </summary>
+   public void ApriGruppi(IReadOnlyCollection<int> indici, bool aperti)
+   {
+      if (indici.All(i => !Livelli[i].Gruppo || Livelli[i].Aperto == aperti))
+      {
+         return;
+      }
+
+      Stato = Stato.ConLivelli([.. Livelli.Select((l, i) => l.Gruppo && indici.Contains(i) ? l with { Aperto = aperti } : l)]);
+      Cronologia.Sostituisci(Stato);
+      AttivoCambiato?.Invoke();
+   }
+
+   /// <summary>
    /// Cambia il documento senza una riga nella cronologia: per la visibilità dei livelli, quando le opzioni la vogliono non annullabile
    /// </summary>
    public void EseguiSenzaCronologia(Func<StatoDocumento, StatoDocumento> operazione)
@@ -155,6 +170,18 @@ public sealed class Documento : IDisposable
          Cronologia.Sostituisci(nuovo);
          Imposta(nuovo);
       }
+   }
+
+   /// <summary>La cronologia torna a uno stato già fatto: i gruppi restano aperti o chiusi come sono adesso</summary>
+   internal void Torna(StatoDocumento stato)
+   {
+      StatoDocumento uguale = GruppiLivelli.ConAperture(stato, Stato);
+      if (uguale != stato)
+      {
+         Cronologia.Sostituisci(uguale);
+      }
+
+      Imposta(uguale);
    }
 
    /// <summary>La cronologia porta il documento a uno stato</summary>

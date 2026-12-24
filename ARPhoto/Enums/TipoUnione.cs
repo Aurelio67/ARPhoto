@@ -13,5 +13,8 @@ public enum TipoUnione
    Livelli,
 
    /// <summary>Il fondo selezionato assorbe i livelli ritagliati su di lui</summary>
-   Ritaglio
+   Ritaglio,
+
+   /// <summary>Il gruppo selezionato diventa un livello con quello che contiene</summary>
+   Gruppo
 }

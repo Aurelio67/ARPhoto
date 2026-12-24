@@ -40,10 +40,11 @@ public partial class BloccaLivelliWindow : Window
    private void Prepara(StatoDocumento stato)
    {
       IReadOnlyList<int> indici = BlocchiLivelli.Modificabili(stato);
-      Quali.Text = indici.Count == 1 ? Lingua.Istanza.F("bloccaLivelli.livello", stato.Livelli[indici[0]].Nome) : Lingua.Istanza.F("bloccaLivelli.livelli", indici.Count);
-      foreach (BlocchiLivello blocco in BlocchiLivelli.Tutti)
+      Quali.Text = indici.Count == 1 ? Lingua.Istanza.F(stato.Livelli[indici[0]].Gruppo ? "bloccaLivelli.gruppo" : "bloccaLivelli.livello", stato.Livelli[indici[0]].Nome) : Lingua.Istanza.F("bloccaLivelli.livelli", indici.Count);
+      foreach (BlocchiLivello blocco in BlocchiLivelli.Tutti.Where(b => BlocchiLivelli.Possibile(stato, b)))
       {
          _valori[blocco] = BlocchiLivelli.ComuneProprio(stato, blocco);
+         //Un gruppo ha solo Annidamento e Tutto
          StackPanel contenuto = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
          contenuto.Children.Add(new MaterialIcon { Kind = NomiLivelli.Icona(blocco), Width = 16, Height = 16 });
          contenuto.Children.Add(new TextBlock { Text = NomiLivelli.Blocco(blocco), VerticalAlignment = VerticalAlignment.Center });
@@ -77,6 +78,11 @@ public partial class BloccaLivelliWindow : Window
       if (indici.Count < stato.Selezionati.Count)
       {
          note.Add(Lingua.Istanza.T("bloccaLivelli.sfondo"));
+      }
+
+      if (_valori.Count > 2 && stato.HaSelezionato(l => l.Gruppo))
+      {
+         note.Add(Lingua.Istanza.T("bloccaLivelli.conGruppi", "Trasparenza, immagine e posizione non valgono per i gruppi selezionati"));
       }
 
       Note.Text = string.Join(Environment.NewLine, note);

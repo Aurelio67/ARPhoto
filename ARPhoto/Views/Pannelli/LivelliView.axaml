@@ -99,6 +99,20 @@
       <Style Selector="Button.icona.piccola.bersaglio.elimina /template/ ContentPresenter">
          <Setter Property="Background" Value="{DynamicResource SemiColorDanger}" />
       </Style>
+      <!--  Le righe trascinate sono sopra un gruppo: rilasciandole ci vanno dentro  -->
+      <Style Selector="Border.riga.bersaglio">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+      <Style Selector="mi|MaterialIcon.conSelezionati">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Border.riga.nascosto mi|MaterialIcon.cartella">
+         <Setter Property="Opacity" Value="0.45" />
+      </Style>
+      <!--  Il lucchetto del gruppo vale anche per i suoi livelli: lì si vede attenuato  -->
+      <Style Selector="Button.delGruppo">
+         <Setter Property="Opacity" Value="0.4" />
+      </Style>
       <Style Selector="Border.riga.trascinata">
          <Setter Property="Opacity" Value="0.5" />
       </Style>
@@ -331,6 +345,7 @@
                         <Border Height="{Binding Altezza}"
                            Classes="riga"
                            Classes.attivo="{Binding Attivo}"
+                           Classes.bersaglio="{Binding Bersaglio}"
                            Classes.nascosto="{Binding !Visibile}"
                            Classes.trascinata="{Binding Trascinata}"
                            Classes.unico="{Binding Unico}"
@@ -338,7 +353,7 @@
                            PointerMoved="Riga_PointerMoved"
                            PointerPressed="Riga_PointerPressed"
                            PointerReleased="Riga_PointerReleased">
-                           <Grid ColumnDefinitions="32,Auto,Auto,*,Auto">
+                           <Grid ColumnDefinitions="32,Auto,Auto,Auto,*,Auto">
                               <Border Classes="occhio"
                                  Classes.etichetta="{Binding ConEtichetta}"
                                  PointerCaptureLost="Occhio_PointerCaptureLost"
@@ -358,14 +373,37 @@
                                        Kind="EyeOffOutline" />
                               </Panel>
                            </Border>
-                           <mi:MaterialIcon Grid.Column="1"
+                           <!--  Il rientro dei livelli di un gruppo e, per un gruppo, freccia e cartella  -->
+                           <StackPanel Grid.Column="1"
+                              Margin="{Binding Rientro}"
+                              Orientation="Horizontal">
+                              <Border Width="22"
+                                 Background="Transparent"
+                                 Cursor="Hand"
+                                 IsVisible="{Binding Gruppo}"
+                                 PointerPressed="Freccia_PointerPressed"
+                                 ToolTip.Placement="Left"
+                                 ToolTip.Tip="{Binding SuggerimentoFreccia}">
+                                 <mi:MaterialIcon Width="16"
+                                    Height="16"
+                                    Kind="{Binding IconaFreccia}" />
+                              </Border>
+                              <mi:MaterialIcon Width="18"
+                                 Height="18"
+                                 Margin="0,0,8,0"
+                                 Classes="cartella"
+                                 Classes.conSelezionati="{Binding ConSelezionati}"
+                                 IsVisible="{Binding Gruppo}"
+                                 Kind="{Binding IconaCartella}" />
+                           </StackPanel>
+                           <mi:MaterialIcon Grid.Column="2"
                               Width="14"
                               Height="14"
                               Margin="8,0,4,0"
                               IsVisible="{Binding Ritagliato}"
                               Kind="ArrowDownLeft" />
                            <!--  La scacchiera sta solo sotto l'immagine: il riquadro resta quadrato, la miniatura tiene le sue proporzioni  -->
-                           <Panel Grid.Column="2"
+                           <Panel Grid.Column="3"
                               Width="{Binding Lato}"
                               Height="{Binding Lato}"
                               Margin="4,0,10,0"
@@ -378,7 +416,7 @@
                               </Border>
                            </Panel>
                            <!--  Largo quanto il testo: solo il doppio clic sul nome rinomina, non quello sul resto della riga  -->
-                           <TextBlock Grid.Column="3"
+                           <TextBlock Grid.Column="4"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Center"
                               Background="Transparent"
@@ -389,7 +427,7 @@
                               TextDecorations="{Binding Sottolineatura}"
                               TextTrimming="CharacterEllipsis"
                               ToolTip.Tip="{Binding Suggerimento}" />
-                           <TextBox Grid.Column="3"
+                           <TextBox Grid.Column="4"
                               AttachedToVisualTree="Nome_AttachedToVisualTree"
                               Classes="rinomina"
                               IsVisible="{Binding InModifica}"
@@ -397,9 +435,10 @@
                               LostFocus="Nome_LostFocus"
                               Text="{Binding NomeNuovo}" />
                            <!--  Il lucchetto: un clic sblocca il livello, o trasforma lo Sfondo in un livello. Il suggerimento sta sotto: di lato coprirebbe la riga e ne prenderebbe i clic  -->
-                           <Button Grid.Column="4"
+                           <Button Grid.Column="5"
                               Margin="2,0,4,0"
                               Classes="icona piccola"
+                              Classes.delGruppo="{Binding BloccatoSoloDalGruppo}"
                               Click="Lucchetto_Click"
                               Focusable="False"
                               IsVisible="{Binding Bloccato}"

@@ -8,14 +8,14 @@ namespace ARPhoto.Modello;
 /// <summary>Trasforma un livello nello Sfondo e lo Sfondo in un livello</summary>
 public static class SfondoLivello
 {
-   /// <summary>Il livello attivo può diventare lo Sfondo: il documento non deve averne già uno</summary>
-   public static bool PuoDiventareSfondo(StatoDocumento stato) => stato.Selezionati.Count > 0 && !HaSfondo(stato);
+   /// <summary>Il livello attivo può diventare lo Sfondo: non dev'essere un gruppo e il documento non deve averne già uno</summary>
+   public static bool PuoDiventareSfondo(StatoDocumento stato) => stato.LivelloAttivo is { Gruppo: false } && !HaSfondo(stato);
 
    /// <summary>Il documento ha uno Sfondo da trasformare, anche se il livello attivo è un altro</summary>
    public static bool HaSfondo(StatoDocumento stato) => IndiceSfondo(stato) >= 0;
 
    /// <summary>
-   /// Il livello attivo diventa lo Sfondo e va in fondo alla pila: visibile, normale, senza etichetta. Lo Sfondo non ha trasparenza:
+   /// Il livello attivo diventa lo Sfondo e va in fondo alla pila, fuori dal suo gruppo: visibile, normale, senza etichetta. Lo Sfondo non ha trasparenza:
    /// metodo, opacità e riempimento si applicano sul colore indicato, che riempie anche le parti vuote. Un livello ritagliato si libera;
    /// i livelli ritagliati su quello attivo scendono con lui
    /// </summary>
@@ -26,16 +26,13 @@ public static class SfondoLivello
          return stato;
       }
 
-      int indice = stato.IndiceAttivo;
-      Livello livello = stato.Livelli[indice];
-      int fine = indice + 1;
-      while (!livello.Ritaglio && fine < stato.Livelli.Count && stato.Livelli[fine].Ritaglio)
-      {
-         fine++;
-      }
-
-      Livello sfondo = new(nome, Riempi(livello, colore), Sfondo: true);
-      return stato.ConLivelli([sfondo, .. stato.Livelli.Take(fine).Skip(indice + 1), .. stato.Livelli.Take(indice), .. stato.Livelli.Skip(fine)], 0);
+      AlberoLivelli albero = AlberoLivelli.Da(stato);
+      NodoLivello nodo = albero.Nodi[stato.IndiceAttivo];
+      List<NodoLivello> scendono = [nodo, .. nodo.Fondo is null ? AlberoLivelli.RitagliatiSopra(nodo) : []];
+      scendono.ForEach(n => n.Togli());
+      albero.Radice.Inserisci(0, scendono);
+      nodo.Livello = new Livello(nome, Riempi(nodo.Livello, colore), Sfondo: true);
+      return albero.Stato(stato, [nodo]);
    }
 
    /// <summary>Lo Sfondo diventa un livello con le scelte della finestra (nome, colore, metodo, opacità): visibile, attivo, con gli stessi pixel</summary>

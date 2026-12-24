@@ -19,10 +19,13 @@ public sealed partial class LivelliViewModel
    /// <summary>Il comando Metodo di fusione: l'elenco si apre</summary>
    public event Action? MetodoDaScegliere;
 
+   //Con un gruppo fra i livelli selezionati l'elenco comincia con Attraversa
+   private bool _conAttraversa;
+
    /// <summary>I metodi, a gruppi: ognuno dice che cosa fa e con che tasti si sceglie</summary>
-   public IReadOnlyList<VoceFiltro> VociMetodo => _vociMetodo ??= [.. Enum.GetValues<MetodoFusione>().Select(m => new VoceFiltro(m, NomiLivelli.Metodo(m))
+   public IReadOnlyList<VoceFiltro> VociMetodo => _vociMetodo ??= [.. (_conAttraversa ? AspettoLivelli.MetodiGruppo : AspettoLivelli.Metodi).Select(m => new VoceFiltro(m, NomiLivelli.Metodo(m))
    {
-      InizioGruppo = NomiLivelli.IniziGruppo.Contains(m),
+      InizioGruppo = NomiLivelli.Separato(m, _conAttraversa),
       Spiegazione = NomiLivelli.SpiegaMetodo(m)
    })];
 
@@ -67,6 +70,14 @@ public sealed partial class LivelliViewModel
 
    private void AggiornaMetodo()
    {
+      bool conAttraversa = Stato is StatoDocumento stato && AspettoLivelli.ConGruppi(stato);
+      if (conAttraversa != _conAttraversa)
+      {
+         _conAttraversa = conAttraversa;
+         RifaiVociMetodo();
+         return;
+      }
+
       OnPropertyChanged(nameof(MetodoScelto));
       OnPropertyChanged(nameof(PuoMetodo));
       OnPropertyChanged(nameof(SuggerimentoMetodo));

@@ -18,10 +18,10 @@ public static class ColoreLivelli
       return quanti == 0 ? false : quanti == indici.Count ? true : null;
    }
 
-   /// <summary>I livelli selezionati prendono il colore indicato; se l'hanno già lo stato resta lo stesso</summary>
+   /// <summary>I livelli selezionati, e quello che contengono se sono gruppi, prendono il colore indicato; se l'hanno già lo stato resta lo stesso</summary>
    public static StatoDocumento Imposta(StatoDocumento stato, ColoreLivello colore)
    {
-      IReadOnlyList<int> indici = Modificabili(stato);
+      IReadOnlyList<int> indici = GruppiLivelli.ConContenuto(stato, Modificabili(stato));
       return indici.All(i => stato.Livelli[i].Colore == colore)
          ? stato
          : stato.ConLivelli([.. stato.Livelli.Select((l, i) => indici.Contains(i) ? l with { Colore = colore } : l)]);

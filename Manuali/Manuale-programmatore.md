@@ -579,7 +579,7 @@ public sealed class Documento : IDisposable
 `ComponiSu` disegna i livelli visibili, dal basso, con metodo di fusione, opacità e ritaglio: lo usano sia la vista sia il salvataggio. Il lavoro è in [Modello/Fusione.cs](../ARPhoto/Modello/Fusione.cs):
 
 - `Componi` divide l'immagine in strisce di 256 righe composte in parallelo direttamente nella memoria del risultato (21 megapixel: circa 10-170 ms per due livelli, secondo il metodo).
-- `Disegna` disegna la pila su una tela; con un rettangolo la riduce (miniature). Un livello non ritagliato e i ritagliati sopra di lui si uniscono in un gruppo (`SaveLayer`), che entra nell'immagine con metodo e opacità del fondo. Fondo nascosto: sparisce tutto il gruppo.
+- `Disegna` disegna la pila su una tela; con un rettangolo la riduce (miniature). Un livello non ritagliato e i ritagliati sopra di lui si uniscono in un gruppo (`SaveLayer`), che entra nell'immagine con metodo e opacità del fondo. Fondo nascosto: sparisce tutto il gruppo. I gruppi di livelli si compongono con la stessa funzione, un livello di annidamento alla volta (§ 9.26).
 - Ogni metodo è una formula SkSL (`Formula`) su colori non premoltiplicati, `b` sotto e `s` sopra. `Fusore` la compila la prima volta in uno `SKBlender`, in due versioni: libera e ritagliata (l'alfa resta quella di sotto).
 - Il riempimento sotto il 100% ha formule sue per otto metodi (`FormulaRiempimento`, § 9.25); per gli altri si moltiplica con l'opacità.
 
@@ -1630,6 +1630,59 @@ Il colore del livello va verso il neutro del metodo, e dove c'è qualcosa sotto 
 
 **Un limite:** con BlocNum acceso, Shift e un numero del tastierino arrivano ad Avalonia come Fine, Freccia giù e così via. Per il riempimento valgono solo i numeri in alto.
 
+### 9.26 Gruppi di livelli (fase 5)
+
+**ID:** `layer.new.group`, `layer.new.groupFromLayers`, `layer.groupLayers` (Ctrl+G), `layer.ungroupLayers` (Ctrl+Shift+G), `layer.mergeGroup`; fuori dai menu `layer.setExpanded`, `layer.expandAllGroups`, `layer.collapseAllGroups`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/GruppiLivelli.cs` | Crea, raggruppa, separa, elimina solo il gruppo; `Contenuto`, `Contenitori`, `Principali`, `ConContenuto`, `Visibile` |
+| `Modello/AlberoLivelli.cs` | La pila come albero (`NodoLivello`), per chi sposta livelli, e ritorno alla lista |
+| `Modello/Fusione.cs` | `Disegna` ricorsiva, *Attraversa*, ritagliati su un gruppo (`NellaForma`) |
+| `Enums/RispostaGruppo.cs`, `Views/ConfermaWindow` | La domanda di Elimina gruppo |
+| `Views/NuovoLivelloWindow` | `ChiediGruppo`: nome, colore, metodo, opacità |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `AggiungiGruppo`, `Raggruppa`, `Separa`, `UnisciGruppo`, `ApriGruppi`, `EliminaGruppo` |
+| `ViewModels/Pannelli/LivelliViewModel.cs`, `Views/Pannelli/LivelliView` | Freccia, cartella, rientro, trascinamento dentro e fuori |
+| `Servizi/Salvataggio/FormatoPsd.cs` | I gruppi nel blocco `lsct` |
+
+**La pila resta una lista.** Un gruppo è un `Livello` con `Gruppo = true`, senza pixel suoi (una bitmap 1 × 1 condivisa). Il contenuto è il tratto di livelli subito sotto di lui con `Profondita` maggiore, quindi ogni indice continua a valere:
+
+```csharp
+foreach (int i in GruppiLivelli.Contenuto(stato, indiceGruppo))
+{
+   Livello dentro = stato.Livelli[i];
+}
+```
+
+**Chi sposta, aggiunge o toglie livelli passa dall'albero**, che tiene in regola profondità e ritaglio:
+
+```csharp
+AlberoLivelli albero = AlberoLivelli.Da(stato);
+NodoLivello nodo = albero.Nodi[indice];
+nodo.Togli();
+padre.Inserisci(posto, [nodo]);
+return albero.Stato(stato, [nodo]);
+```
+
+**Regole per un comando nuovo:**
+
+- Con un gruppo selezionato si lavora su `Principali` (senza i livelli già compresi in un gruppo scelto) o su `ConContenuto`, secondo il comando.
+- Un livello si vede se lo dice `GruppiLivelli.Visibile`, non il solo `Livello.Visibile`: contano anche i gruppi che lo contengono.
+- Per i blocchi si chiede `BlocchiLivelli.Vale(stato, indice, blocco)`: *Tutto* su un gruppo vale per il contenuto. Un gruppo ha solo Annidamento e Tutto.
+- I metodi si leggono da `AspettoLivelli.Metodi` (27) o `MetodiGruppo` (con `Attraversa`), mai dall'enum.
+- Aprire e chiudere non è un'operazione: `Documento.ApriGruppi` non aggiunge righe alla cronologia.
+
+**Comporre un gruppo.** Con *Attraversa* al 100% il contenuto si disegna direttamente su ciò che c'è sotto; sotto il 100% si fa la via di mezzo fra l'immagine prima e dopo il gruppo. Con gli altri metodi il gruppo si compone in un `SaveLayer` isolato e poi si fonde. *Dissolvi* ha una superficie a parte, perché i puntini restino fermi sul documento.
+
+> [!IMPORTANT]
+> Verificato su 27 documenti con gruppi annidati, ritagliati, con metodi e opacità diverse: scarto massimo di 3 su 255. Chi tocca `Disegna` ripete la verifica.
+
+**Nel PSD** un gruppo occupa due record: la riga del gruppo (`lsct` 1 se aperto, 2 se chiuso) e la chiusura `</Layer group>` (3) sotto il contenuto. *Attraversa* è `pass` dentro il blocco `lsct`.
+
+**Le scelte:** la domanda di Elimina gruppo non si può spegnere, perché è una scelta e non una conferma. Un gruppo fatto da un solo livello resta aperto, da più livelli nasce chiuso. Unire un gruppo vuoto dà un livello vuoto.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -1853,10 +1906,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -1913,6 +1966,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `nuovoLivello.<chiave>` | Finestra Nuovo livello |
 | `duplica.<chiave>` | Finestra Duplica livello, suffisso delle copie |
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
+| `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
 | `blocco.<blocco>`, `bloccaLivelli.<chiave>` | Nomi e spiegazioni dei blocchi, finestra Blocca livelli |
 | `_nome` | Nome della lingua nel menu |
 
@@ -1939,6 +1993,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Gruppi di livelli: § 9.26, composizione (§ 7.2), mappa dei file, prefissi `gruppo.`, `nuovoGruppo.` e `livelli.eliminaGruppo.`. |
 | Dicembre 2026 | Metodo di fusione dal pannello e riempimento: § 9.25, formule con il riempimento (§ 7.2), § 9.18 riscritto su `PercentualeLivelli` e `CampoPercento`, tasti (§ 5.4), mappa dei file, figure dei livelli rifatte. |
 | Dicembre 2026 | Aggiornamenti: § 9.24, pubblicazione automatica (§ 2.2), servizi all'avvio (§ 3.2), mappa dei file, prefisso `aggiornamenti.`. |
 | Dicembre 2026 | Pannelli staccati (`AscoltaTasti`, stili dei menu) e Invio sugli elenchi a discesa (§ 5.4), due insidie, figure dei livelli rifatte. |

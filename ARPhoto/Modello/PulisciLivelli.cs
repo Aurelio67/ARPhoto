@@ -5,7 +5,7 @@ namespace ARPhoto.Modello;
 /// <summary>Le scelte di Pulizia livelli, ricordate per la volta dopo</summary>
 public sealed record OpzioniPulizia
 {
-   /// <summary>Toglie i livelli senza nemmeno un pixel</summary>
+   /// <summary>Toglie i livelli senza nemmeno un pixel e i gruppi che non contengono niente</summary>
    public bool EliminaVuoti { get; init; } = true;
 
    /// <summary>Dà un nome che dice che cosa c'è ai livelli che hanno ancora quello automatico</summary>
@@ -17,7 +17,7 @@ public sealed record OpzioniPulizia
 
 /// <summary>Una cosa che la pulizia farebbe</summary>
 /// <param name="Indice">Posto del livello nella pila</param>
-/// <param name="Nome">Il nome nuovo; null = il livello è vuoto e si elimina</param>
+/// <param name="Nome">Il nome nuovo; null = il livello, o il gruppo, è vuoto e si elimina</param>
 public sealed record VocePulizia(int Indice, string? Nome);
 
 /// <summary>Che cosa farebbe la pulizia, prima di farla</summary>
@@ -29,7 +29,7 @@ public sealed record PianoPulizia(IReadOnlyList<VocePulizia> Voci, int Bloccati,
 
 /// <summary>
 /// Pulizia livelli: elimina quelli vuoti e dà un nome agli altri. Prima si fa il piano, che si può correggere, poi lo si applica in una volta sola.
-/// Un blocco qualsiasi protegge il livello; quelli nascosti, ritagliati o a opacità 0 contano come gli altri. Lo Sfondo non si tocca mai
+/// Un gruppo si elimina se è vuoto o se lo diventa, e tiene il suo nome. Un blocco qualsiasi protegge il livello, e Tutto su un gruppo quello che contiene; quelli nascosti, ritagliati o a opacità 0 contano come gli altri. Lo Sfondo non si tocca mai
 /// </summary>
 public static class PulisciLivelli
 {
@@ -44,8 +44,9 @@ public static class PulisciLivelli
    {
       List<int> daEliminare = [], daRinominare = [];
       int bloccati = 0, nomiPropri = 0;
-      IEnumerable<int> posti = opzioni.SoloSelezionati ? stato.Selezionati : Enumerable.Range(0, stato.Livelli.Count);
-      foreach (int i in posti.Reverse())
+      IEnumerable<int> posti = opzioni.SoloSelezionati ? GruppiLivelli.ConContenuto(stato, stato.Selezionati) : Enumerable.Range(0, stato.Livelli.Count);
+      //Dal basso: di un gruppo si sa già se il suo contenuto se ne va
+      foreach (int i in posti)
       {
          Livello livello = stato.Livelli[i];
          if (livello.Sfondo)
@@ -53,7 +54,12 @@ public static class PulisciLivelli
             continue;
          }
 
-         bool vuoto = FiltroLivelli.Ha(livello, AttributoLivello.Vuoto);
+         bool vuoto = livello.Gruppo ? GruppiLivelli.Contenuto(stato, i).All(daEliminare.Contains) : FiltroLivelli.Ha(stato, i, AttributoLivello.Vuoto);
+         if (livello.Gruppo && !vuoto)
+         {
+            continue;
+         }
+
          if (vuoto ? !opzioni.EliminaVuoti : !opzioni.Rinomina)
          {
             continue;
@@ -63,7 +69,7 @@ public static class PulisciLivelli
          {
             nomiPropri++;
          }
-         else if (BlocchiLivelli.Di(livello) != BlocchiLivello.Nessuno)
+         else if (BlocchiLivelli.Di(livello) != BlocchiLivello.Nessuno || BlocchiLivelli.GruppoBloccato(stato, i) >= 0)
          {
             bloccati++;
          }
@@ -76,9 +82,13 @@ public static class PulisciLivelli
       bool tutti = daEliminare.Count == stato.Livelli.Count;
       if (tutti)
       {
-         daEliminare.RemoveAt(0);
+         //Il più alto dei livelli, con i gruppi che lo contengono; se ci sono solo gruppi, quello in cima
+         int resta = daEliminare.Where(i => !stato.Livelli[i].Gruppo).DefaultIfEmpty(daEliminare[^1]).Max();
+         _ = daEliminare.RemoveAll(i => i == resta || GruppiLivelli.Contenitori(stato, resta).Contains(i));
       }
 
+      //Dall'alto, come nel pannello: il numero più basso va al primo
+      daRinominare.Reverse();
       Dictionary<int, string> nomi = Nomi(stato, daRinominare, daEliminare, nome);
       return new PianoPulizia(
          [.. daEliminare.Select(i => new VocePulizia(i, null))

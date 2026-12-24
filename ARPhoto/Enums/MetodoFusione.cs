@@ -39,5 +39,8 @@ public enum MetodoFusione
    Tonalita,
    Saturazione,
    Colore,
-   Luminosita
+   Luminosita,
+
+   /// <summary>Solo per i gruppi: i livelli che contengono si mescolano direttamente con quelli sotto, come se il gruppo non ci fosse</summary>
+   Attraversa
 }

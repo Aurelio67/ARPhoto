@@ -100,21 +100,29 @@ public static class Fusione
 
    /// <summary>
    /// Disegna la pila su una tela; con <paramref name="destinazione"/> ogni livello è ridotto a quel rettangolo (miniature).
-   /// Un livello ritagliato si vede solo dov'è il primo livello non ritagliato sotto di lui, e sparisce se quello è nascosto
+   /// Un livello ritagliato si vede solo dov'è il primo livello, o gruppo, non ritagliato sotto di lui, e sparisce se quello è nascosto
    /// </summary>
-   public static void Disegna(SKCanvas tela, IReadOnlyList<Livello> livelli, SKRect? destinazione)
+   public static void Disegna(SKCanvas tela, IReadOnlyList<Livello> livelli, SKRect? destinazione) => Disegna(tela, livelli, 0, livelli.Count, 0, destinazione);
+
+   //Il tratto della pila da un posto a un altro (escluso), con i livelli e i gruppi che stanno a quella profondità
+   private static void Disegna(SKCanvas tela, IReadOnlyList<Livello> livelli, int da, int a, int profondita, SKRect? destinazione)
    {
-      for (int i = 0; i < livelli.Count;)
+      for (int i = da; i < a;)
       {
-         Livello fondo = livelli[i];
-         int fine = i + 1;
-         while (fine < livelli.Count && livelli[fine].Ritaglio)
+         int inizio = i, posto = Prossimo(i);
+         Livello fondo = livelli[posto];
+         List<Livello> ritagliati = [];
+         i = posto + 1;
+         while (i < a && livelli[i] is { Ritaglio: true } ritagliato && ritagliato.Profondita == profondita)
          {
-            fine++;
+            if (Presente(ritagliato))
+            {
+               ritagliati.Add(ritagliato);
+            }
+
+            i++;
          }
 
-         List<Livello> ritagliati = [.. livelli.Skip(i + 1).Take(fine - i - 1).Where(Presente)];
-         i = fine;
          if (!Presente(fondo))
          {
             continue;
@@ -122,22 +130,113 @@ public static class Fusione
 
          if (ritagliati.Count == 0)
          {
-            Livello(tela, fondo, destinazione, fondo.Metodo, fondo.Opacita, fondo.Riempimento, ritaglio: false);
+            Elemento(tela, fondo, fondo.Metodo, fondo.Opacita, fondo.Riempimento);
+            continue;
+         }
+
+         if (fondo.Metodo == MetodoFusione.Attraversa)
+         {
+            //Non c'è un'unione a parte: anche i ritagliati si mescolano con quello che c'è sotto, ma solo dov'è il contenuto del gruppo
+            Gruppo(tela, t =>
+            {
+               Disegna(t, livelli, inizio, posto, profondita + 1, destinazione);
+               foreach (Livello livello in ritagliati)
+               {
+                  Gruppo(t, r => NellaForma(r, livello), livello.Metodo, livello.Opacita, livello.Riempimento);
+               }
+            }, MetodoFusione.Attraversa, fondo.Opacita, fondo.Riempimento);
             continue;
          }
 
          //Il fondo e i suoi ritagliati si uniscono fra loro, poi entrano nell'immagine con il metodo, l'opacità e il riempimento del fondo
          bool dissolvi = fondo.Metodo == MetodoFusione.Dissolvi;
-         using SKPaint gruppo = Pennello(dissolvi ? MetodoFusione.Normale : fondo.Metodo, dissolvi ? 1 : fondo.Opacita, dissolvi ? 1 : fondo.Riempimento, ritaglio: false);
-         _ = tela.SaveLayer(gruppo);
-         Livello(tela, fondo, destinazione, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1, ritaglio: false);
+         using SKPaint insieme = Pennello(dissolvi ? MetodoFusione.Normale : fondo.Metodo, dissolvi ? 1 : fondo.Opacita, dissolvi ? 1 : fondo.Riempimento, ritaglio: false);
+         _ = tela.SaveLayer(insieme);
+         Elemento(tela, fondo, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1);
          foreach (Livello livello in ritagliati)
          {
             Livello(tela, livello, destinazione, livello.Metodo, livello.Opacita, livello.Riempimento, ritaglio: true);
          }
 
          tela.Restore();
+
+         void NellaForma(SKCanvas dove, Livello livello)
+         {
+            Livello(dove, livello, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false);
+            using SKPaint forma = new() { BlendMode = SKBlendMode.DstIn };
+            _ = dove.SaveLayer(forma);
+            Disegna(dove, livelli, inizio, posto, profondita + 1, destinazione);
+            dove.Restore();
+         }
+
+         void Elemento(SKCanvas dove, Livello livello, MetodoFusione metodo, double opacita, double riempimento)
+         {
+            if (livello.Gruppo)
+            {
+               Gruppo(dove, t => Disegna(t, livelli, inizio, posto, profondita + 1, destinazione), metodo, opacita, riempimento);
+            }
+            else
+            {
+               Livello(dove, livello, destinazione, metodo, opacita, riempimento, ritaglio: false);
+            }
+         }
       }
+
+      //Il livello o il gruppo di questa profondità che comincia qui: il contenuto di un gruppo viene prima di lui
+      int Prossimo(int i)
+      {
+         while (i < a - 1 && livelli[i].Profondita > profondita)
+         {
+            i++;
+         }
+
+         return i;
+      }
+   }
+
+   /// <summary>
+   /// Un gruppo che attraversa mescola i suoi livelli direttamente con quello che c'è sotto; con meno del 100% si vede una via di mezzo fra prima e dopo.
+   /// Con gli altri metodi il contenuto si unisce da solo, e poi entra nell'immagine come un livello
+   /// </summary>
+   private static void Gruppo(SKCanvas tela, Action<SKCanvas> contenuto, MetodoFusione metodo, double opacita, double riempimento)
+   {
+      double insieme = opacita * riempimento;
+      if (metodo == MetodoFusione.Attraversa && insieme >= 1)
+      {
+         contenuto(tela);
+         return;
+      }
+
+      if (metodo == MetodoFusione.Attraversa)
+      {
+         using SKBlender mescola = SKBlender.CreateArithmetic(0, (float)insieme, (float)(1 - insieme), 0, true);
+         using SKPaint via = new() { Blender = mescola };
+         _ = tela.SaveLayer(new SKCanvasSaveLayerRec { Paint = via, Flags = SKCanvasSaveLayerRecFlags.InitializeWithPrevious });
+         contenuto(tela);
+         tela.Restore();
+         return;
+      }
+
+      if (metodo != MetodoFusione.Dissolvi)
+      {
+         using SKPaint pennello = Pennello(metodo, opacita, riempimento, ritaglio: false);
+         _ = tela.SaveLayer(pennello);
+         contenuto(tela);
+         tela.Restore();
+         return;
+      }
+
+      //I puntini si scelgono sul contenuto già unito, che si disegna a parte; la posizione è quella nel documento, uguale in ogni striscia
+      SKRectI zona = tela.DeviceClipBounds;
+      SKMatrix matrice = tela.TotalMatrix;
+      using SKSurface parte = SKSurface.Create(new SKImageInfo(zona.Width, zona.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+      parte.Canvas.Clear(SKColors.Transparent);
+      parte.Canvas.SetMatrix(SKMatrix.CreateTranslation(-zona.Left, -zona.Top).PreConcat(matrice));
+      contenuto(parte.Canvas);
+      using SKImage unito = parte.Snapshot();
+      using SKShader originale = unito.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default,
+         matrice.Invert().PreConcat(SKMatrix.CreateTranslation(zona.Left, zona.Top)));
+      Puntini(tela, originale, matrice.Invert().MapRect(zona), opacita * riempimento, ritaglio: false);
    }
 
    //Senza riempimento il contenuto non cambia niente, con nessun metodo. Gli stili di livello si vedranno lo stesso: con loro va rivisto
@@ -159,7 +258,12 @@ public static class Fusione
 
       using SKShader originale = immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, campionamento,
          SKMatrix.CreateScale(rettangolo.Width / immagine.Width, rettangolo.Height / immagine.Height));
-      using SKRuntimeEffectUniforms valori = new(_dissolvi.Value) { ["opacita"] = (float)(opacita * riempimento) };
+      Puntini(tela, originale, rettangolo, opacita * riempimento, ritaglio);
+   }
+
+   private static void Puntini(SKCanvas tela, SKShader originale, SKRect rettangolo, double opacita, bool ritaglio)
+   {
+      using SKRuntimeEffectUniforms valori = new(_dissolvi.Value) { ["opacita"] = (float)opacita };
       using SKRuntimeEffectChildren figli = new(_dissolvi.Value) { ["immagine"] = originale };
       using SKShader puntini = _dissolvi.Value.ToShader(valori, figli);
       using SKPaint aPuntini = Pennello(MetodoFusione.Normale, 1, 1, ritaglio);
@@ -177,7 +281,7 @@ public static class Fusione
       }
 
       SKPaint pennello = new() { Color = SKColors.White.WithAlpha((byte)Math.Round(opacita * riempimento * 255)) };
-      if (metodo != MetodoFusione.Normale)
+      if (metodo is not (MetodoFusione.Normale or MetodoFusione.Attraversa))
       {
          pennello.Blender = _fusori.GetOrAdd((metodo, ritaglio), chiave => Fusore(chiave.Metodo, chiave.Ritaglio));
       }

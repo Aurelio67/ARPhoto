@@ -104,9 +104,14 @@
                                     VerticalAlignment="Center"
                                     MinWidth="12"
                                     MinHeight="12"
-                                    Background="{StaticResource ScacchieraTrasparenza}">
+                                    Background="{StaticResource ScacchieraTrasparenza}"
+                                    IsVisible="{Binding !Gruppo}">
                                     <Image Source="{Binding Miniatura}" Stretch="Uniform" />
                                  </Border>
+                                 <mi:MaterialIcon Width="20"
+                                    Height="20"
+                                    IsVisible="{Binding Gruppo}"
+                                    Kind="FolderOutline" />
                               </Panel>
                               <TextBlock Grid.Column="2"
                                  VerticalAlignment="Center"

@@ -9,7 +9,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), metodo di fusione, opacità e riempimento (pannello e tastiera), blocchi, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), metodo di fusione, opacità e riempimento (pannello e tastiera), blocchi, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, gruppi (nuovo, da livelli, raggruppa, separa, unisci, apri e chiudi), scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -21,6 +21,12 @@ public sealed partial class MainWindowViewModel
 
    /// <summary>La finestra mostra Livello da sfondo (stato del documento, nome proposto): restituisce le scelte, o null</summary>
    public event Func<StatoDocumento, string, Task<OpzioniNuovoLivello?>>? RichiestaLivelloDaSfondo;
+
+   /// <summary>La finestra mostra Nuovo gruppo o, con true, Gruppo da livelli (stato del documento, nome proposto): restituisce le scelte, o null</summary>
+   public event Func<StatoDocumento, string, bool, Task<OpzioniNuovoLivello?>>? RichiestaNuovoGruppo;
+
+   /// <summary>La finestra chiede che cosa eliminare di un gruppo (titolo, domanda, risposte possibili)</summary>
+   public event Func<string, string, bool, bool, Task<RispostaGruppo>>? RichiestaEliminaGruppo;
 
    /// <summary>La finestra chiede conferma prima di eliminare (titolo, domanda), con "Non chiedere più"</summary>
    public event Func<string, string, Task<RispostaConferma>>? RichiestaConfermaElimina;
@@ -67,6 +73,8 @@ public sealed partial class MainWindowViewModel
       pannello.ImpostaVisibilita = ImpostaVisibilita;
       pannello.MostraSolo = indice => MostraSolo([indice]);
       pannello.NuovoLivelloDalPulsante = (conFinestra, sotto) => _ = AggiungiLivello(conFinestra, sotto);
+      pannello.NuovoGruppoDalPulsante = conFinestra => _ = AggiungiGruppo(conFinestra);
+      pannello.RaggruppaTrascinati = (indici, conFinestra) => _ = Raggruppa(indici, conFinestra, "layer.new.groupFromLayers");
       pannello.LivelloDaSfondo = conFinestra => _ = LivelloDaSfondo(conFinestra);
       pannello.DuplicaTrascinato = (indici, conFinestra) =>
       {
@@ -80,7 +88,7 @@ public sealed partial class MainWindowViewModel
          }
       };
       pannello.Riordina = Riordina;
-      pannello.NomiCopie = indici => DocumentoPerCronologia is DocumentoViewModel d ? NomiCopie(d, [.. indici.Select(i => d.Documento.Livelli[i])], d) : [];
+      pannello.NomiCopie = indici => DocumentoPerCronologia is DocumentoViewModel d ? NomiCopie(d, [.. GruppiLivelli.Principali(d.Documento.Stato, indici).Select(i => d.Documento.Livelli[i])], d) : [];
       pannello.EliminaSubito = indici => Elimina(indici ?? Selezionati, nascosti: false);
       pannello.Rinomina = (documento, indice, nome) =>
          Modifica(documento, Lingua.Istanza.T("livelli.rinomina", "Rinomina livello"), "layer.rename", s => RinominaLivelli.Rinomina(s, indice, nome));
@@ -106,8 +114,8 @@ public sealed partial class MainWindowViewModel
    {
       Documento? documento = DocumentoPerCronologia?.Documento;
       IReadOnlyList<int> scelti = Selezionati;
-      //Con il filtro del pannello i comandi che scelgono i livelli passano solo da quelli che si vedono
-      IReadOnlyList<int>? mostrati = DocumentoPerCronologia?.Filtro.Attivo == true ? DocumentoPerCronologia.Mostrati : null;
+      //I comandi che scelgono i livelli passano solo dalle righe che si vedono: il filtro e i gruppi chiusi ne nascondono
+      IReadOnlyList<int> mostrati = DocumentoPerCronologia?.Mostrati ?? [];
       if (Disposizioni.TryGetValue(funzione.Id, out Disposizione disposizione))
       {
          Disponi(disposizione, funzione);
@@ -127,6 +135,21 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.new.layerQuick":
             _ = AggiungiLivello(conFinestra: false, sotto: false);
+            return true;
+         case "layer.new.group":
+            _ = AggiungiGruppo(conFinestra: true);
+            return true;
+         case "layer.new.groupFromLayers" or "layer.groupLayers":
+            _ = Raggruppa(scelti, conFinestra: funzione.Id == "layer.new.groupFromLayers", funzione.Id);
+            return true;
+         case "layer.ungroupLayers":
+            Separa();
+            return true;
+         case "layer.mergeGroup":
+            UnisciGruppo(timbra: AltSullaVoce);
+            return true;
+         case "layer.setExpanded" or "layer.expandAllGroups" or "layer.collapseAllGroups":
+            ApriGruppi(funzione.Id);
             return true;
          case "layer.new.backgroundFromLayer":
             SfondoDaLivello();
@@ -218,16 +241,17 @@ public sealed partial class MainWindowViewModel
             documento?.SelezionaLivello(SelezioneLivelli.Vicino(documento.Stato, sopra: false, mostrati));
             return true;
          case "layer.selectTop":
-            documento?.SelezionaLivello(mostrati is null ? documento.Livelli.Count - 1 : mostrati.LastOrDefault(-1));
+            documento?.SelezionaLivello(mostrati.LastOrDefault(-1));
             return true;
          case "layer.selectBottom":
-            documento?.SelezionaLivello(mostrati?.FirstOrDefault(-1) ?? 0);
+            documento?.SelezionaLivello(mostrati.FirstOrDefault(-1));
             return true;
          case "layer.addAboveToSelection" or "layer.addBelowToSelection":
             documento?.SelezionaLivelli(SelezioneLivelli.Estendi(documento.Stato, sopra: funzione.Id == "layer.addAboveToSelection", mostrati));
             return true;
          case "select.allLayers":
-            documento?.SelezionaLivelli(SelezioneLivelli.Tutti(documento.Stato, mostrati));
+            //Anche quelli nei gruppi chiusi, ma non quelli che il filtro nasconde
+            documento?.SelezionaLivelli(SelezioneLivelli.Tutti(documento.Stato, DocumentoPerCronologia!.Filtro.Trovati(documento.Stato)));
             return true;
          case "select.deselectLayers":
             documento?.SelezionaLivelli([]);
@@ -259,7 +283,11 @@ public sealed partial class MainWindowViewModel
       }
 
       StatoDocumento stato = documento.Documento.Stato;
-      OpzioniNuovoLivello? opzioni = new(NuovoLivello.NomeProposto(stato, Lingua.Istanza.T("livello.nome", "Livello {0}"))) { Sotto = sotto };
+      OpzioniNuovoLivello? opzioni = new(NuovoLivello.NomeProposto(stato, Lingua.Istanza.T("livello.nome", "Livello {0}")))
+      {
+         Sotto = sotto,
+         Colore = GruppiLivelli.ColoreDelGruppo(stato, sotto: sotto)
+      };
       if (conFinestra && RichiestaNuovoLivello is not null)
       {
          opzioni = await RichiestaNuovoLivello(stato, opzioni.Nome, sotto);
@@ -270,6 +298,117 @@ public sealed partial class MainWindowViewModel
          Modifica(documento, Lingua.Istanza.T("cronologia.nuovoLivello", "Nuovo livello"), "layer.new.layer", s => NuovoLivello.Aggiungi(s, opzioni));
       }
    }
+
+   #region Gruppi
+
+   /// <summary>Un gruppo vuoto sopra i livelli selezionati: con la finestra si sceglie tutto, senza ha il nome proposto e Attraversa</summary>
+   private async Task AggiungiGruppo(bool conFinestra)
+   {
+      if (DocumentoPerCronologia is DocumentoViewModel documento && await ScelteGruppo(documento.Documento.Stato, conFinestra, daLivelli: false) is OpzioniNuovoLivello opzioni)
+      {
+         Modifica(documento, Lingua.Istanza.T("cronologia.nuovoGruppo", "Nuovo gruppo"), "layer.new.group", s => GruppiLivelli.Nuovo(s, opzioni));
+      }
+   }
+
+   private async Task<OpzioniNuovoLivello?> ScelteGruppo(StatoDocumento stato, bool conFinestra, bool daLivelli)
+   {
+      string nome = NuovoLivello.NomeProposto(stato, Lingua.Istanza.T("gruppo.nome", "Gruppo {0}"));
+      return conFinestra && RichiestaNuovoGruppo is not null
+         ? await RichiestaNuovoGruppo(stato, nome, daLivelli)
+         : new OpzioniNuovoLivello(nome) { Metodo = MetodoFusione.Attraversa, Colore = GruppiLivelli.ColoreDelGruppo(stato, nuovoGruppo: true) };
+   }
+
+   /// <summary>I livelli indicati vanno in un gruppo nuovo. Senza livelli selezionati Raggruppa ne crea uno vuoto in cima</summary>
+   private async Task Raggruppa(IReadOnlyList<int> indici, bool conFinestra, string idFunzione)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato.ConSelezionati(indici);
+      if (indici.Count == 0 && idFunzione == "layer.groupLayers")
+      {
+         await AggiungiGruppo(conFinestra: false);
+      }
+      else if (!GruppiLivelli.Raggruppabili(stato))
+      {
+         Messaggio = indici.Count == 0 ? MotivoNoElimina(stato)
+            : Lingua.Istanza.T("livelli.gruppo.sfondo", "Lo Sfondo non può stare in un gruppo: prima va trasformato in un livello (doppio clic sulla sua riga)");
+      }
+      else if (await ScelteGruppo(stato, conFinestra, daLivelli: true) is OpzioniNuovoLivello opzioni)
+      {
+         string nome = idFunzione == "layer.groupLayers" ? CatalogoFunzioni.Trova(idFunzione)?.Titolo ?? string.Empty : Lingua.Istanza.T("cronologia.gruppoDaLivelli", "Gruppo da livelli");
+         Modifica(documento, nome, idFunzione, s => GruppiLivelli.Raggruppa(s.ConSelezionati(indici), opzioni));
+      }
+   }
+
+   private void Separa()
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      if (GruppiLivelli.Separabili(stato))
+      {
+         Modifica(documento, CatalogoFunzioni.Trova("layer.ungroupLayers")?.Titolo ?? string.Empty, "layer.ungroupLayers", GruppiLivelli.Separa);
+      }
+      else
+      {
+         Messaggio = MotivoNoGruppo(stato);
+      }
+   }
+
+   private void UnisciGruppo(bool timbra)
+   {
+      if (DocumentoPerCronologia?.Documento.Stato is StatoDocumento stato && !LivelliViewModel.SoloGruppo(stato))
+      {
+         Messaggio = MotivoNoGruppo(stato);
+      }
+      else
+      {
+         Unisci(timbra);
+      }
+   }
+
+   private static string MotivoNoGruppo(StatoDocumento stato) => stato.Selezionati.Count == 0
+      ? MotivoNoElimina(stato)
+      : Lingua.Istanza.T("livelli.gruppo.nessuno", "Fra i livelli selezionati non c'è un gruppo");
+
+   /// <summary>Apre o chiude i gruppi selezionati (se non ce ne sono, quelli in cui stanno i livelli selezionati), o tutti</summary>
+   private void ApriGruppi(string idFunzione)
+   {
+      if (DocumentoPerCronologia?.Documento is not Documento documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Stato;
+      int[] gruppi = [.. Enumerable.Range(0, stato.Livelli.Count).Where(i => stato.Livelli[i].Gruppo)];
+      if (idFunzione != "layer.setExpanded")
+      {
+         documento.ApriGruppi(gruppi, idFunzione == "layer.expandAllGroups");
+         return;
+      }
+
+      int[] scelti = [.. gruppi.Where(stato.Selezionati.Contains)];
+      if (scelti.Length == 0)
+      {
+         scelti = [.. stato.Selezionati.Select(i => GruppiLivelli.Padre(stato, i)).Where(i => i >= 0).Distinct()];
+      }
+
+      if (scelti.Length == 0)
+      {
+         Messaggio = MotivoNoGruppo(stato);
+         return;
+      }
+
+      documento.ApriGruppi(scelti, scelti.Any(i => !stato.Livelli[i].Aperto));
+   }
+
+   #endregion
 
    /// <summary>Il livello attivo (il più alto dei selezionati) diventa lo Sfondo. Le parti trasparenti prendono il colore di sfondo: bianco, finché non ci sono i colori degli strumenti</summary>
    private void SfondoDaLivello()
@@ -288,7 +427,8 @@ public sealed partial class MainWindowViewModel
 
       if (!SfondoLivello.PuoDiventareSfondo(prima))
       {
-         Messaggio = Lingua.Istanza.T("livelli.sfondo.esiste", "Il documento ha già uno Sfondo: può averne uno solo");
+         Messaggio = !SfondoLivello.HaSfondo(prima) ? Lingua.Istanza.T("livelli.sfondo.gruppo", "Un gruppo non può diventare lo Sfondo: prima va unito in un livello (Ctrl+E)")
+            : Lingua.Istanza.T("livelli.sfondo.esiste", "Il documento ha già uno Sfondo: può averne uno solo");
          return;
       }
 
@@ -333,10 +473,13 @@ public sealed partial class MainWindowViewModel
    {
       if (DocumentoPerCronologia is DocumentoViewModel documento && indici.Count > 0)
       {
-         IReadOnlyList<string> nomi = NomiCopie(documento, [.. indici.Select(i => documento.Documento.Livelli[i])], documento);
-         Modifica(documento, NomeDuplica(idFunzione, indici.Count), idFunzione,
-            //Un livello solo copiato con Ctrl+J è pronto da modificare: non prende i blocchi dell'originale
-            s => DuplicaLivelli.Duplica(s, indici, nomi, senzaBlocchi: idFunzione == "layer.new.viaCopy" && indici.Count == 1));
+         //Un gruppo si copia con quello che contiene
+         StatoDocumento stato = documento.Documento.Stato;
+         indici = GruppiLivelli.Principali(stato, indici);
+         IReadOnlyList<string> nomi = NomiCopie(documento, [.. indici.Select(i => stato.Livelli[i])], documento);
+         Modifica(documento, NomeDuplica(idFunzione, stato, indici), idFunzione,
+            //Un livello solo copiato con Ctrl+J è pronto da modificare: non prende i blocchi dell'originale. Un gruppo li tiene
+            s => DuplicaLivelli.Duplica(s, indici, nomi, senzaBlocchi: idFunzione == "layer.new.viaCopy" && indici.Count == 1 && !stato.Livelli[indici[0]].Gruppo));
       }
    }
 
@@ -350,8 +493,9 @@ public sealed partial class MainWindowViewModel
 
       bool altrove = idFunzione == "layer.copyToDocument";
       StatoDocumento stato = origine.Documento.Stato;
+      indici = GruppiLivelli.Principali(stato, indici);
       IReadOnlyList<Livello> originali = [.. indici.Select(i => stato.Livelli[i])];
-      string operazione = NomeDuplica(idFunzione, indici.Count);
+      string operazione = NomeDuplica(idFunzione, stato, indici);
       IReadOnlyList<DocumentoViewModel> documenti = altrove ? [.. _factory.Documenti.Where(d => d != origine)] : _factory.Documenti;
       DocumentoViewModel? iniziale = altrove ? documenti.FirstOrDefault(d => d.Id == _ultimaDestinazione) ?? documenti.FirstOrDefault() : origine;
       SceltaDuplica? scelta = await RichiestaDuplicaLivello(new RichiestaDuplica(operazione, origine, originali, documenti, iniziale,
@@ -377,9 +521,8 @@ public sealed partial class MainWindowViewModel
       }
 
       _ultimaDestinazione = destinazione.Id;
-      IReadOnlyList<Livello> copie = DuplicaLivelli.Scelti(stato, indici);
       StatoDocumento prima = destinazione.Documento.Stato;
-      Modifica(destinazione, operazione, idFunzione, s => DuplicaLivelli.CopiaIn(s, copie, nomi, scelta.AlCentro));
+      Modifica(destinazione, operazione, idFunzione, s => DuplicaLivelli.CopiaIn(s, stato, indici, nomi, scelta.AlCentro));
       if (destinazione.Documento.Stato == prima)
       {
          return;
@@ -459,7 +602,7 @@ public sealed partial class MainWindowViewModel
       };
 
    /// <summary>Righe trascinate nel pannello: i livelli vanno nello spazio indicato, o ci vanno delle copie</summary>
-   private void Riordina(IReadOnlyList<int> indici, int posto, bool copia)
+   private void Riordina(IReadOnlyList<int> indici, PostoPila posto, bool copia)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento || indici.Count == 0)
       {
@@ -469,8 +612,9 @@ public sealed partial class MainWindowViewModel
       StatoDocumento stato = documento.Documento.Stato;
       if (copia)
       {
+         indici = GruppiLivelli.Principali(stato, indici);
          IReadOnlyList<string> nomi = NomiCopie(documento, [.. indici.Select(i => stato.Livelli[i])], documento);
-         Modifica(documento, NomeDuplica("layer.duplicate", indici.Count), "layer.duplicate", s => DisponiLivelli.Copia(s, indici, posto, nomi));
+         Modifica(documento, NomeDuplica("layer.duplicate", stato, indici), "layer.duplicate", s => DisponiLivelli.Copia(s, indici, posto, nomi));
       }
       else if (!DisponiLivelli.Spostabili(stato, indici))
       {
@@ -630,7 +774,19 @@ public sealed partial class MainWindowViewModel
    }
 
    private void ImpostaMetodo(DocumentoViewModel documento, MetodoFusione metodo, bool continua) =>
+      CambiaMetodo(documento, metodo, continua);
+
+   private void CambiaMetodo(DocumentoViewModel documento, MetodoFusione metodo, bool continua)
+   {
+      StatoDocumento stato = documento.Documento.Stato;
+      if (metodo == MetodoFusione.Attraversa && AspettoLivelli.Possibile(stato) && !AspettoLivelli.ConGruppi(stato))
+      {
+         Messaggio = Lingua.Istanza.T("livelli.metodo.soloGruppi", "Attraversa vale solo per i gruppi: fra i livelli selezionati non ce n'è uno");
+         return;
+      }
+
       CambiaAspetto(documento, "metodo", "layer.setBlendMode", s => AspettoLivelli.ImpostaMetodo(s, metodo), Lingua.Istanza.F("livelli.metodo", NomiLivelli.Metodo(metodo)), continua);
+   }
 
    #endregion
 
@@ -719,7 +875,12 @@ public sealed partial class MainWindowViewModel
          return;
       }
 
-      string id = timbra ? "layer.stampDown" : tipo == TipoUnione.Livelli ? "layer.mergeLayers" : "layer.mergeDown";
+      string id = timbra ? "layer.stampDown" : tipo switch
+      {
+         TipoUnione.Livelli => "layer.mergeLayers",
+         TipoUnione.Gruppo => "layer.mergeGroup",
+         _ => "layer.mergeDown"
+      };
       Modifica(documento, timbra ? LivelliViewModel.TitoloTimbra(stato) : LivelliViewModel.TitoloUnisci(stato), id, s => timbra
          ? UnisciLivelli.Timbra(s, Lingua.Istanza.F("livelli.unisci.nomeTimbro", s.LivelloAttivo!.Nome))
          : UnisciLivelli.Unisci(s));
@@ -799,10 +960,11 @@ public sealed partial class MainWindowViewModel
             : Lingua.Istanza.T("livelli.unisci.nascosti", "I livelli selezionati sono nascosti: ne serve almeno uno visibile");
       }
 
-      Livello? sotto = stato.IndiceAttivo > 0 ? stato.Livelli[stato.IndiceAttivo - 1] : null;
+      Livello? sotto = UnisciLivelli.PostoSotto(stato) is >= 0 and int posto ? stato.Livelli[posto] : null;
       return !livello.Visibile ? Lingua.Istanza.F("livelli.unisci.nascosto", livello.Nome)
-         : BlocchiLivelli.Vale(livello, BlocchiLivello.Tutto) ? Lingua.Istanza.F("livelli.unisci.bloccato", livello.Nome)
+         : BlocchiLivelli.Vale(stato, stato.IndiceAttivo, BlocchiLivello.Tutto) ? Lingua.Istanza.F("livelli.unisci.bloccato", livello.Nome)
          : sotto is null ? Lingua.Istanza.T("livelli.unisci.nienteSotto", "Sotto non c'è nessun livello con cui unirlo")
+         : sotto.Gruppo ? Lingua.Istanza.F("livelli.unisci.sottoGruppo", sotto.Nome)
          : !sotto.Visibile ? Lingua.Istanza.F("livelli.unisci.nascosto", sotto.Nome)
          : BlocchiLivelli.Vale(sotto, BlocchiLivello.Immagine) ? Lingua.Istanza.F("livelli.unisci.bloccato", sotto.Nome)
          : Lingua.Istanza.F("livelli.unisci.sottoRitagliato", sotto.Nome);
@@ -840,11 +1002,12 @@ public sealed partial class MainWindowViewModel
 
    internal static string MotivoNoPulizia => Lingua.Istanza.T("pulizia.soloSfondo", "C'è solo lo Sfondo: non c'è niente da pulire");
 
-   private static string NomeDuplica(string idFunzione, int quanti) => idFunzione switch
+   private static string NomeDuplica(string idFunzione, StatoDocumento stato, IReadOnlyList<int> indici) => idFunzione switch
    {
       "layer.copyToDocument" => Lingua.Istanza.T("duplica.titoloCopia", "Copia livelli nel documento"),
       "layer.new.viaCopy" => CatalogoFunzioni.Trova(idFunzione)?.Titolo ?? string.Empty,
-      _ => quanti > 1 ? Lingua.Istanza.T("duplica.titoloPiu", "Duplica livelli") : Lingua.Istanza.T("duplica.titolo", "Duplica livello")
+      _ => indici.Count > 1 ? Lingua.Istanza.T("duplica.titoloPiu", "Duplica livelli")
+         : stato.Livelli[indici[0]].Gruppo ? Lingua.Istanza.T("duplica.titoloGruppo", "Duplica gruppo") : Lingua.Istanza.T("duplica.titolo", "Duplica livello")
    };
 
    //In un altro documento il nome resta quello, tranne lo Sfondo dove uno Sfondo c'è già; l'opzione del pannello può togliere "copia"
@@ -874,6 +1037,12 @@ public sealed partial class MainWindowViewModel
       }
 
       IReadOnlyList<int> indici = nascosti ? EliminaLivelli.Nascosti(stato) : stato.Selezionati;
+      if (!nascosti && RichiestaEliminaGruppo is not null && EliminaLivelli.ConGruppiPieni(stato, indici) && EliminaLivelli.PossibileInParte(stato, indici))
+      {
+         await EliminaGruppo(stato, indici);
+         return;
+      }
+
       if (!EliminaLivelli.Possibile(stato, indici))
       {
          Messaggio = nascosti && indici.Count == 0 ? Lingua.Istanza.T("livelli.eliminaNascosti.nessuno", "Non ci sono livelli nascosti") : MotivoNoElimina(stato, indici);
@@ -883,7 +1052,7 @@ public sealed partial class MainWindowViewModel
       OpzioniPannelloLivelli opzioni = _impostazioni.Impostazioni.PannelloLivelli;
       if ((nascosti ? opzioni.ChiediEliminaNascosti : opzioni.ChiediElimina) && RichiestaConfermaElimina is not null)
       {
-         RispostaConferma risposta = await RichiestaConfermaElimina(NomeElimina(nascosti, indici.Count), DomandaElimina(stato, indici, nascosti));
+         RispostaConferma risposta = await RichiestaConfermaElimina(NomeElimina(stato, indici, nascosti), DomandaElimina(stato, indici, nascosti));
          if (!risposta.Conferma)
          {
             return;
@@ -899,6 +1068,25 @@ public sealed partial class MainWindowViewModel
       Elimina(indici, nascosti);
    }
 
+   /// <summary>Di un gruppo si può eliminare tutto o solo il gruppo, e il contenuto resta: è una scelta, quindi si chiede sempre</summary>
+   private async Task EliminaGruppo(StatoDocumento stato, IReadOnlyList<int> indici)
+   {
+      int quanti = GruppiLivelli.ConContenuto(stato, indici).Count(i => !stato.Livelli[i].Gruppo);
+      string domanda = indici.Count == 1
+         ? Lingua.Istanza.F("livelli.eliminaGruppo.domanda", stato.Livelli[indici[0]].Nome, quanti)
+         : DomandaElenco("livelli.eliminaGruppo.domandaPiu", stato, indici);
+      string nome = NomeElimina(stato, indici, nascosti: false);
+      switch (await RichiestaEliminaGruppo!(nome, domanda, EliminaLivelli.Possibile(stato, indici), GruppiLivelli.PossibileSoloGruppi(stato, indici)))
+      {
+         case RispostaGruppo.Tutto:
+            Elimina(indici, nascosti: false);
+            break;
+         case RispostaGruppo.SoloGruppo when DocumentoPerCronologia is DocumentoViewModel documento:
+            Modifica(documento, nome, "layer.delete", s => GruppiLivelli.EliminaSoloGruppi(s, indici));
+            break;
+      }
+   }
+
    private void Elimina(IReadOnlyList<int> indici, bool nascosti)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento)
@@ -912,7 +1100,7 @@ public sealed partial class MainWindowViewModel
       }
       else
       {
-         Modifica(documento, NomeElimina(nascosti, indici.Count), nascosti ? "layer.deleteHidden" : "layer.delete", s => EliminaLivelli.Elimina(s, indici));
+         Modifica(documento, NomeElimina(documento.Documento.Stato, indici, nascosti), nascosti ? "layer.deleteHidden" : "layer.delete", s => EliminaLivelli.Elimina(s, indici));
       }
    }
 
@@ -923,9 +1111,10 @@ public sealed partial class MainWindowViewModel
       : stato.Livelli.Count == 1 ? Lingua.Istanza.T("livelli.elimina.unico", "È l'unico livello del documento: non si può eliminare")
       : Lingua.Istanza.T("livelli.elimina.tutti", "Sono tutti i livelli del documento: ne deve restare almeno uno");
 
-   private static string NomeElimina(bool nascosti, int quanti) => nascosti
+   private static string NomeElimina(StatoDocumento stato, IReadOnlyList<int> indici, bool nascosti) => nascosti
       ? Lingua.Istanza.T("livelli.eliminaNascosti", "Elimina livelli nascosti")
-      : quanti > 1 ? Lingua.Istanza.T("livelli.eliminaPiu", "Elimina livelli")
+      : indici.Count > 1 ? Lingua.Istanza.T("livelli.eliminaPiu", "Elimina livelli")
+      : stato.Livelli[indici[0]].Gruppo ? Lingua.Istanza.T("livelli.eliminaGruppo", "Elimina gruppo")
       : Lingua.Istanza.T("livelli.elimina", "Elimina livello");
 
    //Se sono più di uno, o nascosti, dice quali sono, dall'alto come nel pannello (i primi dieci): possono essere fuori vista
@@ -1011,7 +1200,7 @@ public sealed partial class MainWindowViewModel
 
       if (ComandiBlocco.TryGetValue(funzione.Id, out BlocchiLivello blocco))
       {
-         voce.Attiva = stato is not null && BlocchiLivelli.Possibile(stato);
+         voce.Attiva = stato is not null && BlocchiLivelli.Possibile(stato, blocco);
          voce.Spuntata = voce.Attiva && BlocchiLivelli.Comune(stato!, blocco) == true;
          return;
       }
@@ -1037,7 +1226,7 @@ public sealed partial class MainWindowViewModel
             voce.Attiva = _factory.Livelli.PuoIsolare;
             break;
          case "layer.new.layer" or "select.deselectLayers" or "select.allLayers":
-            voce.Attiva = stato is not null && (funzione.Id == "layer.new.layer" || (funzione.Id == "select.allLayers" ? DocumentoPerCronologia!.Mostrati.Any(i => !stato.Livelli[i].Sfondo) : stato.Selezionati.Count > 0));
+            voce.Attiva = stato is not null && (funzione.Id == "layer.new.layer" || (funzione.Id == "select.allLayers" ? DocumentoPerCronologia!.Filtro.Trovati(stato).Any(i => !stato.Livelli[i].Sfondo) : stato.Selezionati.Count > 0));
             break;
          case "layer.duplicate" or "layer.copyToDocument" or "layer.new.viaCopy":
             voce.Attiva = stato?.Selezionati.Count > 0;
@@ -1047,6 +1236,21 @@ public sealed partial class MainWindowViewModel
             }
 
             break;
+         case "layer.new.group":
+            voce.Attiva = stato is not null;
+            break;
+         case "layer.new.groupFromLayers":
+            voce.Attiva = stato is not null && GruppiLivelli.Raggruppabili(stato);
+            break;
+         case "layer.groupLayers":
+            voce.Attiva = stato is not null && (stato.Selezionati.Count == 0 || GruppiLivelli.Raggruppabili(stato));
+            break;
+         case "layer.ungroupLayers":
+            voce.Attiva = stato is not null && GruppiLivelli.Separabili(stato);
+            break;
+         case "layer.mergeGroup":
+            voce.Attiva = stato is not null && UnisciLivelli.Tipo(stato) == TipoUnione.Gruppo;
+            break;
          case "layer.new.backgroundFromLayer":
             voce.Attiva = stato is not null && SfondoLivello.PuoDiventareSfondo(stato);
             break;
@@ -1055,10 +1259,11 @@ public sealed partial class MainWindowViewModel
             break;
          case "layer.rename":
             voce.Attiva = stato is not null && RinominaLivelli.Possibile(stato, stato.IndiceAttivo);
+            voce.Titolo = LivelliViewModel.TitoloRinomina(stato);
             break;
          case "layer.delete":
-            voce.Attiva = stato is not null && EliminaLivelli.Possibile(stato, stato.Selezionati);
-            voce.Titolo = stato?.Selezionati.Count > 1 ? Lingua.Istanza.T("livelli.menuElimina", "Livelli") : funzione.Titolo;
+            voce.Attiva = stato is not null && EliminaLivelli.PossibileInParte(stato, stato.Selezionati);
+            voce.Titolo = LivelliViewModel.SoloGruppo(stato) ? Lingua.Istanza.T("livelli.menuEliminaGruppo", "Gruppo") : stato?.Selezionati.Count > 1 ? Lingua.Istanza.T("livelli.menuElimina", "Livelli") : funzione.Titolo;
             break;
          case "layer.deleteHidden":
             voce.Attiva = stato is not null && EliminaLivelli.PossibileNascosti(stato);
