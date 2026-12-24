@@ -919,5 +919,19 @@
    "livelli.mostraGruppo": "Mostra gruppo",
    "livelli.gruppoDaLivelli": "Nuovo gruppo da livelli…",
    "livelli.menuRinominaGruppo": "Rinomina gruppo…",
-   "livelli.timbra.gruppo": "Timbra gruppo"
+   "livelli.timbra.gruppo": "Timbra gruppo",
+   "livelli.scollega": "Scollega livelli",
+   "livelli.collega.pulsante": "Collega i livelli selezionati: si sposteranno e si trasformeranno insieme",
+   "livelli.scollega.pulsante": "Scollega i livelli selezionati",
+   "livelli.collega.pochi": "Per collegarli servono almeno due livelli selezionati",
+   "livelli.riattivaCollegamento": "Riattiva collegamento",
+   "livelli.collegatoA": "Collegato a: {0}",
+   "livelli.catena.gruppo": "Il collegamento è del gruppo «{0}»: si disattiva dalla sua riga",
+   "livelli.catena.riattiva": "Il collegamento è disattivato: il livello non segue gli altri · Shift+clic: riattiva",
+   "livelli.catena.disattiva": "Shift+clic: disattiva il collegamento di questo livello · Alt+clic: seleziona i livelli collegati",
+   "livelli.collegati.gia": "I livelli collegati sono già tutti selezionati",
+   "livelli.collegati.disattivati": "Il collegamento è disattivato: Shift+clic sulla catena per riattivarlo",
+   "livelli.collegati.nessuno": "Nessuno dei livelli selezionati è collegato",
+   "livelli.collegati.selezionati": "Livelli selezionati: {0}",
+   "livelli.collegati.nascosti": "nascosti dal filtro: {0}"
 }

@@ -546,6 +546,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public MetodoFusione Metodo { get; init; }             //Come si mescola con i livelli sotto
    public bool Ritaglio { get; init; }                    //Si vede solo dov'è il primo livello non ritagliato sotto
    public ColoreLivello Colore { get; init; }             //Etichetta nel pannello
+   public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1683,6 +1684,37 @@ return albero.Stato(stato, [nodo]);
 
 **Le scelte:** la domanda di Elimina gruppo non si può spegnere, perché è una scelta e non una conferma. Un gruppo fatto da un solo livello resta aperto, da più livelli nasce chiuso. Unire un gruppo vuoto dà un livello vuoto.
 
+### 9.27 Livelli collegati (fase 5)
+
+**ID:** `layer.linkLayers` (collega o scollega), `layer.selectLinked`; fuori dai menu `layer.toggleLink` (disattiva e riattiva).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/CollegaLivelli.cs` | `Collega`, `Scollega`, `Attiva`, `Compagni`, `ConCollegati`, `Pulisci` |
+| `Modello/Livello.cs` | `Collegamento` (0 = nessuno), `CollegamentoDisattivato` |
+| `Modello/StatoDocumento.cs` | Ogni stato nuovo toglie i collegamenti rimasti con un livello solo |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `Collega`, `SelezionaCollegati`, `CommutaCollegamento` |
+| `ViewModels/Pannelli/LivelliViewModel.cs`, `Views/Pannelli/LivelliView` | Pulsante, catena sulla riga (`Catena`, `CatenaDelGruppo`, `Scollegato`), Shift e Alt+clic |
+| `Servizi/Salvataggio/FormatoPsd.cs` | Risorse `0x0402` e `0x0430` |
+
+**Un collegamento è un numero.** I livelli con lo stesso `Collegamento` sono collegati; i numeri li dà `CollegaLivelli.Nuovo()` e non si ripetono fra documenti. Non serve tenerli in ordine: eliminando o unendo livelli, `StatoDocumento` chiama `Pulisci` e chi resta solo perde il suo.
+
+**Chi sposta, trasforma o allinea lavora su `ConCollegati`**, non sui soli `Selezionati`:
+
+```csharp
+IReadOnlyList<int> daSpostare = CollegaLivelli.ConCollegati(stato, stato.Selezionati);
+```
+
+L'elenco comprende i livelli indicati e quelli che li seguono. Un livello con il collegamento disattivato non porta nessuno e non segue nessuno. Restano a chi chiama il contenuto dei gruppi (`GruppiLivelli.ConContenuto`) e i blocchi: se un collegato ha la posizione bloccata, lo spostamento va rifiutato.
+
+**Le copie** (`DuplicaLivelli.Copie`): di un livello solo tiene il numero dell'originale; più copie insieme, un gruppo o un altro documento prendono numeri nuovi. Una copia nasce sempre con il collegamento attivo.
+
+**Nel PSD** la risorsa `0x0402` ha un numero a 16 bit per ogni riga, compresa quella che chiude un gruppo (0 = non collegato); la `0x0430` un byte per riga, 0 se il collegamento è disattivato. Si scrivono solo se c'è almeno un collegamento.
+
+**Le scelte:** la selezione dei collegati non aggiunge una riga alla cronologia, come ogni altra selezione. Nel pannello la catena compare solo per i livelli selezionati e i loro compagni; i livelli di un gruppo collegato l'hanno attenuata, tranne quando il collegamento del gruppo è disattivato.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -1909,7 +1941,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -1993,6 +2025,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Livelli collegati: § 9.27, `Livello.Collegamento` (§ 7.1), mappa dei file. |
 | Dicembre 2026 | Gruppi di livelli: § 9.26, composizione (§ 7.2), mappa dei file, prefissi `gruppo.`, `nuovoGruppo.` e `livelli.eliminaGruppo.`. |
 | Dicembre 2026 | Metodo di fusione dal pannello e riempimento: § 9.25, formule con il riempimento (§ 7.2), § 9.18 riscritto su `PercentualeLivelli` e `CampoPercento`, tasti (§ 5.4), mappa dei file, figure dei livelli rifatte. |
 | Dicembre 2026 | Aggiornamenti: § 9.24, pubblicazione automatica (§ 2.2), servizi all'avvio (§ 3.2), mappa dei file, prefisso `aggiornamenti.`. |

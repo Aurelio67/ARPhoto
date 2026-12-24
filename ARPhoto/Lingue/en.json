@@ -1213,6 +1213,7 @@
    "layer.toggleLockNesting": "Prevent Auto-Nesting",
    "layer.toggleLockPosition": "Lock Position",
    "layer.toggleLockTransparency": "Lock Transparent Pixels",
+   "layer.toggleLink": "Disable Layer Link",
    "layer.unlock": "Unlock Layers",
    "layer.toggleMaskOverlay": "Mask Overlay",
    "layer.translate": "Move Layer",
@@ -2616,5 +2617,19 @@
    "livelli.mostraGruppo": "Show Group",
    "livelli.gruppoDaLivelli": "New Group from Layers…",
    "livelli.menuRinominaGruppo": "Rename Group…",
-   "livelli.timbra.gruppo": "Stamp Group"
+   "livelli.timbra.gruppo": "Stamp Group",
+   "livelli.scollega": "Unlink Layers",
+   "livelli.collega.pulsante": "Link the selected layers: they will move and transform together",
+   "livelli.scollega.pulsante": "Unlink the selected layers",
+   "livelli.collega.pochi": "To link layers, select at least two",
+   "livelli.riattivaCollegamento": "Enable Layer Link",
+   "livelli.collegatoA": "Linked to: {0}",
+   "livelli.catena.gruppo": "The link belongs to the group “{0}”: disable it from its row",
+   "livelli.catena.riattiva": "The link is disabled: this layer doesn't follow the others · Shift+click: enable",
+   "livelli.catena.disattiva": "Shift+click: disable this layer's link · Alt+click: select the linked layers",
+   "livelli.collegati.gia": "The linked layers are all selected already",
+   "livelli.collegati.disattivati": "The link is disabled: Shift+click the chain to enable it",
+   "livelli.collegati.nessuno": "None of the selected layers is linked",
+   "livelli.collegati.selezionati": "Selected layers: {0}",
+   "livelli.collegati.nascosti": "hidden by the filter: {0}"
 }

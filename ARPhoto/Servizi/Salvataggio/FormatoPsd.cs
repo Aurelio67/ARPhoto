@@ -9,7 +9,7 @@ using static ARPhoto.Servizi.Salvataggio.Opz;
 namespace ARPhoto.Servizi.Salvataggio;
 
 /// <summary>
-/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza e blocchi, i gruppi, il livello di sfondo,
+/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza e blocchi, i gruppi, i collegamenti, il livello di sfondo,
 /// la risoluzione e, per la massima compatibilità, l'immagine unita che leggono i programmi senza livelli
 /// </summary>
 internal static class FormatoPsd
@@ -67,6 +67,7 @@ internal static class FormatoPsd
       BinaryPrimitives.WriteUInt16BigEndian(risoluzione.AsSpan(12), 1);
       BinaryPrimitives.WriteUInt16BigEndian(risoluzione.AsSpan(14), 1);
       Risorsa(r, 0x03ED, risoluzione);
+      Collegamenti(r, documento.Livelli);
       using (MemoryStream versione = new())
       {
          Scrittore v = new(versione);
@@ -253,6 +254,41 @@ internal static class FormatoPsd
       }
 
       return file.ToArray();
+   }
+
+   //Livelli collegati: per ognuno il numero del suo collegamento (0 = nessuno) e, a parte, se è attivo. Conta anche la riga che chiude un gruppo
+   private static void Collegamenti(Scrittore r, IReadOnlyList<Livello> livelli)
+   {
+      if (livelli.All(l => l.Collegamento == 0))
+      {
+         return;
+      }
+
+      ILookup<int, int> gruppi = Enumerable.Range(0, livelli.Count).Where(i => livelli[i].Gruppo).ToLookup(i => GruppiLivelli.Inizio(livelli, i));
+      List<long> numeri = [0];
+      using MemoryStream collegati = new();
+      using MemoryStream attivi = new();
+      Scrittore c = new(collegati);
+      for (int n = 0; n < livelli.Count; n++)
+      {
+         foreach (int _ in gruppi[n])
+         {
+            c.U16(0);
+            attivi.WriteByte(1);
+         }
+
+         long numero = livelli[n].Collegamento;
+         if (!numeri.Contains(numero))
+         {
+            numeri.Add(numero);
+         }
+
+         c.U16((ushort)numeri.IndexOf(numero));
+         attivi.WriteByte(livelli[n].CollegamentoDisattivato ? (byte)0 : (byte)1);
+      }
+
+      Risorsa(r, 0x0402, collegati.ToArray());
+      Risorsa(r, 0x0430, attivi.ToArray());
    }
 
    //Pixel del livello non premoltiplicati, RGBA

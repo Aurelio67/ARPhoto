@@ -38,12 +38,15 @@ public static class DuplicaLivelli
    /// <summary>
    /// Le copie dei livelli indicati, da mettere nell'albero; di un gruppo cambia nome solo lui, non quello che contiene. Un livello solo diventa visibile
    /// e tiene il suo ritaglio; di più insieme restano nascosti se lo erano, e quelli ritagliati lo restano se si copia anche il loro fondo
-   /// (o se sono tutti dello stesso gruppo di ritaglio)
+   /// (o se sono tutti dello stesso gruppo di ritaglio). La copia di un livello solo si collega agli stessi livelli dell'originale;
+   /// più copie insieme, o quelle dentro un gruppo, sono collegate solo fra loro, come lo erano gli originali
    /// </summary>
-   internal static List<NodoLivello> Copie(AlberoLivelli albero, IReadOnlyList<int> indici, IReadOnlyList<string> nomi, bool senzaBlocchi = false)
+   internal static List<NodoLivello> Copie(AlberoLivelli albero, IReadOnlyList<int> indici, IReadOnlyList<string> nomi, bool senzaBlocchi = false, bool altroDocumento = false)
    {
       List<NodoLivello> originali = [.. indici.Select(i => albero.Nodi[i])];
       bool stessoGruppo = originali.TrueForAll(n => n.Fondo is not null) && originali.Select(n => n.Fondo).Distinct().Count() == 1;
+      bool conOriginali = !altroDocumento && originali is [{ Livello.Gruppo: false }];
+      Dictionary<long, long> collegamenti = [];
       Dictionary<NodoLivello, NodoLivello> copie = [];
       return [.. originali.Select((nodo, i) =>
       {
@@ -60,9 +63,9 @@ public static class DuplicaLivelli
          return copie[nodo] = copia;
       })];
 
-      static NodoLivello Copia(NodoLivello nodo)
+      NodoLivello Copia(NodoLivello nodo)
       {
-         NodoLivello copia = new(nodo.Livello, -1);
+         NodoLivello copia = new(nodo.Livello.Collegamento == 0 ? nodo.Livello : nodo.Livello with { Collegamento = Collegamento(nodo.Livello.Collegamento), CollegamentoDisattivato = false }, -1);
          Dictionary<NodoLivello, NodoLivello> dentro = nodo.Figli.ToDictionary(f => f, Copia);
          copia.Inserisci(0, nodo.Figli.Select(f => dentro[f]));
          foreach ((NodoLivello originale, NodoLivello figlio) in dentro)
@@ -72,6 +75,9 @@ public static class DuplicaLivelli
 
          return copia;
       }
+
+      long Collegamento(long numero) => conOriginali ? numero
+         : collegamenti.TryGetValue(numero, out long nuovo) ? nuovo : collegamenti[numero] = CollegaLivelli.Nuovo();
    }
 
    /// <summary>
@@ -81,7 +87,7 @@ public static class DuplicaLivelli
    public static StatoDocumento CopiaIn(StatoDocumento destinazione, StatoDocumento origine, IReadOnlyList<int> indici, IReadOnlyList<string> nomi, bool alCentro)
    {
       (int x, int y) = alCentro ? Centro(destinazione, origine) : (0, 0);
-      List<NodoLivello> copie = Copie(AlberoLivelli.Da(origine), indici, nomi);
+      List<NodoLivello> copie = Copie(AlberoLivelli.Da(origine), indici, nomi, altroDocumento: true);
       foreach (NodoLivello nodo in copie.SelectMany(c => c.Tutti()).Where(n => !n.Livello.Gruppo))
       {
          SKBitmap pixel = StatoDocumento.NuovaBitmap(destinazione.Larghezza, destinazione.Altezza);
@@ -109,7 +115,7 @@ public static class DuplicaLivelli
    /// <summary>Documento nuovo grande come quello di partenza, con le copie dei livelli (lo Sfondo resta Sfondo)</summary>
    public static Documento InDocumentoNuovo(StatoDocumento stato, IReadOnlyList<int> indici, IReadOnlyList<string> nomi)
    {
-      List<NodoLivello> copie = Copie(AlberoLivelli.Da(stato), indici, nomi);
+      List<NodoLivello> copie = Copie(AlberoLivelli.Da(stato), indici, nomi, altroDocumento: true);
       for (int n = 0; n < copie.Count; n++)
       {
          copie[n].Livello = copie[n].Livello with { Sfondo = stato.Livelli[indici[n]].Sfondo, Ritaglio = n > 0 && copie[n].Livello.Ritaglio };

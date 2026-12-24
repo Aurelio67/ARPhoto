@@ -12,7 +12,7 @@ using SkiaSharp;
 
 namespace ARPhoto.ViewModels.Pannelli;
 
-/// <summary>Una riga del pannello Livelli: occhio, miniatura (di un gruppo, la freccia e la cartella), nome e, se il livello è bloccato, il lucchetto</summary>
+/// <summary>Una riga del pannello Livelli: occhio, miniatura (di un gruppo, la freccia e la cartella), nome, la catena se è collegato a un livello selezionato e, se è bloccato, il lucchetto</summary>
 public sealed partial class RigaLivello : ObservableObject
 {
    /// <summary>Posto del livello nella pila, dal basso (0 = in fondo)</summary>
@@ -34,6 +34,8 @@ public sealed partial class RigaLivello : ObservableObject
          OnPropertyChanged(nameof(IconaFreccia));
          OnPropertyChanged(nameof(IconaCartella));
          OnPropertyChanged(nameof(SuggerimentoFreccia));
+         OnPropertyChanged(nameof(IconaCatena));
+         OnPropertyChanged(nameof(Scollegato));
       }
    }
 
@@ -85,6 +87,24 @@ public sealed partial class RigaLivello : ObservableObject
       ? Lingua.Istanza.T("livelli.bloccato", "Lo Sfondo è bloccato: resta in fondo alla pila e non ha trasparenza · Clic: diventa subito un livello")
       : BloccatoSoloDalGruppo ? Lingua.Istanza.F("livelli.blocchi.gruppo", BloccatoDa)
       : Lingua.Istanza.F("livelli.blocchi.riga", NomiLivelli.Blocchi(Livello.Blocchi));
+
+   /// <summary>È collegato a uno dei livelli selezionati, o lo è il suo gruppo: la riga ha la catena</summary>
+   [ObservableProperty]
+   public partial bool Catena { get; set; }
+
+   /// <summary>Il collegamento è del gruppo che lo contiene, ed è attivo: la catena è attenuata</summary>
+   [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(Scollegato), nameof(IconaCatena))]
+   public partial bool CatenaDelGruppo { get; set; }
+
+   /// <summary>A quali livelli è collegato, e che cosa fanno i clic sulla catena</summary>
+   [ObservableProperty]
+   public partial string SuggerimentoCatena { get; set; } = string.Empty;
+
+   /// <summary>Il collegamento c'è ma è disattivato: catena spezzata, rossa</summary>
+   public bool Scollegato => Livello.CollegamentoDisattivato && !CatenaDelGruppo;
+
+   public MaterialIconKind IconaCatena => Scollegato ? MaterialIconKind.LinkVariantOff : MaterialIconKind.LinkVariant;
 
    /// <summary>Si vede solo dov'è il livello che lo ritaglia: la riga è rientrata, con la freccia</summary>
    public bool Ritagliato => Livello.Ritaglio && Indice > 0;
@@ -190,6 +210,7 @@ public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, A
 /// Una riga trascinata (o tutte quelle selezionate) fra le altre cambia posto, con Alt ci va una copia; sul cestino si elimina, sul pulsante Nuovo livello si duplica.
 /// Opacità e riempimento dei livelli selezionati si scrivono nei campi (<see cref="CampoPercento"/>), il metodo di fusione si sceglie nell'elenco: finché non si conferma si vedono solo sul quadro.
 /// I pulsanti Blocca valgono per tutti i livelli selezionati; il lucchetto di una riga sblocca quel livello.
+/// I livelli collegati a quelli selezionati hanno la catena: con Shift+clic il collegamento si disattiva, con Alt+clic si selezionano tutti.
 /// Un gruppo ha la freccia che lo apre e lo chiude; il suo contenuto sta sotto, rientrato. Una riga trascinata su un gruppo ci va dentro.
 /// Il filtro in alto sceglie quali righe si vedono. I pulsanti in basso si vedono già, spenti finché la loro funzione non è realizzata.
 /// </summary>
@@ -226,7 +247,12 @@ public sealed partial class LivelliViewModel : PannelloViewModel
                ? Lingua.Istanza.T("livelli.pulizia.pulsante", "Pulizia livelli: elimina quelli vuoti e dà un nome agli altri")
                : MainWindowViewModel.MotivoNoPulizia,
             () => PuoPulire),
-         new("layer.linkLayers", MaterialIconKind.LinkVariant, Esegui),
+         Collega = new("layer.linkLayers", MaterialIconKind.LinkVariant, Esegui,
+            () => Stato is not StatoDocumento s ? TitoloCollega(null)
+               : CollegaLivelli.Scollegabili(s) ? Lingua.Istanza.T("livelli.scollega.pulsante", "Scollega i livelli selezionati")
+               : CollegaLivelli.Collegabili(s) ? Lingua.Istanza.T("livelli.collega.pulsante", "Collega i livelli selezionati: si sposteranno e si trasformeranno insieme")
+               : TitoloCollega(s) + Environment.NewLine + MainWindowViewModel.MotivoNoCollega,
+            () => Stato is StatoDocumento s && (CollegaLivelli.Collegabili(s) || CollegaLivelli.Scollegabili(s))),
          new("layer.layerStyle.opzioniDiFusione", MaterialIconKind.AutoFix, Esegui),
          new("layer.layerMask.mostraTutto", MaterialIconKind.CircleBoxOutline, Esegui),
          new("layer.newAdjustmentLayer.curve", MaterialIconKind.CircleHalfFull, Esegui),
@@ -290,6 +316,12 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Clic sul lucchetto di una riga: toglie tutti i blocchi ai livelli indicati</summary>
    public Action<IReadOnlyList<int>>? Sblocca { get; set; }
 
+   /// <summary>Shift+clic sulla catena di una riga: disattiva o riattiva il collegamento dei livelli indicati</summary>
+   public Action<IReadOnlyList<int>>? CommutaCollegamento { get; set; }
+
+   /// <summary>Alt+clic sulla catena di una riga: seleziona i livelli indicati e quelli collegati</summary>
+   public Action<IReadOnlyList<int>>? SelezionaCollegati { get; set; }
+
    /// <summary>I livelli selezionati si possono eliminare: ce n'è almeno uno, non sono tutti e nessuno è bloccato del tutto. Di un gruppo, anche solo il gruppo</summary>
    public bool PuoEliminare => Stato is StatoDocumento s && EliminaLivelli.PossibileInParte(s, Selezionati);
 
@@ -327,6 +359,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>Elimina livello: è anche dove si trascinano le righe</summary>
    public PulsanteLivelli Cestino { get; }
+
+   /// <summary>La catena: collega i livelli selezionati o, se lo sono già tutti, li scollega</summary>
+   public PulsanteLivelli Collega { get; }
 
    /// <summary>La scopa: si spegne con il solo Sfondo</summary>
    public PulsanteLivelli Pulizia { get; }
@@ -442,7 +477,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    }
 
    /// <summary>
-   /// Riallinea le righe al documento. Se i livelli sono gli stessi (occhio, nome, blocchi, etichetta, livello attivo) le righe restano quelle:
+   /// Riallinea le righe al documento. Se i livelli sono gli stessi (occhio, nome, blocchi, etichetta, collegamento, livello attivo) le righe restano quelle:
    /// così non sfarfallano e non si perde il punto in cui si è
    /// </summary>
    public void Aggiorna()
@@ -457,8 +492,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       IReadOnlyList<Livello> livelli = Stato?.Livelli ?? [];
       IReadOnlyList<int> mostrati = Documento?.Mostrati ?? [];
       bool stesse = Righe.Select(r => r.Indice).SequenceEqual(mostrati.Reverse())
-         && Righe.All(r => r.Livello with { Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
-            == livelli[r.Indice] with { Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno }
+         && Righe.All(r => r.Livello with { Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno, Collegamento = 0, CollegamentoDisattivato = false }
+            == livelli[r.Indice] with { Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno, Collegamento = 0, CollegamentoDisattivato = false }
             && r.Fondo == Ritaglia(livelli, r.Indice));
       if (!stesse)
       {
@@ -490,6 +525,11 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          if (riga.ConEtichetta)
          {
             riga.Suggerimento += Environment.NewLine + Lingua.Istanza.F("livelli.colore.elenco", NomiLivelli.Colore(riga.Livello.Colore));
+         }
+
+         if (riga.Livello.Collegamento != 0)
+         {
+            riga.Suggerimento += Environment.NewLine + NomiCollegati(riga.Indice);
          }
 
          if (!riga.Sfondo)
@@ -531,6 +571,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    private void AggiornaAttivo()
    {
       IReadOnlyList<int> selezionati = Selezionati;
+      HashSet<long> collegamenti = [.. selezionati.Select(i => Stato!.Livelli[i].Collegamento).Where(n => n != 0)];
       List<RigaLivello> nuove = [];
       foreach (RigaLivello riga in Righe)
       {
@@ -543,6 +584,15 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          riga.Attivo = scelta;
          riga.Unico = scelta && selezionati.Count == 1;
          riga.ConSelezionati = riga is { Gruppo: true, Aperto: false } && GruppiLivelli.Contenuto(Stato!, riga.Indice).Any(selezionati.Contains);
+         bool sua = collegamenti.Contains(riga.Livello.Collegamento);
+         int gruppo = sua || collegamenti.Count == 0 ? -1 : GruppiLivelli.Contenitori(Stato!, riga.Indice).FirstOrDefault(i => collegamenti.Contains(Stato!.Livelli[i].Collegamento) && !Stato!.Livelli[i].CollegamentoDisattivato, -1);
+         riga.Catena = sua || gruppo >= 0;
+         riga.CatenaDelGruppo = gruppo >= 0;
+         riga.SuggerimentoCatena = gruppo >= 0 ? Lingua.Istanza.F("livelli.catena.gruppo", Stato!.Livelli[gruppo].Nome)
+            : sua ? NomiCollegati(riga.Indice) + Environment.NewLine + (riga.Scollegato
+               ? Lingua.Istanza.T("livelli.catena.riattiva", "Il collegamento è disattivato: il livello non segue gli altri · Shift+clic: riattiva")
+               : Lingua.Istanza.T("livelli.catena.disattiva", "Shift+clic: disattiva il collegamento di questo livello · Alt+clic: seleziona i livelli collegati"))
+            : string.Empty;
       }
 
       //Con più righe insieme (Tutti i livelli, Shift) il pannello resta dov'è
@@ -552,6 +602,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       }
 
       Cestino.AggiornaAttivo();
+      Collega.AggiornaAttivo();
       Pulizia.AggiornaAttivo();
       foreach (PulsanteLivelli blocco in Blocchi)
       {
@@ -562,6 +613,15 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       Opacita.Aggiorna();
       Riempimento.Aggiorna();
       AggiornaMetodo();
+   }
+
+   //"Collegato a: Monti, Prato": i nomi dall'alto, come nel pannello (i primi cinque)
+   private string NomiCollegati(int indice)
+   {
+      const int massimo = 5;
+      IReadOnlyList<int> compagni = CollegaLivelli.Compagni(Stato!, indice);
+      string nomi = string.Join(", ", compagni.Reverse().Take(massimo).Select(i => Stato!.Livelli[i].Nome));
+      return Lingua.Istanza.F("livelli.collegatoA", nomi + (compagni.Count > massimo ? ", … (+" + (compagni.Count - massimo) + ")" : string.Empty));
    }
 
    //Il livello o il gruppo non è ritagliato e quello sopra, nello stesso gruppo, sì
@@ -944,6 +1004,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.stampDown", unione, TitoloTimbra(Stato)),
          Voce("layer.stampVisible", visibili),
          VoceMenu.Separatore,
+         Voce("layer.linkLayers", Stato is StatoDocumento l && (CollegaLivelli.Collegabili(l) || CollegaLivelli.Scollegabili(l)), TitoloCollega(Stato)),
+         Voce("layer.selectLinked", Stato is StatoDocumento sc && CollegaLivelli.Selezionabili(sc)),
+         Voce("layer.toggleLink", Stato?.HaSelezionato(x => x.Collegamento != 0) == true, TitoloAttivaCollegamento(Stato)),
          Voce("layer.lockLayers", Stato is StatoDocumento b && BlocchiLivelli.Possibile(b), gruppo ? Lingua.Istanza.T("livelli.bloccaGruppo", "Blocca gruppo…") : null),
          Voce("layer.rename", Stato is StatoDocumento a && RinominaLivelli.Possibile(a, a.IndiceAttivo), TitoloRinomina(Stato)),
          Voce(visibile ? "layer.hideLayers" : "layer.showLayers", scelti, !gruppo ? null
@@ -1014,6 +1077,16 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          voce.Parziale = comune is null;
       }
    }
+
+   /// <summary>"Collega livelli" o, se quelli selezionati lo sono già tutti, "Scollega livelli"</summary>
+   public static string TitoloCollega(StatoDocumento? stato) => stato is not null && CollegaLivelli.Scollegabili(stato)
+      ? Lingua.Istanza.T("livelli.scollega", "Scollega livelli")
+      : CatalogoFunzioni.Trova("layer.linkLayers")?.Titolo ?? string.Empty;
+
+   /// <summary>"Disattiva collegamento" o, se fra i livelli selezionati non ce n'è uno attivo, "Riattiva collegamento"</summary>
+   public static string TitoloAttivaCollegamento(StatoDocumento? stato) => stato?.HaSelezionato(l => l.Collegamento != 0) == true && !stato.HaSelezionato(l => l is { Collegamento: not 0, CollegamentoDisattivato: false })
+      ? Lingua.Istanza.T("livelli.riattivaCollegamento", "Riattiva collegamento")
+      : CatalogoFunzioni.Trova("layer.toggleLink")?.Titolo ?? string.Empty;
 
    /// <summary>"Rinomina livello…" o "Rinomina gruppo…"</summary>
    public static string TitoloRinomina(StatoDocumento? stato) => stato?.LivelloAttivo?.Gruppo == true

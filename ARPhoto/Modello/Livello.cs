@@ -42,6 +42,12 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    /// <summary>Cosa non si può cambiare. Lo Sfondo ha blocchi suoi, che qui non si vedono: si chiede sempre a <see cref="BlocchiLivelli.Vale"/></summary>
    public BlocchiLivello Blocchi { get; init; }
 
+   /// <summary>I livelli con lo stesso numero sono collegati (<see cref="CollegaLivelli"/>); 0 = non è collegato</summary>
+   public long Collegamento { get; init; }
+
+   /// <summary>Il collegamento c'è ma è sospeso: il livello non segue gli altri</summary>
+   public bool CollegamentoDisattivato { get; init; }
+
    /// <summary>È un gruppo: non ha pixel suoi, contiene i livelli subito sotto di lui con una <see cref="Profondita"/> maggiore (<see cref="GruppiLivelli"/>)</summary>
    public bool Gruppo { get; init; }
 

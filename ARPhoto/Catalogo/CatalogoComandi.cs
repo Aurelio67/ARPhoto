@@ -43,6 +43,7 @@ public static partial class CatalogoFunzioni
          F("layer.setExpanded", "Espandi/comprimi gruppo", 5, icona: MaterialIconKind.FolderOpenOutline, stato: StatoFunzione.Completata),
          F("layer.expandAllGroups", "Espandi tutti i gruppi", 5, icona: MaterialIconKind.UnfoldMoreHorizontal, stato: StatoFunzione.Completata),
          F("layer.collapseAllGroups", "Comprimi tutti i gruppi", 5, icona: MaterialIconKind.UnfoldLessHorizontal, stato: StatoFunzione.Completata),
+         F("layer.toggleLink", "Disattiva collegamento", 5, icona: MaterialIconKind.LinkVariantOff, stato: StatoFunzione.Completata),
          F("layer.setEffectsExpanded", "Espandi/comprimi effetti", 5),
          F("layer.setEffectsVisible", "Mostra/nascondi effetti", 5),
          F("layer.layerStyle.replace", "Modifica stile livello", 5),

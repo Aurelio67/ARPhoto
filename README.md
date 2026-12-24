@@ -41,10 +41,11 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Regolare l'opacità con il cursore, trascinando l'etichetta o dai tasti numerici.
 - Scegliere fra 27 metodi di fusione, provandoli sul quadro mentre scorri l'elenco, e regolare il riempimento.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
+- Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
 - Ritagliare un livello sulla forma di quello sotto.
 - Dare un colore a quelli da riconoscere nel pannello, anche a più livelli insieme.
 - Pulire la pila: eliminare i livelli vuoti e dare agli altri un nome secondo il contenuto, con l'elenco da correggere prima di applicare. Tutto in locale.
-- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, ritagliati), oppure isolare quelli selezionati.
+- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, collegati, ritagliati), oppure isolare quelli selezionati.
 - Unirli (sotto, selezionati, visibili o tutta l'immagine) o timbrarli in un livello, lasciando gli originali.
 - Bloccare trasparenza, immagine, posizione, annidamento o tutto. *Tutto* protegge già da eliminazione, unione e cambi di opacità, riempimento e metodo; *Immagine* dall'unione; gli altri blocchi si salvano nel livello e avranno effetto con i loro strumenti.
 
@@ -118,7 +119,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1324 funzioni, e a dicembre 2026 ne sono pronte 134. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1325 funzioni, e a dicembre 2026 ne sono pronte 137. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -127,14 +128,14 @@ Il catalogo contiene 1324 funzioni, e a dicembre 2026 ne sono pronte 134. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 100 |
 | 4 | Pittura e colore | 0 / 117 |
-| 5 | Livelli avanzati | 10 / 163 |
+| 5 | Livelli avanzati | 13 / 164 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Il prossimo passo è collegare i livelli fra loro.
+Il prossimo passo sono le maschere dei livelli.
 
 ## Manuali
 

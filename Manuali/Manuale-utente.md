@@ -940,6 +940,7 @@ Ogni riga ha, da sinistra:
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.5). |
 | **Cartella** | Al posto della miniatura, per un **gruppo** (§ 15.19). La freccia davanti lo apre e lo chiude. |
 | **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine (§ 15.14). |
+| **Catena** | Il livello è **collegato** a uno di quelli selezionati; attenuata se lo è il suo gruppo, rossa e spezzata se il collegamento è disattivato (§ 15.20). |
 | **Lucchetto** | Il livello è bloccato: vuoto se solo in parte, pieno se del tutto. Fermando il puntatore si legge che cosa è bloccato; un clic lo sblocca (§ 15.12). Sullo *Sfondo* c'è sempre, e un clic lo trasforma in un livello (§ 15.8). |
 
 In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili, quanti gruppi ci sono e, se non è uno solo, quanti sono selezionati. Con il filtro acceso dice invece quanti se ne vedono (*Filtro: 2 su 5*).
@@ -979,6 +980,7 @@ Sulla tastiera italiana i tasti <kbd>[</kbd> e <kbd>]</kbd> di queste scorciatoi
 | Blocca | Il blocco vale per tutti; ognuno tiene gli altri suoi (§ 15.12) |
 | Elimina | Li elimina tutti in una volta; la domanda dice quali sono (§ 15.9) |
 | Colore del livello | Lo prendono tutti, tranne lo *Sfondo* (§ 15.14) |
+| Collega livelli | Restano insieme quando si spostano; se sono già tutti collegati, li scollega (§ 15.20) |
 | Unisci, Timbra | Diventano un livello solo, o vanno uniti in uno nuovo (§ 15.13) |
 | Nascondi, Mostra, Mostra solo questi livelli | Valgono per tutti (§ 15.3) |
 | Pulizia livelli | Con *Applica a: Livelli selezionati* guarda solo quelli (§ 15.16) |
@@ -1480,7 +1482,8 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 | **Bloccato** / Non bloccato | Con almeno un blocco; lo *Sfondo* è sempre bloccato |
 | **Vuoto** / Non vuoto | Senza nemmeno un pixel; per eliminarli tutti insieme c'è *Pulizia livelli* (§ 15.16) |
 | **Ritagliato** / Non ritagliato | Ritagliato sul livello sotto (§ 15.5) |
-| Collegato, Maschera di livello, Maschera vettoriale, Effetti, Fusione avanzata | Grigi, con i loro contrari: arrivano con quelle funzioni |
+| **Collegato** / Non collegato | Collegato ad altri livelli, anche se il collegamento è disattivato (§ 15.20) |
+| Maschera di livello, Maschera vettoriale, Effetti, Fusione avanzata | Grigi, con i loro contrari: arrivano con quelle funzioni |
 
 **Accendere, spegnere, cercare:**
 
@@ -1711,6 +1714,49 @@ Un gruppo nuovo ha il metodo **Attraversa** (<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kb
 - **Pulizia livelli** (§ 15.16) elimina anche i gruppi vuoti, o che resterebbero vuoti.
 - In **PSD** e **PSB** i gruppi si salvano con nome, metodo, opacità, blocchi, colore e stato aperto o chiuso.
 
+### 15.20 I livelli collegati
+
+Due o più livelli **collegati** restano insieme quando si spostano o si trasformano, anche se non sono vicini nella pila o stanno in gruppi diversi. A differenza di un gruppo, il collegamento non cambia l'ordine dei livelli e non aggiunge righe al pannello.
+
+<p align="center">
+  <img src="immagini/livelli-collegati.png" width="60%" alt="Il pannello Livelli con quattro righe che mostrano la catena">
+  <br><em>Figura 15.34 — Sole è collegato al gruppo Primo piano, e il contenuto del gruppo ha la catena attenuata. Monti ha il collegamento disattivato.</em>
+</p>
+
+> [!NOTE]
+> Lo strumento Sposta e le trasformazioni arrivano con la fase 3: fino ad allora i collegamenti si creano, si usano per selezionare e filtrare i livelli e si salvano in PSD e PSB, ma non c'è ancora niente che sposti i livelli.
+
+| Per | Fare |
+|---|---|
+| Collegare i livelli selezionati | Clic sulla **catena** in fondo al pannello, o **Livello › Collega livelli**; servono almeno due livelli |
+| Scollegarli | Lo stesso pulsante, che ora dice *Scollega*, o **Livello › Scollega livelli** |
+| Aggiungere un livello a un collegamento | Selezionarlo insieme a uno già collegato, poi **Collega livelli** |
+| Togliere un solo livello | Selezionare solo quello, poi **Scollega livelli**: gli altri restano collegati |
+| Selezionare tutti i livelli collegati | **Livello › Seleziona livelli collegati**, o <kbd>Alt</kbd>+clic sulla catena di una riga |
+| Escludere un livello per un po' | <kbd>Shift</kbd>+clic sulla sua catena, o **Disattiva collegamento** nel menu ☰; di nuovo, si riattiva |
+| Vedere solo i livelli collegati | Il filtro **Attributo › Collegato** (§ 15.15) |
+
+Collega, Seleziona e Disattiva sono anche nel menu del tasto destro sulla riga.
+
+**La catena sulle righe.** Si vede quando è selezionato uno dei livelli collegati, su tutte le righe del collegamento. Fermandoci sopra il puntatore si leggono i nomi degli altri livelli.
+
+| Catena | Significato |
+|---|---|
+| Normale | Il livello è collegato a quello selezionato |
+| Attenuata | È collegato il **gruppo** che contiene il livello: si agisce dalla riga del gruppo |
+| Rossa e spezzata | Il collegamento è **disattivato**: il livello non segue gli altri e gli altri non seguono lui, e *Seleziona livelli collegati* lo salta |
+
+**Da sapere**
+
+- Si possono collegare anche lo *Sfondo*, i gruppi, i livelli nascosti e quelli bloccati.
+- Se fra i livelli selezionati ce ne sono di già collegati ad altri, i collegamenti diventano **uno solo**. Se lo sono già tutti, il comando li scollega.
+- Un livello che resta senza compagni, perché gli altri sono stati eliminati, uniti o scollegati, perde il collegamento.
+- Il collegamento **non** riguarda opacità, metodo, colore, blocchi, visibilità e posto nella pila.
+- **Duplicando** un livello solo, la copia entra nello stesso collegamento. Duplicandone più di uno, o un gruppo, le copie sono collegate solo fra loro, come lo erano gli originali; così anche in un altro documento.
+- **Unendo** i livelli resta il collegamento di quello che riceve gli altri. *Unisci immagine* e *Sfondo da livello* lo tolgono.
+- Se il filtro nasconde qualcuno dei livelli collegati, *Seleziona livelli collegati* prende solo quelli che si vedono e la barra di stato dice quanti ne mancano.
+- Collegare, scollegare e disattivare si annullano con <kbd>Ctrl</kbd>+<kbd>Z</kbd>. In **PSD** e **PSB** i collegamenti si salvano, anche disattivati.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -1811,6 +1857,7 @@ Un gruppo nuovo ha il metodo **Attraversa** (<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kb
 | Doppio clic sulla riga dello *Sfondo* | Lo trasforma in un livello, con la finestra |
 | Clic sul lucchetto dello *Sfondo*, o <kbd>Alt</kbd>+doppio clic sulla riga | Lo trasforma in un livello, subito |
 | Clic sul lucchetto di un livello | Toglie tutti i suoi blocchi |
+| <kbd>Shift</kbd>+clic / <kbd>Alt</kbd>+clic sulla catena di un livello | Disattiva o riattiva il suo collegamento / seleziona i livelli collegati |
 | Clic sull'occhio di un livello, o trascinamento su più occhi | Nasconde o mostra i livelli |
 | <kbd>Alt</kbd>+clic sull'occhio di un livello | Mostra solo quel livello; di nuovo, fa tornare gli altri |
 | <kbd>Alt</kbd>+clic / <kbd>Ctrl</kbd>+clic sul + dei Livelli | Nuovo livello con la finestra / sotto quelli selezionati |
@@ -1894,6 +1941,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Gruppo** | Una cartella che contiene livelli e altri gruppi (§ 15.19). |
+| **Livelli collegati** | Livelli che restano insieme quando si spostano o si trasformano, anche in gruppi diversi (§ 15.20). |
 | **Attraversa** | Il metodo dei gruppi che lascia i loro livelli mescolarsi con quelli sotto (§ 15.19). |
 | **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto. |
@@ -1922,6 +1970,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Ventunesima edizione: i livelli collegati (§ 15.20, figura 15.34) e l'attributo Collegato del filtro (figura 15.24 rifatta); §§ 15.1, 15.2 e 15.15, gesti del mouse e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Ventesima edizione: i gruppi (§ 15.19, figure 15.30–15.33); §§ 15.1, 15.9, 15.13, 15.15 e 15.17, scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Diciannovesima edizione: il metodo di fusione dal pannello (§ 15.17, figura 15.28) e il riempimento (§ 15.18, figura 15.29); figure 3.1, 10.1 e quelle del pannello Livelli rifatte; scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Diciottesima edizione: gli aggiornamenti (§ 11.4, figura 11.1), dove si conservano (appendice D); figura 12.1 rifatta. |

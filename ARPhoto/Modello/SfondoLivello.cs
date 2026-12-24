@@ -15,7 +15,7 @@ public static class SfondoLivello
    public static bool HaSfondo(StatoDocumento stato) => IndiceSfondo(stato) >= 0;
 
    /// <summary>
-   /// Il livello attivo diventa lo Sfondo e va in fondo alla pila, fuori dal suo gruppo: visibile, normale, senza etichetta. Lo Sfondo non ha trasparenza:
+   /// Il livello attivo diventa lo Sfondo e va in fondo alla pila, fuori dal suo gruppo: visibile, normale, senza etichetta e non più collegato. Lo Sfondo non ha trasparenza:
    /// metodo, opacità e riempimento si applicano sul colore indicato, che riempie anche le parti vuote. Un livello ritagliato si libera;
    /// i livelli ritagliati su quello attivo scendono con lui
    /// </summary>
@@ -48,7 +48,9 @@ public static class SfondoLivello
       {
          Colore = opzioni.Colore,
          Metodo = opzioni.Metodo,
-         Opacita = Math.Clamp(opzioni.Opacita, 0, 1)
+         Opacita = Math.Clamp(opzioni.Opacita, 0, 1),
+         Collegamento = stato.Livelli[indice].Collegamento,
+         CollegamentoDisattivato = stato.Livelli[indice].CollegamentoDisattivato
       };
       return stato.ConLivelli([.. stato.Livelli.Select((l, i) => i == indice ? livello : l)], indice);
    }

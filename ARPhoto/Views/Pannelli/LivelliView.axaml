@@ -113,6 +113,17 @@
       <Style Selector="Button.delGruppo">
          <Setter Property="Opacity" Value="0.4" />
       </Style>
+      <!--  La catena dei livelli collegati: attenuata se il collegamento è del loro gruppo, rossa e spezzata se è disattivato  -->
+      <Style Selector="Border.catena">
+         <Setter Property="Background" Value="Transparent" />
+      </Style>
+      <Style Selector="Border.catena.disattivata mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorDanger}" />
+      </Style>
+      <Style Selector="Border.catena.delGruppo mi|MaterialIcon">
+         <Setter Property="Opacity" Value="0.4" />
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+      </Style>
       <Style Selector="Border.riga.trascinata">
          <Setter Property="Opacity" Value="0.5" />
       </Style>
@@ -332,7 +343,7 @@
             Text="{Binding TestoNessunDocumento}"
             TextWrapping="Wrap" />
 
-         <!--  Righe dall'alto: occhio, miniatura, nome, lucchetto. Con il fuoco qui le frecce cambiano livello; un clic sotto le righe non ne lascia nessuno selezionato  -->
+         <!--  Righe dall'alto: occhio, miniatura, nome, catena, lucchetto. Con il fuoco qui le frecce cambiano livello; un clic sotto le righe non ne lascia nessuno selezionato  -->
          <ScrollViewer x:Name="Scorrimento"
             Background="Transparent"
             Focusable="True"
@@ -353,7 +364,7 @@
                            PointerMoved="Riga_PointerMoved"
                            PointerPressed="Riga_PointerPressed"
                            PointerReleased="Riga_PointerReleased">
-                           <Grid ColumnDefinitions="32,Auto,Auto,Auto,*,Auto">
+                           <Grid ColumnDefinitions="32,Auto,Auto,Auto,*,Auto,Auto">
                               <Border Classes="occhio"
                                  Classes.etichetta="{Binding ConEtichetta}"
                                  PointerCaptureLost="Occhio_PointerCaptureLost"
@@ -434,8 +445,23 @@
                               KeyDown="Nome_KeyDown"
                               LostFocus="Nome_LostFocus"
                               Text="{Binding NomeNuovo}" />
+                           <!--  La catena: Shift+clic disattiva il collegamento, Alt+clic seleziona i collegati; un clic solo sceglie la riga  -->
+                           <Border Grid.Column="5"
+                              Width="24"
+                              Margin="2,0,0,0"
+                              Classes="catena"
+                              Classes.delGruppo="{Binding CatenaDelGruppo}"
+                              Classes.disattivata="{Binding Scollegato}"
+                              IsVisible="{Binding Catena}"
+                              PointerPressed="Catena_PointerPressed"
+                              ToolTip.Placement="BottomEdgeAlignedRight"
+                              ToolTip.Tip="{Binding SuggerimentoCatena}">
+                              <mi:MaterialIcon Width="16"
+                                 Height="16"
+                                 Kind="{Binding IconaCatena}" />
+                           </Border>
                            <!--  Il lucchetto: un clic sblocca il livello, o trasforma lo Sfondo in un livello. Il suggerimento sta sotto: di lato coprirebbe la riga e ne prenderebbe i clic  -->
-                           <Button Grid.Column="5"
+                           <Button Grid.Column="6"
                               Margin="2,0,4,0"
                               Classes="icona piccola"
                               Classes.delGruppo="{Binding BloccatoSoloDalGruppo}"

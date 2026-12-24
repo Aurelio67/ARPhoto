@@ -20,7 +20,7 @@ public sealed class StatoDocumento
       Larghezza = larghezza;
       Altezza = altezza;
       Risoluzione = risoluzione;
-      Livelli = livelli;
+      Livelli = CollegaLivelli.Pulisci(livelli);
       Selezionati = [.. selezionati.Where(i => i >= 0 && i < livelli.Count).Distinct().Order()];
    }
 

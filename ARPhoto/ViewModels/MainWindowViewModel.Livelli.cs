@@ -9,7 +9,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), metodo di fusione, opacità e riempimento (pannello e tastiera), blocchi, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, gruppi (nuovo, da livelli, raggruppa, separa, unisci, apri e chiudi), scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), metodo di fusione, opacità e riempimento (pannello e tastiera), blocchi, collegamenti, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, gruppi (nuovo, da livelli, raggruppa, separa, unisci, apri e chiudi), scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -96,6 +96,8 @@ public sealed partial class MainWindowViewModel
       pannello.Riempimento.Imposta = (documento, percento) => ImpostaPercento(documento, PercentualeLivelli.Riempimento, percento, continua: true);
       pannello.ImpostaMetodo = (documento, metodo) => ImpostaMetodo(documento, metodo, continua: true);
       pannello.Sblocca = indici => CambiaBlocchi("layer.unlock", s => BlocchiLivelli.Sblocca(s, indici), indici.Count);
+      pannello.CommutaCollegamento = CommutaCollegamento;
+      pannello.SelezionaCollegati = SelezionaCollegati;
       pannello.ImpostaColore = ImpostaColore;
       pannello.Avvisa = testo => Messaggio = testo;
       pannello.ImpostaRigaFiltro = mostra =>
@@ -223,6 +225,15 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.unlock":
             CambiaBlocchi(funzione.Id, s => BlocchiLivelli.Sblocca(s, scelti));
+            return true;
+         case "layer.linkLayers":
+            Collega();
+            return true;
+         case "layer.selectLinked":
+            SelezionaCollegati(scelti);
+            return true;
+         case "layer.toggleLink":
+            CommutaCollegamento(scelti);
             return true;
          case "layer.setOpacity":
             VaiAspetto("opacita", _factory.Livelli.Opacita.Scrivi);
@@ -841,6 +852,77 @@ public sealed partial class MainWindowViewModel
 
    #endregion
 
+   #region Collegamenti
+
+   internal static string MotivoNoCollega => Lingua.Istanza.T("livelli.collega.pochi", "Per collegarli servono almeno due livelli selezionati");
+
+   /// <summary>Collega i livelli selezionati o, se lo sono già tutti, li scollega</summary>
+   private void Collega()
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      bool scollega = CollegaLivelli.Scollegabili(stato);
+      if (!scollega && !CollegaLivelli.Collegabili(stato))
+      {
+         Messaggio = stato.Selezionati.Count == 0 ? MotivoNoElimina(stato) : MotivoNoCollega;
+         return;
+      }
+
+      Modifica(documento, LivelliViewModel.TitoloCollega(stato), "layer.linkLayers", scollega ? CollegaLivelli.Scollega : CollegaLivelli.Collega);
+   }
+
+   /// <summary>Alla selezione si aggiungono i livelli collegati a quelli indicati. Restano fuori quelli con il collegamento disattivato e quelli che il filtro nasconde</summary>
+   private void SelezionaCollegati(IReadOnlyList<int> indici)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      IReadOnlyList<int> collegati = CollegaLivelli.ConCollegati(stato, indici);
+      if (collegati.Count == indici.Count)
+      {
+         Messaggio = indici.Count == 0 ? MotivoNoElimina(stato)
+            : CollegaLivelli.Selezionabili(stato.ConSelezionati(indici)) ? Lingua.Istanza.T("livelli.collegati.gia", "I livelli collegati sono già tutti selezionati")
+            : indici.Any(i => stato.Livelli[i].Collegamento != 0) ? Lingua.Istanza.T("livelli.collegati.disattivati", "Il collegamento è disattivato: Shift+clic sulla catena per riattivarlo")
+            : MotivoNoCollegato;
+         return;
+      }
+
+      int[] visti = [.. collegati.Where(i => documento.Filtro.Mostra(stato, i))];
+      documento.Documento.SelezionaLivelli(visti);
+      Messaggio = Lingua.Istanza.F("livelli.collegati.selezionati", visti.Length)
+         + (visti.Length < collegati.Count ? " · " + Lingua.Istanza.F("livelli.collegati.nascosti", collegati.Count - visti.Length) : string.Empty);
+   }
+
+   private static string MotivoNoCollegato => Lingua.Istanza.T("livelli.collegati.nessuno", "Nessuno dei livelli selezionati è collegato");
+
+   /// <summary>Se fra i livelli indicati c'è un collegamento attivo si disattivano tutti, altrimenti si riattivano</summary>
+   private void CommutaCollegamento(IReadOnlyList<int> indici)
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato.ConSelezionati(indici);
+      if (!stato.HaSelezionato(l => l.Collegamento != 0))
+      {
+         Messaggio = indici.Count == 0 ? MotivoNoElimina(stato) : MotivoNoCollegato;
+         return;
+      }
+
+      bool attivo = !stato.HaSelezionato(l => l is { Collegamento: not 0, CollegamentoDisattivato: false });
+      Modifica(documento, LivelliViewModel.TitoloAttivaCollegamento(stato), "layer.toggleLink", s => CollegaLivelli.Attiva(s, indici, attivo));
+   }
+
+   #endregion
+
    #region Colore
 
    /// <summary>I livelli selezionati prendono il colore, o lo perdono; il nome in cronologia dice quale</summary>
@@ -1217,6 +1299,13 @@ public sealed partial class MainWindowViewModel
             break;
          case "layer.lockLayers" or "layer.toggleLock":
             voce.Attiva = stato is not null && BlocchiLivelli.Possibile(stato);
+            break;
+         case "layer.linkLayers":
+            voce.Attiva = stato is not null && (CollegaLivelli.Collegabili(stato) || CollegaLivelli.Scollegabili(stato));
+            voce.Titolo = LivelliViewModel.TitoloCollega(stato);
+            break;
+         case "layer.selectLinked":
+            voce.Attiva = stato is not null && CollegaLivelli.Selezionabili(stato);
             break;
          case "select.findLayers":
             voce.Attiva = stato is not null;

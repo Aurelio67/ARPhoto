@@ -219,6 +219,32 @@ public partial class LivelliView : UserControl
       }
    }
 
+   /// <summary>Con Shift o Alt il clic è della catena; senza tasti, o con Ctrl, sceglie la riga come sempre</summary>
+   private void Catena_PointerPressed(object? sender, PointerPressedEventArgs e)
+   {
+      if (ViewModel is not LivelliViewModel vm || Riga(sender) is not RigaLivello riga || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+          || e.KeyModifiers is not (KeyModifiers.Shift or KeyModifiers.Alt))
+      {
+         return;
+      }
+
+      _ = Scorrimento.Focus();
+      if (riga.CatenaDelGruppo)
+      {
+         vm.Avvisa?.Invoke(riga.SuggerimentoCatena);
+      }
+      else if (e.KeyModifiers == KeyModifiers.Shift)
+      {
+         vm.CommutaCollegamento?.Invoke([riga.Indice]);
+      }
+      else
+      {
+         vm.SelezionaCollegati?.Invoke([riga.Indice]);
+      }
+
+      e.Handled = true;
+   }
+
    /// <summary>La freccia apre e chiude il gruppo senza selezionarlo; i doppi clic veloci contano come due clic</summary>
    private void Freccia_PointerPressed(object? sender, PointerPressedEventArgs e)
    {

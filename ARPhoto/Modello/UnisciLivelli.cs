@@ -64,7 +64,7 @@ public static class UnisciLivelli
    /// <summary>
    /// Unisce i livelli selezionati secondo <see cref="Tipo"/>. Sotto: resta il livello che riceve, con nome, metodo, etichetta e blocchi.
    /// Ritaglio: resta il fondo, con tutte le sue proprietà. Gruppo: un livello con nome e proprietà del gruppo. Livelli: uno normale al posto e con il nome
-   /// del più alto, o lo Sfondo se è fra loro. I selezionati nascosti spariscono. Lo stesso stato se non si può
+   /// del più alto, o lo Sfondo se è fra loro. I selezionati nascosti spariscono. Chi resta tiene il suo collegamento. Lo stesso stato se non si può
    /// </summary>
    public static StatoDocumento Unisci(StatoDocumento stato)
    {
@@ -89,7 +89,10 @@ public static class UnisciLivelli
          default:
             NodoLivello posto = PostoSfondo(scelti) ?? nodo;
             return Sostituisci(stato, albero, posto,
-               new Livello(posto.Livello.Nome, ComponiScelti(stato, scelti), posto.Livello.Sfondo) { Ritaglio = SoloRitagliati(scelti) }, scelti);
+               new Livello(posto.Livello.Nome, ComponiScelti(stato, scelti), posto.Livello.Sfondo)
+               {
+                  Ritaglio = SoloRitagliati(scelti), Collegamento = posto.Livello.Collegamento, CollegamentoDisattivato = posto.Livello.CollegamentoDisattivato
+               }, scelti);
       }
    }
 
@@ -119,7 +122,8 @@ public static class UnisciLivelli
             Livello timbro = InLivello(stato, nodo);
             return Inserisci(stato, new Livello(nome, timbro.Pixel, Sfondo: false)
             {
-               Opacita = timbro.Opacita, Riempimento = timbro.Riempimento, Metodo = timbro.Metodo, Colore = timbro.Colore, Blocchi = timbro.Blocchi
+               Opacita = timbro.Opacita, Riempimento = timbro.Riempimento, Metodo = timbro.Metodo, Colore = timbro.Colore, Blocchi = timbro.Blocchi,
+               Collegamento = timbro.Collegamento
             });
          default:
             return PostoSfondo(scelti) is NodoLivello sfondo
@@ -203,7 +207,10 @@ public static class UnisciLivelli
       NodoLivello posto = albero.Nodi[stato.Livelli[visibili[0]].Sfondo ? visibili[0] : stato.IndiceAttivo >= 0 ? stato.IndiceAttivo : visibili[^1]];
       HashSet<NodoLivello> uniti = [.. visibili.Select(i => albero.Nodi[i])];
       Livello livello = posto.Livello;
-      NodoLivello unito = new(new Livello(livello.Nome, stato.Unisci(), livello.Sfondo) { Colore = livello.Colore }, -1);
+      NodoLivello unito = new(new Livello(livello.Nome, stato.Unisci(), livello.Sfondo)
+      {
+         Colore = livello.Colore, Collegamento = livello.Collegamento, CollegamentoDisattivato = livello.CollegamentoDisattivato
+      }, -1);
       List<NodoLivello> restano = [];
       Raccogli(albero.Radice);
       albero.Radice.Figli.Clear();
