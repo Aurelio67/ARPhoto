@@ -57,10 +57,10 @@ public static class MascheraLivelli
    /// <summary>Toglie la maschera: il livello torna a vedersi per intero</summary>
    public static StatoDocumento Elimina(StatoDocumento stato, IReadOnlyCollection<int> indici) => Cambia(stato, indici, l => l with { Maschera = null });
 
-   /// <summary>Quello che la maschera nasconde si cancella dai pixel, anche se era disattivata, e la maschera sparisce</summary>
+   /// <summary>Quello che la maschera nasconde, con la sua densità e la sua sfumatura, si cancella dai pixel, anche se era disattivata, e la maschera sparisce</summary>
    public static StatoDocumento Applica(StatoDocumento stato, IReadOnlyCollection<int> indici) => Cambia(stato, indici, Applicata);
 
-   internal static Livello Applicata(Livello livello) => livello.Maschera is null ? livello : livello with { Pixel = Moltiplica(livello.Pixel, livello.Maschera.Pixel), Maschera = null };
+   internal static Livello Applicata(Livello livello) => livello.Maschera is null ? livello : livello with { Pixel = Moltiplica(livello.Pixel, livello.Maschera), Maschera = null };
 
    #endregion
 
@@ -100,7 +100,7 @@ public static class MascheraLivelli
       MascheraLivello maschera = stato.Livelli[da].Maschera!;
       if (inverti)
       {
-         maschera = maschera with { Pixel = Rovescia(maschera.Pixel), Fuori = (byte)(255 - maschera.Fuori) };
+         maschera = Rovesciata(maschera);
       }
 
       return stato.ConLivelli([.. stato.Livelli.Select((l, i) => i == a ? (l.Sfondo ? DaSfondo(l, nomeSfondo) : l) with { Maschera = maschera }
@@ -123,7 +123,7 @@ public static class MascheraLivelli
       using SKCanvas tela = new(pixel);
       using SKPaint copia = new() { BlendMode = SKBlendMode.Src };
       tela.DrawBitmap(maschera.Pixel, x, y, copia);
-      return maschera with { Pixel = pixel };
+      return maschera.ConPixel(pixel, maschera.Fuori);
    }
 
    /// <summary>Il livello è pieno: nemmeno un pixel trasparente o semitrasparente. La risposta si ricorda per ogni bitmap, che non cambia mai</summary>
@@ -143,28 +143,33 @@ public static class MascheraLivelli
    /// La maschera sul quadro: da sola, in grigio al posto dell'immagine, o con un colore che copre l'immagine già composta dove la maschera nasconde
    /// (l'alfa del colore è quanto copre dov'è nera)
    /// </summary>
-   public static void Mostra(SKBitmap quadro, MascheraLivello maschera, SKColor? sopra) => Parallel.For(0, Math.Min(quadro.Height, maschera.Pixel.Height), y =>
+   public static void Mostra(SKBitmap quadro, MascheraLivello maschera, SKColor? sopra)
    {
-      Span<byte> a = Riga<byte>(quadro, y), grigi = Riga<byte>(maschera.Pixel, y);
-      for (int x = 0; x < Math.Min(grigi.Length, a.Length / 4); x++)
+      byte[]? densi = maschera.Densi;
+      _ = Parallel.For(0, Math.Min(quadro.Height, maschera.Visti.Height), y =>
       {
-         Span<byte> punto = a.Slice(x * 4, 4);
-         if (sopra is not SKColor colore)
+         Span<byte> a = Riga<byte>(quadro, y), grigi = Riga<byte>(maschera.Visti, y);
+         for (int x = 0; x < Math.Min(grigi.Length, a.Length / 4); x++)
          {
-            punto[..3].Fill(grigi[x]);
-            punto[3] = 255;
-            continue;
+            Span<byte> punto = a.Slice(x * 4, 4);
+            byte grigio = densi?[grigi[x]] ?? grigi[x];
+            if (sopra is not SKColor colore)
+            {
+               punto[..3].Fill(grigio);
+               punto[3] = 255;
+               continue;
+            }
+
+            int copre = Per(255 - grigio, colore.Alpha), resta = 255 - copre;
+            punto[0] = (byte)Math.Min(255, Per(punto[0], resta) + Per(colore.Blue, copre));
+            punto[1] = (byte)Math.Min(255, Per(punto[1], resta) + Per(colore.Green, copre));
+            punto[2] = (byte)Math.Min(255, Per(punto[2], resta) + Per(colore.Red, copre));
+            punto[3] = (byte)Math.Min(255, Per(punto[3], resta) + copre);
          }
+      });
+   }
 
-         int copre = Per(255 - grigi[x], colore.Alpha), resta = 255 - copre;
-         punto[0] = (byte)Math.Min(255, Per(punto[0], resta) + Per(colore.Blue, copre));
-         punto[1] = (byte)Math.Min(255, Per(punto[1], resta) + Per(colore.Green, copre));
-         punto[2] = (byte)Math.Min(255, Per(punto[2], resta) + Per(colore.Red, copre));
-         punto[3] = (byte)Math.Min(255, Per(punto[3], resta) + copre);
-      }
-   });
-
-   private static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<Livello, Livello> come) =>
+   internal static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<Livello, Livello> come) =>
       indici.Count == 0 ? stato : stato.ConLivelli([.. stato.Livelli.Select((l, i) => indici.Contains(i) ? come(l) : l)]);
 
    private static Span<T> Riga<T>(SKBitmap bitmap, int y) where T : struct =>
@@ -173,15 +178,16 @@ public static class MascheraLivelli
    private static byte Per(int valore, int per) => (byte)(((valore * per) + 127) / 255);
 
    //Con l'alfa premoltiplicato il grigio riduce allo stesso modo colori e alfa
-   private static SKBitmap Moltiplica(SKBitmap pixel, SKBitmap maschera)
+   private static SKBitmap Moltiplica(SKBitmap pixel, MascheraLivello maschera)
    {
+      byte[]? densi = maschera.Densi;
       SKBitmap risultato = StatoDocumento.NuovaBitmap(pixel.Width, pixel.Height);
       _ = Parallel.For(0, pixel.Height, y =>
       {
-         Span<byte> da = Riga<byte>(pixel, y), a = Riga<byte>(risultato, y), grigi = Riga<byte>(maschera, y);
+         Span<byte> da = Riga<byte>(pixel, y), a = Riga<byte>(risultato, y), grigi = Riga<byte>(maschera.Visti, y);
          for (int x = 0; x < grigi.Length; x++)
          {
-            byte grigio = grigi[x];
+            byte grigio = densi?[grigi[x]] ?? grigi[x];
             for (int c = x * 4; c < (x * 4) + 4; c++)
             {
                a[c] = Per(da[c], grigio);
@@ -212,6 +218,9 @@ public static class MascheraLivelli
       });
       return (pieni, maschera);
    }
+
+   /// <summary>I grigi rovesciati, anche quello oltre il quadro; densità e sfumatura restano</summary>
+   internal static MascheraLivello Rovesciata(MascheraLivello maschera) => maschera.ConPixel(Rovescia(maschera.Pixel), (byte)(255 - maschera.Fuori));
 
    private static SKBitmap Rovescia(SKBitmap maschera)
    {

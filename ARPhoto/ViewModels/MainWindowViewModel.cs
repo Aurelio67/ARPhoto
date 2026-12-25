@@ -130,8 +130,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
       }
 
       Log.Debug("Comando {Comando}", funzione.Id);
-      //Il nome, l'opacità o il riempimento che si stanno scrivendo nel pannello Livelli valgono già per il comando (Salva, Duplica...)
-      _factory.Livelli.ConfermaInSospeso();
+      ConfermaPannelli();
       if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiMaschere(funzione) || EseguiLivelli(funzione))
       {
          return;
@@ -515,6 +514,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
       SeguiDocumentoAttivo();
       _factory.Cronologia.Documento = attivo;
       _factory.Livelli.Documento = attivo;
+      _factory.Proprieta.Documento = attivo;
       AggiornaTestoZoom();
       TestoDimensioni = attivo?.TestoDimensioni ?? string.Empty;
       HaDocumenti = _factory.NumeroDocumenti > 0;

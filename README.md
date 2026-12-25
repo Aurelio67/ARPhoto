@@ -43,6 +43,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
 - Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
+- Regolare le maschere dal pannello Proprietà: densità, sfumatura e inversione, con il risultato subito sul quadro e senza toccare la maschera originale.
 - Ritagliare un livello sulla forma di quello sotto.
 - Dare un colore a quelli da riconoscere nel pannello, anche a più livelli insieme.
 - Pulire la pila: eliminare i livelli vuoti e dare agli altri un nome secondo il contenuto, con l'elenco da correggere prima di applicare. Tutto in locale.
@@ -120,7 +121,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1330 funzioni, e a dicembre 2026 ne sono pronte 151. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 155. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -129,14 +130,14 @@ Il catalogo contiene 1330 funzioni, e a dicembre 2026 ne sono pronte 151. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 117 |
-| 5 | Livelli avanzati | 27 / 165 |
+| 5 | Livelli avanzati | 31 / 169 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Il prossimo passo sono le proprietà delle maschere: densità, sfumatura e inversione.
+Il prossimo passo è la maschera di ritaglio, con i comandi per crearla e rilasciarla.
 
 ## Manuali
 

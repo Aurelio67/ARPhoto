@@ -439,7 +439,7 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
          (_anteprima ?? Documento.Stato).ComponiSu(destinazione);
       }
 
-      if (VistaMaschera != VistaMaschera.Nessuna && MascheraSelezionata is MascheraLivello maschera)
+      if (VistaMaschera != VistaMaschera.Nessuna && MascheraDaVedere is MascheraLivello maschera)
       {
          MascheraLivelli.Mostra(destinazione, maschera, VistaMaschera == VistaMaschera.Sovrapposta ? ColoreMaschera : null);
       }

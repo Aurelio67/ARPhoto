@@ -363,7 +363,7 @@ internal static class FormatoPsd
    private static byte[] RigaMaschera(MascheraLivello maschera, SKRectI zona, int y) =>
       maschera.Pixel.GetPixelSpan().Slice(((zona.Top + y) * maschera.Pixel.RowBytes) + zona.Left, zona.Width).ToArray();
 
-   //Posto della maschera, grigio esterno e, a bit, scollegata e disattivata
+   //Posto della maschera, grigio esterno e, a bit, scollegata, disattivata e con i valori di densità e sfumatura: i grigi del canale sono quelli originali
    private static void Maschera(Scrittore e, MascheraLivello? maschera)
    {
       if (maschera is null)
@@ -373,12 +373,32 @@ internal static class FormatoPsd
       }
 
       SKRectI zona = ZonaMaschera(maschera);
-      e.U32(20);
+      bool densita = maschera.Densita < 100, sfumatura = maschera.Sfumatura > 0;
+      int byteValori = densita || sfumatura ? 1 + (densita ? 1 : 0) + (sfumatura ? 8 : 0) : 0, lunghezza = (18 + byteValori + 3) / 4 * 4;
+      e.U32((uint)lunghezza);
       e.U32((uint)zona.Top);
       e.U32((uint)zona.Left);
       e.U32((uint)zona.Bottom);
       e.U32((uint)zona.Right);
-      e.Byte([maschera.Fuori, (byte)((maschera.Scollegata ? 1 : 0) | (maschera.Disattivata ? 2 : 0)), 0, 0]);
+      e.Byte([maschera.Fuori, (byte)((maschera.Scollegata ? 1 : 0) | (maschera.Disattivata ? 2 : 0) | (byteValori > 0 ? 16 : 0))]);
+      if (byteValori > 0)
+      {
+         e.Byte([(byte)((densita ? 1 : 0) | (sfumatura ? 2 : 0))]);
+      }
+
+      if (densita)
+      {
+         e.Byte([maschera.DensitaByte]);
+      }
+
+      if (sfumatura)
+      {
+         byte[] raggio = new byte[8];
+         BinaryPrimitives.WriteDoubleBigEndian(raggio, maschera.Sfumatura);
+         e.Byte(raggio);
+      }
+
+      e.Byte(new byte[lunghezza - 18 - byteValori]);
    }
 
    //Dati di un canale di un livello: compressione (2 byte), poi le righe (con la tabella delle lunghezze se RLE)

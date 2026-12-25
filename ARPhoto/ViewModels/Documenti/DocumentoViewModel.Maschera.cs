@@ -30,6 +30,10 @@ public sealed partial class DocumentoViewModel
    /// <summary>La maschera del livello selezionato, se è uno solo e ce l'ha</summary>
    public MascheraLivello? MascheraSelezionata => Documento.Stato.Selezionati.Count == 1 ? Documento.LivelloAttivo?.Maschera : null;
 
+   //Quella dello stato di prova, se il quadro ne mostra uno
+   private MascheraLivello? MascheraDaVedere => MascheraSelezionata is MascheraLivello maschera
+      ? _anteprima is StatoDocumento prova && prova.LivelloAttivo?.Id == Documento.LivelloAttivo!.Id ? prova.LivelloAttivo.Maschera : maschera : null;
+
    /// <summary>Colore della sovrapposizione; l'alfa è quanto copre l'immagine</summary>
    public SKColor ColoreMaschera
    {

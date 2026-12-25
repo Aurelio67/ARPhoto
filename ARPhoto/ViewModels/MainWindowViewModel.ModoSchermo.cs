@@ -235,7 +235,7 @@ public sealed partial class MainWindowViewModel
    }
 
    /// <summary>Esc: esce dallo schermo intero o rimostra i pannelli; false se non c'è niente da cui uscire</summary>
-   public bool PuoUscireDaSchermoIntero => (ModoSchermo != ModoSchermo.Standard || PannelliInvertiti) && !_factory.Livelli.InTrascinamento;
+   public bool PuoUscireDaSchermoIntero => (ModoSchermo != ModoSchermo.Standard || PannelliInvertiti) && !_factory.Livelli.InTrascinamento && !_factory.Proprieta.InTrascinamento;
 
    /// <summary>
    /// La finestra è entrata o uscita dallo schermo intero senza passare dai modi (pulsante della barra del titolo

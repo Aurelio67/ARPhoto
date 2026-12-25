@@ -1266,12 +1266,13 @@ documento.MostraAnteprima(DisponiLivelli.Sposta(documento.Documento.Stato, indic
 | `Modello/AspettoLivelli.cs` | `Modificabili`: i selezionati senza lo Sfondo e senza quelli con il blocco `Tutto` |
 | `Modello/Cronologia.cs`, `Documento.cs` | La riga che continua (§ 7.5) |
 | `ViewModels/MainWindowViewModel.Livelli.cs` | `ImpostaPercento`, `TastoPercento`, `CambiaAspetto`, `MotivoNoAspetto`, gli strumenti di pittura |
-| `ViewModels/Pannelli/CampoPercento.cs` | Il valore in prova: `Campo`, `Cursore`, `Prova`, `Passo`, `Conferma`, `Annulla` |
+| `ViewModels/Pannelli/CampoNumerico.cs` | Il valore in prova: `Campo`, `Cursore`, `Prova`, `Passo`, `Conferma`, `Annulla` |
+| `ViewModels/Pannelli/CampoPercento.cs` | Il `CampoNumerico` delle percentuali dei livelli |
 | `ViewModels/Pannelli/LivelliViewModel.cs` | I due campi, `Opacita` e `Riempimento`; `ConfermaInSospeso` |
-| `Views/Pannelli/CampoPercentoView.axaml(.cs)` | Campo, etichetta che si trascina, tendina con il cursore |
+| `Views/Pannelli/CampoNumericoView.axaml(.cs)` | Campo, etichetta che si trascina, tendina con il cursore |
 | `Views/MainWindow.axaml.cs` | `Cifra`: i numeri della tastiera e del tastierino |
 
-**Prova, poi conferma.** Cursore, frecce, rotella ed etichetta chiamano `CampoPercento.Prova`: il valore sta in `_prova` e si vede con `MostraAnteprima`, ma il documento non cambia. `Conferma` fa una sola operazione con il valore in prova o quello scritto; `Annulla` torna indietro.
+**Prova, poi conferma.** Cursore, frecce, rotella ed etichetta chiamano `CampoNumerico.Prova`: il valore sta in `_prova` e si vede con `MostraAnteprima`, ma il documento non cambia. `Conferma` fa una sola operazione con il valore in prova o quello scritto; `Annulla` torna indietro.
 
 ```csharp
 //Da un controllo nuovo del pannello: si prova quanto serve, si conferma una volta
@@ -1280,7 +1281,7 @@ vm.Opacita.Conferma();
 ```
 
 > [!IMPORTANT]
-> Quello che si sta scrivendo nel pannello va confermato prima di ogni altra cosa: lo fa `ConfermaInSospeso` (nome, opacità e riempimento), chiamato da `Esegui`, da `ChiudiDocumenti`, dal clic altrove e dal cambio di scheda. Un campo nuovo del pannello va aggiunto lì.
+> Quello che si sta scrivendo nel pannello va confermato prima di ogni altra cosa: lo fa `ConfermaInSospeso` (nome, opacità e riempimento), chiamato da `Esegui` e da `ChiudiDocumenti` con `ConfermaPannelli` (§ 9.29), dal clic altrove e dal cambio di scheda. Un campo nuovo del pannello va aggiunto lì.
 
 **Le regole:**
 
@@ -1587,7 +1588,7 @@ L'impronta arriva da GitHub insieme al file: protegge da uno scaricamento rovina
 | File | Cosa fa |
 |---|---|
 | `Modello/AspettoLivelli.cs` | Chi può cambiare (`Modificabili`, `Possibile`), `MetodoComune`, `ImpostaMetodo`, `MetodoVicino` |
-| `Modello/PercentualeLivelli.cs`, `ViewModels/Pannelli/CampoPercento.cs`, `Views/Pannelli/CampoPercentoView` | Il riempimento, con lo stesso codice dell'opacità (§ 9.18) |
+| `Modello/PercentualeLivelli.cs`, `ViewModels/Pannelli/CampoPercento.cs`, `Views/Pannelli/CampoNumericoView` | Il riempimento, con lo stesso codice dell'opacità (§ 9.18) |
 | `Modello/Fusione.cs` | `FormulaRiempimento` e l'uniform `pieno` |
 | `ViewModels/Pannelli/LivelliViewModel.Metodo.cs` | `VociMetodo`, `MetodoScelto`, `ProvaMetodo`, `FermaProvaMetodo` |
 | `ViewModels/MainWindowViewModel.Livelli.cs` | `CambiaAspetto`, `TastoMetodo`, `TastoMetodoVicino` |
@@ -1724,7 +1725,7 @@ L'elenco comprende i livelli indicati e quelli che li seguono. Un livello con il
 
 | File | Cosa fa |
 |---|---|
-| `Modello/MascheraLivello.cs` | La maschera: `Pixel` (un byte per punto), `Fuori` (il grigio oltre il quadro), `Disattivata`, `Scollegata` |
+| `Modello/MascheraLivello.cs` | La maschera: `Pixel` (un byte per punto), `Fuori` (il grigio oltre il quadro), `Disattivata`, `Scollegata`; densità e sfumatura al § 9.29 |
 | `Modello/MascheraLivelli.cs` | `Aggiungi`, `Elimina`, `Applica`, `Disattiva`, `Scollega`, `Sposta`, chi può (`Aggiungibili`, `Eliminabili`, `Applicabili`, `Spostabile`), `Attiva`, `Mostra` |
 | `Modello/Fusione.cs` | La maschera nella composizione (`Foglio`) |
 | `ViewModels/Documenti/DocumentoViewModel.Maschera.cs` | Su che cosa si lavora (`MascheraAttiva`) e come si vede (`VistaMaschera`) |
@@ -1753,6 +1754,49 @@ Modifica(documento, nome, id, s => MascheraLivelli.Aggiungi(s, TipoMaschera.Most
 
 > [!IMPORTANT]
 > La composizione con le maschere è stata verificata su 16 documenti di prova (livelli, gruppi isolati e che attraversano, ritaglio, riempimento, metodi diversi, maschere disattivate): scarto massimo 1 su 255 (*Dissolvi* escluso, i puntini sono casuali). Chi tocca `Foglio` o `Disegna` ripete la verifica.
+
+### 9.29 Proprietà della maschera (fase 5)
+
+**ID:** fuori dai menu `layer.layerMask.density`, `.feather` (portano il fuoco nel campo del pannello), `.invert`, `.resetProperties`; `image.adjustments.inverti` (`Ctrl+I`) inverte la maschera quando si lavora su di lei, mentre sui pixel resta da fare con le regolazioni.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/MascheraLivello.cs` | `Densita`, `Sfumatura`, `Sfumata`; `Visti` e `Densi`; `ConSfumatura`, `ConPixel`, `Copia` |
+| `Modello/ProprietaMaschera.cs` | `Densita`, `Sfumatura`, `Inverti`, `Ripristina` sulle maschere dei livelli selezionati; limiti, arrotondamento e lettura dei numeri scritti |
+| `Modello/SfumaMaschera.cs` | La sfocatura |
+| `ViewModels/Pannelli/ProprietaViewModel.cs`, `Views/Pannelli/ProprietaView` | Il pannello: miniatura, campi, pulsanti, menu ☰, prova sul quadro |
+| `ViewModels/Pannelli/CampoNumerico.cs`, `Views/Pannelli/CampoNumericoView` | Il campo con etichetta e cursore, comune a tutti i pannelli |
+| `ViewModels/Pannelli/CampoMaschera.cs` | Densità e sfumatura come `CampoNumerico` |
+| `ViewModels/MainWindowViewModel.Maschere.cs` | Comandi, `CambiaProprietaMaschera`, `ConfermaPannelli` |
+| `Servizi/Salvataggio/FormatoPsd.cs` | I parametri della maschera |
+
+**I grigi non cambiano.** `Pixel` resta la maschera com'è stata fatta; densità e sfumatura dicono solo come si vede. Chi compone, mostra o applica una maschera legge `Visti` (i grigi sfumati) e poi passa da `Densi` (il grigio che si vede per ognuno dei 256, `null` se la densità è piena); chi la modifica o la salva legge `Pixel`.
+
+```csharp
+SKBitmap grigi = maschera.Visti;       //sfumati, se c'è la sfumatura
+byte[]? densi = maschera.Densi;        //null: densità 100, i grigi valgono così
+MascheraLivello nuova = maschera.ConPixel(pixel, fuori);   //rifà anche la copia sfumata
+```
+
+> [!IMPORTANT]
+> Chi cambia i pixel di una maschera usa `ConPixel`, mai `with { Pixel = … }`: la copia sfumata resterebbe quella vecchia. `Sfumata` è una bitmap dello stato come le altre: `StatoDocumento.Bitmap` la elenca e la cronologia la libera.
+
+**La densità** attenua il nero dopo la sfumatura: `255 − (255 − grigio) × densità / 255`, con la densità da 0 a 255.
+
+**La sfumatura** è una gaussiana con quella deviazione, fatta con tre medie mobili per direzione: il tempo non dipende dal raggio (da 60 a 115 ms su 21 megapixel). La larghezza della media può avere una parte frazionaria, così valgono anche i decimali. Oltre il quadro la maschera continua con `Fuori`.
+
+**La prova sul quadro.** Muovendo il cursore arrivano più valori di quanti se ne possano calcolare: `ProprietaViewModel.Anteprima` tiene solo l'ultimo e lo calcola con priorità bassa, dopo i movimenti del mouse già arrivati. Le bitmap delle prove non sono nella cronologia: le libera il pannello.
+
+**Confermare prima di altro.** `ConfermaPannelli` conferma ciò che è in sospeso nei pannelli Livelli e Proprietà; lo chiamano `Esegui`, i tasti dei livelli e `ChiudiDocumenti`; al cambio di scheda ogni pannello conferma i suoi, quando riceve il documento nuovo. Un pannello nuovo con campi da confermare si aggiunge lì.
+
+**Un numero in un altro pannello** è una classe che eredita da `CampoNumerico`: dice limiti, passo, testo, come si prova e come si applica. Tasti, rotellina, etichetta da trascinare e cursore li dà `CampoNumericoView`. Con `CursoreInVista` il cursore sta sotto il campo invece che in una tendina; `DaCursore` e `InCursore` danno una corsa non lineare, come quella della sfumatura.
+
+**Nel PSD** i dati della maschera hanno anche il bit 16, che annuncia i parametri: un byte che dice quali ci sono (1 densità, 2 sfumatura), la densità in un byte e la sfumatura in un `double` big endian. Il canale contiene i grigi originali.
+
+> [!NOTE]
+> La composizione con densità e sfumatura è stata verificata su 13 maschere di prova: scarto massimo 1 su 255, e 8 con sfumature sotto i 5 pixel, dove qui la gaussiana è quella esatta.
 
 <div style="page-break-after: always;"></div>
 
@@ -1980,7 +2024,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2004,7 +2048,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
 | `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista (bersaglio e vista della maschera in `DocumentoViewModel.Maschera.cs`) |
-| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`, le maschere in `LivelliViewModel.Maschera.cs`), `CampoPercento`, `VoceFiltro`, `OpzioniPannelloLivelli` |
+| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`, le maschere in `LivelliViewModel.Maschera.cs`), `ProprietaViewModel`, `CampoNumerico`, `CampoPercento`, `CampoMaschera`, `VoceFiltro`, `OpzioniPannelloLivelli` |
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
 | `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `Documenti/`, `Pannelli/`) |
@@ -2039,6 +2083,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `duplica.<chiave>` | Finestra Duplica livello, suffisso delle copie |
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
+| `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
 | `blocco.<blocco>`, `bloccaLivelli.<chiave>` | Nomi e spiegazioni dei blocchi, finestra Blocca livelli |
 | `_nome` | Nome della lingua nel menu |
@@ -2066,6 +2111,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Proprietà della maschera: § 9.29, `CampoNumerico` al posto di `CampoPercento` nei pannelli (§§ 9.18 e 9.25), mappa dei file, prefisso `proprieta.`. |
 | Dicembre 2026 | Maschera di livello: § 9.28, `Livello.Maschera` (§ 7.1), composizione (§ 7.2), mappa dei file, prefissi `livelli.maschera.`, `cronologia.maschera.` e `opzioniMaschera.`. |
 | Dicembre 2026 | Livelli collegati: § 9.27, `Livello.Collegamento` (§ 7.1), mappa dei file. |
 | Dicembre 2026 | Gruppi di livelli: § 9.26, composizione (§ 7.2), mappa dei file, prefissi `gruppo.`, `nuovoGruppo.` e `livelli.eliminaGruppo.`. |

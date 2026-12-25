@@ -103,8 +103,24 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Pannello Proprietà con la maschera di uno dei livelli di esempio</summary>
+   public static ProprietaViewModel Proprieta
+   {
+      get
+      {
+         ProprietaViewModel proprieta = (ProprietaViewModel)PannelloDellaDisposizione("proprieta");
+         DocumentoViewModel documento = DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 640, 480, 72);
+         documento.Documento.Esegui("Livello", null, s => s.ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 1), StatoDocumento.NuovaBitmap(640, 480), false)
+         {
+            Maschera = MascheraLivello.Uniforme(640, 480, 255) with { Densita = 80 }
+         }));
+         proprieta.Documento = documento;
+         return proprieta;
+      }
+   }
+
    /// <summary>L'opacità dei livelli di esempio</summary>
-   public static CampoPercento CampoPercento => Livelli.Opacita;
+   public static CampoNumerico CampoNumerico => Livelli.Opacita;
 
    /// <summary>Opzioni della cronologia predefinite (finestra Opzioni cronologia)</summary>
    public static OpzioniCronologia OpzioniCronologia => new();

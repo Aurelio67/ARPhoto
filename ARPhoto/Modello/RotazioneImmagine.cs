@@ -33,7 +33,7 @@ public static class RotazioneImmagine
          {
             Pixel = livello.Gruppo ? livello.Pixel : Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
             Maschera = livello.Maschera is not MascheraLivello maschera ? null
-               : maschera with { Pixel = Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo) }
+               : maschera.ConPixel(Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo), maschera.Fuori)
          };
       });
       return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati);

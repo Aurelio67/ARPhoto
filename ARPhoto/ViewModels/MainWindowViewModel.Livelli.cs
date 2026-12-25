@@ -669,7 +669,7 @@ public sealed partial class MainWindowViewModel
          return true;
       }
 
-      _factory.Livelli.ConfermaInSospeso();
+      ConfermaPannelli();
       IReadOnlyList<int> livelli = documento.Documento.Stato.Selezionati;
       long ora = Environment.TickCount64;
       int? prima = _ultimaCifra is { } ultima && ora - ultima.Ora <= TempoCifre && ultima.Regola == regola && ultima.Documento == documento && ultima.Livelli.SequenceEqual(livelli)
@@ -787,7 +787,7 @@ public sealed partial class MainWindowViewModel
          return true;
       }
 
-      _factory.Livelli.ConfermaInSospeso();
+      ConfermaPannelli();
       return true;
    }
 

@@ -46,7 +46,7 @@ public sealed class StatoDocumento
    public bool HaSelezionato(Func<Livello, bool> come) => Selezionati.Any(i => come(Livelli[i]));
 
    /// <summary>Le bitmap usate da questo stato: i pixel dei livelli e le maschere, anche dei gruppi</summary>
-   public IEnumerable<SKBitmap> Bitmap => Livelli.Where(l => !l.Gruppo).Select(l => l.Pixel).Concat(Livelli.Select(l => l.Maschera?.Pixel).OfType<SKBitmap>());
+   public IEnumerable<SKBitmap> Bitmap => Livelli.Where(l => !l.Gruppo).Select(l => l.Pixel).Concat(Livelli.SelectMany(l => l.Maschera?.Bitmap ?? []));
 
    /// <summary>Lo stesso documento con un livello in più in cima, che diventa quello attivo</summary>
    public StatoDocumento ConLivello(Livello livello) => new(Larghezza, Altezza, Risoluzione, [.. Livelli, livello], Livelli.Count);

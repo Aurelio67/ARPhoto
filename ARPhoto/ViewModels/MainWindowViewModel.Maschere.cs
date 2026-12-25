@@ -1,3 +1,4 @@
+using System.Globalization;
 using ARPhoto.Catalogo;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
@@ -28,6 +29,21 @@ public sealed partial class MainWindowViewModel
       pannello.TogliMaschera = (indice, chiedi) => _ = TogliMaschera(indice, chiedi);
       pannello.SpostaMaschera = (da, a, copia, inverti) => _ = SpostaMaschera(da, a, copia, inverti);
       pannello.VediMaschera = VediMaschera;
+
+      ProprietaViewModel proprieta = _factory.Proprieta;
+      proprieta.Comando = id => Esegui(CatalogoFunzioni.Trova(id));
+      proprieta.Avvisa = testo => Messaggio = testo;
+      proprieta.Densita.Imposta = (documento, valore) => CambiaProprietaMaschera(documento, "layer.layerMask.density", Lingua.Istanza.T("cronologia.maschera.densita", "Densità maschera di livello"),
+         s => ProprietaMaschera.Densita(s, (int)valore), Lingua.Istanza.F("proprieta.densita", $"{valore:0}%"), continua: true);
+      proprieta.Sfumatura.Imposta = (documento, valore) => CambiaProprietaMaschera(documento, "layer.layerMask.feather", Lingua.Istanza.T("cronologia.maschera.sfumatura", "Sfumatura maschera di livello"),
+         s => ProprietaMaschera.Sfumatura(s, valore), Lingua.Istanza.F("proprieta.sfumatura", valore.ToString("0.0", CultureInfo.CurrentCulture)), continua: true);
+   }
+
+   //Il nome, l'opacità, la sfumatura... che si stanno scrivendo in un pannello valgono già per il comando che parte (Salva, Duplica...)
+   private void ConfermaPannelli()
+   {
+      _factory.Livelli.ConfermaInSospeso();
+      _factory.Proprieta.ConfermaInSospeso();
    }
 
    /// <summary>Comandi delle maschere; false se la funzione non è di questa parte</summary>
@@ -53,6 +69,30 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.layerMask.disattiva" or "layer.layerMask.scollega":
             CambiaMaschera(Selezionati, disattiva: funzione.Id == "layer.layerMask.disattiva");
+            return true;
+         case "layer.layerMask.density":
+            VaiProprietaMaschera(_factory.Proprieta.Densita);
+            return true;
+         case "layer.layerMask.feather":
+            VaiProprietaMaschera(_factory.Proprieta.Sfumatura);
+            return true;
+         //Con la maschera attiva Inverti rovescia lei, non i pixel
+         case "layer.layerMask.invert":
+         case "image.adjustments.inverti" when DocumentoPerCronologia?.MascheraAttiva == true:
+            if (DocumentoPerCronologia is DocumentoViewModel daInvertire)
+            {
+               string inverti = Lingua.Istanza.T("cronologia.maschera.inverti", "Inverti maschera di livello");
+               CambiaProprietaMaschera(daInvertire, "layer.layerMask.invert", inverti, ProprietaMaschera.Inverti, inverti, continua: false);
+            }
+
+            return true;
+         case "layer.layerMask.resetProperties":
+            if (DocumentoPerCronologia is DocumentoViewModel daRipristinare)
+            {
+               CambiaProprietaMaschera(daRipristinare, funzione.Id, Lingua.Istanza.T("cronologia.maschera.ripristina", "Ripristina densità e sfumatura"), ProprietaMaschera.Ripristina,
+                  Lingua.Istanza.T("proprieta.ripristinata", "La maschera è com'è: densità 100%, nessuna sfumatura"), continua: false);
+            }
+
             return true;
          case "layer.layerMask.edit" or "channel.target.layerMask":
             if (ConUnaMaschera() is DocumentoViewModel conMaschera)
@@ -83,6 +123,37 @@ public sealed partial class MainWindowViewModel
       }
 
       return false;
+   }
+
+   //Densità, sfumatura e inversione: valgono per tutte le maschere selezionate; quelle dei livelli bloccati del tutto restano com'erano, e lo si dice
+   private void CambiaProprietaMaschera(DocumentoViewModel documento, string idFunzione, string nome, Func<StatoDocumento, StatoDocumento> operazione, string messaggio, bool continua)
+   {
+      StatoDocumento stato = documento.Documento.Stato;
+      IReadOnlyList<int> maschere = ProprietaMaschera.Modificabili(stato);
+      if (maschere.Count == 0)
+      {
+         Messaggio = MotivoNoTogliMaschera(stato, applica: false);
+         return;
+      }
+
+      Modifica(documento, nome, idFunzione, operazione, maschere, continua);
+      int bloccate = MascheraLivelli.ConMaschera(stato).Count - maschere.Count;
+      Messaggio = messaggio + (bloccate > 0 ? " · " + Lingua.Istanza.F("livelli.blocchi.saltati", bloccate) : string.Empty);
+   }
+
+   //Il comando porta nel pannello, dove il valore si scrive
+   private void VaiProprietaMaschera(CampoMaschera campo)
+   {
+      MostraAreaDiLavoro();
+      _factory.MostraPannello("proprieta");
+      if (campo.Possibile)
+      {
+         campo.Scrivi();
+      }
+      else if (DocumentoPerCronologia is DocumentoViewModel documento)
+      {
+         Messaggio = MotivoNoTogliMaschera(documento.Documento.Stato, applica: false);
+      }
    }
 
    private void AggiungiMaschera(TipoMaschera tipo, string idFunzione)

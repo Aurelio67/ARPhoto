@@ -19,7 +19,7 @@ namespace ARPhoto.Views.Pannelli;
 /// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, clic sulla freccia di un gruppo per aprirlo o chiuderlo, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia) o su un gruppo per metterle dentro, sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, destra e sinistra aprono e chiudono un gruppo, Shift+frecce ne aggiunge.
 /// La miniatura della maschera ha i suoi clic, il suo menu e si trascina su un altro livello o sul cestino.
 /// In cima il filtro sceglie quali righe si vedono.
-/// In alto il metodo di fusione dei livelli selezionati, che si prova passando sulle voci dell'elenco, e la loro opacità e il loro riempimento (<see cref="CampoPercentoView"/>).
+/// In alto il metodo di fusione dei livelli selezionati, che si prova passando sulle voci dell'elenco, e la loro opacità e il loro riempimento (<see cref="CampoNumericoView"/>).
 /// </summary>
 public partial class LivelliView : UserControl
 {

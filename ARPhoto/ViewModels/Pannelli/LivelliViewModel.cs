@@ -204,11 +204,15 @@ public sealed partial class RigaLivello : ObservableObject
 }
 
 /// <summary>Un comando del pannello che si accende da solo quando la sua funzione del catalogo è realizzata</summary>
-public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, Action<string> esegui, Func<string>? suggerimento = null, Func<bool>? possibile = null, Func<bool?>? valore = null) : ObservableObject
+public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, Action<string> esegui, Func<string>? suggerimento = null, Func<bool>? possibile = null, Func<bool?>? valore = null, MaterialIconKind? spento = null) : ObservableObject
 {
    private Funzione? Funzione => CatalogoFunzioni.Trova(id);
 
-   public MaterialIconKind Icona { get; } = icona;
+   /// <summary>L'icona; se ce n'è una anche per quando non è acceso, cambia con lui</summary>
+   public MaterialIconKind Icona => spento is MaterialIconKind altra && !Acceso ? altra : icona;
+
+   /// <summary>Il nome del comando, per i pulsanti con il testo</summary>
+   public string Titolo => Funzione?.Titolo ?? id;
 
    /// <summary>Una riga trascinata è sopra il pulsante: rilasciandola il comando la riguarda</summary>
    [ObservableProperty]
@@ -232,7 +236,11 @@ public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, A
 
    public IRelayCommand Comando { get; } = new RelayCommand(() => esegui(id));
 
-   public void AggiornaTesti() => OnPropertyChanged(nameof(Suggerimento));
+   public void AggiornaTesti()
+   {
+      OnPropertyChanged(nameof(Titolo));
+      OnPropertyChanged(nameof(Suggerimento));
+   }
 
    /// <summary>Il documento è cambiato: il pulsante può accendersi o spegnersi</summary>
    public void AggiornaAttivo()
@@ -240,6 +248,7 @@ public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, A
       OnPropertyChanged(nameof(Attivo));
       OnPropertyChanged(nameof(Acceso));
       OnPropertyChanged(nameof(Misto));
+      OnPropertyChanged(nameof(Icona));
       OnPropertyChanged(nameof(Suggerimento));
    }
 }
@@ -260,6 +269,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 {
    //Miniature già fatte, per i pixel del livello: valgono anche cambiando scheda o annullando, e spariscono con i pixel
    private ConditionalWeakTable<SKBitmap, Bitmap> _miniature = [];
+
+   //Una maschera si vede secondo la densità e la sfumatura, non solo secondo i suoi pixel
+   private ConditionalWeakTable<MascheraLivello, Bitmap> _miniatureMaschere = [];
 
    //Trascinamento sugli occhi: cosa diventano i livelli toccati
    private bool? _occhiVisibili;
@@ -525,6 +537,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    {
       Opzioni = opzioni;
       _miniature = [];
+      _miniatureMaschere = [];
       Righe.Clear();
       Aggiorna();
    }
@@ -614,7 +627,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    //Pixel e maschera
    private static long Memoria(Livello livello) => (livello.Gruppo ? 0 : (long)livello.Pixel.RowBytes * livello.Pixel.Height)
-      + (livello.Maschera is MascheraLivello m ? (long)m.Pixel.RowBytes * m.Pixel.Height : 0);
+      + (livello.Maschera?.Bitmap.Sum(b => (long)b.RowBytes * b.Height) ?? 0);
 
    //I livelli selezionati sono cambiati, o si è aperto o chiuso un gruppo: allora cambiano anche le righe
    private void AggiornaRighe()
@@ -1192,14 +1205,14 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    //Il doppio dei pixel, per gli schermi ad alta densità
    private Bitmap? MiniaturaDi(Livello livello) => Opzioni.Lato == 0 || livello.Gruppo ? null
-      : MiniaturaDi(livello.Pixel, () => MiniaturaLivello.Crea(livello, Opzioni.Lato * 2, Opzioni.Contenuto == ContenutoMiniatura.LimitiLivello));
+      : MiniaturaDi(_miniature, livello.Pixel, () => MiniaturaLivello.Crea(livello, Opzioni.Lato * 2, Opzioni.Contenuto == ContenutoMiniatura.LimitiLivello));
 
    private Bitmap? MiniaturaDi(MascheraLivello? maschera) => maschera is null ? null
-      : MiniaturaDi(maschera.Pixel, () => MiniaturaLivello.Crea(maschera, Math.Max(Opzioni.Lato, RigaLivello.LatoMinimoMaschera) * 2));
+      : MiniaturaDi(_miniatureMaschere, maschera, () => MiniaturaLivello.Crea(maschera, Math.Max(Opzioni.Lato, RigaLivello.LatoMinimoMaschera) * 2));
 
-   private Bitmap? MiniaturaDi(SKBitmap pixel, Func<SKBitmap> crea)
+   private static Bitmap? MiniaturaDi<T>(ConditionalWeakTable<T, Bitmap> pronte, T chi, Func<SKBitmap> crea) where T : class
    {
-      if (_miniature.TryGetValue(pixel, out Bitmap? pronta))
+      if (pronte.TryGetValue(chi, out Bitmap? pronta))
       {
          return pronta;
       }
@@ -1210,7 +1223,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          using SKData png = piccola.Encode(SKEncodedImageFormat.Png, 100);
          using MemoryStream flusso = new(png.ToArray());
          Bitmap miniatura = new(flusso);
-         _miniature.Add(pixel, miniatura);
+         pronte.Add(chi, miniatura);
          return miniatura;
       }
       catch (Exception ex) when (ex is OutOfMemoryException or ObjectDisposedException)

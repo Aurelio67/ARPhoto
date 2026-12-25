@@ -254,7 +254,7 @@
                </Button>
             </Grid>
             <DockPanel>
-               <pan:CampoPercentoView x:Name="Opacita"
+               <pan:CampoNumericoView x:Name="Opacita"
                   Margin="8,0,0,0"
                   DataContext="{Binding Opacita}"
                   DockPanel.Dock="Right" />
@@ -272,7 +272,7 @@
                   ToolTip.Tip="{Binding SuggerimentoMetodo}" />
             </DockPanel>
             <DockPanel>
-               <pan:CampoPercentoView x:Name="Riempimento"
+               <pan:CampoNumericoView x:Name="Riempimento"
                   Margin="8,0,0,0"
                   DataContext="{Binding Riempimento}"
                   DockPanel.Dock="Right" />

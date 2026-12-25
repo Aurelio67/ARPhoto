@@ -1,0 +1,46 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using ARPhoto.ViewModels.Pannelli;
+
+namespace ARPhoto.Views.Pannelli;
+
+/// <summary>
+/// Pannello Proprietà: la maschera dei livelli selezionati, con densità e sfumatura (<see cref="CampoNumericoView"/>) e i suoi comandi.
+/// La miniatura ha gli stessi clic di quella del pannello Livelli
+/// </summary>
+public partial class ProprietaView : UserControl
+{
+   public ProprietaView()
+   {
+      InitializeComponent();
+      //Invio o Esc in un campo: il fuoco lascia il campo, così i tasti tornano ai comandi
+      Densita.Finito += (_, _) => _ = Focus();
+      Sfumatura.Finito += (_, _) => _ = Focus();
+      Focusable = true;
+   }
+
+   private ProprietaViewModel? ViewModel => DataContext as ProprietaViewModel;
+
+   private void Miniatura_PointerPressed(object? sender, PointerPressedEventArgs e)
+   {
+      if (ViewModel is not ProprietaViewModel vm || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+      {
+         return;
+      }
+
+      bool alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+      vm.Comando?.Invoke(alt ? shift ? "layer.toggleMaskOverlay" : "view.layerMask" : shift ? "layer.layerMask.disattiva" : "layer.layerMask.edit");
+      e.Handled = true;
+   }
+
+   private void Menu_Click(object? sender, RoutedEventArgs e)
+   {
+      if (ViewModel is ProprietaViewModel vm && sender is Control pulsante)
+      {
+         MenuFlyout menu = new() { ItemsSource = vm.VociMenu(), Placement = PlacementMode.TopEdgeAlignedRight };
+         menu.FlyoutPresenterClasses.Add("vociMenu");
+         menu.ShowAt(pulsante);
+      }
+   }
+}

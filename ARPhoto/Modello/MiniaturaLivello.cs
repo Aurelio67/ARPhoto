@@ -31,16 +31,18 @@ public static class MiniaturaLivello
       return miniatura;
    }
 
-   /// <summary>Miniatura della maschera, in grigio, sempre del quadro intero</summary>
+   /// <summary>Miniatura della maschera, in grigio come si vede, sempre del quadro intero</summary>
    public static SKBitmap Crea(MascheraLivello maschera, int lato)
    {
-      SKBitmap pixel = maschera.Pixel;
+      SKBitmap pixel = maschera.Visti;
       double scala = Math.Min(1, (double)lato / Math.Max(pixel.Width, pixel.Height));
       int w = Math.Max(1, (int)Math.Round(pixel.Width * scala));
       int h = Math.Max(1, (int)Math.Round(pixel.Height * scala));
       SKBitmap miniatura = StatoDocumento.NuovaBitmap(w, h);
       using SKCanvas tela = new(miniatura);
-      tela.Clear(SKColors.Black);
+      //Il bianco copre quanto dice la maschera: sotto c'è il grigio che la densità dà al nero
+      byte nero = maschera.Densi?[0] ?? 0;
+      tela.Clear(new SKColor(nero, nero, nero));
       using SKPixmap mappa = pixel.PeekPixels();
       using SKImage immagine = SKImage.FromPixels(mappa);
       //Di una bitmap di soli alfa si disegna il colore del pennello

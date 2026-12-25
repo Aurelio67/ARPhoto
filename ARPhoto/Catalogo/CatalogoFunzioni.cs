@@ -382,7 +382,8 @@ public static partial class CatalogoFunzioni
       S,
       G("Regolazioni", MaterialIconKind.Tune,
       [
-         .. L("image.adjustments", 6, _regolazioni), S,
+         //Con la maschera di livello attiva Inverti funziona già: rovescia lei
+         .. L("image.adjustments", 6, _regolazioni[..13]), F("image.adjustments.inverti", "Inverti", 6, "Ctrl+I", MaterialIconKind.InvertColors), .. L("image.adjustments", 6, _regolazioni[14..]), S,
          .. L("image.adjustments", 6, "Ombre/luci…", "Viraggio HDR…", "-", "Togli saturazione", "Corrispondenza colore…", "Sostituisci colore…", "Equalizza"), S,
          F("image.adjustments.blackWhite.auto", "Bianco e nero automatico", 6),
          F("image.adjustments.openColorIO", "Trasformazione OpenColorIO…", 9)

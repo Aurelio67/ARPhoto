@@ -63,6 +63,9 @@ public sealed class ARPhotoDockFactory : Factory
    /// <summary>Il pannello Livelli, che segue il documento attivo</summary>
    public LivelliViewModel Livelli { get; private set; } = new() { Id = "livelli", TitoloBase = "Livelli", Icona = MaterialIconKind.LayersOutline };
 
+   /// <summary>Il pannello Proprietà, che segue il documento attivo</summary>
+   public ProprietaViewModel Proprieta { get; private set; } = new() { Id = "proprieta", TitoloBase = "Proprietà", Icona = MaterialIconKind.TuneVariant };
+
    public DocumentoViewModel? DocumentoAttivo => _documenti?.ActiveDockable as DocumentoViewModel;
 
    public int NumeroDocumenti => _documenti?.VisibleDockables?.OfType<DocumentoViewModel>().Count() ?? 0;
@@ -89,10 +92,24 @@ public sealed class ARPhotoDockFactory : Factory
          "Motivi ripetibili per riempimenti, timbro e stili.",
          "Gruppi di pattern con ricerca", "Definisci pattern dalla selezione", "Importa pattern PAT");
 
-      PannelloViewModel proprieta = Pannello("proprieta", "Proprietà", MaterialIconKind.TuneVariant, ZonaMedio, 2,
-         "Proprietà del livello o dello strumento attivo, senza aprire finestre.",
-         "Trasforma: larghezza, altezza, X, Y, rotazione, rifletti", "Allinea e distribuisci", "Azioni rapide: rimuovi sfondo, seleziona soggetto",
-         "Parametri del livello di regolazione o di testo selezionato");
+      ProprietaViewModel proprieta = new()
+      {
+         Id = "proprieta",
+         TitoloBase = "Proprietà",
+         Title = "Proprietà",
+         Icona = MaterialIconKind.TuneVariant,
+         Fase = 5,
+         DescrizioneBase = "Densità, sfumatura e comandi della maschera di livello; poi le proprietà del livello o dello strumento attivo, senza aprire finestre.",
+         ContenutiBase =
+         [
+            "Trasforma: larghezza, altezza, X, Y, rotazione, rifletti", "Allinea e distribuisci", "Azioni rapide: rimuovi sfondo, seleziona soggetto",
+            "Parametri del livello di regolazione o di testo selezionato"
+         ],
+         CanClose = true,
+         CanFloat = true
+      };
+      _pannelli[proprieta.Id] = (proprieta, ZonaMedio);
+      Proprieta = proprieta;
       PannelloViewModel regolazioni = Pannello("regolazioni", "Regolazioni", MaterialIconKind.CircleHalfFull, ZonaMedio, 5,
          "Pulsanti per aggiungere livelli di regolazione non distruttivi.",
          "Livelli, Curve, Tonalità/saturazione, Bilanciamento colore...", "Predefiniti di regolazione con anteprima al passaggio del mouse");

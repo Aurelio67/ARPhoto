@@ -322,10 +322,21 @@ public static class Fusione
    //La maschera come trasparenza, ridotta come i livelli
    private static SKShader Grigi(MascheraLivello maschera, SKRect? destinazione, SKMatrix matrice)
    {
-      using SKPixmap mappa = maschera.Pixel.PeekPixels();
+      using SKPixmap mappa = maschera.Visti.PeekPixels();
       using SKImage immagine = SKImage.FromPixels(mappa);
-      return immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, Campionamento(destinazione), destinazione is SKRect rettangolo
+      SKShader grigi = immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, Campionamento(destinazione), destinazione is SKRect rettangolo
          ? matrice.PreConcat(SKMatrix.CreateScale(rettangolo.Width / immagine.Width, rettangolo.Height / immagine.Height)) : matrice);
+      if (maschera.Densi is not byte[] densi)
+      {
+         return grigi;
+      }
+
+      //Conta solo l'alfa: una tabella dà il grigio che si vede per ognuno, secondo la densità
+      using (grigi)
+      using (SKColorFilter densita = SKColorFilter.CreateTable(densi, densi, densi, densi))
+      {
+         return grigi.WithColorFilter(densita);
+      }
    }
 
    private static SKSamplingOptions Campionamento(SKRect? destinazione) =>

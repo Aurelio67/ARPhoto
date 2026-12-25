@@ -245,7 +245,7 @@ I pannelli si possono **spostare** trascinandone la scheda, **staccare** in una 
 
 In un pannello staccato valgono gli stessi menu e gli stessi tasti della finestra principale: scorciatoie, lettere degli strumenti, numeri dell'opacità, barra spaziatrice.
 
-In questa versione i pannelli mostrano che cosa conterranno e in quale fase verranno realizzati; quelli già funzionanti sono **Livelli** ([capitolo 15](#15-i-livelli)), **Cronologia** ([capitolo 13](#13-annullare-ripetere-e-la-cronologia)) e **Roadmap funzioni**.
+In questa versione i pannelli mostrano che cosa conterranno e in quale fase verranno realizzati; quelli già funzionanti sono **Livelli** ([capitolo 15](#15-i-livelli)), **Proprietà** per le maschere (§ 15.22), **Cronologia** ([capitolo 13](#13-annullare-ripetere-e-la-cronologia)) e **Roadmap funzioni**.
 
 <div style="page-break-after: always;"></div>
 
@@ -1771,7 +1771,7 @@ Una **maschera** nasconde una parte del livello senza cancellarla. È un'immagin
 </p>
 
 > [!NOTE]
-> Dipingere sulla maschera arriva con i pennelli (fase 4), crearla da una selezione con le selezioni (fase 3), sfumarla e invertirla con il pannello Proprietà. Oggi si creano maschere bianche, nere o dalla trasparenza del livello.
+> Dipingere sulla maschera arriva con i pennelli (fase 4), crearla da una selezione con le selezioni (fase 3). Oggi si creano maschere bianche, nere o dalla trasparenza del livello; il pannello Proprietà le sfuma, le attenua e le inverte (§ 15.22).
 
 **Creare una maschera** — **Livello › Maschera di livello**, o il pulsante in fondo al pannello:
 
@@ -1828,6 +1828,59 @@ Con la maschera scelta il **cestino** lo chiede; <kbd>Canc</kbd> e <kbd>Alt</kbd
 - *Sfondo da livello* applica la maschera; *Rotazione immagine* gira anche le maschere.
 - Il filtro **Attributo › Maschera di livello** mostra i livelli che ne hanno una (§ 15.15).
 - Tutto si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>. In **PSD** e **PSB** le maschere si salvano, anche disattivate o scollegate; negli altri formati l'immagine è già mascherata.
+
+### 15.22 Le proprietà di una maschera
+
+Il pannello **Proprietà** regola la maschera del livello selezionato: quanto nasconde, quanto sono morbidi i suoi bordi, che cosa si vede. **Densità** e **Sfumatura** non toccano i grigi della maschera: si possono cambiare o togliere in ogni momento.
+
+<p align="center">
+  <img src="immagini/proprieta-maschera.png" width="45%" alt="Il pannello Proprietà con una maschera di livello">
+  <br><em>Figura 15.38 — Il pannello Proprietà con la maschera di Prato.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Densità** | Da 0 a 100%. Al 100% il nero nasconde del tutto; più scende, più si intravede quello che era nascosto. A 0% la maschera non nasconde niente |
+| **Sfumatura** | Da 0 a 1000 pixel, con un decimale. Ammorbidisce i bordi della maschera |
+| **Inverti maschera** | Il bianco diventa nero e viceversa: si vede quello che era nascosto. Anche <kbd>Ctrl</kbd>+<kbd>I</kbd>, quando si lavora sulla maschera |
+
+<p align="center">
+  <img src="immagini/proprieta-densita-sfumatura.png" width="100%" alt="La stessa maschera senza regolazioni, sfumata, sfumata con metà densità">
+  <br><em>Figura 15.39 — La maschera di Prato com'è; con la sfumatura a 22 pixel; con la stessa sfumatura e la densità al 50%.</em>
+</p>
+
+**Cambiare un valore.** Il quadro mostra subito il risultato, e la modifica entra nella Cronologia quando la confermi.
+
+| Gesto | Effetto |
+|---|---|
+| Trascinare il cursore | Si conferma lasciandolo. Quello della sfumatura è più preciso sui valori piccoli |
+| Scrivere nel campo | <kbd>Invio</kbd> o un clic altrove conferma |
+| <kbd>↑</kbd> <kbd>↓</kbd> o rotellina nel campo | Densità di 1, sfumatura di 0,1; con <kbd>Shift</kbd> dieci volte tanto |
+| Trascinare l'etichetta | Più o meno; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine |
+| <kbd>Esc</kbd> | Torna il valore di prima |
+
+Un numero oltre i limiti diventa il limite più vicino, e la barra di stato lo dice. Più modifiche di seguito allo stesso valore sono una riga sola della Cronologia.
+
+**La miniatura in alto** funziona come quella del pannello Livelli: un clic per lavorare sulla maschera, <kbd>Shift</kbd>+clic la disattiva, <kbd>Alt</kbd>+clic la mostra da sola, <kbd>Alt</kbd>+<kbd>Shift</kbd>+clic in sovrapposizione. Miniature e viste tengono conto di densità e sfumatura.
+
+**In fondo al pannello**
+
+| Pulsante | Effetto |
+|---|---|
+| Carica come selezione | Arriva con le selezioni (fase 3) |
+| **Applica** | Cancella dai pixel quello che la maschera nasconde, con la sua densità e la sua sfumatura. Non per i gruppi |
+| **Occhio** | Disattiva o riattiva la maschera; i suoi valori si possono cambiare anche da disattivata |
+| **Cestino** | Elimina la maschera |
+| **☰** | *Opzioni maschera…* (§ 15.21), *Ripristina densità e sfumatura* (100% e 0 pixel), *Scollega* o *Collega maschera*; le voci sulle selezioni arrivano con la fase 3 |
+
+**Da sapere**
+
+- Con **più livelli** selezionati i valori valgono per tutte le loro maschere; se sono diversi il campo mostra un trattino.
+- Se il livello **non ha una maschera**, il pannello offre il pulsante per aggiungerla. Le altre proprietà (misure, allineamento, testo…) arriveranno con le loro funzioni.
+- Il blocco **Tutto** ferma densità, sfumatura, inversione, *Applica* e il cestino.
+- **Duplicando** il livello, copiando la maschera su un altro o ruotando l'immagine, densità e sfumatura restano.
+- *Seleziona e maschera…*, *Migliora bordo…* e *Intervallo colori…* sono spenti: arrivano con le loro funzioni, come il pulsante della maschera vettoriale.
+- In **PSD** e **PSB** densità e sfumatura si salvano come valori ancora modificabili; negli altri formati l'immagine è già mascherata.
 
 <div style="page-break-after: always;"></div>
 
@@ -1887,6 +1940,7 @@ Con la maschera scelta il **cestino** lo chiede; <kbd>Canc</kbd> e <kbd>Alt</kbd
 | Unisci sotto, i livelli selezionati, il gruppo o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>E</kbd> |
 | Lavora sulla maschera / sui pixel del livello | <kbd>Ctrl</kbd>+<kbd>\</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd> |
 | Maschera in sovrapposizione | <kbd>\</kbd> |
+| Inverti la maschera su cui si lavora | <kbd>Ctrl</kbd>+<kbd>I</kbd> |
 | Unisci visibili | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
 | Timbra sotto, i livelli selezionati, il gruppo o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> |
 | Timbra visibili | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
@@ -1942,6 +1996,7 @@ Con la maschera scelta il **cestino** lo chiede; <kbd>Canc</kbd> e <kbd>Alt</kbd
 | <kbd>Alt</kbd>+clic su una voce *Unisci* dei menu | Timbra: gli originali restano |
 | Trascinare la riga di un livello fra le altre | Cambia posto nella pila; con <kbd>Alt</kbd> ci va una copia; <kbd>Esc</kbd> annulla |
 | Trascinare l'etichetta *Opacità* dei Livelli | Più o meno opacità; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine, <kbd>Esc</kbd> annulla |
+| Trascinare l'etichetta *Densità* o *Sfumatura* delle Proprietà | Più o meno; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine, <kbd>Esc</kbd> annulla |
 | Trascinare la riga di un livello sul cestino | Elimina quel livello, o tutti quelli selezionati se è fra loro |
 | Tasto destro su un livello o sul suo occhio | Menu del livello / della visibilità e dei colori |
 | Tasto destro sul tavolo | Colore del tavolo, modi schermo (a schermo intero anche tutti i menu) |
@@ -1992,6 +2047,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Lato massimo di un'immagine da aprire | 300.000 pixel (se la memoria basta) |
 | Risoluzione | da 1 a 10.000 pixel per pollice |
 | Zoom | dall'1% al 6400% |
+| Sfumatura di una maschera | da 0 a 1000 pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
 | Stati della cronologia per documento | 50 all'inizio, da 1 a 1000 |
@@ -2022,6 +2078,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Attraversa** | Il metodo dei gruppi che lascia i loro livelli mescolarsi con quelli sotto (§ 15.19). |
 | **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
 | **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
+| **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22). |
+| **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto. |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
@@ -2048,6 +2106,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Ventitreesima edizione: le proprietà di una maschera (§ 15.22, figure 15.38 e 15.39); §§ 3.4 e 15.21, scorciatoie, gesti del mouse, limiti e glossario aggiornati; figure 3.1 e 10.1 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventiduesima edizione: le maschere di livello (§ 15.21, figure 15.35–15.37); §§ 15.1, 15.4, 15.13 e 15.15, scorciatoie, gesti del mouse e glossario aggiornati; figure 15.1, 15.4 e 15.24 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventunesima edizione: i livelli collegati (§ 15.20, figura 15.34) e l'attributo Collegato del filtro (figura 15.24 rifatta); §§ 15.1, 15.2 e 15.15, gesti del mouse e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Ventesima edizione: i gruppi (§ 15.19, figure 15.30–15.33); §§ 15.1, 15.9, 15.13, 15.15 e 15.17, scorciatoie e glossario aggiornati. |

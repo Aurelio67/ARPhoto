@@ -173,7 +173,7 @@ public sealed partial class MainWindowViewModel
       }
 
       _chiusuraInCorso = true;
-      _factory.Livelli.ConfermaInSospeso();
+      ConfermaPannelli();
       try
       {
          bool nessunoDaSalvare = false;

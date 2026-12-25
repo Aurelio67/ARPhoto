@@ -85,7 +85,7 @@ public sealed class Documento : IDisposable
       List<Livello> livelli = [.. stato.Livelli.Select(l => l with
       {
          Pixel = l.Gruppo ? l.Pixel : l.Pixel.Copy(),
-         Maschera = l.Maschera is null ? null : l.Maschera with { Pixel = l.Maschera.Pixel.Copy() }
+         Maschera = l.Maschera?.Copia()
       })];
       documento.Stato = new StatoDocumento(stato.Larghezza, stato.Altezza, stato.Risoluzione, livelli, stato.Selezionati);
       return documento;

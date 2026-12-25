@@ -3,19 +3,20 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using ARPhoto.ViewModels.Pannelli;
 
 namespace ARPhoto.Views.Pannelli;
 
 /// <summary>
-/// Opacità o riempimento nel pannello Livelli: etichetta da trascinare, campo e cursore sotto la freccia
+/// Un numero di un pannello (opacità, riempimento, densità, sfumatura): etichetta da trascinare, campo e cursore, nella tendina sotto la freccia o sempre in vista
 /// </summary>
-public partial class CampoPercentoView : UserControl
+public partial class CampoNumericoView : UserControl
 {
-   private CampoPercento? _collegato;
+   private CampoNumerico? _collegato;
    private TopLevel? _finestra;
 
-   public CampoPercentoView()
+   public CampoNumericoView()
    {
       InitializeComponent();
       Campo.AddHandler(KeyDownEvent, Campo_KeyDown, RoutingStrategies.Tunnel);
@@ -23,12 +24,20 @@ public partial class CampoPercentoView : UserControl
       Campo.AddHandler(PointerWheelChangedEvent, Campo_PointerWheelChanged, RoutingStrategies.Tunnel);
       Cursore.AddHandler(KeyDownEvent, Cursore_KeyDown, RoutingStrategies.Tunnel);
       Cursore.AddHandler(PointerWheelChangedEvent, Campo_PointerWheelChanged, RoutingStrategies.Tunnel);
+      CursoreFisso.AddHandler(KeyDownEvent, CursoreFisso_KeyDown, RoutingStrategies.Tunnel);
+      CursoreFisso.AddHandler(KeyUpEvent, CursoreFisso_KeyUp, RoutingStrategies.Tunnel);
+      CursoreFisso.AddHandler(PointerWheelChangedEvent, Campo_PointerWheelChanged, RoutingStrategies.Tunnel);
+      CursoreFisso.AddHandler(PointerReleasedEvent, CursoreFisso_PointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
+      CursoreFisso.AddHandler(PointerCaptureLostEvent, CursoreFisso_PointerCaptureLost, RoutingStrategies.Bubble, handledEventsToo: true);
+      //Da qui, prima che il cursore li veda
+      AddHandler(PointerPressedEvent, CursoreFisso_PointerPressed, RoutingStrategies.Tunnel);
+      AddHandler(PointerMovedEvent, CursoreFisso_PointerMoved, RoutingStrategies.Tunnel);
    }
 
    /// <summary>Finito di scrivere o chiusa la tendina: il fuoco va reso al pannello</summary>
    public event EventHandler? Finito;
 
-   private CampoPercento? ViewModel => DataContext as CampoPercento;
+   private CampoNumerico? ViewModel => DataContext as CampoNumerico;
 
    protected override void OnDataContextChanged(EventArgs e)
    {
@@ -57,7 +66,7 @@ public partial class CampoPercentoView : UserControl
       Collega(null);
    }
 
-   private void Collega(CampoPercento? nuovo)
+   private void Collega(CampoNumerico? nuovo)
    {
       _collegato?.DaScrivere -= Scrivi;
       _collegato = nuovo;
@@ -76,7 +85,7 @@ public partial class CampoPercentoView : UserControl
 
    private void Etichetta_PointerPressed(object? sender, PointerPressedEventArgs e)
    {
-      if (ViewModel is CampoPercento vm && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+      if (ViewModel is CampoNumerico vm && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
       {
          _etichetta = (e.Pointer, e.GetPosition(this).X, vm.Valore, false);
          e.Pointer.Capture(Etichetta);
@@ -87,7 +96,7 @@ public partial class CampoPercentoView : UserControl
    private void Etichetta_PointerMoved(object? sender, PointerEventArgs e)
    {
       const double soglia = 3;
-      if (_etichetta is not { } etichetta || ViewModel is not CampoPercento vm)
+      if (_etichetta is not { } etichetta || ViewModel is not CampoNumerico vm)
       {
          return;
       }
@@ -100,13 +109,13 @@ public partial class CampoPercentoView : UserControl
 
       if (!etichetta.Mosso)
       {
-         vm.Pannello.InTrascinamento = true;
+         vm.InTrascinamento(true);
          ToolTip.SetIsOpen(Gruppo, false);
          ToolTip.SetServiceEnabled(Gruppo, false);
       }
 
       double passo = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 10 : e.KeyModifiers.HasFlag(KeyModifiers.Alt) ? 0.1 : 1;
-      double valore = Math.Clamp(etichetta.Valore + spostamento * passo, 0, 100);
+      double valore = vm.Trascinato(etichetta.Valore, spostamento * passo);
       _etichetta = (etichetta.Puntatore, x, valore, true);
       vm.Prova(valore);
    }
@@ -136,12 +145,12 @@ public partial class CampoPercentoView : UserControl
 
       _etichetta = null;
       etichetta.Puntatore.Capture(null);
-      if (!etichetta.Mosso || ViewModel is not CampoPercento vm)
+      if (!etichetta.Mosso || ViewModel is not CampoNumerico vm)
       {
          return;
       }
 
-      vm.Pannello.InTrascinamento = false;
+      vm.InTrascinamento(false);
       ToolTip.SetServiceEnabled(Gruppo, true);
       if (conferma)
       {
@@ -156,6 +165,13 @@ public partial class CampoPercentoView : UserControl
    /// <summary>Mentre si trascina l'etichetta Esc annulla, e Alt (passi fini) non porta il fuoco al menu</summary>
    private void TastoSullEtichetta(KeyEventArgs e, bool premuto)
    {
+      if (_cursorePremuto && e.Key == Key.Escape && premuto)
+      {
+         FineCursore(conferma: false);
+         e.Handled = true;
+         return;
+      }
+
       if (_etichetta is null)
       {
          return;
@@ -181,7 +197,7 @@ public partial class CampoPercentoView : UserControl
 
    private void Campo_KeyDown(object? sender, KeyEventArgs e)
    {
-      if (ViewModel is not CampoPercento vm)
+      if (ViewModel is not CampoNumerico vm)
       {
          return;
       }
@@ -214,7 +230,7 @@ public partial class CampoPercentoView : UserControl
    }
 
    /// <summary>Ctrl+Z nel campo: toglie quello che si sta scrivendo o provando; se non c'è niente in sospeso annulla (con Shift ripete) l'ultima operazione del documento</summary>
-   private void AnnullaNelCampo(CampoPercento vm, bool ripeti)
+   private void AnnullaNelCampo(CampoNumerico vm, bool ripeti)
    {
       if (vm.InSospeso)
       {
@@ -222,7 +238,7 @@ public partial class CampoPercentoView : UserControl
       }
       else
       {
-         vm.Pannello.Comando?.Invoke(ripeti ? "edit.redo" : "edit.undo");
+         vm.Esegui(ripeti ? "edit.redo" : "edit.undo");
       }
 
       Campo.SelectAll();
@@ -230,16 +246,16 @@ public partial class CampoPercentoView : UserControl
 
    private static int Passo(KeyModifiers tasti, bool su) => (tasti.HasFlag(KeyModifiers.Shift) ? 10 : 1) * (su ? 1 : -1);
 
-   //Nel campo ci stanno solo i numeri
+   //Nel campo ci stanno solo i numeri, con la loro unità
    private void Campo_TextInput(object? sender, TextInputEventArgs e) =>
-      e.Handled = e.Text?.All(c => char.IsAsciiDigit(c) || c is ',' or '.' or '%' or '-') == false;
+      e.Handled = ViewModel is CampoNumerico vm && e.Text?.All(c => char.IsAsciiDigit(c) || vm.Segni.Contains(c)) == false;
 
-   /// <summary>La rotella vale solo con il fuoco nel campo, o sul cursore aperto: passandoci sopra per caso non cambia niente</summary>
+   /// <summary>La rotella vale solo con il fuoco nel campo o sul cursore, o sulla tendina aperta: passandoci sopra per caso non cambia niente</summary>
    private void Campo_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
    {
       //Con Shift la rotella può arrivare in orizzontale
       double giro = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
-      if (giro != 0 && (sender == Cursore || Campo.IsFocused))
+      if (giro != 0 && (sender == Cursore || (sender == CursoreFisso ? CursoreFisso.IsFocused : Campo.IsFocused)))
       {
          ViewModel?.Passo(Passo(e.KeyModifiers, su: giro > 0));
          if (sender == Campo)
@@ -290,11 +306,107 @@ public partial class CampoPercentoView : UserControl
          Tendina.IsOpen = false;
          e.Handled = true;
       }
-      else if (e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown)
+      else
+      {
+         PassoCursore(e);
+      }
+   }
+
+   private void PassoCursore(KeyEventArgs e)
+   {
+      if (e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown)
       {
          int passo = Passo(e.KeyModifiers, su: e.Key is Key.Up or Key.Right or Key.PageUp);
          ViewModel?.Passo(e.Key is Key.PageUp or Key.PageDown ? Math.Sign(passo) * 10 : passo);
          e.Handled = true;
       }
    }
+
+   #region Cursore sempre in vista
+
+   //Il cursore è premuto: rilasciandolo il valore vale. Dopo Esc, finché non si rilascia, il puntatore non lo muove più
+   private bool _cursorePremuto, _cursoreAnnullato;
+
+   private void CursoreFisso_PointerPressed(object? sender, PointerPressedEventArgs e)
+   {
+      _cursoreAnnullato = false;
+      if (ViewModel is { Possibile: true } vm && e.Source is Visual dove && (dove == CursoreFisso || CursoreFisso.IsVisualAncestorOf(dove)) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+      {
+         _cursorePremuto = true;
+         vm.InTrascinamento(true);
+         ToolTip.SetIsOpen(Gruppo, false);
+         ToolTip.SetServiceEnabled(Gruppo, false);
+      }
+   }
+
+   private void CursoreFisso_PointerMoved(object? sender, PointerEventArgs e) => e.Handled |= _cursoreAnnullato;
+
+   private void CursoreFisso_PointerReleased(object? sender, PointerReleasedEventArgs e)
+   {
+      _cursoreAnnullato = false;
+      FineCursore(conferma: true);
+   }
+
+   private void CursoreFisso_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => FineCursore(conferma: true);
+
+   private void FineCursore(bool conferma)
+   {
+      if (!_cursorePremuto)
+      {
+         return;
+      }
+
+      _cursorePremuto = false;
+      _cursoreAnnullato = !conferma;
+      ToolTip.SetServiceEnabled(Gruppo, true);
+      if (ViewModel is CampoNumerico vm)
+      {
+         vm.InTrascinamento(false);
+         if (conferma)
+         {
+            vm.Conferma();
+         }
+         else
+         {
+            vm.Annulla();
+         }
+      }
+   }
+
+   private void CursoreFisso_KeyDown(object? sender, KeyEventArgs e)
+   {
+      if (e.Key == Key.Enter)
+      {
+         ViewModel?.Conferma();
+         e.Handled = true;
+      }
+      else if (e.Key == Key.Escape && ViewModel?.InSospeso == true)
+      {
+         ViewModel.Annulla();
+         e.Handled = true;
+      }
+      else if (e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+      {
+         PassoCursore(e);
+      }
+   }
+
+   //Tenendo premuta una freccia si prova; lasciandola il valore vale
+   private void CursoreFisso_KeyUp(object? sender, KeyEventArgs e)
+   {
+      if (e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown)
+      {
+         ViewModel?.Conferma();
+      }
+   }
+
+   private void CursoreFisso_LostFocus(object? sender, RoutedEventArgs e)
+   {
+      if (!_cursorePremuto)
+      {
+         ViewModel?.Conferma();
+      }
+   }
+
+   #endregion
 }
