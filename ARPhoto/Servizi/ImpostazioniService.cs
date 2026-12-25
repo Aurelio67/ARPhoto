@@ -54,6 +54,10 @@ public sealed class Impostazioni
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public ValoriSovrapposizioneColore? SovrapposizioneColore { get; set; }
 
+   /// <summary>I valori con cui nasce una Traccia (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriTraccia? Traccia { get; set; }
+
    /// <summary>Gli ultimi colori scelti per gli effetti, dal più recente (#RRGGBB)</summary>
    public List<string> ColoriRecenti { get; set; } = [];
 
@@ -75,6 +79,25 @@ public sealed class Impostazioni
 public sealed class ValoriSovrapposizioneColore
 {
    public MetodoFusione Metodo { get; set; }
+
+   /// <summary>#RRGGBB</summary>
+   public string Colore { get; set; } = string.Empty;
+
+   /// <summary>Da 0 a 100</summary>
+   public int Opacita { get; set; } = 100;
+}
+
+/// <summary>I valori di una Traccia, come si salvano nelle impostazioni</summary>
+public sealed class ValoriTraccia
+{
+   /// <summary>In pixel</summary>
+   public int Dimensione { get; set; } = 3;
+
+   public PosizioneTraccia Posizione { get; set; }
+
+   public MetodoFusione Metodo { get; set; }
+
+   public bool Sovrastampa { get; set; }
 
    /// <summary>#RRGGBB</summary>
    public string Colore { get; set; } = string.Empty;

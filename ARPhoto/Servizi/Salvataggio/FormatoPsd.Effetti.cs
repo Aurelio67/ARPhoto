@@ -28,15 +28,35 @@ internal static partial class FormatoPsd
       d.Inizio("null", 3 + effetti.Elenco.Count);
       d.Percento("Scl ", 100);
       d.Vero("masterFXSwitch", effetti.Visibili);
-      foreach (SovrapposizioneColore effetto in effetti.Elenco.OfType<SovrapposizioneColore>())
+      foreach (EffettoLivello effetto in effetti.Elenco)
       {
-         d.Oggetto("SoFi", "SoFi", 6);
-         d.Vero("enab", effetto.Acceso);
-         d.Vero("present", true);
-         d.Vero("showInDialog", true);
-         d.Scelta("Md  ", "BlnM", NomeMetodo(effetto.Metodo));
-         d.Colore("Clr ", effetto.Colore);
-         d.Percento("Opct", effetto.Opacita * 100);
+         switch (effetto)
+         {
+            case SovrapposizioneColore colore:
+               Comune("SoFi", 6);
+               d.Scelta("Md  ", "BlnM", NomeMetodo(colore.Metodo));
+               d.Colore("Clr ", colore.Colore);
+               d.Percento("Opct", colore.Opacita * 100);
+               break;
+            case Traccia traccia:
+               Comune("FrFX", 10);
+               d.Scelta("Styl", "FStl", traccia.Posizione switch { PosizioneTraccia.Interna => "InsF", PosizioneTraccia.Centrata => "CtrF", _ => "OutF" });
+               d.Scelta("PntT", "FrFl", "SClr");
+               d.Scelta("Md  ", "BlnM", NomeMetodo(traccia.Metodo));
+               d.Percento("Opct", traccia.Opacita * 100);
+               d.Pixel("Sz  ", traccia.Dimensione);
+               d.Colore("Clr ", traccia.Colore);
+               d.Vero("overprint", traccia.Sovrastampa);
+               break;
+         }
+
+         void Comune(string chiave, int voci)
+         {
+            d.Oggetto(chiave, chiave, voci);
+            d.Vero("enab", effetto.Acceso);
+            d.Vero("present", true);
+            d.Vero("showInDialog", true);
+         }
       }
 
       //Quanti effetti dello stesso tipo cambiano il livello: più di uno solo con le copie
@@ -79,10 +99,14 @@ internal static partial class FormatoPsd
          s.U32((uint)valore);
       }
 
-      public void Percento(string chiave, double valore)
+      public void Percento(string chiave, double valore) => ConUnita(chiave, "#Prc"u8, valore);
+
+      public void Pixel(string chiave, double valore) => ConUnita(chiave, "#Pxl"u8, valore);
+
+      private void ConUnita(string chiave, ReadOnlySpan<byte> unita, double valore)
       {
          Voce(chiave, "UntF"u8);
-         s.Byte("#Prc"u8);
+         s.Byte(unita);
          Virgola(valore);
       }
 

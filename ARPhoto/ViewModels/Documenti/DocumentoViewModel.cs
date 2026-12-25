@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
@@ -431,6 +432,8 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
    public void AggiornaImmagine()
    {
       //Skia disegna direttamente nella memoria dell'immagine mostrata, senza copie intermedie
+      //Mentre i calcoli paralleli lavorano la finestra non deve ridisegnarsi: aspetterebbe questa immagine, che è bloccata finché non hanno finito
+      using Dispatcher.DispatcherProcessingDisabled fermo = Dispatcher.UIThread.DisableProcessing();
       using ILockedFramebuffer memoria = Immagine.Lock();
       using SKBitmap destinazione = new();
       _ = destinazione.InstallPixels(new SKImageInfo(Larghezza, Altezza, SKColorType.Bgra8888, SKAlphaType.Premul), memoria.Address, memoria.RowBytes);

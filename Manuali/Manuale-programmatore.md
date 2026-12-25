@@ -549,7 +549,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
-   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§ 9.32)
+   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32 e 9.33)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1838,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§ 9.32): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32 e 9.33): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1943,12 +1943,75 @@ Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLi
 
 **Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
 
-**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`); la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
+**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come al § 9.33 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
 
 > [!NOTE]
 > Verificato su 220 documenti PSD e 64 PSB. Nei casi confrontabili punto per punto lo scarto è entro 3 su 255, tranne cinque con un massimo fra 4 e 7: un gruppo che attraversa con effetto, e *Fondi se* con gli effetti uniti ai pixel. Quattordici casi con *Dissolvi*, che è casuale, sono confrontati solo per colore medio. 1200 composizioni senza effetti sono identiche a prima, byte per byte.
 >
 > Tempi su 21 megapixel, tre livelli: senza effetti 10 ms come prima; con una sovrapposizione in *Normale* 11, in *Moltiplica* 41; su un livello in *Moltiplica* 435, con il riempimento a 0 418, in *Dissolvi* 457.
+
+### 9.33 La Traccia (fase 5)
+
+**ID:** `layer.layerStyle.traccia` (menu, pulsante Stile, finestra, filtro). È il primo effetto che esce dai pixel del livello.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/PosizioneTraccia.cs` | `Esterna`, `Interna`, `Centrata` |
+| `Modello/EffettiLivello.cs` | Il record `Traccia` |
+| `Modello/FormaTraccia.cs` | `Copertura` (un byte per punto) e la forma del bordo |
+| `Modello/Fusione.Tracce.cs` | Prepara la pila, tiene in memoria le forme, disegna il bordo |
+| `Views/ColoreEffettoView` | La riga del colore con i recenti, comune alle pagine degli effetti |
+| `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | L'oggetto `FrFX` |
+
+```csharp
+Traccia bordo = Traccia.Iniziale with { Dimensione = 20, Posizione = PosizioneTraccia.Centrata, Colore = SKColors.White };
+Modifica(documento, nome, "layer.layerStyle.traccia", s => StileLivello.ImpostaEffetti(s, indice, s.Livelli[indice].Effetti.Con(bordo)));
+```
+
+**La forma.** `FormaTraccia.Crea` allarga la trasparenza del livello con una distanza a passi: 1 in orizzontale e verticale, √2 in diagonale, √5 al salto del cavallo. Per una dimensione `z` il passo vale `65280 / (z + 1)`, così l'ultimo pixel sfuma. *Esterna* allarga la forma di `z`, *Interna* il suo contrario, *Centrata* metà e metà. Le distanze si calcolano in due passate, a fasce in parallelo e con istruzioni vettoriali. Il risultato è:
+
+| Campo | Contenuto |
+|---|---|
+| `Forma` | La forma del livello |
+| `Unione` (U) | Il livello e il suo bordo insieme |
+| `Resto` (e) | Quanto del livello resta scoperto; il bordo è `U - e` |
+
+**La composizione.** `Fusione.Componi` e `Fusione.Riduci` chiamano `Prepara`, che cerca le tracce:
+
+| Quando | Come |
+|---|---|
+| Livello e traccia in *Normale*, senza opzioni che li distinguano (`InUno`) | Diventano un livello solo, già con il bordo, e la composizione prosegue come sempre |
+| Gli altri casi | Il livello si mescola come se non avesse bordi (§ 9.31), poi `ApplicaTraccia` unisce il bordo |
+
+Per ogni punto, con `d` ciò che c'è sotto, `P` il livello mescolato, `S` la tinta, `o` l'opacità della traccia e `op` quella del livello:
+
+```text
+risultato = d·(1 - U·op) + op·(e·P + c·mix(q, metodo(S, q), o))      c = U - e
+q = d senza Sovrastampa, fra d e P con Sovrastampa
+```
+
+- `d` è ciò che sta sotto anche se il livello buca: la foratura vale per il livello, non per il suo bordo.
+- Con *La maschera di livello nasconde gli effetti* la forma si calcola senza maschera, e la maschera moltiplica tutto alla fine.
+- Le forme restano in memoria accanto alla bitmap del livello (`ContenutoDi`): cambiando colore o opacità non si rifanno. Spariscono con la bitmap.
+- Nelle miniature la dimensione si riduce in proporzione.
+
+**L'anteprima.** `MainWindowViewModel.StileLivello` tiene solo l'ultimo valore provato e compone quando l'interfaccia ha finito con gli eventi in coda: trascinando il cursore non si accumulano calcoli già superati.
+
+> [!WARNING]
+> `DocumentoViewModel.AggiornaImmagine` compone con l'immagine bloccata. Un'attesa sul thread dell'interfaccia (per esempio `Parallel.For`) lascia passare i ridisegni della finestra, che a loro volta aspettano l'immagine: il programma si blocca. Per questo la composizione sta dentro `Dispatcher.UIThread.DisableProcessing()`.
+
+**Un altro effetto che esce dal bordo** (ombre, bagliori) segue la stessa strada: la sua forma si calcola in `Prepara`, da `ContenutoDi`, e si disegna accanto ad `ApplicaTraccia`; non può passare da `SoloTinta`. La pagina usa `ColoreEffettoView` e i pulsanti dei predefiniti in fondo, che ci sono già.
+
+**Nelle impostazioni:** `Traccia` (i valori predefiniti, `null` se sono quelli originali).
+
+**Nel PSD** l'oggetto `FrFX` ha `enab`, `Styl` (`OutF`, `InsF`, `CtrF`), `PntT` (`SClr`), `Md  `, `Opct`, `Sz  `, `Clr ` e `overprint`.
+
+> [!NOTE]
+> Verificato su circa 305 documenti PSD e 23 PSB: scarto entro 3 su 255, tranne pochi punti con *Colore più scuro*, *Colore più chiaro* e *Saturazione* (al massimo lo 0,3%), i pixel semitrasparenti con *Fondi se* (fino a 5, e fino a 8 con *Sovrastampa*) e la sfumatura del bordo di una *Centrata* larga 60 (4). *Dissolvi* è confrontato per colore medio. 1000 composizioni senza effetti o con la sola Sovrapposizione colore sono identiche a prima, byte per byte.
+>
+> Tempi su 21 megapixel: cambiando la dimensione da 45 a 62 ms, anche a 250 pixel; con la forma già pronta 30 ms; con una traccia in *Moltiplica* al 60% 584 ms.
 
 <div style="page-break-after: always;"></div>
 
@@ -2173,10 +2236,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `PosizioneTraccia` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs` e `Fusione.Effetti.cs`), `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs` e `Fusione.Tracce.cs`), `FormaTraccia`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2196,13 +2259,14 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31 e 9.32) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.33) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
 | `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
 | `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista (bersaglio e vista della maschera in `DocumentoViewModel.Maschera.cs`) |
 | `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`, le maschere in `LivelliViewModel.Maschera.cs`), `ProprietaViewModel`, `CampoNumerico`, `CampoPercento`, `CampoMaschera`, `VoceFiltro`, `OpzioniPannelloLivelli` |
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
+| `ARPhoto/Views/ColoreEffettoView.axaml` | La riga del colore nelle pagine degli effetti (§ 9.33) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
@@ -2269,6 +2333,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Traccia: § 9.33, composizione con l'immagine bloccata, § 9.32 aggiornato, mappa dei file. |
 | Dicembre 2026 | Effetti di livello e Sovrapposizione colore: § 9.32, `Livello.Effetti`, `SceltaColoreWindow` con la prova, § 9.31 aggiornato, mappa dei file, prefisso `effetti.`. |
 | Dicembre 2026 | Stile livello, Opzioni di fusione: § 9.31, `Livello.Avanzata`, composizione (§ 7.2), mappa dei file, prefisso `stileLivello.`. |
 | Dicembre 2026 | Maschera di ritaglio: § 9.30, mappa dei file, prefisso `livelli.ritaglio.`. |

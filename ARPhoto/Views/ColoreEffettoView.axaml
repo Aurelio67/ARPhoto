@@ -1,0 +1,51 @@
+<UserControl x:Class="ARPhoto.Views.ColoreEffettoView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   x:DataType="vm:StileLivelloViewModel">
+   <UserControl.Styles>
+      <Style Selector="Button.campione">
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
+      </Style>
+      <Style Selector="Button">
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+   </UserControl.Styles>
+   <Grid ColumnDefinitions="110,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+      <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.tinta}" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+         <Button AutomationProperties.Name="{loc:T effetti.tinta}" Classes="campione" Click="Tinta_Click" ToolTip.Tip="{Binding SuggerimentoTinta}">
+            <Border Width="56" Height="24" Background="{Binding Tinta}" CornerRadius="2" />
+         </Button>
+         <TextBlock Width="64" VerticalAlignment="Center" Text="{Binding CodiceTinta}" />
+         <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoContagocce}"><mi:MaterialIcon Kind="Eyedropper" /></Button>
+         <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoCampioni}"><mi:MaterialIcon Kind="PaletteSwatchOutline" /></Button>
+      </StackPanel>
+
+      <TextBlock Grid.Row="1" Margin="0,10,0,0" VerticalAlignment="Center" IsVisible="{Binding ConRecenti}" Text="{loc:T effetti.recenti}" />
+      <ItemsControl Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" IsVisible="{Binding ConRecenti}" ItemsSource="{Binding Recenti}">
+         <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+               <StackPanel Orientation="Horizontal" Spacing="4" />
+            </ItemsPanelTemplate>
+         </ItemsControl.ItemsPanel>
+         <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ColoreRecente">
+               <Button AutomationProperties.Name="{Binding Codice}"
+                  Classes="campione"
+                  Command="{Binding $parent[ItemsControl].((vm:StileLivelloViewModel)DataContext).UsaRecenteCommand}"
+                  CommandParameter="{Binding}"
+                  ToolTip.Tip="{Binding Codice}">
+                  <Border Width="20" Height="20" Background="{Binding Pennello}" CornerRadius="2" />
+               </Button>
+            </DataTemplate>
+         </ItemsControl.ItemTemplate>
+      </ItemsControl>
+   </Grid>
+</UserControl>

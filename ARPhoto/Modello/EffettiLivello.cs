@@ -33,6 +33,28 @@ public sealed record SovrapposizioneColore : EffettoLivello
    public SKColor Colore { get; init; }
 }
 
+/// <summary>Traccia: un bordo di tinta unita lungo la forma del livello, che può uscire dai suoi pixel (<see cref="FormaTraccia"/>)</summary>
+public sealed record Traccia : EffettoLivello
+{
+   public const int DimensioneMassima = 250;
+
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static Traccia Iniziale { get; } = new();
+
+   public override TipoEffetto Tipo => TipoEffetto.Traccia;
+
+   /// <summary>Larghezza in pixel, da 1 a <see cref="DimensioneMassima"/></summary>
+   public int Dimensione { get; init; } = 3;
+
+   public PosizioneTraccia Posizione { get; init; }
+
+   /// <summary>Con un'opacità sotto il 100%, o un metodo diverso da Normale, sotto la traccia si vede il livello; altrimenti quello che c'è dietro di lui, come se lì fosse bucato</summary>
+   public bool Sovrastampa { get; init; }
+
+   /// <summary>La tinta, senza trasparenza: quella è l'opacità dell'effetto</summary>
+   public SKColor Colore { get; init; } = SKColors.Black;
+}
+
 /// <summary>Gli effetti di un livello, dal più alto al più basso, e l'interruttore che li mostra o li nasconde tutti</summary>
 public sealed record EffettiLivello
 {

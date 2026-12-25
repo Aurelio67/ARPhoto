@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
@@ -31,6 +32,8 @@ public sealed partial class MainWindowViewModel
       }
 
       int indice = stato.IndiceAttivo;
+      bool inAttesa = false, finita = false;
+      OpzioniFusione? ultima = null;
       try
       {
          StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, Prova);
@@ -44,6 +47,7 @@ public sealed partial class MainWindowViewModel
       }
       finally
       {
+         finita = true;
          //Dopo l'operazione: così il quadro non torna un attimo com'era
          documento.MostraAnteprima(null);
          _factory.Livelli.ProvaEffetti(indice, null);
@@ -51,8 +55,23 @@ public sealed partial class MainWindowViewModel
 
       void Prova(OpzioniFusione? prova)
       {
-         documento.MostraAnteprima(prova is null ? null : StileLivello.Imposta(stato, indice, prova));
-         _factory.Livelli.ProvaEffetti(indice, prova?.Effetti);
+         //Prima i movimenti del mouse già arrivati: su un'immagine grande si compone solo l'ultima scelta, e il cursore non resta indietro
+         ultima = prova;
+         if (!inAttesa)
+         {
+            inAttesa = true;
+            Dispatcher.UIThread.Post(Componi, DispatcherPriority.Background);
+         }
+      }
+
+      void Componi()
+      {
+         inAttesa = false;
+         if (!finita)
+         {
+            documento.MostraAnteprima(ultima is null ? null : StileLivello.Imposta(stato, indice, ultima));
+            _factory.Livelli.ProvaEffetti(indice, ultima?.Effetti);
+         }
       }
    }
 

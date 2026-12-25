@@ -41,7 +41,8 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Regolare l'opacità con il cursore, trascinando l'etichetta o dai tasti numerici.
 - Scegliere fra 27 metodi di fusione, provandoli sul quadro mentre scorri l'elenco, e regolare il riempimento.
 - Decidere nei dettagli come un livello si mescola: solo in certi canali, solo dove i colori sono chiari o scuri abbastanza (*Fondi se*, anche con passaggi graduali), o bucando i livelli sotto.
-- Coprire un livello o un gruppo con un colore senza toccarne i pixel (**Sovrapposizione colore**): metodo, tinta e opacità si cambiano quando vuoi, l'occhio nasconde l'effetto. È il primo degli effetti di livello.
+- Coprire un livello o un gruppo con un colore senza toccarne i pixel (**Sovrapposizione colore**): metodo, tinta e opacità si cambiano quando vuoi, l'occhio nasconde l'effetto.
+- Mettere un bordo attorno a un livello o a un gruppo (**Traccia**): esterno, interno o centrato, fino a 250 pixel, con metodo, opacità e colore. Segue la forma del livello e non ne tocca i pixel.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
 - Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
@@ -123,7 +124,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 161. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 162. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|

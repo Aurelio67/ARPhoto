@@ -1936,7 +1936,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha due pagine: **Opzioni di fusione**, descritta qui, e **Sovrapposizione colore** (§ 15.25). Gli altri effetti (ombre, tracce, bagliori) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25) e **Traccia** (§ 15.26). Gli altri effetti (ombre, bagliori, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -2090,13 +2090,51 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - L'**opacità** del livello attenua anche l'effetto, il **riempimento** no: con il riempimento a 0 resta solo l'effetto.
 - L'effetto prende la forma del livello e della sua maschera. Su un **gruppo** copre tutto il contenuto.
 - **Fondi effetti interni come gruppo** (§ 15.24): spenta, la tinta copre il risultato del livello già mescolato; accesa, si unisce prima ai suoi pixel e ne segue metodo e riempimento.
-- **La maschera di livello nasconde gli effetti**: per questo effetto l'immagine di solito non cambia, perché resta comunque dentro la maschera; conterà di più con quelli che escono dal bordo.
+- **La maschera di livello nasconde gli effetti**: per questo effetto l'immagine di solito non cambia, perché resta comunque dentro la maschera; conta con la Traccia (§ 15.26), che esce dal bordo.
 - Duplicando, raggruppando, ruotando o ritagliando un livello gli effetti restano. Il blocco *Tutto* li protegge.
 - **Unisci sotto**: chi riceve tiene i suoi effetti e il suo riempimento, e gli effetti coprono anche ciò che arriva; quelli dell'altro entrano nei pixel. Con gli altri modi di unire, e con lo *Sfondo da livello*, entrano nei pixel. **Separa** toglie il gruppo e i suoi effetti.
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
 > Gli altri effetti, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
+
+### 15.26 La Traccia
+
+La **Traccia** mette un bordo attorno al contenuto di un livello: un filo sottile per staccare un disegno dal fondo, o un contorno largo da adesivo. È un effetto (§ 15.25): i pixel non cambiano, e il bordo segue la forma del livello se il contenuto cambia.
+
+<p align="center">
+  <img src="immagini/traccia-posizioni.png" width="95%" alt="La casa con una traccia bianca esterna, interna e centrata">
+  <br><em>Figura 15.48 — La stessa traccia bianca di 20 pixel sulla casa: Esterna, Interna e Centrata.</em>
+</p>
+
+Si mette come la Sovrapposizione colore: *Traccia…* dal pulsante **Stile** in fondo al pannello, dal menu *Livello › Stile livello*, o un clic su *Traccia* nella finestra Stile livello.
+
+<p align="center">
+  <img src="immagini/stile-livello-traccia.png" width="80%" alt="La pagina Traccia della finestra Stile livello">
+  <br><em>Figura 15.49 — La pagina Traccia.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Dimensione** | La larghezza del bordo, da 1 a 250 pixel. All'apertura il campo è già selezionato: basta scrivere. <kbd>↑</kbd> e <kbd>↓</kbd> cambiano di 1, con <kbd>Shift</kbd> di 10. Un numero fuori dai limiti vale come il limite più vicino |
+| **Posizione** | *Esterna*: il bordo sta tutto fuori dal contenuto. *Interna*: tutto dentro, e lo copre. *Centrata*: metà fuori e metà dentro |
+| **Metodo** | Come il bordo si mescola con ciò che ha sotto, con i 27 metodi del § 15.17 |
+| **Opacità** | Quella del bordo, dallo 0 al 100% |
+| **Sovrastampa** | Conta con un'opacità sotto il 100% o un metodo diverso da *Normale*, dove il bordo copre il livello. Accesa: attraverso il bordo si vede il livello. Spenta: si vede ciò che c'è sotto il livello, come se lì fosse bucato |
+| **Riempimento** | *Colore*. *Sfumatura* e *Pattern* sono grigi: arrivano con le sovrapposizioni omonime |
+| **Colore**, **Recenti** | Come nella Sovrapposizione colore; i colori recenti sono gli stessi |
+| **Imposta come predefinito**, **Ripristina predefinito** | Come nella Sovrapposizione colore. I valori originali, con <kbd>Alt</kbd>+clic, sono 3 pixel, *Esterna*, *Normale*, 100%, nero |
+
+**Da sapere**
+
+- *Esterna* e *Centrata* arrotondano gli angoli sporgenti; *Interna* li lascia vivi.
+- Il bordo si ferma al margine del quadro. Con *Interna* e *Centrata*, un contenuto che tocca il margine ha il bordo anche lì.
+- L'**opacità** del livello attenua anche la traccia, il **riempimento** no: con il riempimento a 0 resta solo il contorno.
+- Con la **Sovrapposizione colore** sullo stesso livello, la traccia sta sopra.
+- Su un **gruppo** il bordo segue la sagoma di tutto il contenuto insieme.
+- Con una **maschera** il bordo segue anche il taglio della maschera. Accendendo *La maschera di livello nasconde gli effetti* (§ 15.24) segue solo il contenuto, e la maschera lo nasconde come il resto.
+- Con *La trasparenza dà forma al livello* spenta il bordo segue la maschera o, se non c'è, il margine del quadro.
+- **Unisci sotto**: se chi riceve ha una traccia, il bordo segue la forma nuova; la traccia di chi arriva entra nei pixel. Per il resto vale ciò che si è detto per la Sovrapposizione colore: righe nel pannello, occhio, cestino, filtro, salvataggio in **PSD** e **PSB**.
 
 <div style="page-break-after: always;"></div>
 
@@ -2306,7 +2344,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
-| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25). |
+| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25) o la Traccia (§ 15.26). |
 | **Foratura** | Un livello che buca quelli sotto e lascia vedere più giù (§ 15.24). |
 | **Fondi se** | Le soglie di colore che dicono dove si vede un livello (§ 15.24). |
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
@@ -2333,6 +2371,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Ventisettesima edizione: la Traccia (§ 15.26, figure 15.48 e 15.49); §§ 15.24 e 15.25 e glossario aggiornati; figure 15.41, 15.43 e 15.45 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventiseiesima edizione: gli effetti e la Sovrapposizione colore (§ 15.25, figure 15.44–15.47); §§ 15.1, 15.4, 15.13, 15.15, 15.18 e 15.24, gesti del mouse e glossario aggiornati; figure 15.1, 15.4, 15.23, 15.24, 15.41 e 15.43 rifatte. |
 | Dicembre 2026 | 0.3.0 | Venticinquesima edizione: la finestra Stile livello con le opzioni di fusione (§ 15.24, figure 15.41–15.43); §§ 15.1, 15.15 e 15.18, gesti del mouse e glossario aggiornati; figure 15.24, 15.28, 15.29 e quella dell'opacità (§ 15.11) rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventiquattresima edizione: la maschera di ritaglio (§ 15.23, figura 15.40); §§ 15.1, 15.5, 15.15 e 15.19, scorciatoie, gesti del mouse e glossario aggiornati; figure 15.6 e 15.12 rifatte. |

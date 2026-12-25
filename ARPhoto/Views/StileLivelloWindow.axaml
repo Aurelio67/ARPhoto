@@ -47,12 +47,11 @@
          <Setter Property="IsEnabled" Value="False" />
          <Setter Property="IsHitTestVisible" Value="False" />
       </Style>
-      <Style Selector="Button.campione">
-         <Setter Property="Padding" Value="0" />
-         <Setter Property="MinHeight" Value="0" />
-         <Setter Property="MinWidth" Value="0" />
-         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
-         <Setter Property="BorderThickness" Value="1" />
+      <!--  Le voci non ancora realizzate: spente, con il suggerimento della fase  -->
+      <Style Selector="ComboBox.opzioni ComboBoxItem" x:DataType="vm:OpzioneElenco">
+         <Setter Property="IsEnabled" Value="{Binding Disponibile}" />
+         <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
       </Style>
       <Style Selector="Button, CheckBox">
          <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
@@ -194,50 +193,64 @@
          </Border>
       </StackPanel>
 
-      <!--  Sovrapposizione colore  -->
-      <StackPanel Grid.Row="1" Grid.Column="1" IsVisible="{Binding PaginaColore}" Spacing="14">
-         <TextBlock Classes="titolo" Text="{loc:T effetti.colore}" />
-         <Grid ColumnDefinitions="110,*,Auto,Auto"
-            ColumnSpacing="8"
-            RowDefinitions="Auto,Auto,Auto,Auto">
-            <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
-            <ComboBox x:Name="MetodoColore" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoColore_SelectionChanged" />
+      <!--  Gli effetti: una pagina per ognuno, e in fondo i pulsanti dei valori predefiniti  -->
+      <StackPanel Grid.Row="1" Grid.Column="1" IsVisible="{Binding !PaginaFusione}" Spacing="14">
+         <!--  Sovrapposizione colore  -->
+         <StackPanel IsVisible="{Binding PaginaColore}" Spacing="14">
+            <TextBlock Classes="titolo" Text="{loc:T effetti.colore}" />
+            <Grid ColumnDefinitions="110,*,Auto,Auto"
+               ColumnSpacing="8"
+               RowDefinitions="Auto,Auto,Auto">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
+               <ComboBox x:Name="MetodoColore" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoColore_SelectionChanged" />
 
-            <TextBlock Grid.Row="1" Margin="0,10,0,0" VerticalAlignment="Center" Text="{loc:T effetti.tinta}" />
-            <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,10,0,0" Orientation="Horizontal" Spacing="8">
-               <Button AutomationProperties.Name="{loc:T effetti.tinta}" Classes="campione" Click="Tinta_Click" ToolTip.Tip="{loc:T effetti.tinta.descrizione}">
-                  <Border Width="56" Height="24" Background="{Binding Tinta}" CornerRadius="2" />
-               </Button>
-               <TextBlock Width="64" VerticalAlignment="Center" Text="{Binding CodiceTinta}" />
-               <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoContagocce}"><mi:MaterialIcon Kind="Eyedropper" /></Button>
-               <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoCampioni}"><mi:MaterialIcon Kind="PaletteSwatchOutline" /></Button>
-            </StackPanel>
+               <v:ColoreEffettoView Grid.Row="1" Grid.ColumnSpan="4" Margin="0,10,0,0" />
 
-            <TextBlock Grid.Row="2" Margin="0,10,0,0" VerticalAlignment="Center" IsVisible="{Binding ConRecenti}" Text="{loc:T effetti.recenti}" />
-            <ItemsControl Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,10,0,0" IsVisible="{Binding ConRecenti}" ItemsSource="{Binding Recenti}">
-               <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                     <StackPanel Orientation="Horizontal" Spacing="4" />
-                  </ItemsPanelTemplate>
-               </ItemsControl.ItemsPanel>
-               <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ColoreRecente">
-                     <Button AutomationProperties.Name="{Binding Codice}"
-                        Classes="campione"
-                        Command="{Binding $parent[ItemsControl].((vm:StileLivelloViewModel)DataContext).UsaRecenteCommand}"
-                        CommandParameter="{Binding}"
-                        ToolTip.Tip="{Binding Codice}">
-                        <Border Width="20" Height="20" Background="{Binding Pennello}" CornerRadius="2" />
-                     </Button>
-                  </DataTemplate>
-               </ItemsControl.ItemTemplate>
-            </ItemsControl>
+               <TextBlock Grid.Row="2" Margin="0,10,0,0" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" VerticalAlignment="Center" IsSnapToTickEnabled="True" Maximum="100" Minimum="0" TickFrequency="1" Value="{Binding OpacitaColore}" />
+               <NumericUpDown x:Name="CampoOpacitaColore" Grid.Row="2" Grid.Column="2" Margin="0,10,0,0" Width="64" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaColore}" />
+               <TextBlock Grid.Row="2" Grid.Column="3" Margin="0,10,0,0" VerticalAlignment="Center" Text="%" />
+            </Grid>
+         </StackPanel>
 
-            <TextBlock Grid.Row="3" Margin="0,10,0,0" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
-            <Slider Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" VerticalAlignment="Center" IsSnapToTickEnabled="True" Maximum="100" Minimum="0" TickFrequency="1" Value="{Binding OpacitaColore}" />
-            <NumericUpDown x:Name="CampoOpacitaColore" Grid.Row="3" Grid.Column="2" Margin="0,10,0,0" Width="64" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaColore}" />
-            <TextBlock Grid.Row="3" Grid.Column="3" Margin="0,10,0,0" VerticalAlignment="Center" Text="%" />
-         </Grid>
+         <!--  Traccia  -->
+         <StackPanel IsVisible="{Binding PaginaTraccia}" Spacing="14">
+            <TextBlock Classes="titolo" Text="{loc:T effetti.traccia}" />
+            <Grid ColumnDefinitions="110,*,Auto,20"
+               ColumnSpacing="8"
+               RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+               RowSpacing="10">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.dimensione}" />
+               <Slider Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.dimensione}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="250" Minimum="1" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.dimensione.descrizione}" Value="{Binding DimensioneTraccia}" />
+               <NumericUpDown x:Name="CampoDimensione" Grid.Column="2" ClipValueToMinMax="True" Width="64" FormatString="0" Increment="1" Maximum="250" Minimum="1" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.dimensione.descrizione}" Value="{Binding DimensioneTraccia}" />
+               <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="px" />
+
+               <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T effetti.posizione}" />
+               <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" ItemsSource="{Binding PosizioniTraccia}" SelectedIndex="{Binding PosizioneScelta}" ToolTip.Tip="{loc:T effetti.posizione.descrizione}" />
+
+               <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
+               <ComboBox x:Name="MetodoTraccia" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoTraccia_SelectionChanged" />
+
+               <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsSnapToTickEnabled="True" Maximum="100" Minimum="0" TickFrequency="1" Value="{Binding OpacitaTraccia}" />
+               <NumericUpDown Grid.Row="3" Grid.Column="2" Width="64" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaTraccia}" />
+               <TextBlock Grid.Row="3" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <CheckBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" Content="{loc:T effetti.sovrastampa}" IsChecked="{Binding Sovrastampa}" ToolTip.Tip="{loc:T effetti.sovrastampa.descrizione}" />
+            </Grid>
+            <Grid ColumnDefinitions="110,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="10">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.riempimento}" />
+               <ComboBox Grid.Column="1" Width="160" HorizontalAlignment="Left" Classes="opzioni" ItemsSource="{Binding RiempimentiTraccia}" SelectedIndex="0">
+                  <ComboBox.ItemTemplate>
+                     <DataTemplate x:DataType="vm:OpzioneElenco">
+                        <TextBlock Text="{Binding Testo}" />
+                     </DataTemplate>
+                  </ComboBox.ItemTemplate>
+               </ComboBox>
+               <v:ColoreEffettoView Grid.Row="1" Grid.ColumnSpan="2" />
+            </Grid>
+         </StackPanel>
+
          <StackPanel Margin="0,4,0,0" Orientation="Horizontal" Spacing="8">
             <Button Command="{Binding ImpostaPredefinitoCommand}" Content="{loc:T effetti.impostaPredefinito}" ToolTip.Tip="{loc:T effetti.impostaPredefinito.descrizione}" />
             <Button Click="RipristinaPredefinito_Click" Content="{loc:T effetti.ripristinaPredefinito}" ToolTip.Tip="{loc:T effetti.ripristinaPredefinito.descrizione}" />

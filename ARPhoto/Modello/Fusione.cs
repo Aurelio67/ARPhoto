@@ -97,6 +97,7 @@ public static partial class Fusione
    /// <summary>Compone i livelli visibili, dal basso, su una bitmap grande quanto il documento</summary>
    public static void Componi(IReadOnlyList<Livello> livelli, SKBitmap risultato)
    {
+      using Pronti pronti = Prepara(livelli, risultato.Info.Size, inPiccolo: false);
       int larghezza = risultato.Width, altezza = risultato.Height, passo = risultato.RowBytes;
       IntPtr pixel = risultato.GetPixels();
       _ = Parallel.For(0, (altezza + RigheStriscia - 1) / RigheStriscia, n =>
@@ -106,16 +107,17 @@ public static partial class Fusione
          using SKSurface striscia = SKSurface.Create(info, pixel + ((nint)alto * passo), passo);
          striscia.Canvas.Clear(SKColors.Transparent);
          striscia.Canvas.Translate(0, -alto);
-         DisegnaTutto(new Foglio(striscia, ConSuperfici(livelli)), livelli, null);
+         DisegnaTutto(new Foglio(striscia, ConSuperfici(pronti.Livelli), pronti.Tracce), pronti.Livelli, null);
       });
    }
 
    /// <summary>Compone i livelli visibili già ridotti alla grandezza della bitmap (miniature)</summary>
    public static void Riduci(IReadOnlyList<Livello> livelli, SKBitmap risultato)
    {
+      using Pronti pronti = Prepara(livelli, risultato.Info.Size, inPiccolo: true);
       using SKSurface superficie = SKSurface.Create(risultato.Info, risultato.GetPixels(), risultato.RowBytes);
       superficie.Canvas.Clear(SKColors.Transparent);
-      DisegnaTutto(new Foglio(superficie, ConSuperfici(livelli)), livelli, SKRect.Create(risultato.Width, risultato.Height));
+      DisegnaTutto(new Foglio(superficie, ConSuperfici(pronti.Livelli), pronti.Tracce), pronti.Livelli, SKRect.Create(risultato.Width, risultato.Height));
    }
 
    //Per la maschera di un gruppo che attraversa, e per le opzioni di fusione avanzate, bisogna rileggere quello che c'era prima: gli strati della tela non lo permettono
@@ -124,8 +126,11 @@ public static partial class Fusione
          || (l is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (MascheraLivelli.Attiva(l) is not null || VelaGruppo(l) || l.Effetti.SiVedono || livelli.Any(r => r.Ritaglio)))));
 
    /// <summary>Dove si disegna: la tela e, sotto, la sua superficie. Uno strato si disegna a parte e poi entra nell'immagine con un pennello</summary>
-   private sealed class Foglio(SKSurface superficie, bool conSuperfici)
+   private sealed class Foglio(SKSurface superficie, bool conSuperfici, Dictionary<Livello, FormaTraccia> tracce)
    {
+      /// <summary>La forma della traccia del livello, se ne ha una da unire qui</summary>
+      public FormaTraccia? Traccia(Livello livello) => tracce.GetValueOrDefault(livello);
+
       public SKCanvas Tela => superficie.Canvas;
 
       /// <summary>Lo strato parte vuoto o, con <paramref name="conSotto"/>, da quello che c'è già</summary>
@@ -156,7 +161,7 @@ public static partial class Fusione
          }
 
          nuova.Canvas.SetMatrix(Tela.TotalMatrix);
-         contenuto(new Foglio(nuova, conSuperfici));
+         contenuto(new Foglio(nuova, conSuperfici, tracce));
          return nuova.Snapshot();
       }
 
@@ -352,7 +357,7 @@ public static partial class Fusione
    //Senza riempimento il contenuto non cambia niente, con nessun metodo, ma il livello può ancora bucare quelli sotto o dare la forma ai ritagliati che si
    //mescolano da soli. Gli effetti si vedono lo stesso, se non fanno parte dei suoi pixel
    private static bool Presente(Livello livello, bool conRitagliati) => livello is { Visibile: true, Opacita: > 0 }
-      && (livello.Riempimento > 0 || (livello.Effetti.SiVedono && !livello.Avanzata.EffettiInsieme) || livello.Avanzata.Foratura != Foratura.Nessuna || (conRitagliati && !livello.Avanzata.RitagliatiInsieme));
+      && (livello.Riempimento > 0 || (livello.Effetti.SiVedono && (!livello.Avanzata.EffettiInsieme || TracciaDi(livello) is not null)) || livello.Avanzata.Foratura != Foratura.Nessuna || (conRitagliati && !livello.Avanzata.RitagliatiInsieme));
 
    private static void Livello(SKCanvas tela, Livello livello, SKRect? destinazione, MetodoFusione metodo, double opacita, double riempimento, bool ritaglio, SKColorFilter? tinta = null)
    {

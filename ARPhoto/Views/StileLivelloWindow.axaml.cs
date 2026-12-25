@@ -3,10 +3,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 using ARPhoto.Enums;
-using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 using ARPhoto.ViewModels;
 
@@ -43,6 +41,7 @@ public partial class StileLivelloWindow : Window
    {
       Riempi(Metodo, vm.Metodi, vm.PerGruppo);
       Riempi(MetodoColore, vm.MetodiEffetto, gruppo: false);
+      Riempi(MetodoTraccia, vm.MetodiEffetto, gruppo: false);
 
       DataContext = vm;
       vm.PropertyChanged += ViewModel_PropertyChanged;
@@ -54,8 +53,8 @@ public partial class StileLivelloWindow : Window
          }
       };
       Aggiorna(vm);
-      //Come aprendo il pannello per scriverla: l'opacità è già scelta
-      Opened += (_, _) => VaiAlCampo(vm.PaginaColore ? CampoOpacitaColore : CampoOpacita);
+      //Come aprendo il pannello per scriverla: l'opacità è già scelta; per la traccia la dimensione
+      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : CampoOpacita);
    }
 
    private static void Riempi(ComboBox elenco, IReadOnlyList<MetodoFusione> metodi, bool gruppo)
@@ -82,6 +81,7 @@ public partial class StileLivelloWindow : Window
       _aggiorna = true;
       Metodo.SelectedIndex = vm.Metodi.ToList().IndexOf(vm.Metodo);
       MetodoColore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoColore);
+      MetodoTraccia.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoTraccia);
       if (Canale.ItemsSource is not IReadOnlyList<string> prima || !prima.SequenceEqual(vm.CanaliSoglie))
       {
          Canale.ItemsSource = vm.CanaliSoglie;
@@ -107,23 +107,11 @@ public partial class StileLivelloWindow : Window
       }
    }
 
-   //Il colore si prova mentre lo si sceglie; annullando torna quello di prima
-   private async void Tinta_Click(object? sender, RoutedEventArgs e)
+   private void MetodoTraccia_SelectionChanged(object? sender, SelectionChangedEventArgs e)
    {
-      if (ViewModel is not StileLivelloViewModel vm)
+      if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoTraccia.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
       {
-         return;
-      }
-
-      Color prima = vm.TintaScelta;
-      if (await SceltaColoreWindow.Scegli(this, prima, colore => vm.TintaScelta = colore, Lingua.Istanza.T("effetti.tinta.titolo", "Colore della sovrapposizione")) is Color scelto)
-      {
-         vm.TintaScelta = scelto;
-         vm.Ricorda(scelto);
-      }
-      else
-      {
-         vm.TintaScelta = prima;
+         vm.MetodoTraccia = metodo;
       }
    }
 

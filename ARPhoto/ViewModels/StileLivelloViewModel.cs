@@ -137,9 +137,9 @@ public sealed partial class StileLivelloViewModel : ObservableObject
             return;
          }
 
-         OnPropertyChanged(nameof(PaginaFusione));
-         OnPropertyChanged(nameof(PaginaColore));
-         OnPropertyChanged(nameof(NonPredefinite));
+         Messaggio = null;
+         //Cambia tutto quello che dipende dalla pagina, anche il colore dell'effetto
+         OnPropertyChanged(string.Empty);
          if (value.Tipo is TipoEffetto tipo)
          {
             Accendi(tipo, true);
@@ -150,6 +150,8 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    public TipoEffetto? PaginaEffetto => Pagina?.Tipo;
 
    public bool PaginaFusione => PaginaEffetto is null;
+
+   public bool PaginaTraccia => PaginaEffetto == TipoEffetto.Traccia;
 
    public bool PaginaColore => PaginaEffetto == TipoEffetto.SovrapposizioneColore;
 
