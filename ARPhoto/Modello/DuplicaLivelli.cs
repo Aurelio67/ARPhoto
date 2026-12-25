@@ -88,8 +88,14 @@ public static class DuplicaLivelli
    {
       (int x, int y) = alCentro ? Centro(destinazione, origine) : (0, 0);
       List<NodoLivello> copie = Copie(AlberoLivelli.Da(origine), indici, nomi, altroDocumento: true);
-      foreach (NodoLivello nodo in copie.SelectMany(c => c.Tutti()).Where(n => !n.Livello.Gruppo))
+      foreach (NodoLivello nodo in copie.SelectMany(c => c.Tutti()))
       {
+         nodo.Livello = nodo.Livello with { Maschera = MascheraLivelli.In(nodo.Livello.Maschera, destinazione.Larghezza, destinazione.Altezza, x, y) };
+         if (nodo.Livello.Gruppo)
+         {
+            continue;
+         }
+
          SKBitmap pixel = StatoDocumento.NuovaBitmap(destinazione.Larghezza, destinazione.Altezza);
          pixel.Erase(SKColors.Transparent);
          using SKCanvas tela = new(pixel);

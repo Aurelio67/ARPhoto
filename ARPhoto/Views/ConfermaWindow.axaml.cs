@@ -6,7 +6,7 @@ using ARPhoto.ViewModels;
 
 namespace ARPhoto.Views;
 
-/// <summary>Chiede conferma prima di un'operazione (OK / Annulla; chiudere vale Annulla), o che cosa eliminare di un gruppo</summary>
+/// <summary>Chiede conferma prima di un'operazione (OK / Annulla; chiudere vale Annulla), che cosa eliminare di un gruppo, o una <see cref="Domanda"/></summary>
 public partial class ConfermaWindow : Window
 {
    public ConfermaWindow()
@@ -43,6 +43,20 @@ public partial class ConfermaWindow : Window
       finestra.Altra.IsVisible = true;
       bool conferma = await finestra.ShowDialog<bool>(proprietaria);
       return finestra._altra ? RispostaGruppo.SoloGruppo : conferma ? RispostaGruppo.Tutto : RispostaGruppo.Annulla;
+   }
+
+   /// <summary>Una domanda con le sue risposte; "Non chiedere più" conta solo se non si annulla</summary>
+   public static async Task<RispostaDomanda> Chiedi(Window proprietaria, Domanda domanda)
+   {
+      ConfermaWindow finestra = new() { Title = domanda.Titolo };
+      finestra.Testo.Text = domanda.Testo;
+      finestra.Ok.Content = domanda.Prima;
+      finestra.Altra.Content = domanda.Seconda;
+      finestra.Altra.IsVisible = domanda.Seconda is not null;
+      finestra.NonChiederePiu.IsVisible = domanda.Spegnibile;
+      bool conferma = await finestra.ShowDialog<bool>(proprietaria);
+      return new RispostaDomanda(finestra._altra ? SceltaDomanda.Seconda : conferma ? SceltaDomanda.Prima : SceltaDomanda.Annulla,
+         conferma && finestra.NonChiederePiu.IsChecked == true);
    }
 
    private bool _altra;

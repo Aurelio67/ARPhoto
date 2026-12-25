@@ -19,6 +19,7 @@ using ARPhoto.ViewModels;
 using ARPhoto.ViewModels.Documenti;
 using ARPhoto.ViewModels.Pannelli;
 using ARPhoto.Views.Documenti;
+using SkiaSharp;
 
 namespace ARPhoto.Views;
 
@@ -166,6 +167,8 @@ public partial class MainWindow : Window
          _viewModel.RichiestaNuovaIstantanea -= ChiediNuovaIstantanea;
          _viewModel.RichiestaConferma -= ChiediConferma;
          _viewModel.RichiestaConfermaElimina -= ChiediConfermaElimina;
+         _viewModel.RichiestaDomanda -= ChiediDomanda;
+         _viewModel.RichiestaOpzioniMaschera -= MostraOpzioniMaschera;
          _viewModel.RichiestaOpzioniLivelli -= MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi -= ChiediBlocchi;
          _viewModel.RichiestaPulizia -= ChiediPulizia;
@@ -193,6 +196,8 @@ public partial class MainWindow : Window
          _viewModel.RichiestaNuovaIstantanea += ChiediNuovaIstantanea;
          _viewModel.RichiestaConferma += ChiediConferma;
          _viewModel.RichiestaConfermaElimina += ChiediConfermaElimina;
+         _viewModel.RichiestaDomanda += ChiediDomanda;
+         _viewModel.RichiestaOpzioniMaschera += MostraOpzioniMaschera;
          _viewModel.RichiestaOpzioniLivelli += MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi += ChiediBlocchi;
          _viewModel.RichiestaPulizia += ChiediPulizia;
@@ -328,6 +333,10 @@ public partial class MainWindow : Window
    private Task<bool> ChiediConferma(string titolo, string testo) => ConfermaWindow.Chiedi(this, titolo, testo);
 
    private Task<RispostaConferma> ChiediConfermaElimina(string titolo, string testo) => ConfermaWindow.ChiediSpegnibile(this, titolo, testo);
+
+   private Task<RispostaDomanda> ChiediDomanda(Domanda domanda) => ConfermaWindow.Chiedi(this, domanda);
+
+   private Task<SKColor?> MostraOpzioniMaschera(SKColor attuale, Action<SKColor> prova) => OpzioniMascheraWindow.Mostra(this, attuale, prova);
 
    private Task<RispostaChiusura> ConfermaChiusura(DocumentoViewModel documento, bool altri) => DomandaChiusuraWindow.Chiedi(this, documento.Nome, altri);
 

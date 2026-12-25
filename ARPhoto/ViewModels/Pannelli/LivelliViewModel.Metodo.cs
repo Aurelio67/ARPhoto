@@ -47,11 +47,11 @@ public sealed partial class LivelliViewModel
       }
    }
 
-   public bool PuoMetodo => Stato is StatoDocumento s && AspettoLivelli.Possibile(s);
+   public bool PuoMetodo => Stato is StatoDocumento s && AspettoLivelli.Possibile(s) && !SoloMaschera;
 
    /// <summary>Che cosa fa il metodo in uso e come si cambia o, se l'elenco è spento, perché</summary>
    public string SuggerimentoMetodo => Stato is StatoDocumento s && !PuoMetodo
-      ? MainWindowViewModel.MotivoNoAspetto(s, "metodo")
+      ? SoloMaschera ? MotivoSoloMaschera : MainWindowViewModel.MotivoNoAspetto(s, "metodo")
       : (MetodoScelto is VoceFiltro voce ? $"{voce.Testo}: {voce.Spiegazione}" : Localizzazione.Lingua.Istanza.T("livelli.metodo.diversi"))
          + Environment.NewLine + Localizzazione.Lingua.Istanza.T("livelli.metodo.suggerimento");
 

@@ -13,7 +13,7 @@ public enum TipoRotazione
 }
 
 /// <summary>
-/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme. Con 90° larghezza e altezza si scambiano.
+/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere. Con 90° larghezza e altezza si scambiano.
 /// I pixel si spostano senza ricampionare: l'immagine ruotata è identica, pixel per pixel.
 /// </summary>
 public static class RotazioneImmagine
@@ -26,13 +26,21 @@ public static class RotazioneImmagine
 
       //I livelli sono indipendenti: si ruotano insieme
       Livello[] ruotati = new Livello[stato.Livelli.Count];
-      _ = Parallel.For(0, ruotati.Length, i => ruotati[i] = stato.Livelli[i] is { Gruppo: true } gruppo ? gruppo : stato.Livelli[i] with { Pixel = Ruota(stato.Livelli[i].Pixel, tipo, larghezza, altezza) });
+      _ = Parallel.For(0, ruotati.Length, i =>
+      {
+         Livello livello = stato.Livelli[i];
+         ruotati[i] = livello with
+         {
+            Pixel = livello.Gruppo ? livello.Pixel : Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
+            Maschera = livello.Maschera is not MascheraLivello maschera ? null
+               : maschera with { Pixel = Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo) }
+         };
+      });
       return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati);
    }
 
-   private static SKBitmap Ruota(SKBitmap sorgente, TipoRotazione tipo, int larghezza, int altezza)
+   private static SKBitmap Ruota(SKBitmap sorgente, SKBitmap ruotata, TipoRotazione tipo)
    {
-      SKBitmap ruotata = StatoDocumento.NuovaBitmap(larghezza, altezza);
       using SKCanvas tela = new(ruotata);
       int w = sorgente.Width, h = sorgente.Height;
       switch (tipo)

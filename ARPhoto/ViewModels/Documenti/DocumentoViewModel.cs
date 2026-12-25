@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 using Dock.Model.Mvvm.Controls;
@@ -54,7 +55,7 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
          documento.Percorso is null ? "file.new" : "file.open",
          nome);
       documento.Cambiato += DocumentoCambiato;
-      documento.AttivoCambiato += CronologiaCambiata;
+      documento.AttivoCambiato += SelezioneCambiata;
       documento.Cronologia.Cambiata += CronologiaCambiata;
 
       CentroX = documento.Larghezza / 2.0;
@@ -383,6 +384,8 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
    private void DocumentoCambiato()
    {
       _anteprima = null;
+      //L'immagine si ricompone comunque
+      _ = LasciaMaschera();
       if (Immagine.PixelSize.Width != Larghezza || Immagine.PixelSize.Height != Altezza)
       {
          WriteableBitmap vecchia = Immagine;
@@ -420,8 +423,7 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
       if (stato != _anteprima)
       {
          _anteprima = stato;
-         AggiornaImmagine();
-         OnPropertyChanged(nameof(Immagine));
+         Ridisegna();
       }
    }
 
@@ -432,7 +434,15 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
       using ILockedFramebuffer memoria = Immagine.Lock();
       using SKBitmap destinazione = new();
       _ = destinazione.InstallPixels(new SKImageInfo(Larghezza, Altezza, SKColorType.Bgra8888, SKAlphaType.Premul), memoria.Address, memoria.RowBytes);
-      (_anteprima ?? Documento.Stato).ComponiSu(destinazione);
+      if (VistaMaschera != VistaMaschera.Sola)
+      {
+         (_anteprima ?? Documento.Stato).ComponiSu(destinazione);
+      }
+
+      if (VistaMaschera != VistaMaschera.Nessuna && MascheraSelezionata is MascheraLivello maschera)
+      {
+         MascheraLivelli.Mostra(destinazione, maschera, VistaMaschera == VistaMaschera.Sovrapposta ? ColoreMaschera : null);
+      }
    }
 
    //Nome @ zoom (il livello selezionato, se è uno solo e non è lo Sfondo, metodo colore/profondità) e * se ci sono modifiche da salvare
@@ -440,13 +450,13 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
    {
       Livello? attivo = Documento.Stato.Selezionati.Count == 1 ? Documento.LivelloAttivo : null;
       string livello = attivo is { Sfondo: false } ? attivo.Nome + ", " : string.Empty;
-      Title = $"{Nome} @ {TestoZoom} ({livello}RGB/8){(Documento.Modificato ? " *" : string.Empty)}";
+      Title = $"{Nome} @ {TestoZoom} ({livello}{(MascheraAttiva ? Lingua.Istanza.T("livelli.maschera.titolo", "Maschera di livello") : "RGB")}/8){(Documento.Modificato ? " *" : string.Empty)}";
    }
 
    public void Dispose()
    {
       Documento.Cambiato -= DocumentoCambiato;
-      Documento.AttivoCambiato -= CronologiaCambiata;
+      Documento.AttivoCambiato -= SelezioneCambiata;
       Documento.Cronologia.Cambiata -= CronologiaCambiata;
       Immagine.Dispose();
       Documento.Dispose();

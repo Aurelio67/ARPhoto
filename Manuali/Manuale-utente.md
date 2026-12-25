@@ -940,7 +940,8 @@ Ogni riga ha, da sinistra:
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.5). |
 | **Cartella** | Al posto della miniatura, per un **gruppo** (§ 15.19). La freccia davanti lo apre e lo chiude. |
 | **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine (§ 15.14). |
-| **Catena** | Il livello è **collegato** a uno di quelli selezionati; attenuata se lo è il suo gruppo, rossa e spezzata se il collegamento è disattivato (§ 15.20). |
+| **Seconda miniatura** | La **maschera** del livello, con una piccola catena davanti (§ 15.21). |
+| **Catena** a destra | Il livello è **collegato** a uno di quelli selezionati; attenuata se lo è il suo gruppo, rossa e spezzata se il collegamento è disattivato (§ 15.20). |
 | **Lucchetto** | Il livello è bloccato: vuoto se solo in parte, pieno se del tutto. Fermando il puntatore si legge che cosa è bloccato; un clic lo sblocca (§ 15.12). Sullo *Sfondo* c'è sempre, e un clic lo trasforma in un livello (§ 15.8). |
 
 In basso a sinistra il pannello dice quanti livelli ci sono, quanti sono visibili, quanti gruppi ci sono e, se non è uno solo, quanti sono selezionati. Con il filtro acceso dice invece quanti se ne vedono (*Filtro: 2 su 5*).
@@ -1031,11 +1032,13 @@ Dal menu ☰, **Opzioni pannello…**. Valgono per tutti i documenti e vengono r
 | **Chiedi conferma prima di eliminare un livello** | Accesa all'inizio. Spenta, il cestino e il menu eliminano subito. |
 | **Chiedi conferma prima di eliminare i livelli nascosti** | Lo stesso per *Livelli nascosti*. |
 | **Chiedi conferma prima di unire l'immagine, se ci sono livelli nascosti** | Accesa all'inizio. Spenta, *Unisci immagine* elimina i livelli nascosti senza chiederlo (§ 15.13). |
+| **Chiedi se applicare o eliminare una maschera** | Accesa all'inizio. Spenta, il cestino ripete l'ultima scelta (§ 15.21). |
+| **Chiedi conferma prima di sostituire una maschera** | Accesa all'inizio. Spenta, una maschera trascinata su un livello che ne ha già una la sostituisce subito. |
 | **Aggiungi "copia" ai livelli e ai gruppi copiati** | Accesa all'inizio. Spenta, le copie tengono il nome dell'originale (§ 15.6). |
 | **Anteprima sul quadro durante il riordino dei livelli** | Accesa all'inizio: mentre si trascina una riga, l'immagine si vede già con il nuovo ordine. Spenta, cambia solo al rilascio; conviene con immagini enormi (§ 15.10). |
 | **Usa maschere predefinite sui livelli di riempimento** | Arriva con i livelli di riempimento. |
 | **Espandi i nuovi effetti** | Arriva con gli stili di livello. |
-| **Mostra i segni delle maschere di livello** | Arriva con le maschere di livello. |
+| **Mostra i segni delle maschere di livello** | Arriva più avanti. |
 
 ### 15.5 Nuovo livello
 
@@ -1363,7 +1366,7 @@ I primi tre sono **una voce sola**, che cambia nome secondo i livelli selezionat
 
 | Comando | Il livello che resta |
 |---|---|
-| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta e blocchi. Opacità e riempimento passano nei pixel e tornano al 100%; se il livello unito era ritagliato su di lui, resta com'è |
+| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta e blocchi. Opacità e riempimento passano nei pixel e tornano al 100%; se il livello unito era ritagliato su di lui, resta com'è. Se ha una maschera, si chiede se applicarla (§ 15.21) |
 | **Unisci maschera di ritaglio** | Quello che ritagliava, con tutte le sue proprietà |
 | **Unisci livelli** | Uno nuovo con il nome e il posto del più alto: metodo *Normale*, 100%, senza etichetta né blocchi. Se fra i selezionati c'è lo *Sfondo* visibile, si unisce tutto lì |
 | **Unisci visibili** | Uno con il nome, l'etichetta e il posto del livello attivo, in *Normale* e senza blocchi. Se lo *Sfondo* è visibile, si unisce tutto lì |
@@ -1483,7 +1486,8 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 | **Vuoto** / Non vuoto | Senza nemmeno un pixel; per eliminarli tutti insieme c'è *Pulizia livelli* (§ 15.16) |
 | **Ritagliato** / Non ritagliato | Ritagliato sul livello sotto (§ 15.5) |
 | **Collegato** / Non collegato | Collegato ad altri livelli, anche se il collegamento è disattivato (§ 15.20) |
-| Maschera di livello, Maschera vettoriale, Effetti, Fusione avanzata | Grigi, con i loro contrari: arrivano con quelle funzioni |
+| **Maschera di livello** / Senza maschera di livello | Con una maschera, anche disattivata (§ 15.21) |
+| Maschera vettoriale, Effetti, Fusione avanzata | Grigi, con i loro contrari: arrivano con quelle funzioni |
 
 **Accendere, spegnere, cercare:**
 
@@ -1757,6 +1761,74 @@ Collega, Seleziona e Disattiva sono anche nel menu del tasto destro sulla riga.
 - Se il filtro nasconde qualcuno dei livelli collegati, *Seleziona livelli collegati* prende solo quelli che si vedono e la barra di stato dice quanti ne mancano.
 - Collegare, scollegare e disattivare si annullano con <kbd>Ctrl</kbd>+<kbd>Z</kbd>. In **PSD** e **PSB** i collegamenti si salvano, anche disattivati.
 
+### 15.21 Le maschere di livello
+
+Una **maschera** nasconde una parte del livello senza cancellarla. È un'immagine in grigi grande come il quadro: dove è **bianca** il livello si vede, dove è **nera** è nascosto, con i grigi è semitrasparente. I pixel restano intatti: tolta la maschera, il livello è di nuovo come prima.
+
+<p align="center">
+  <img src="immagini/livelli-maschera.png" width="60%" alt="Il pannello Livelli con due maschere">
+  <br><em>Figura 15.35 — Monti ha una maschera, quella su cui si lavora (bordo azzurro). Quella di Sole è disattivata.</em>
+</p>
+
+> [!NOTE]
+> Dipingere sulla maschera arriva con i pennelli (fase 4), crearla da una selezione con le selezioni (fase 3), sfumarla e invertirla con il pannello Proprietà. Oggi si creano maschere bianche, nere o dalla trasparenza del livello.
+
+**Creare una maschera** — **Livello › Maschera di livello**, o il pulsante in fondo al pannello:
+
+| Voce | Pulsante | Risultato |
+|---|---|---|
+| **Mostra tutto** | Clic | Tutta bianca: l'immagine non cambia |
+| **Nascondi tutto** | <kbd>Alt</kbd>+clic | Tutta nera: il livello non si vede più |
+| **Da trasparenza** | — | La trasparenza del livello diventa la maschera, e i pixel diventano opachi |
+| Mostra selezione, Nascondi selezione | — | Arrivano con la fase 3 |
+
+Vale per tutti i livelli selezionati che non ne hanno già una, gruppi compresi: la maschera di un gruppo nasconde quello che contiene. Lo *Sfondo* non può averne: aggiungendola diventa un livello, *Livello 0*. *Da trasparenza* non vale per i gruppi, per lo *Sfondo* e per i livelli senza parti trasparenti.
+
+**Il livello o la sua maschera.** Con una maschera la riga ha due miniature. Un clic sceglie su quale delle due si lavora: il bordo azzurro la segna e il titolo del documento lo dice (*Maschera di livello/8*). Anche da tastiera: <kbd>Ctrl</kbd>+<kbd>\</kbd> la maschera, <kbd>Ctrl</kbd>+<kbd>2</kbd> i pixel.
+
+| Sulla miniatura della maschera | Effetto |
+|---|---|
+| Clic | Si lavora sulla maschera |
+| <kbd>Shift</kbd>+clic | La **disattiva** o la riattiva: con la croce rossa non nasconde niente |
+| <kbd>Alt</kbd>+clic | Il quadro mostra **solo la maschera**, in grigi; di nuovo, torna l'immagine |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+clic, o <kbd>\</kbd> | **Sovrapposizione**: un colore copre dove la maschera nasconde |
+| Clic sulla **catena** fra le due miniature | Scollega o collega: una maschera scollegata resterà ferma quando il livello si sposta (fase 3) |
+| Trascinarla su un altro livello | La **sposta**; con <kbd>Alt</kbd> la **copia**, con <kbd>Shift</kbd> arriva **invertita**, anche insieme. Se quel livello ne ha già una, prima si chiede |
+| Trascinarla sul cestino | La elimina o la applica |
+| Tasto destro | Tutti i comandi della maschera |
+
+<p align="center">
+  <img src="immagini/livelli-maschera-vista.png" width="100%" alt="La maschera in sovrapposizione rossa sul quadro">
+  <br><em>Figura 15.36 — La sovrapposizione: il rosso copre dove la maschera di Monti nasconde.</em>
+</p>
+
+Queste due viste non cambiano il documento e non si salvano. Finiscono scegliendo un altro livello, i pixel o un occhio; passando alla maschera di un altro livello, restano su quella. Finché il quadro mostra solo la maschera, metodo, opacità e riempimento sono grigi. Colore e opacità della sovrapposizione (rosso, 50%) si scelgono con **Opzioni maschera…**, dal tasto destro o dal menu Livello.
+
+**Togliere una maschera**
+
+<p align="center">
+  <img src="immagini/elimina-maschera.png" width="50%" alt="La domanda quando si toglie una maschera">
+  <br><em>Figura 15.37 — Il cestino, con la maschera scelta, chiede che cosa fare.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Applica** | Cancella dai pixel quello che la maschera nasconde, anche se era disattivata. Non per i gruppi, che non hanno pixel |
+| **Elimina** | Toglie la maschera e il livello si vede per intero |
+
+Con la maschera scelta il **cestino** lo chiede; <kbd>Canc</kbd> e <kbd>Alt</kbd>+clic sul cestino la eliminano subito. Accendendo *Non chiedere più* il cestino ripete la stessa scelta: la domanda si riaccende nelle Opzioni pannello (§ 15.4).
+
+**Da sapere**
+
+- Il blocco **Tutto** impedisce di aggiungere, togliere, applicare, spostare o sostituire una maschera; si può ancora disattivarla e scollegarla.
+- Dopo **Da trasparenza** i punti che erano trasparenti hanno il colore che il file conserva lì, di solito bianco o nero: si vede eliminando o disattivando la maschera. Con *Applica* torna la trasparenza.
+- **Duplicando** un livello si copia anche la maschera, pure in un altro documento.
+- **Unendo**: la maschera di chi viene unito entra nei pixel. Se quella del livello sotto è attiva, *Unisci sotto* chiede se **applicarla** o **conservarla**: conservata, nasconde anche quello che ci si unisce. *Unisci gruppo* tiene la maschera del gruppo.
+- **Separando** un gruppo, o eliminando solo il gruppo, la sua maschera si perde.
+- *Sfondo da livello* applica la maschera; *Rotazione immagine* gira anche le maschere.
+- Il filtro **Attributo › Maschera di livello** mostra i livelli che ne hanno una (§ 15.15).
+- Tutto si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>. In **PSD** e **PSB** le maschere si salvano, anche disattivate o scollegate; negli altri formati l'immagine è già mascherata.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -1813,6 +1885,8 @@ Collega, Seleziona e Disattiva sono anche nel menu del tasto destro sulla riga.
 | Seleziona tutti i livelli | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> |
 | Trova livelli, per nome | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> |
 | Unisci sotto, i livelli selezionati, il gruppo o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>E</kbd> |
+| Lavora sulla maschera / sui pixel del livello | <kbd>Ctrl</kbd>+<kbd>\</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd> |
+| Maschera in sovrapposizione | <kbd>\</kbd> |
 | Unisci visibili | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
 | Timbra sotto, i livelli selezionati, il gruppo o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> |
 | Timbra visibili | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
@@ -1858,6 +1932,9 @@ Collega, Seleziona e Disattiva sono anche nel menu del tasto destro sulla riga.
 | Clic sul lucchetto dello *Sfondo*, o <kbd>Alt</kbd>+doppio clic sulla riga | Lo trasforma in un livello, subito |
 | Clic sul lucchetto di un livello | Toglie tutti i suoi blocchi |
 | <kbd>Shift</kbd>+clic / <kbd>Alt</kbd>+clic sulla catena di un livello | Disattiva o riattiva il suo collegamento / seleziona i livelli collegati |
+| <kbd>Shift</kbd>+clic / <kbd>Alt</kbd>+clic sulla miniatura di una maschera | La disattiva o riattiva / il quadro mostra solo la maschera; con <kbd>Alt</kbd>+<kbd>Shift</kbd> in sovrapposizione |
+| Trascinare la miniatura di una maschera su un livello | La sposta; <kbd>Alt</kbd> la copia, <kbd>Shift</kbd> la inverte |
+| <kbd>Alt</kbd>+clic sul pulsante Maschera dei Livelli | Maschera nera: il livello è nascosto |
 | Clic sull'occhio di un livello, o trascinamento su più occhi | Nasconde o mostra i livelli |
 | <kbd>Alt</kbd>+clic sull'occhio di un livello | Mostra solo quel livello; di nuovo, fa tornare gli altri |
 | <kbd>Alt</kbd>+clic / <kbd>Ctrl</kbd>+clic sul + dei Livelli | Nuovo livello con la finestra / sotto quelli selezionati |
@@ -1944,6 +2021,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Livelli collegati** | Livelli che restano insieme quando si spostano o si trasformano, anche in gruppi diversi (§ 15.20). |
 | **Attraversa** | Il metodo dei gruppi che lascia i loro livelli mescolarsi con quelli sotto (§ 15.19). |
 | **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
+| **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto. |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
@@ -1970,6 +2048,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Ventiduesima edizione: le maschere di livello (§ 15.21, figure 15.35–15.37); §§ 15.1, 15.4, 15.13 e 15.15, scorciatoie, gesti del mouse e glossario aggiornati; figure 15.1, 15.4 e 15.24 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventunesima edizione: i livelli collegati (§ 15.20, figura 15.34) e l'attributo Collegato del filtro (figura 15.24 rifatta); §§ 15.1, 15.2 e 15.15, gesti del mouse e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Ventesima edizione: i gruppi (§ 15.19, figure 15.30–15.33); §§ 15.1, 15.9, 15.13, 15.15 e 15.17, scorciatoie e glossario aggiornati. |
 | Dicembre 2026 | 0.3.0 | Diciannovesima edizione: il metodo di fusione dal pannello (§ 15.17, figura 15.28) e il riempimento (§ 15.18, figura 15.29); figure 3.1, 10.1 e quelle del pannello Livelli rifatte; scorciatoie e glossario aggiornati. |

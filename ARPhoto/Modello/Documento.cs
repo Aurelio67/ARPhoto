@@ -82,7 +82,11 @@ public sealed class Documento : IDisposable
    public static Documento DaStato(StatoDocumento stato)
    {
       Documento documento = new(stato.Larghezza, stato.Altezza, stato.Risoluzione);
-      List<Livello> livelli = [.. stato.Livelli.Select(l => l.Gruppo ? l : l with { Pixel = l.Pixel.Copy() })];
+      List<Livello> livelli = [.. stato.Livelli.Select(l => l with
+      {
+         Pixel = l.Gruppo ? l.Pixel : l.Pixel.Copy(),
+         Maschera = l.Maschera is null ? null : l.Maschera with { Pixel = l.Maschera.Pixel.Copy() }
+      })];
       documento.Stato = new StatoDocumento(stato.Larghezza, stato.Altezza, stato.Risoluzione, livelli, stato.Selezionati);
       return documento;
    }

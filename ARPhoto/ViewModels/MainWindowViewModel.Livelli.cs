@@ -105,6 +105,7 @@ public sealed partial class MainWindowViewModel
          _impostazioni.Impostazioni.PannelloLivelli.MostraFiltro = mostra;
          _impostazioni.Salva();
       };
+      InizializzaMaschere();
       pannello.ImpostaOpzioni(_impostazioni.Impostazioni.PannelloLivelli);
    }
 
@@ -205,7 +206,7 @@ public sealed partial class MainWindowViewModel
             return true;
          //Dal menu, con Alt premuto, Unisci diventa Timbra
          case "layer.mergeDown" or "layer.mergeLayers" or "layer.stampDown":
-            Unisci(timbra: funzione.Id == "layer.stampDown" || AltSullaVoce);
+            _ = Unisci(timbra: funzione.Id == "layer.stampDown" || AltSullaVoce);
             return true;
          case "layer.mergeVisible" or "layer.stampVisible":
             UnisciVisibili(timbra: funzione.Id == "layer.stampVisible" || AltSullaVoce);
@@ -380,7 +381,7 @@ public sealed partial class MainWindowViewModel
       }
       else
       {
-         Unisci(timbra);
+         _ = Unisci(timbra);
       }
    }
 
@@ -692,6 +693,12 @@ public sealed partial class MainWindowViewModel
    private void CambiaAspetto(DocumentoViewModel documento, string chiave, string id, Func<StatoDocumento, StatoDocumento> operazione, string messaggio, bool continua)
    {
       StatoDocumento stato = documento.Documento.Stato;
+      if (documento.VistaMaschera == VistaMaschera.Sola)
+      {
+         Messaggio = LivelliViewModel.MotivoSoloMaschera;
+         return;
+      }
+
       if (!AspettoLivelli.Possibile(stato))
       {
          Messaggio = MotivoNoAspetto(stato, chiave);
@@ -941,8 +948,11 @@ public sealed partial class MainWindowViewModel
    /// <summary>Il comando viene da una voce di menu scelta con Alt premuto (lo dice la finestra): Unisci diventa Timbra</summary>
    public bool AltSullaVoce { get; set; }
 
-   /// <summary>Unisci sotto, livelli o maschera di ritaglio, secondo i livelli selezionati; con <paramref name="timbra"/> gli originali restano</summary>
-   private void Unisci(bool timbra)
+   /// <summary>
+   /// Unisci sotto, livelli o maschera di ritaglio, secondo i livelli selezionati; con <paramref name="timbra"/> gli originali restano.
+   /// Se il livello sotto ha una maschera, che varrebbe anche per quello che ci si unisce, prima si chiede se applicarla
+   /// </summary>
+   private async Task Unisci(bool timbra)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento)
       {
@@ -963,9 +973,23 @@ public sealed partial class MainWindowViewModel
          TipoUnione.Gruppo => "layer.mergeGroup",
          _ => "layer.mergeDown"
       };
-      Modifica(documento, timbra ? LivelliViewModel.TitoloTimbra(stato) : LivelliViewModel.TitoloUnisci(stato), id, s => timbra
-         ? UnisciLivelli.Timbra(s, Lingua.Istanza.F("livelli.unisci.nomeTimbro", s.LivelloAttivo!.Nome))
-         : UnisciLivelli.Unisci(s));
+      string titolo = timbra ? LivelliViewModel.TitoloTimbra(stato) : LivelliViewModel.TitoloUnisci(stato);
+      bool applica = false;
+      if (UnisciLivelli.ChiedeMaschera(stato) && RichiestaDomanda is not null)
+      {
+         RispostaDomanda risposta = await RichiestaDomanda(new Domanda(titolo, Lingua.Istanza.F("livelli.unisci.maschera", stato.Livelli[UnisciLivelli.PostoSotto(stato)].Nome),
+            Lingua.Istanza.T("livelli.maschera.applica", "Applica"), Lingua.Istanza.T("livelli.maschera.conserva", "Conserva")));
+         if (risposta.Scelta == SceltaDomanda.Annulla)
+         {
+            return;
+         }
+
+         applica = risposta.Scelta == SceltaDomanda.Prima;
+      }
+
+      Modifica(documento, titolo, id, s => timbra
+         ? UnisciLivelli.Timbra(s, Lingua.Istanza.F("livelli.unisci.nomeTimbro", s.LivelloAttivo!.Nome), applica)
+         : UnisciLivelli.Unisci(s, applica));
    }
 
    private void UnisciVisibili(bool timbra)

@@ -42,10 +42,11 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Scegliere fra 27 metodi di fusione, provandoli sul quadro mentre scorri l'elenco, e regolare il riempimento.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
+- Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
 - Ritagliare un livello sulla forma di quello sotto.
 - Dare un colore a quelli da riconoscere nel pannello, anche a più livelli insieme.
 - Pulire la pila: eliminare i livelli vuoti e dare agli altri un nome secondo il contenuto, con l'elenco da correggere prima di applicare. Tutto in locale.
-- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, collegati, ritagliati), oppure isolare quelli selezionati.
+- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, collegati, ritagliati, con maschera), oppure isolare quelli selezionati.
 - Unirli (sotto, selezionati, visibili o tutta l'immagine) o timbrarli in un livello, lasciando gli originali.
 - Bloccare trasparenza, immagine, posizione, annidamento o tutto. *Tutto* protegge già da eliminazione, unione e cambi di opacità, riempimento e metodo; *Immagine* dall'unione; gli altri blocchi si salvano nel livello e avranno effetto con i loro strumenti.
 
@@ -119,23 +120,23 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1325 funzioni, e a dicembre 2026 ne sono pronte 137. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1330 funzioni, e a dicembre 2026 ne sono pronte 151. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
 | 0 | Finestra, menu, pannelli, Home, lingue | 28 / 28 |
 | 1 | Motore dei comandi ed estensioni | 1 / 52 |
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
-| 3 | Selezioni e trasformazioni | 5 / 100 |
+| 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 117 |
-| 5 | Livelli avanzati | 13 / 164 |
+| 5 | Livelli avanzati | 27 / 165 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Il prossimo passo sono le maschere dei livelli.
+Il prossimo passo sono le proprietà delle maschere: densità, sfumatura e inversione.
 
 ## Manuali
 

@@ -86,7 +86,7 @@ public static class DatiAnteprima
       }
    }
 
-   /// <summary>Pannello Livelli di un documento di esempio con tre livelli, uno nascosto e uno in un gruppo</summary>
+   /// <summary>Pannello Livelli di un documento di esempio con tre livelli, uno nascosto e uno, con la maschera, in un gruppo</summary>
    public static LivelliViewModel Livelli
    {
       get
@@ -95,7 +95,7 @@ public static class DatiAnteprima
          DocumentoViewModel documento = DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 640, 480, 72);
          documento.Documento.Esegui("Livelli", null, s => s
             .ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 1), StatoDocumento.NuovaBitmap(640, 480), false) { Visibile = false })
-            .ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 2), StatoDocumento.NuovaBitmap(640, 480), false) { Opacita = 0.6, Riempimento = 0.8, Metodo = MetodoFusione.Moltiplica, Blocchi = BlocchiLivello.Posizione }));
+            .ConLivello(new Livello(Lingua.Istanza.F("livello.nome", 2), StatoDocumento.NuovaBitmap(640, 480), false) { Opacita = 0.6, Riempimento = 0.8, Metodo = MetodoFusione.Moltiplica, Blocchi = BlocchiLivello.Posizione, Maschera = MascheraLivello.Uniforme(640, 480, 255) }));
          documento.Documento.Esegui("Gruppo", null, s => GruppiLivelli.Raggruppa(s, new OpzioniNuovoLivello(Lingua.Istanza.F("gruppo.nome", 1)) { Metodo = MetodoFusione.Attraversa }));
          documento.Documento.ApriGruppi([documento.Documento.Stato.IndiceAttivo], true);
          livelli.Documento = documento;

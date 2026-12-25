@@ -132,7 +132,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
       Log.Debug("Comando {Comando}", funzione.Id);
       //Il nome, l'opacità o il riempimento che si stanno scrivendo nel pannello Livelli valgono già per il comando (Salva, Duplica...)
       _factory.Livelli.ConfermaInSospeso();
-      if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiLivelli(funzione))
+      if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiMaschere(funzione) || EseguiLivelli(funzione))
       {
          return;
       }
@@ -621,6 +621,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
          AggiornaVociCronologia(voce, f);
          AggiornaVociLivelli(voce, f);
+         AggiornaVociMaschere(voce, f);
          if (f.Id.StartsWith("window.panel.", StringComparison.Ordinal))
          {
             voce.Spuntata = _factory.PannelloAperto(f.Id["window.panel.".Length..]);

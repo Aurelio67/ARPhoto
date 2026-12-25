@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using ARPhoto.Enums;
 using SkiaSharp;
 
@@ -16,7 +15,7 @@ public static class SfondoLivello
 
    /// <summary>
    /// Il livello attivo diventa lo Sfondo e va in fondo alla pila, fuori dal suo gruppo: visibile, normale, senza etichetta e non più collegato. Lo Sfondo non ha trasparenza:
-   /// metodo, opacità e riempimento si applicano sul colore indicato, che riempie anche le parti vuote. Un livello ritagliato si libera;
+   /// metodo, opacità, riempimento e maschera si applicano sul colore indicato, che riempie anche le parti vuote. Un livello ritagliato si libera;
    /// i livelli ritagliati su quello attivo scendono con lui
    /// </summary>
    public static StatoDocumento DaLivello(StatoDocumento stato, string nome, SKColor colore)
@@ -78,7 +77,7 @@ public static class SfondoLivello
    //Un livello già pieno e normale tiene la sua bitmap: non serve altra memoria
    private static SKBitmap Riempi(Livello livello, SKColor colore)
    {
-      if (livello is { Metodo: MetodoFusione.Normale or MetodoFusione.Dissolvi, Opacita: >= 1, Riempimento: >= 1 } && Pieno(livello.Pixel))
+      if (livello is { Metodo: MetodoFusione.Normale or MetodoFusione.Dissolvi, Opacita: >= 1, Riempimento: >= 1 } && MascheraLivelli.Attiva(livello) is null && MascheraLivelli.Pieno(livello.Pixel))
       {
          return livello.Pixel;
       }
@@ -97,17 +96,4 @@ public static class SfondoLivello
          throw;
       }
    }
-
-   private static bool Pieno(SKBitmap bitmap) => Parallel.For(0, bitmap.Height, (y, giro) =>
-   {
-      ReadOnlySpan<byte> riga = bitmap.GetPixelSpan().Slice(y * bitmap.RowBytes, bitmap.Width * 4);
-      foreach (uint valore in MemoryMarshal.Cast<byte, uint>(riga))
-      {
-         if (valore < 0xFF000000)
-         {
-            giro.Stop();
-            return;
-         }
-      }
-   }).IsCompleted;
 }

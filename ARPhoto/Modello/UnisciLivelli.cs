@@ -62,11 +62,13 @@ public static class UnisciLivelli
    }
 
    /// <summary>
-   /// Unisce i livelli selezionati secondo <see cref="Tipo"/>. Sotto: resta il livello che riceve, con nome, metodo, etichetta e blocchi.
+   /// Unisce i livelli selezionati secondo <see cref="Tipo"/>. Sotto: resta il livello che riceve, con nome, metodo, etichetta, blocchi e maschera.
    /// Ritaglio: resta il fondo, con tutte le sue proprietà. Gruppo: un livello con nome e proprietà del gruppo. Livelli: uno normale al posto e con il nome
    /// del più alto, o lo Sfondo se è fra loro. I selezionati nascosti spariscono. Chi resta tiene il suo collegamento. Lo stesso stato se non si può
    /// </summary>
-   public static StatoDocumento Unisci(StatoDocumento stato)
+   /// <param name="stato">Il documento</param>
+   /// <param name="applicaMaschera">Con <see cref="TipoUnione.Sotto"/>: la maschera del livello che riceve si applica prima ai suoi pixel. Altrimenti resta, e nasconde anche quello che arriva</param>
+   public static StatoDocumento Unisci(StatoDocumento stato, bool applicaMaschera = false)
    {
       TipoUnione tipo = Tipo(stato);
       if (tipo == TipoUnione.Nessuna)
@@ -81,7 +83,7 @@ public static class UnisciLivelli
       {
          case TipoUnione.Sotto:
             NodoLivello sotto = Sotto(nodo)!;
-            return Sostituisci(stato, albero, sotto, InSotto(stato, nodo, sotto), [nodo]);
+            return Sostituisci(stato, albero, sotto, InSotto(stato, nodo, sotto, applicaMaschera), [nodo]);
          case TipoUnione.Ritaglio:
             return Sostituisci(stato, albero, nodo, InFondo(stato, nodo), [.. AlberoLivelli.RitagliatiSopra(nodo)]);
          case TipoUnione.Gruppo:
@@ -100,7 +102,7 @@ public static class UnisciLivelli
    /// Come <see cref="Unisci"/>, ma gli originali restano: un livello solo si stampa in quello sotto (il fondo prende i suoi ritagliati),
    /// un gruppo in un livello nuovo sopra di lui, con le sue proprietà, più livelli in uno nuovo sopra il più alto, o nello Sfondo se è fra loro
    /// </summary>
-   public static StatoDocumento Timbra(StatoDocumento stato, string nome)
+   public static StatoDocumento Timbra(StatoDocumento stato, string nome, bool applicaMaschera = false)
    {
       TipoUnione tipo = Tipo(stato);
       if (tipo == TipoUnione.Nessuna)
@@ -115,7 +117,7 @@ public static class UnisciLivelli
       {
          case TipoUnione.Sotto:
             NodoLivello sotto = Sotto(nodo)!;
-            return Con(stato, sotto.Posto, InSotto(stato, nodo, sotto));
+            return Con(stato, sotto.Posto, InSotto(stato, nodo, sotto, applicaMaschera));
          case TipoUnione.Ritaglio:
             return Con(stato, nodo.Posto, InFondo(stato, nodo));
          case TipoUnione.Gruppo:
@@ -123,7 +125,7 @@ public static class UnisciLivelli
             return Inserisci(stato, new Livello(nome, timbro.Pixel, Sfondo: false)
             {
                Opacita = timbro.Opacita, Riempimento = timbro.Riempimento, Metodo = timbro.Metodo, Colore = timbro.Colore, Blocchi = timbro.Blocchi,
-               Collegamento = timbro.Collegamento
+               Collegamento = timbro.Collegamento, Maschera = timbro.Maschera
             });
          default:
             return PostoSfondo(scelti) is NodoLivello sfondo
@@ -132,17 +134,23 @@ public static class UnisciLivelli
       }
    }
 
+   /// <summary>Unendo, o timbrando, il livello attivo in quello sotto bisogna scegliere che cosa fare della maschera di quello sotto</summary>
+   public static bool ChiedeMaschera(StatoDocumento stato) =>
+      Tipo(stato) == TipoUnione.Sotto && MascheraLivelli.Attiva(stato.Livelli[PostoSotto(stato)]) is not null;
+
+   //La maschera di chi arriva si applica sempre; quella di chi riceve resta sua, se non si è chiesto di applicarla.
    //Chi era ritagliato sul livello che riceve entra nel suo gruppo, che tiene opacità e riempimento; altrimenti passano nei pixel, e il livello torna al 100%
-   private static Livello InSotto(StatoDocumento stato, NodoLivello nodo, NodoLivello nodoSotto)
+   private static Livello InSotto(StatoDocumento stato, NodoLivello nodo, NodoLivello nodoSotto, bool applicaMaschera)
    {
       Livello livello = nodo.Livello, sotto = nodoSotto.Livello;
+      MascheraLivello? resta = applicaMaschera ? null : sotto.Maschera;
       bool sulFondo = livello.Ritaglio && !sotto.Ritaglio;
       SKBitmap pixel = Componi(stato,
          [
-            sotto with { Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita, Riempimento = sulFondo ? 1 : sotto.Riempimento, Profondita = 0 },
+            sotto with { Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita, Riempimento = sulFondo ? 1 : sotto.Riempimento, Profondita = 0, Maschera = applicaMaschera ? sotto.Maschera : null },
             livello with { Ritaglio = sulFondo, Profondita = 0 }
          ]);
-      return sotto with { Pixel = pixel, Opacita = sulFondo ? sotto.Opacita : 1, Riempimento = sulFondo ? sotto.Riempimento : 1 };
+      return sotto with { Pixel = pixel, Maschera = resta, Opacita = sulFondo ? sotto.Opacita : 1, Riempimento = sulFondo ? sotto.Riempimento : 1 };
    }
 
    private static Livello InFondo(StatoDocumento stato, NodoLivello nodo)
@@ -152,7 +160,7 @@ public static class UnisciLivelli
       {
          Pixel = Componi(stato,
             [
-               fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1, Profondita = 0 },
+               fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1, Profondita = 0, Maschera = null },
                .. AlberoLivelli.RitagliatiSopra(nodo).Select(n => n.Livello with { Profondita = 0 })
             ])
       };
@@ -243,7 +251,7 @@ public static class UnisciLivelli
    }
 
    /// <summary>
-   /// L'immagine che si vede in un livello nuovo sopra quello attivo, con la sua etichetta; se quello attivo è vuoto e non è bloccato, dentro di lui.
+   /// L'immagine che si vede in un livello nuovo sopra quello attivo, con la sua etichetta; se quello attivo è vuoto, senza maschera e non è bloccato, dentro di lui.
    /// Gli originali restano
    /// </summary>
    public static StatoDocumento TimbraVisibili(StatoDocumento stato, string nome)
@@ -255,7 +263,7 @@ public static class UnisciLivelli
 
       int indice = stato.IndiceAttivo;
       SKBitmap pixel = stato.Unisci();
-      return stato.LivelloAttivo is { Sfondo: false, Gruppo: false } attivo && !BlocchiLivelli.Vale(stato, indice, BlocchiLivello.Trasparenza) && Vuoto(attivo.Pixel)
+      return stato.LivelloAttivo is { Sfondo: false, Gruppo: false, Maschera: null } attivo && !BlocchiLivelli.Vale(stato, indice, BlocchiLivello.Trasparenza) && Vuoto(attivo.Pixel)
          ? Con(stato, indice, attivo with { Pixel = pixel, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale }).ConSelezionati([indice])
          : Inserisci(stato, new Livello(nome, pixel, Sfondo: false) { Colore = stato.LivelloAttivo?.Colore ?? ColoreLivello.Nessuno });
    }

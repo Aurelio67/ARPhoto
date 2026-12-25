@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 using ARPhoto.ViewModels;
@@ -16,6 +17,7 @@ namespace ARPhoto.Views.Pannelli;
 /// <summary>
 /// Pannello Livelli: clic su una riga per lavorare su quel livello (Ctrl aggiunge o toglie, Shift prende quelli in mezzo, clic sotto le righe nessuno), clic sull'occhio per mostrarlo o nasconderlo
 /// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, clic sulla freccia di un gruppo per aprirlo o chiuderlo, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia) o su un gruppo per metterle dentro, sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, destra e sinistra aprono e chiudono un gruppo, Shift+frecce ne aggiunge.
+/// La miniatura della maschera ha i suoi clic, il suo menu e si trascina su un altro livello o sul cestino.
 /// In cima il filtro sceglie quali righe si vedono.
 /// In alto il metodo di fusione dei livelli selezionati, che si prova passando sulle voci dell'elenco, e la loro opacità e il loro riempimento (<see cref="CampoPercentoView"/>).
 /// </summary>
@@ -26,8 +28,8 @@ public partial class LivelliView : UserControl
 
    private LivelliViewModel? _collegato;
 
-   //Riga premuta: da dove è partita, la selezione di prima e i livelli che si trascinerebbero (tutti i selezionati, se la riga è fra loro)
-   private (RigaLivello Riga, Avalonia.Point Inizio, IReadOnlyList<int> Prima, IReadOnlyList<int> Trascinati)? _premuta;
+   //Riga premuta, o la sua maschera: da dove è partita, la selezione di prima e i livelli che si trascinerebbero (tutti i selezionati, se la riga è fra loro)
+   private (RigaLivello Riga, Avalonia.Point Inizio, IReadOnlyList<int> Prima, IReadOnlyList<int> Trascinati, bool Maschera)? _premuta;
    private bool _trascina;
 
    //L'ultimo clic su una riga era con Ctrl o Shift
@@ -137,6 +139,14 @@ public partial class LivelliView : UserControl
       }
 
       _ = Scorrimento.Focus();
+      if (Sulla(e.Source, "maschera"))
+      {
+         Maschera_PointerPressed(vm, riga, sender, e);
+         e.Handled = true;
+         return;
+      }
+
+      bool suiPixel = Sulla(e.Source, "miniatura");
       IReadOnlyList<int> prima = vm.Selezionati;
       bool sinistro = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed;
       if (sinistro && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Shift)) != 0)
@@ -163,7 +173,14 @@ public partial class LivelliView : UserControl
       bool nelGruppo = riga.Attivo && prima.Count > 1 && clic == 1;
       if (!nelGruppo)
       {
-         vm.Seleziona(riga);
+         if (suiPixel)
+         {
+            vm.SelezionaPixel(riga);
+         }
+         else
+         {
+            vm.Seleziona(riga);
+         }
       }
 
       if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && clic == 2 && riga.Sfondo && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Alt)
@@ -177,7 +194,7 @@ public partial class LivelliView : UserControl
       }
       else if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && sender is Control controllo)
       {
-         _premuta = (riga, e.GetPosition(this), prima, nelGruppo ? prima : [riga.Indice]);
+         _premuta = (riga, e.GetPosition(this), prima, nelGruppo ? prima : [riga.Indice], false);
          e.Pointer.Capture(controllo);
       }
       else if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
@@ -186,6 +203,82 @@ public partial class LivelliView : UserControl
       }
 
       e.Handled = true;
+   }
+
+   private static bool Sulla(object? origine, string classe)
+   {
+      for (Avalonia.Visual? visuale = origine as Avalonia.Visual; visuale is Control controllo and not LivelliView; visuale = visuale.GetVisualParent())
+      {
+         if (controllo is Border && controllo.Classes.Contains(classe))
+         {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   /// <summary>
+   /// Miniatura della maschera: clic per lavorare su di lei, Shift la disattiva, Alt mostra solo lei sul quadro e Alt+Shift in sovrapposizione.
+   /// Con Ctrl diventerebbe una selezione, con il doppio clic si aprirebbe Seleziona e maschera: quando ci saranno
+   /// </summary>
+   private void Maschera_PointerPressed(LivelliViewModel vm, RigaLivello riga, object? sender, PointerPressedEventArgs e)
+   {
+      _dopoTasti = false;
+      PointerPointProperties tasti = e.GetCurrentPoint(this).Properties;
+      if (tasti.IsRightButtonPressed)
+      {
+         vm.SelezionaMaschera(riga);
+         MostraMenu(this, vm.VociMaschera(), PlacementMode.Pointer);
+         return;
+      }
+
+      if (!tasti.IsLeftButtonPressed || sender is not Control controllo)
+      {
+         return;
+      }
+
+      if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+      {
+         vm.Comando?.Invoke("select.loadLayerMask");
+      }
+      else if (e.KeyModifiers == KeyModifiers.Shift)
+      {
+         vm.DisattivaMaschera?.Invoke(riga.Indice);
+      }
+      else if (e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+      {
+         VistaMaschera vista = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? VistaMaschera.Sovrapposta : VistaMaschera.Sola;
+         bool sua = riga.SuMaschera;
+         vm.SelezionaMaschera(riga);
+         //Passando dalla maschera di un altro livello la vista l'ha già seguita
+         if (sua || vm.Documento?.VistaMaschera != vista)
+         {
+            vm.VediMaschera?.Invoke(vista);
+         }
+      }
+      else if (e.ClickCount == 2)
+      {
+         vm.Comando?.Invoke("select.selectAndMask");
+      }
+      else
+      {
+         IReadOnlyList<int> prima = vm.Selezionati;
+         vm.SelezionaMaschera(riga);
+         _premuta = (riga, e.GetPosition(this), prima, [riga.Indice], true);
+         e.Pointer.Capture(controllo);
+      }
+   }
+
+   /// <summary>La catena fra le miniature: la maschera segue il livello, o no. Non sceglie la riga</summary>
+   private void Legame_PointerPressed(object? sender, PointerPressedEventArgs e)
+   {
+      if (ViewModel is LivelliViewModel vm && Riga(sender) is RigaLivello riga && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && e.KeyModifiers == KeyModifiers.None)
+      {
+         _ = Scorrimento.Focus();
+         vm.ScollegaMaschera?.Invoke(riga.Indice);
+         e.Handled = true;
+      }
    }
 
    //Clic sotto le righe (le righe si tengono i loro clic, la barra di scorrimento i suoi)
@@ -278,14 +371,14 @@ public partial class LivelliView : UserControl
          _trascina = true;
          _trascinato = (controllo, e.Pointer);
          vm.InTrascinamento = true;
-         vm.SegnaTrascinate(premuta.Trascinati);
+         vm.SegnaTrascinate(premuta.Maschera ? [] : premuta.Trascinati);
          //I suggerimenti coprirebbero le righe e i pulsanti
          ToolTip.SetServiceEnabled(Barra, false);
          ToolTip.SetServiceEnabled(Elenco, false);
          vm.RipristinaSelezione(premuta.Prima);
-         FantasmaImmagine.Source = premuta.Riga.Miniatura;
-         FantasmaImmagine.IsVisible = premuta.Riga.HaMiniatura;
-         FantasmaNome.Text = premuta.Trascinati.Count == 1 ? premuta.Riga.Nome : Lingua.Istanza.F("livelli.quanti", premuta.Trascinati.Count);
+         FantasmaImmagine.Source = premuta.Maschera ? premuta.Riga.MiniaturaMaschera : premuta.Riga.Miniatura;
+         FantasmaImmagine.IsVisible = premuta.Maschera || premuta.Riga.HaMiniatura;
+         FantasmaNome.Text = premuta.Maschera ? Lingua.Istanza.F("livelli.maschera.di", premuta.Riga.Nome) : premuta.Trascinati.Count == 1 ? premuta.Riga.Nome : Lingua.Istanza.F("livelli.quanti", premuta.Trascinati.Count);
          _scorrimentoAutomatico.Start();
       }
 
@@ -301,6 +394,12 @@ public partial class LivelliView : UserControl
       }
 
       _copia = copia;
+      if (premuta.Maschera)
+      {
+         AggiornaMascheraTrascinata(vm, premuta.Riga, copia);
+         return;
+      }
+
       bool sulCestino = SulCestino(premuta.Trascinati);
       bool suNuovo = Sopra(vm.Nuovo);
       vm.Cestino.Bersaglio = sulCestino;
@@ -341,6 +440,32 @@ public partial class LivelliView : UserControl
          : copia ? StandardCursorType.DragCopy : StandardCursorType.DragMove);
    }
 
+   /// <summary>La maschera va su un'altra riga, che si evidenzia, o sul cestino</summary>
+   private void AggiornaMascheraTrascinata(LivelliViewModel vm, RigaLivello da, bool copia)
+   {
+      bool sulCestino = Sopra(vm.Cestino) && vm.PuoTogliereMaschera(da.Indice);
+      vm.Cestino.Bersaglio = sulCestino;
+      RigaLivello? a = RigaSotto(vm) is RigaLivello riga && vm.PuoSpostareMaschera(da, riga, copia) ? riga : null;
+      vm.SegnaBersaglio(a);
+      Avalonia.Point area = this.TranslatePoint(_ultimo, Area) ?? default;
+      Fantasma.RenderTransform = new TranslateTransform(area.X + 14, area.Y + 10);
+      Fantasma.IsVisible = true;
+      FantasmaCopia.IsVisible = copia && !sulCestino;
+      ImpostaCursore(sulCestino ? StandardCursorType.DragMove : a is null ? StandardCursorType.No : copia ? StandardCursorType.DragCopy : StandardCursorType.DragMove);
+   }
+
+   private RigaLivello? RigaSotto(LivelliViewModel vm)
+   {
+      if (this.TranslatePoint(_ultimo, Scorrimento) is not Avalonia.Point qui || !new Avalonia.Rect(Scorrimento.Bounds.Size).Contains(qui)
+          || this.TranslatePoint(_ultimo, Elenco) is not Avalonia.Point punto || punto.Y < 0)
+      {
+         return null;
+      }
+
+      double fine = 0;
+      return vm.Righe.FirstOrDefault(r => punto.Y < (fine += r.Altezza));
+   }
+
    private void ImpostaCursore(StandardCursorType tipo)
    {
       if (_cursore != tipo && _trascinato is { } trascinato)
@@ -362,6 +487,12 @@ public partial class LivelliView : UserControl
       bool conAlt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
       _ultimo = e.GetPosition(this);
       AggiornaTrascinamento(conAlt);
+      if (premuta.Maschera)
+      {
+         RilasciaMaschera(vm, premuta.Riga, !clic, conAlt, e);
+         return;
+      }
+
       //Anche se non si può: la barra di stato dice perché
       bool elimina = _trascina && vm is not null && Sopra(vm.Cestino);
       bool duplica = _trascina && vm is not null && Sopra(vm.Nuovo);
@@ -376,6 +507,7 @@ public partial class LivelliView : UserControl
       e.Pointer.Capture(null);
       if (clic)
       {
+         //La riga di più selezionate resta sola solo adesso; se lo era già non cambia su che cosa si lavora
          vm?.Seleziona(premuta.Riga);
       }
       else if (elimina)
@@ -389,6 +521,22 @@ public partial class LivelliView : UserControl
       else if (raggruppa)
       {
          vm?.RaggruppaTrascinati?.Invoke(premuta.Trascinati, conAlt);
+      }
+   }
+
+   private void RilasciaMaschera(LivelliViewModel? vm, RigaLivello da, bool trascinata, bool conAlt, PointerReleasedEventArgs e)
+   {
+      bool togli = trascinata && vm is not null && Sopra(vm.Cestino);
+      RigaLivello? a = trascinata && vm is not null ? RigaSotto(vm) : null;
+      FineTrascinamento();
+      e.Pointer.Capture(null);
+      if (togli)
+      {
+         vm!.TogliMaschera?.Invoke(da.Indice, !conAlt);
+      }
+      else if (a is not null)
+      {
+         vm!.SpostaMaschera?.Invoke(da.Indice, a.Indice, conAlt, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
       }
    }
 
@@ -774,6 +922,11 @@ public partial class LivelliView : UserControl
       }
       else if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
       {
+         if (vm.EsciDallaVista())
+         {
+            return;
+         }
+
          if (e.KeyModifiers.HasFlag(KeyModifiers.Alt))
          {
             vm.MostraSolo?.Invoke(riga.Indice);

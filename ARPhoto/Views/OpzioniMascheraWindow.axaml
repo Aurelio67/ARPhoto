@@ -1,0 +1,72 @@
+<Window x:Class="ARPhoto.Views.OpzioniMascheraWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   Title="{loc:T opzioniMaschera.titolo}"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <!--  Colore e opacità della maschera in sovrapposizione: si vedono subito sul quadro  -->
+   <Grid Margin="20"
+      ColumnDefinitions="Auto,Auto"
+      ColumnSpacing="24">
+      <StackPanel Width="300" Spacing="12">
+         <TextBlock FontWeight="SemiBold" Text="{loc:T opzioniMaschera.gruppo}" />
+         <Grid ColumnDefinitions="80,*,44"
+            ColumnSpacing="8"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="10">
+            <TextBlock VerticalAlignment="Center" Text="{loc:T opzioniMaschera.colore}" />
+            <Button x:Name="Colore"
+               Grid.Column="1"
+               Width="64"
+               Height="28"
+               Padding="0"
+               HorizontalAlignment="Left"
+               Click="Colore_Click"
+               ToolTip.Tip="{loc:T opzioniMaschera.scegli}">
+               <Border x:Name="Campione"
+                  Width="54"
+                  Height="18"
+                  BorderBrush="{DynamicResource SemiColorBorder}"
+                  BorderThickness="1"
+                  CornerRadius="3" />
+            </Button>
+            <TextBlock Grid.Row="1"
+               VerticalAlignment="Center"
+               Text="{loc:T opzioniMaschera.opacita}" />
+            <Slider x:Name="Opacita"
+               Grid.Row="1"
+               Grid.Column="1"
+               VerticalAlignment="Center"
+               IsSnapToTickEnabled="True"
+               Maximum="100"
+               Minimum="0"
+               TickFrequency="1" />
+            <TextBlock x:Name="Valore"
+               Grid.Row="1"
+               Grid.Column="2"
+               HorizontalAlignment="Right"
+               VerticalAlignment="Center" />
+         </Grid>
+         <TextBlock Classes="secondario"
+            FontSize="12"
+            Text="{loc:T opzioniMaschera.nota}"
+            TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="8">
+         <Button MinWidth="90"
+            Click="Ok_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </Grid>
+</Window>

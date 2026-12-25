@@ -45,8 +45,8 @@ public sealed class StatoDocumento
    /// <summary>Fra i livelli selezionati ce n'è uno così</summary>
    public bool HaSelezionato(Func<Livello, bool> come) => Selezionati.Any(i => come(Livelli[i]));
 
-   /// <summary>Le bitmap usate da questo stato</summary>
-   public IEnumerable<SKBitmap> Bitmap => Livelli.Where(l => !l.Gruppo).Select(l => l.Pixel);
+   /// <summary>Le bitmap usate da questo stato: i pixel dei livelli e le maschere, anche dei gruppi</summary>
+   public IEnumerable<SKBitmap> Bitmap => Livelli.Where(l => !l.Gruppo).Select(l => l.Pixel).Concat(Livelli.Select(l => l.Maschera?.Pixel).OfType<SKBitmap>());
 
    /// <summary>Lo stesso documento con un livello in più in cima, che diventa quello attivo</summary>
    public StatoDocumento ConLivello(Livello livello) => new(Larghezza, Altezza, Risoluzione, [.. Livelli, livello], Livelli.Count);
@@ -82,9 +82,7 @@ public sealed class StatoDocumento
       int w = Math.Max(1, (int)Math.Round(Larghezza * scala));
       int h = Math.Max(1, (int)Math.Round(Altezza * scala));
       SKBitmap miniatura = new(new SKImageInfo(w, h, SKColorType.Bgra8888, SKAlphaType.Premul));
-      using SKCanvas tela = new(miniatura);
-      tela.Clear(SKColors.Transparent);
-      Fusione.Disegna(tela, Livelli, SKRect.Create(w, h));
+      Fusione.Riduci(Livelli, miniatura);
       return miniatura;
    }
 

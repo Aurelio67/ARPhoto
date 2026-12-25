@@ -27,10 +27,10 @@ public sealed partial class CampoPercento(LivelliViewModel pannello, Percentuale
 
    public string Etichetta => Testo("etichetta");
 
-   public bool Possibile => Stato is StatoDocumento s && AspettoLivelli.Possibile(s);
+   public bool Possibile => Stato is StatoDocumento s && AspettoLivelli.Possibile(s) && !pannello.SoloMaschera;
 
    /// <summary>Come si usa il campo o, se è spento, perché</summary>
-   public string Suggerimento => Stato is StatoDocumento s && !Possibile ? MainWindowViewModel.MotivoNoAspetto(s, chiave) : Testo("suggerimento");
+   public string Suggerimento => Stato is StatoDocumento s && !Possibile ? pannello.SoloMaschera ? LivelliViewModel.MotivoSoloMaschera : MainWindowViewModel.MotivoNoAspetto(s, chiave) : Testo("suggerimento");
 
    /// <summary>Il testo del campo: lo scrive l'utente, e il pannello quando il valore cambia altrove</summary>
    [ObservableProperty]

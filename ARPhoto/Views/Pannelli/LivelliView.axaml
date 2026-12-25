@@ -26,15 +26,15 @@
       <Style Selector="Border.riga.attivo TextBlock.nome">
          <Setter Property="FontWeight" Value="SemiBold" />
       </Style>
-      <!--  La miniatura del livello selezionato, se è uno solo, ha il bordo evidenziato  -->
-      <Style Selector="Border.miniatura">
+      <!--  La miniatura su cui si lavora, dei pixel o della maschera, ha il bordo evidenziato se il livello selezionato è uno solo  -->
+      <Style Selector="Border.miniatura, Border.maschera">
          <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
          <Setter Property="BorderThickness" Value="1" />
       </Style>
-      <Style Selector="Border.riga.unico Border.miniatura">
+      <Style Selector="Border.riga Border.miniatura.scelta, Border.riga Border.maschera.scelta">
          <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
       </Style>
-      <Style Selector="Border.riga.nascosto Border.miniatura, Border.riga.nascosto TextBlock.nome">
+      <Style Selector="Border.riga.nascosto Border.miniatura, Border.riga.nascosto Border.maschera, Border.riga.nascosto TextBlock.nome">
          <Setter Property="Opacity" Value="0.45" />
       </Style>
       <!--  Il campo per rinominare sta nella riga più bassa, senza spostare il nome  -->
@@ -123,6 +123,18 @@
       <Style Selector="Border.catena.delGruppo mi|MaterialIcon">
          <Setter Property="Opacity" Value="0.4" />
          <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+      </Style>
+      <!--  La catena fra il livello e la sua maschera  -->
+      <Style Selector="Border.legame">
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="Cursor" Value="Hand" />
+      </Style>
+      <Style Selector="Border.legame.scollegata mi|MaterialIcon">
+         <Setter Property="Opacity" Value="0.3" />
+      </Style>
+      <!--  Il quadro mostra la maschera: gli occhi non dicono che cosa si vede  -->
+      <Style Selector="ScrollViewer.vistaMaschera Border.occhio">
+         <Setter Property="Opacity" Value="0.35" />
       </Style>
       <Style Selector="Border.riga.trascinata">
          <Setter Property="Opacity" Value="0.5" />
@@ -343,9 +355,10 @@
             Text="{Binding TestoNessunDocumento}"
             TextWrapping="Wrap" />
 
-         <!--  Righe dall'alto: occhio, miniatura, nome, catena, lucchetto. Con il fuoco qui le frecce cambiano livello; un clic sotto le righe non ne lascia nessuno selezionato  -->
+         <!--  Righe dall'alto: occhio, miniatura, maschera, nome, catena, lucchetto. Con il fuoco qui le frecce cambiano livello; un clic sotto le righe non ne lascia nessuno selezionato  -->
          <ScrollViewer x:Name="Scorrimento"
             Background="Transparent"
+            Classes.vistaMaschera="{Binding InVistaMaschera}"
             Focusable="True"
             IsVisible="{Binding HaDocumento}"
             PointerPressed="Vuoto_PointerPressed">
@@ -364,7 +377,7 @@
                            PointerMoved="Riga_PointerMoved"
                            PointerPressed="Riga_PointerPressed"
                            PointerReleased="Riga_PointerReleased">
-                           <Grid ColumnDefinitions="32,Auto,Auto,Auto,*,Auto,Auto">
+                           <Grid ColumnDefinitions="32,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto">
                               <Border Classes="occhio"
                                  Classes.etichetta="{Binding ConEtichetta}"
                                  PointerCaptureLost="Occhio_PointerCaptureLost"
@@ -422,12 +435,57 @@
                               <Border HorizontalAlignment="Center"
                                  VerticalAlignment="Center"
                                  Background="{StaticResource ScacchieraTrasparenza}"
-                                 Classes="miniatura">
+                                 Classes="miniatura"
+                                 Classes.scelta="{Binding SuiPixel}">
                                  <Image Source="{Binding Miniatura}" Stretch="Uniform" />
                               </Border>
                            </Panel>
+                           <!--  Clic: si lavora sulla maschera. La catena fra le due miniature dice se la maschera segue il livello  -->
+                           <Border Grid.Column="4"
+                              Width="16"
+                              Margin="-8,0,0,0"
+                              Classes="legame"
+                              Classes.scollegata="{Binding MascheraScollegata}"
+                              IsVisible="{Binding HaMaschera}"
+                              PointerPressed="Legame_PointerPressed"
+                              ToolTip.Placement="Left"
+                              ToolTip.Tip="{Binding SuggerimentoLegame}">
+                              <mi:MaterialIcon Width="12"
+                                 Height="12"
+                                 Kind="{Binding IconaLegame}" />
+                           </Border>
+                           <Panel Grid.Column="5"
+                              Width="{Binding LatoMaschera}"
+                              Height="{Binding LatoMaschera}"
+                              Margin="2,0,10,0"
+                              IsVisible="{Binding HaMaschera}">
+                              <Border HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 Classes="maschera"
+                                 Classes.scelta="{Binding SuMaschera}"
+                                 ToolTip.Placement="Left"
+                                 ToolTip.Tip="{Binding SuggerimentoMaschera}">
+                                 <Panel>
+                                    <Image Source="{Binding MiniaturaMaschera}" Stretch="Uniform" />
+                                    <!--  Disattivata: una croce rossa da un angolo all'altro, come sfondo perché non allarghi la miniatura  -->
+                                    <Border IsVisible="{Binding MascheraDisattivata}">
+                                       <Border.Background>
+                                          <DrawingBrush Stretch="Fill">
+                                             <DrawingBrush.Drawing>
+                                                <GeometryDrawing Geometry="M0,0 L20,20 M20,0 L0,20">
+                                                   <GeometryDrawing.Pen>
+                                                      <Pen Brush="#E5384D" Thickness="1.5" />
+                                                   </GeometryDrawing.Pen>
+                                                </GeometryDrawing>
+                                             </DrawingBrush.Drawing>
+                                          </DrawingBrush>
+                                       </Border.Background>
+                                    </Border>
+                                 </Panel>
+                              </Border>
+                           </Panel>
                            <!--  Largo quanto il testo: solo il doppio clic sul nome rinomina, non quello sul resto della riga  -->
-                           <TextBlock Grid.Column="4"
+                           <TextBlock Grid.Column="6"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Center"
                               Background="Transparent"
@@ -438,7 +496,7 @@
                               TextDecorations="{Binding Sottolineatura}"
                               TextTrimming="CharacterEllipsis"
                               ToolTip.Tip="{Binding Suggerimento}" />
-                           <TextBox Grid.Column="4"
+                           <TextBox Grid.Column="6"
                               AttachedToVisualTree="Nome_AttachedToVisualTree"
                               Classes="rinomina"
                               IsVisible="{Binding InModifica}"
@@ -446,7 +504,7 @@
                               LostFocus="Nome_LostFocus"
                               Text="{Binding NomeNuovo}" />
                            <!--  La catena: Shift+clic disattiva il collegamento, Alt+clic seleziona i collegati; un clic solo sceglie la riga  -->
-                           <Border Grid.Column="5"
+                           <Border Grid.Column="7"
                               Width="24"
                               Margin="2,0,0,0"
                               Classes="catena"
@@ -461,7 +519,7 @@
                                  Kind="{Binding IconaCatena}" />
                            </Border>
                            <!--  Il lucchetto: un clic sblocca il livello, o trasforma lo Sfondo in un livello. Il suggerimento sta sotto: di lato coprirebbe la riga e ne prenderebbe i clic  -->
-                           <Button Grid.Column="6"
+                           <Button Grid.Column="8"
                               Margin="2,0,4,0"
                               Classes="icona piccola"
                               Classes.delGruppo="{Binding BloccatoSoloDalGruppo}"

@@ -12,7 +12,7 @@ using SkiaSharp;
 
 namespace ARPhoto.ViewModels.Pannelli;
 
-/// <summary>Una riga del pannello Livelli: occhio, miniatura (di un gruppo, la freccia e la cartella), nome, la catena se è collegato a un livello selezionato e, se è bloccato, il lucchetto</summary>
+/// <summary>Una riga del pannello Livelli: occhio, miniatura (di un gruppo, la freccia e la cartella), miniatura della maschera se ce l'ha, nome, la catena se è collegato a un livello selezionato e, se è bloccato, il lucchetto</summary>
 public sealed partial class RigaLivello : ObservableObject
 {
    /// <summary>Posto del livello nella pila, dal basso (0 = in fondo)</summary>
@@ -36,6 +36,11 @@ public sealed partial class RigaLivello : ObservableObject
          OnPropertyChanged(nameof(SuggerimentoFreccia));
          OnPropertyChanged(nameof(IconaCatena));
          OnPropertyChanged(nameof(Scollegato));
+         OnPropertyChanged(nameof(MascheraDisattivata));
+         OnPropertyChanged(nameof(IconaLegame));
+         OnPropertyChanged(nameof(MascheraScollegata));
+         OnPropertyChanged(nameof(SuggerimentoLegame));
+         OnPropertyChanged(nameof(SuggerimentoMaschera));
       }
    }
 
@@ -127,8 +132,43 @@ public sealed partial class RigaLivello : ObservableObject
 
    public bool HaMiniatura => Lato > 0 && !Gruppo;
 
-   /// <summary>Un gruppo non ha miniatura: la sua riga è bassa</summary>
-   public double Altezza => Gruppo ? 30 : Math.Max(30, Lato + 8);
+   /// <summary>Un gruppo non ha miniatura: la sua riga è bassa, se non ha una maschera</summary>
+   public double Altezza => HaMaschera ? Math.Max(30, LatoMaschera + 8) : Gruppo ? 30 : Math.Max(30, Lato + 8);
+
+   #region Maschera
+
+   public bool HaMaschera => Livello.Maschera is not null;
+
+   public Bitmap? MiniaturaMaschera { get; init; }
+
+   /// <summary>Lato della miniatura della maschera quando il pannello è senza miniature: piccola, ma serve per i clic</summary>
+   public const int LatoMinimoMaschera = 20;
+
+   public int LatoMaschera => Math.Max(Lato, LatoMinimoMaschera);
+
+   /// <summary>Si lavora sulla maschera: il bordo evidenziato è suo, non della miniatura dei pixel</summary>
+   [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(SuiPixel))]
+   public partial bool SuMaschera { get; set; }
+
+   /// <summary>Si lavora sui pixel del livello: è l'unico selezionato e la maschera non è attiva</summary>
+   public bool SuiPixel => Unico && !SuMaschera;
+
+   /// <summary>C'è ma per ora non nasconde niente: una croce rossa sulla miniatura</summary>
+   public bool MascheraDisattivata => Livello.Maschera is { Disattivata: true };
+
+   public bool MascheraScollegata => Livello.Maschera is { Scollegata: true };
+
+   public MaterialIconKind IconaLegame => MascheraScollegata ? MaterialIconKind.LinkVariantOff : MaterialIconKind.LinkVariant;
+
+   public string SuggerimentoLegame => MascheraScollegata
+      ? Lingua.Istanza.T("livelli.maschera.legame.collega", "La maschera resta ferma quando il livello si sposta o si trasforma · Clic: collega")
+      : Lingua.Istanza.T("livelli.maschera.legame.scollega", "La maschera segue il livello quando si sposta o si trasforma · Clic: scollega");
+
+   public string SuggerimentoMaschera => (MascheraDisattivata ? Lingua.Istanza.T("livelli.maschera.disattivata", "Maschera di livello, disattivata") : Lingua.Istanza.T("livelli.maschera", "Maschera di livello"))
+      + Environment.NewLine + Lingua.Istanza.T("livelli.maschera.suggerimento", "Clic: si lavora sulla maschera · Shift+clic: disattiva o attiva · Alt+clic: il quadro mostra solo la maschera · Alt+Shift+clic: in sovrapposizione\nTrascina su un altro livello: la sposta · con Alt: la copia · con Shift: arriva invertita");
+
+   #endregion
 
    /// <summary>Si sta scrivendo il nome nuovo</summary>
    [ObservableProperty]
@@ -143,6 +183,7 @@ public sealed partial class RigaLivello : ObservableObject
 
    /// <summary>È l'unico selezionato: la miniatura ha il bordo evidenziato</summary>
    [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(SuiPixel))]
    public partial bool Unico { get; set; }
 
    /// <summary>La si sta trascinando, da sola o con le altre selezionate</summary>
@@ -212,6 +253,7 @@ public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, A
 /// I pulsanti Blocca valgono per tutti i livelli selezionati; il lucchetto di una riga sblocca quel livello.
 /// I livelli collegati a quelli selezionati hanno la catena: con Shift+clic il collegamento si disattiva, con Alt+clic si selezionano tutti.
 /// Un gruppo ha la freccia che lo apre e lo chiude; il suo contenuto sta sotto, rientrato. Una riga trascinata su un gruppo ci va dentro.
+/// La maschera ha la sua miniatura e la sua catena: clic per lavorare su di lei, con i tasti si disattiva o si guarda sul quadro.
 /// Il filtro in alto sceglie quali righe si vedono. I pulsanti in basso si vedono già, spenti finché la loro funzione non è realizzata.
 /// </summary>
 public sealed partial class LivelliViewModel : PannelloViewModel
@@ -254,7 +296,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
                : TitoloCollega(s) + Environment.NewLine + MainWindowViewModel.MotivoNoCollega,
             () => Stato is StatoDocumento s && (CollegaLivelli.Collegabili(s) || CollegaLivelli.Scollegabili(s))),
          new("layer.layerStyle.opzioniDiFusione", MaterialIconKind.AutoFix, Esegui),
-         new("layer.layerMask.mostraTutto", MaterialIconKind.CircleBoxOutline, Esegui),
+         Maschera = new("layer.layerMask.mostraTutto", MaterialIconKind.CircleBoxOutline, id => Esegui(ConAlt ? "layer.layerMask.nascondiTutto" : id),
+            SuggerimentoPulsanteMaschera, () => MascheraPossibile(Documento, "layer.layerMask.mostraTutto") == true),
          new("layer.newAdjustmentLayer.curve", MaterialIconKind.CircleHalfFull, Esegui),
          Gruppo = new("layer.new.group", MaterialIconKind.FolderOutline, _ => NuovoGruppoDalPulsante?.Invoke(ConAlt),
             () => Lingua.Istanza.T("livelli.nuovoGruppo.pulsante", "Nuovo gruppo · Alt+clic: con la finestra delle opzioni · trascina qui i livelli per metterli in un gruppo (con Alt: scegliendo le opzioni)")),
@@ -262,7 +305,11 @@ public sealed partial class LivelliViewModel : PannelloViewModel
             () => Lingua.Istanza.T("livelli.nuovoLivello.pulsante", "Nuovo livello · Alt+clic: con la finestra delle opzioni · Ctrl+clic: sotto i livelli selezionati · trascina qui i livelli per duplicarli (con Alt: scegliendo nome e documento)")),
          Cestino = new("layer.delete", MaterialIconKind.DeleteOutline, id =>
             {
-               if (ConAlt)
+               if (MascheraBersaglio)
+               {
+                  TogliMaschera?.Invoke(Stato!.IndiceAttivo, !ConAlt);
+               }
+               else if (ConAlt)
                {
                   EliminaSubito?.Invoke(null);
                }
@@ -271,10 +318,11 @@ public sealed partial class LivelliViewModel : PannelloViewModel
                   Esegui(id);
                }
             },
-            () => PuoEliminare || !HaDocumento
+            () => MascheraBersaglio ? Lingua.Istanza.T("livelli.maschera.cestino", "Elimina la maschera del livello, o la applica: prima si chiede · Alt+clic o Canc: la elimina senza chiedere")
+               : PuoEliminare || !HaDocumento
                ? Lingua.Istanza.T("livelli.elimina.pulsante", "Elimina i livelli selezionati · Alt+clic o Canc: senza chiedere · trascina qui i livelli per eliminarli")
                : MainWindowViewModel.MotivoNoElimina(Stato!),
-            () => PuoEliminare)
+            () => MascheraBersaglio ? PuoTogliereMaschera(Stato!.IndiceAttivo) : PuoEliminare)
       ];
       Opacita = new(this, PercentualeLivelli.Opacita, "opacita");
       Riempimento = new(this, PercentualeLivelli.Riempimento, "riempimento");
@@ -354,6 +402,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Nuovo livello: trascinandoci una riga la si duplica</summary>
    public PulsanteLivelli Nuovo { get; }
 
+   /// <summary>Maschera di livello: tutta bianca o, con Alt, tutta nera</summary>
+   public PulsanteLivelli Maschera { get; }
+
    /// <summary>Nuovo gruppo: trascinandoci delle righe vanno in un gruppo</summary>
    public PulsanteLivelli Gruppo { get; }
 
@@ -391,6 +442,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          {
             field.Documento.Cambiato -= Aggiorna;
             field.Documento.AttivoCambiato -= AggiornaRighe;
+            field.MascheraCambiata -= MascheraCambiata;
          }
 
          field = value;
@@ -398,6 +450,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          {
             value.Documento.Cambiato += Aggiorna;
             value.Documento.AttivoCambiato += AggiornaRighe;
+            value.MascheraCambiata += MascheraCambiata;
          }
 
          _ancora = -1;
@@ -492,8 +545,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       IReadOnlyList<Livello> livelli = Stato?.Livelli ?? [];
       IReadOnlyList<int> mostrati = Documento?.Mostrati ?? [];
       bool stesse = Righe.Select(r => r.Indice).SequenceEqual(mostrati.Reverse())
-         && Righe.All(r => r.Livello with { Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno, Collegamento = 0, CollegamentoDisattivato = false }
-            == livelli[r.Indice] with { Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno, Collegamento = 0, CollegamentoDisattivato = false }
+         && Righe.All(r => PerLaRiga(r.Livello) == PerLaRiga(livelli[r.Indice])
             && r.Fondo == Ritaglia(livelli, r.Indice));
       if (!stesse)
       {
@@ -501,7 +553,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Righe.Clear();
          foreach (int i in mostrati.Reverse())
          {
-            Righe.Add(new RigaLivello { Indice = i, Livello = livelli[i], Lato = Opzioni.Lato, Fondo = Ritaglia(livelli, i), Miniatura = MiniaturaDi(livelli[i]) });
+            Righe.Add(new RigaLivello { Indice = i, Livello = livelli[i], Lato = Opzioni.Lato, Fondo = Ritaglia(livelli, i), Miniatura = MiniaturaDi(livelli[i]), MiniaturaMaschera = MiniaturaDi(livelli[i].Maschera) });
          }
       }
 
@@ -510,7 +562,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          riga.Livello = livelli[riga.Indice];
          riga.Visibile = riga.Livello.Visibile;
          riga.Suggerimento = Lingua.Istanza.F("livelli.suggerimento", riga.Nome, NomiLivelli.Metodo(riga.Livello.Metodo), Percento(riga.Livello.Opacita), Percento(riga.Livello.Riempimento),
-            MainWindowViewModel.FormattaMemoria((riga.Gruppo ? GruppiLivelli.Contenuto(Stato!, riga.Indice).Where(i => !livelli[i].Gruppo) : [riga.Indice]).Sum(i => (long)livelli[i].Pixel.RowBytes * livelli[i].Pixel.Height)));
+            MainWindowViewModel.FormattaMemoria((riga.Gruppo ? GruppiLivelli.Contenuto(Stato!, riga.Indice).Append(riga.Indice) : [riga.Indice]).Sum(i => Memoria(livelli[i]))));
          riga.BloccatoDa = GruppiLivelli.Contenitori(Stato!, riga.Indice).Select(i => livelli[i]).FirstOrDefault(l => BlocchiLivelli.Vale(l, BlocchiLivello.Tutto))?.Nome;
          if (riga.Gruppo)
          {
@@ -552,6 +604,17 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       AggiornaFiltro();
       AggiornaAttivo();
    }
+
+   //Quello che nella riga non cambia da solo: se è diverso la riga si rifà
+   private static Livello PerLaRiga(Livello livello) => livello with
+   {
+      Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno,
+      Collegamento = 0, CollegamentoDisattivato = false, Maschera = livello.Maschera is MascheraLivello m ? m with { Disattivata = false, Scollegata = false } : null
+   };
+
+   //Pixel e maschera
+   private static long Memoria(Livello livello) => (livello.Gruppo ? 0 : (long)livello.Pixel.RowBytes * livello.Pixel.Height)
+      + (livello.Maschera is MascheraLivello m ? (long)m.Pixel.RowBytes * m.Pixel.Height : 0);
 
    //I livelli selezionati sono cambiati, o si è aperto o chiuso un gruppo: allora cambiano anche le righe
    private void AggiornaRighe()
@@ -601,6 +664,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          AttivoDaMostrare?.Invoke(nuove[0]);
       }
 
+      AggiornaMaschere();
       Cestino.AggiornaAttivo();
       Collega.AggiornaAttivo();
       Pulizia.AggiornaAttivo();
@@ -1127,25 +1191,26 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    private static string Percento(double valore) => (valore * 100).ToString("0", CultureInfo.CurrentCulture) + "%";
 
    //Il doppio dei pixel, per gli schermi ad alta densità
-   private Bitmap? MiniaturaDi(Livello livello)
-   {
-      if (Opzioni.Lato == 0 || livello.Gruppo)
-      {
-         return null;
-      }
+   private Bitmap? MiniaturaDi(Livello livello) => Opzioni.Lato == 0 || livello.Gruppo ? null
+      : MiniaturaDi(livello.Pixel, () => MiniaturaLivello.Crea(livello, Opzioni.Lato * 2, Opzioni.Contenuto == ContenutoMiniatura.LimitiLivello));
 
-      if (_miniature.TryGetValue(livello.Pixel, out Bitmap? pronta))
+   private Bitmap? MiniaturaDi(MascheraLivello? maschera) => maschera is null ? null
+      : MiniaturaDi(maschera.Pixel, () => MiniaturaLivello.Crea(maschera, Math.Max(Opzioni.Lato, RigaLivello.LatoMinimoMaschera) * 2));
+
+   private Bitmap? MiniaturaDi(SKBitmap pixel, Func<SKBitmap> crea)
+   {
+      if (_miniature.TryGetValue(pixel, out Bitmap? pronta))
       {
          return pronta;
       }
 
       try
       {
-         using SKBitmap piccola = MiniaturaLivello.Crea(livello, Opzioni.Lato * 2, Opzioni.Contenuto == ContenutoMiniatura.LimitiLivello);
+         using SKBitmap piccola = crea();
          using SKData png = piccola.Encode(SKEncodedImageFormat.Png, 100);
          using MemoryStream flusso = new(png.ToArray());
          Bitmap miniatura = new(flusso);
-         _miniature.Add(livello.Pixel, miniatura);
+         _miniature.Add(pixel, miniatura);
          return miniatura;
       }
       catch (Exception ex) when (ex is OutOfMemoryException or ObjectDisposedException)

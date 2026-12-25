@@ -9,7 +9,7 @@ using static ARPhoto.Servizi.Salvataggio.Opz;
 namespace ARPhoto.Servizi.Salvataggio;
 
 /// <summary>
-/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza e blocchi, i gruppi, i collegamenti, il livello di sfondo,
+/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza, blocchi e maschera, i gruppi, i collegamenti, il livello di sfondo,
 /// la risoluzione e, per la massima compatibilità, l'immagine unita che leggono i programmi senza livelli
 /// </summary>
 internal static class FormatoPsd
@@ -101,15 +101,28 @@ internal static class FormatoPsd
 
          if (livello.Gruppo)
          {
-            dati.Add((livello, nessuno, [-1, 0, 1, 2], livello.Aperto ? 1 : 2));
+            Aggiungi(livello, nessuno, [-1, 0, 1, 2], livello.Aperto ? 1 : 2);
             continue;
          }
 
          byte[] rgba = Rgba(livello.Pixel);
          bool sfondo = livello.Sfondo;
          short[] id = sfondo ? [0, 1, 2] : [-1, 0, 1, 2];
-         byte[][] canali = [.. id.Select(c => Canale(rgba, l, a, c == -1 ? 3 : c, rle, grande))];
-         dati.Add((livello, canali, id, 0));
+         byte[][] canali = [.. id.Select(c => Canale(y => Riga(rgba, l, y, c == -1 ? 3 : c), a, rle, grande))];
+         Aggiungi(livello, canali, id, 0);
+      }
+
+      //La maschera è un canale in più
+      void Aggiungi(Livello livello, byte[][] canali, short[] id, int sezione)
+      {
+         if (livello.Maschera is MascheraLivello maschera)
+         {
+            SKRectI zona = ZonaMaschera(maschera);
+            canali = [.. canali, zona.IsEmpty ? [0, 0] : Canale(y => RigaMaschera(maschera, zona, y), zona.Height, rle, grande)];
+            id = [.. id, -2];
+         }
+
+         dati.Add((livello, canali, id, sezione));
       }
 
       lv.U16(unchecked((ushort)(short)(trasparente ? -dati.Count : dati.Count)));
@@ -134,7 +147,7 @@ internal static class FormatoPsd
 
          using MemoryStream extra = new();
          Scrittore e = new(extra);
-         e.U32(0);
+         Maschera(e, livello.Maschera);
          e.U32(0);
          byte[] nome = Encoding.Latin1.GetBytes(livello.Nome.Length > 255 ? livello.Nome[..255] : livello.Nome);
          int lunghezzaNome = (1 + nome.Length + 3) / 4 * 4;
@@ -326,8 +339,50 @@ internal static class FormatoPsd
       return riga;
    }
 
+   //Dove la maschera è diversa dal suo grigio esterno: il resto non si scrive
+   private static SKRectI ZonaMaschera(MascheraLivello maschera)
+   {
+      int larghezza = maschera.Pixel.Width, altezza = maschera.Pixel.Height;
+      int sinistra = larghezza, destra = -1, alto = -1, basso = -1;
+      for (int y = 0; y < altezza; y++)
+      {
+         ReadOnlySpan<byte> riga = maschera.Pixel.GetPixelSpan().Slice(y * maschera.Pixel.RowBytes, larghezza);
+         int primo = riga.IndexOfAnyExcept(maschera.Fuori);
+         if (primo >= 0)
+         {
+            alto = alto < 0 ? y : alto;
+            basso = y;
+            sinistra = Math.Min(sinistra, primo);
+            destra = Math.Max(destra, riga.LastIndexOfAnyExcept(maschera.Fuori));
+         }
+      }
+
+      return alto < 0 ? SKRectI.Empty : new SKRectI(sinistra, alto, destra + 1, basso + 1);
+   }
+
+   private static byte[] RigaMaschera(MascheraLivello maschera, SKRectI zona, int y) =>
+      maschera.Pixel.GetPixelSpan().Slice(((zona.Top + y) * maschera.Pixel.RowBytes) + zona.Left, zona.Width).ToArray();
+
+   //Posto della maschera, grigio esterno e, a bit, scollegata e disattivata
+   private static void Maschera(Scrittore e, MascheraLivello? maschera)
+   {
+      if (maschera is null)
+      {
+         e.U32(0);
+         return;
+      }
+
+      SKRectI zona = ZonaMaschera(maschera);
+      e.U32(20);
+      e.U32((uint)zona.Top);
+      e.U32((uint)zona.Left);
+      e.U32((uint)zona.Bottom);
+      e.U32((uint)zona.Right);
+      e.Byte([maschera.Fuori, (byte)((maschera.Scollegata ? 1 : 0) | (maschera.Disattivata ? 2 : 0)), 0, 0]);
+   }
+
    //Dati di un canale di un livello: compressione (2 byte), poi le righe (con la tabella delle lunghezze se RLE)
-   private static byte[] Canale(byte[] rgba, int l, int a, int canale, bool rle, bool grande)
+   private static byte[] Canale(Func<int, byte[]> leggi, int a, bool rle, bool grande)
    {
       using MemoryStream dati = new();
       Scrittore s = new(dati);
@@ -336,7 +391,7 @@ internal static class FormatoPsd
       {
          for (int y = 0; y < a; y++)
          {
-            s.Byte(Riga(rgba, l, y, canale));
+            s.Byte(leggi(y));
          }
 
          return dati.ToArray();
@@ -345,7 +400,7 @@ internal static class FormatoPsd
       byte[][] righe = new byte[a][];
       for (int y = 0; y < a; y++)
       {
-         righe[y] = PackBits(Riga(rgba, l, y, canale));
+         righe[y] = PackBits(leggi(y));
       }
 
       foreach (byte[] riga in righe)

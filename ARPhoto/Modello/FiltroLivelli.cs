@@ -93,6 +93,7 @@ public sealed record FiltroLivelli
       AttributoLivello.Vuoto => livello.Gruppo ? !GruppiLivelli.Contenuto(stato, indice).Any() : Vuoto(livello.Pixel),
       AttributoLivello.Ritagliato => livello.Ritaglio,
       AttributoLivello.Collegato => livello.Collegamento != 0,
+      AttributoLivello.MascheraLivello => livello.Maschera is not null,
       _ => false
    };
 

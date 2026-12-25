@@ -547,6 +547,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public bool Ritaglio { get; init; }                    //Si vede solo dov'è il primo livello non ritagliato sotto
    public ColoreLivello Colore { get; init; }             //Etichetta nel pannello
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
+   public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -580,7 +581,7 @@ public sealed class Documento : IDisposable
 `ComponiSu` disegna i livelli visibili, dal basso, con metodo di fusione, opacità e ritaglio: lo usano sia la vista sia il salvataggio. Il lavoro è in [Modello/Fusione.cs](../ARPhoto/Modello/Fusione.cs):
 
 - `Componi` divide l'immagine in strisce di 256 righe composte in parallelo direttamente nella memoria del risultato (21 megapixel: circa 10-170 ms per due livelli, secondo il metodo).
-- `Disegna` disegna la pila su una tela; con un rettangolo la riduce (miniature). Un livello non ritagliato e i ritagliati sopra di lui si uniscono in un gruppo (`SaveLayer`), che entra nell'immagine con metodo e opacità del fondo. Fondo nascosto: sparisce tutto il gruppo. I gruppi di livelli si compongono con la stessa funzione, un livello di annidamento alla volta (§ 9.26).
+- `Disegna` disegna la pila su una tela; con un rettangolo la riduce (miniature). Un livello non ritagliato e i ritagliati sopra di lui si uniscono in un gruppo (`SaveLayer`), che entra nell'immagine con metodo e opacità del fondo. Fondo nascosto: sparisce tutto il gruppo. I gruppi di livelli si compongono con la stessa funzione, un livello di annidamento alla volta (§ 9.26). La maschera di un livello o di un gruppo si applica qui (§ 9.28).
 - Ogni metodo è una formula SkSL (`Formula`) su colori non premoltiplicati, `b` sotto e `s` sopra. `Fusore` la compila la prima volta in uno `SKBlender`, in due versioni: libera e ritagliata (l'alfa resta quella di sotto).
 - Il riempimento sotto il 100% ha formule sue per otto metodi (`FormulaRiempimento`, § 9.25); per gli altri si moltiplica con l'opacità.
 
@@ -1715,6 +1716,44 @@ L'elenco comprende i livelli indicati e quelli che li seguono. Un livello con il
 
 **Le scelte:** la selezione dei collegati non aggiunge una riga alla cronologia, come ogni altra selezione. Nel pannello la catena compare solo per i livelli selezionati e i loro compagni; i livelli di un gruppo collegato l'hanno attenuata, tranne quando il collegamento del gruppo è disattivato.
 
+### 9.28 Maschera di livello (fase 5)
+
+**ID:** nel menu `layer.layerMask.mostraTutto`, `.nascondiTutto`, `.daTrasparenza`, `.elimina`, `.applica`, `.disattiva`, `.scollega`, `.edit`, `.moveTo`, `.options`; `view.layerMask` (solo la maschera), `layer.toggleMaskOverlay` (`\`); fuori dai menu `channel.target.layerMask` (`Ctrl+\`) e `channel.target.composite` (`Ctrl+2`). Da fare con le selezioni: `.mostraSelezione`, `.nascondiSelezione` e `select.loadLayerMask`, `select.addLayerMask`, `select.subtractLayerMask`, `select.intersectLayerMask`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/MascheraLivello.cs` | La maschera: `Pixel` (un byte per punto), `Fuori` (il grigio oltre il quadro), `Disattivata`, `Scollegata` |
+| `Modello/MascheraLivelli.cs` | `Aggiungi`, `Elimina`, `Applica`, `Disattiva`, `Scollega`, `Sposta`, chi può (`Aggiungibili`, `Eliminabili`, `Applicabili`, `Spostabile`), `Attiva`, `Mostra` |
+| `Modello/Fusione.cs` | La maschera nella composizione (`Foglio`) |
+| `ViewModels/Documenti/DocumentoViewModel.Maschera.cs` | Su che cosa si lavora (`MascheraAttiva`) e come si vede (`VistaMaschera`) |
+| `ViewModels/MainWindowViewModel.Maschere.cs` | Comandi, domande, voci di menu accese e spente |
+| `ViewModels/Pannelli/LivelliViewModel.Maschera.cs`, `Views/Pannelli/LivelliView` | Seconda miniatura, catena, clic, trascinamento |
+| `ViewModels/Domanda.cs`, `Views/ConfermaWindow` | Domanda con una o due risposte oltre ad Annulla |
+| `Views/OpzioniMascheraWindow` | Colore e opacità della sovrapposizione, con la prova sul quadro |
+| `Servizi/Salvataggio/FormatoPsd.cs` | Il canale della maschera |
+
+**La maschera fa parte del livello** e segue le regole dello stato immutabile (§ 7.1): la sua bitmap non si modifica mai sul posto, la cronologia la possiede e la libera come i pixel. Chi crea livelli con `with` la porta con sé; chi cambia dimensioni o posto dei pixel deve cambiare anche lei (`RotazioneImmagine`, `MascheraLivelli.In` per la copia in un altro documento).
+
+```csharp
+MascheraLivello? maschera = MascheraLivelli.Attiva(livello);   //null se non c'è o è disattivata
+Modifica(documento, nome, id, s => MascheraLivelli.Aggiungi(s, TipoMaschera.MostraTutto, nomeSfondo));
+```
+
+**Bersaglio e vista non sono nel documento.** Stanno in `DocumentoViewModel`, legati all'`Id` del livello: non aggiungono righe alla cronologia e non segnano il documento come modificato. Uno strumento che dipinge guarda `MascheraAttiva` per sapere se lavora sui pixel o sulla maschera. Con `VistaMaschera` diversa da *Immagine* il quadro si compone come sempre e poi passa da `MascheraLivelli.Mostra`; salvataggio e miniature non la vedono mai.
+
+**La composizione.** La maschera moltiplica l'alfa del livello; per un gruppo isolato, quella del risultato. Un gruppo che *attraversa* è diverso: dove la maschera è grigia si vede una via di mezzo fra l'immagine **prima** e **dopo** il gruppo (`FraPrimaEDopo`). Gli strati della tela non lasciano rileggere che cosa c'era prima, quindi solo in quel caso `Foglio` disegna su superfici separate.
+
+**Da trasparenza** rende opachi i pixel. Il colore dei punti che erano del tutto trasparenti è quello che la bitmap conserva: non se ne può ricavare un altro.
+
+**Nel PSD** la maschera è il canale -2 del livello, ridotto al rettangolo in cui è diversa da `Fuori`; nei dati della maschera ci sono il rettangolo, il grigio esterno e i bit *scollegata* (1) e *disattivata* (2). Quella di un gruppo sta nella riga del gruppo.
+
+**Le domande** passano da `RichiestaDomanda` con una `Domanda`: titolo, testo, una o due risposte e, se `Spegnibile`, *Non chiedere più*. Con questa casella si ricorda anche la risposta (`ApplicaMascheraTolta`).
+
+> [!IMPORTANT]
+> La composizione con le maschere è stata verificata su 16 documenti di prova (livelli, gruppi isolati e che attraversano, ritaglio, riempimento, metodi diversi, maschere disattivate): scarto massimo 1 su 255 (*Dissolvi* escluso, i puntini sono casuali). Chi tocca `Foglio` o `Disegna` ripete la verifica.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -1938,10 +1977,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -1958,16 +1997,17 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/MainWindowViewModel*.cs` | Finestra principale, per area |
 | `ARPhoto/ViewModels/NuovoDocumentoViewModel.cs`, `PredefinitoDocumento.cs` | Finestra Nuovo e formati inclusi |
 | `ARPhoto/ViewModels/RecenteViewModel.cs`, `VoceMenu.cs`, `GruppoStrumentiViewModel.cs` | Schede dei recenti, voci di menu, gruppi di strumenti |
+| `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
 | `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
-| `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista |
-| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`), `CampoPercento`, `VoceFiltro`, `OpzioniPannelloLivelli` |
+| `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista (bersaglio e vista della maschera in `DocumentoViewModel.Maschera.cs`) |
+| `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`, le maschere in `LivelliViewModel.Maschera.cs`), `CampoPercento`, `VoceFiltro`, `OpzioniPannelloLivelli` |
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
-| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `Documenti/`, `Pannelli/`) |
+| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `Documenti/`, `Pannelli/`) |
 | `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
 | `README.md` | Presentazione del progetto |
 | `LICENSE` | Licenza: MIT con Commons Clause |
@@ -1998,6 +2038,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `nuovoLivello.<chiave>` | Finestra Nuovo livello |
 | `duplica.<chiave>` | Finestra Duplica livello, suffisso delle copie |
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
+| `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
 | `blocco.<blocco>`, `bloccaLivelli.<chiave>` | Nomi e spiegazioni dei blocchi, finestra Blocca livelli |
 | `_nome` | Nome della lingua nel menu |
@@ -2025,6 +2066,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Maschera di livello: § 9.28, `Livello.Maschera` (§ 7.1), composizione (§ 7.2), mappa dei file, prefissi `livelli.maschera.`, `cronologia.maschera.` e `opzioniMaschera.`. |
 | Dicembre 2026 | Livelli collegati: § 9.27, `Livello.Collegamento` (§ 7.1), mappa dei file. |
 | Dicembre 2026 | Gruppi di livelli: § 9.26, composizione (§ 7.2), mappa dei file, prefissi `gruppo.`, `nuovoGruppo.` e `livelli.eliminaGruppo.`. |
 | Dicembre 2026 | Metodo di fusione dal pannello e riempimento: § 9.25, formule con il riempimento (§ 7.2), § 9.18 riscritto su `PercentualeLivelli` e `CampoPercento`, tasti (§ 5.4), mappa dei file, figure dei livelli rifatte. |

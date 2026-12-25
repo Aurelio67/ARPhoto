@@ -31,6 +31,24 @@ public static class MiniaturaLivello
       return miniatura;
    }
 
+   /// <summary>Miniatura della maschera, in grigio, sempre del quadro intero</summary>
+   public static SKBitmap Crea(MascheraLivello maschera, int lato)
+   {
+      SKBitmap pixel = maschera.Pixel;
+      double scala = Math.Min(1, (double)lato / Math.Max(pixel.Width, pixel.Height));
+      int w = Math.Max(1, (int)Math.Round(pixel.Width * scala));
+      int h = Math.Max(1, (int)Math.Round(pixel.Height * scala));
+      SKBitmap miniatura = StatoDocumento.NuovaBitmap(w, h);
+      using SKCanvas tela = new(miniatura);
+      tela.Clear(SKColors.Black);
+      using SKPixmap mappa = pixel.PeekPixels();
+      using SKImage immagine = SKImage.FromPixels(mappa);
+      //Di una bitmap di soli alfa si disegna il colore del pennello
+      using SKPaint bianco = new() { Color = SKColors.White };
+      tela.DrawImage(immagine, SKRect.Create(pixel.Width, pixel.Height), SKRect.Create(w, h), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), bianco);
+      return miniatura;
+   }
+
    /// <summary>Non c'è nemmeno un pixel: appena se ne trova uno si smette di cercare</summary>
    public static bool Vuota(SKBitmap pixel)
    {

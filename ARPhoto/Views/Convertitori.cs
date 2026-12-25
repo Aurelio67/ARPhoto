@@ -8,7 +8,11 @@ namespace ARPhoto.Views;
 public static class Convertitori
 {
    /// <summary>Scorciatoia del catalogo ("Ctrl+Shift+S") → gesto da mostrare nei menu</summary>
-   public static FuncValueConverter<string?, KeyGesture?> Gesto { get; } = new(ParseGesto);
+   public static FuncValueConverter<string?, KeyGesture?> Gesto { get; } = new(MostraGesto);
+
+   //Avalonia scrive «|» per il tasto della barra rovesciata, che da solo dà «\»: nei menu si mostra quello che si preme
+   private static KeyGesture? MostraGesto(string? scorciatoia) =>
+      ParseGesto(scorciatoia) is { Key: Key.Oem5 } gesto ? new KeyGesture(Key.OemBackslash, gesto.KeyModifiers) : ParseGesto(scorciatoia);
 
    /// <summary>Icona sotto un file recente: la cartella, o l'avviso se il file non c'è più</summary>
    public static FuncValueConverter<bool, MaterialIconKind> IconaEsiste { get; } =

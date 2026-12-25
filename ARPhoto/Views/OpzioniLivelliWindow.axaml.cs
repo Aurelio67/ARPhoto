@@ -31,6 +31,8 @@ public partial class OpzioniLivelliWindow : Window
       finestra.ChiediElimina.IsChecked = attuali.ChiediElimina;
       finestra.ChiediEliminaNascosti.IsChecked = attuali.ChiediEliminaNascosti;
       finestra.ChiediUnisciImmagine.IsChecked = attuali.ChiediUnisciImmagine;
+      finestra.ChiediEliminaMaschera.IsChecked = attuali.ChiediEliminaMaschera;
+      finestra.ChiediSostituisciMaschera.IsChecked = attuali.ChiediSostituisciMaschera;
       finestra.AggiungiCopia.IsChecked = attuali.AggiungiCopia;
       finestra.AnteprimaRiordino.IsChecked = attuali.AnteprimaRiordino;
 
@@ -62,10 +64,15 @@ public partial class OpzioniLivelliWindow : Window
       ChiediElimina = ChiediElimina.IsChecked == true,
       ChiediEliminaNascosti = ChiediEliminaNascosti.IsChecked == true,
       ChiediUnisciImmagine = ChiediUnisciImmagine.IsChecked == true,
+      ChiediEliminaMaschera = ChiediEliminaMaschera.IsChecked == true,
+      ApplicaMascheraTolta = attuali.ApplicaMascheraTolta,
+      ChiediSostituisciMaschera = ChiediSostituisciMaschera.IsChecked == true,
       AggiungiCopia = AggiungiCopia.IsChecked == true,
       AnteprimaRiordino = AnteprimaRiordino.IsChecked == true,
-      //Si sceglie dal menu del pannello
-      MostraFiltro = attuali.MostraFiltro
+      //Si scelgono altrove: Opzioni filtro e Opzioni maschera
+      MostraFiltro = attuali.MostraFiltro,
+      ColoreMaschera = attuali.ColoreMaschera,
+      OpacitaMaschera = attuali.OpacitaMaschera
    };
 
    private void Ok_Click(object? sender, RoutedEventArgs e) => Close(true);

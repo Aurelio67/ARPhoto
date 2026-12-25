@@ -70,6 +70,18 @@ public static class Fusione
       }
       """;
 
+   //Un gruppo che attraversa e ha una maschera: dove è grigia si vede una via di mezzo fra prima e dopo il gruppo
+   private const string FraPrimaEDopo = """
+      uniform shader prima;
+      uniform shader dopo;
+      uniform shader maschera;
+      uniform float forza;
+      half4 main(float2 p) { return mix(prima.eval(p), dopo.eval(p), maschera.eval(p).a * forza); }
+      """;
+
+   private static readonly Lazy<SKRuntimeEffect> _fraPrimaEDopo = new(() =>
+      SKRuntimeEffect.CreateShader(FraPrimaEDopo, out string errori) ?? throw new InvalidOperationException(errori));
+
    /// <summary>Il colore che con quel metodo non cambia i livelli sotto; null se il metodo non ne ha</summary>
    public static SKColor? ColoreNeutro(MetodoFusione metodo) => metodo switch
    {
@@ -94,18 +106,75 @@ public static class Fusione
          using SKSurface striscia = SKSurface.Create(info, pixel + ((nint)alto * passo), passo);
          striscia.Canvas.Clear(SKColors.Transparent);
          striscia.Canvas.Translate(0, -alto);
-         Disegna(striscia.Canvas, livelli, null);
+         Disegna(new Foglio(striscia, ConSuperfici(livelli)), livelli, 0, livelli.Count, 0, null);
       });
    }
 
-   /// <summary>
-   /// Disegna la pila su una tela; con <paramref name="destinazione"/> ogni livello è ridotto a quel rettangolo (miniature).
-   /// Un livello ritagliato si vede solo dov'è il primo livello, o gruppo, non ritagliato sotto di lui, e sparisce se quello è nascosto
-   /// </summary>
-   public static void Disegna(SKCanvas tela, IReadOnlyList<Livello> livelli, SKRect? destinazione) => Disegna(tela, livelli, 0, livelli.Count, 0, destinazione);
+   /// <summary>Compone i livelli visibili già ridotti alla grandezza della bitmap (miniature)</summary>
+   public static void Riduci(IReadOnlyList<Livello> livelli, SKBitmap risultato)
+   {
+      using SKSurface superficie = SKSurface.Create(risultato.Info, risultato.GetPixels(), risultato.RowBytes);
+      superficie.Canvas.Clear(SKColors.Transparent);
+      Disegna(new Foglio(superficie, ConSuperfici(livelli)), livelli, 0, livelli.Count, 0, SKRect.Create(risultato.Width, risultato.Height));
+   }
 
-   //Il tratto della pila da un posto a un altro (escluso), con i livelli e i gruppi che stanno a quella profondità
-   private static void Disegna(SKCanvas tela, IReadOnlyList<Livello> livelli, int da, int a, int profondita, SKRect? destinazione)
+   //Per la maschera di un gruppo che attraversa bisogna rileggere quello che c'era prima del gruppo: gli strati della tela non lo permettono
+   private static bool ConSuperfici(IReadOnlyList<Livello> livelli) =>
+      livelli.Any(l => l is { Gruppo: true, Metodo: MetodoFusione.Attraversa, Visibile: true } && MascheraLivelli.Attiva(l) is not null);
+
+   /// <summary>Dove si disegna: la tela e, sotto, la sua superficie. Uno strato si disegna a parte e poi entra nell'immagine con un pennello</summary>
+   private sealed class Foglio(SKSurface superficie, bool conSuperfici)
+   {
+      public SKCanvas Tela => superficie.Canvas;
+
+      /// <summary>Lo strato parte vuoto o, con <paramref name="conSotto"/>, da quello che c'è già</summary>
+      public void Strato(SKPaint pennello, bool conSotto, Action<Foglio> contenuto)
+      {
+         if (!conSuperfici)
+         {
+            _ = Tela.SaveLayer(new SKCanvasSaveLayerRec { Paint = pennello, Flags = conSotto ? SKCanvasSaveLayerRecFlags.InitializeWithPrevious : SKCanvasSaveLayerRecFlags.None });
+            contenuto(this);
+            Tela.Restore();
+            return;
+         }
+
+         using SKImage? sotto = conSotto ? Adesso() : null;
+         using SKImage strato = AParte(sotto, contenuto);
+         SenzaMatrice(t => t.DrawImage(strato, 0, 0, pennello));
+      }
+
+      /// <summary>Quello che si disegna su una superficie nuova, grande come questa e con la stessa matrice, vuota o con un'immagine già sotto</summary>
+      public SKImage AParte(SKImage? sotto, Action<Foglio> contenuto)
+      {
+         SKRectI zona = Tela.DeviceClipBounds;
+         using SKSurface nuova = SKSurface.Create(new SKImageInfo(zona.Right, zona.Bottom, SKColorType.Bgra8888, SKAlphaType.Premul));
+         nuova.Canvas.Clear(SKColors.Transparent);
+         if (sotto is not null)
+         {
+            nuova.Canvas.DrawImage(sotto, 0, 0);
+         }
+
+         nuova.Canvas.SetMatrix(Tela.TotalMatrix);
+         contenuto(new Foglio(nuova, conSuperfici));
+         return nuova.Snapshot();
+      }
+
+      /// <summary>L'immagine com'è adesso: finché non si disegna altro è sempre lo stesso oggetto, da liberare una volta sola</summary>
+      public SKImage Adesso() => superficie.Snapshot();
+
+      /// <summary>Disegna contando i pixel della superficie, non quelli del documento</summary>
+      public void SenzaMatrice(Action<SKCanvas> come)
+      {
+         _ = Tela.Save();
+         Tela.ResetMatrix();
+         come(Tela);
+         Tela.Restore();
+      }
+   }
+
+   //Il tratto della pila da un posto a un altro (escluso), con i livelli e i gruppi che stanno a quella profondità. Con "destinazione" ogni livello è ridotto
+   //a quel rettangolo. Un livello ritagliato si vede solo dov'è il primo livello, o gruppo, non ritagliato sotto di lui, e sparisce se quello è nascosto
+   private static void Disegna(Foglio tela, IReadOnlyList<Livello> livelli, int da, int a, int profondita, SKRect? destinazione)
    {
       for (int i = da; i < a;)
       {
@@ -142,42 +211,40 @@ public static class Fusione
                Disegna(t, livelli, inizio, posto, profondita + 1, destinazione);
                foreach (Livello livello in ritagliati)
                {
-                  Gruppo(t, r => NellaForma(r, livello), livello.Metodo, livello.Opacita, livello.Riempimento);
+                  Gruppo(t, r => NellaForma(r, livello), livello.Metodo, livello.Opacita, livello.Riempimento, null, destinazione);
                }
-            }, MetodoFusione.Attraversa, fondo.Opacita, fondo.Riempimento);
+            }, MetodoFusione.Attraversa, fondo.Opacita, fondo.Riempimento, MascheraLivelli.Attiva(fondo), destinazione);
             continue;
          }
 
          //Il fondo e i suoi ritagliati si uniscono fra loro, poi entrano nell'immagine con il metodo, l'opacità e il riempimento del fondo
          bool dissolvi = fondo.Metodo == MetodoFusione.Dissolvi;
          using SKPaint insieme = Pennello(dissolvi ? MetodoFusione.Normale : fondo.Metodo, dissolvi ? 1 : fondo.Opacita, dissolvi ? 1 : fondo.Riempimento, ritaglio: false);
-         _ = tela.SaveLayer(insieme);
-         Elemento(tela, fondo, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1);
-         foreach (Livello livello in ritagliati)
+         tela.Strato(insieme, conSotto: false, t =>
          {
-            Livello(tela, livello, destinazione, livello.Metodo, livello.Opacita, livello.Riempimento, ritaglio: true);
-         }
+            Elemento(t, fondo, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1);
+            foreach (Livello livello in ritagliati)
+            {
+               Livello(t.Tela, livello, destinazione, livello.Metodo, livello.Opacita, livello.Riempimento, ritaglio: true);
+            }
+         });
 
-         tela.Restore();
-
-         void NellaForma(SKCanvas dove, Livello livello)
+         void NellaForma(Foglio dove, Livello livello)
          {
-            Livello(dove, livello, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false);
+            Livello(dove.Tela, livello, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false);
             using SKPaint forma = new() { BlendMode = SKBlendMode.DstIn };
-            _ = dove.SaveLayer(forma);
-            Disegna(dove, livelli, inizio, posto, profondita + 1, destinazione);
-            dove.Restore();
+            dove.Strato(forma, conSotto: false, t => Disegna(t, livelli, inizio, posto, profondita + 1, destinazione));
          }
 
-         void Elemento(SKCanvas dove, Livello livello, MetodoFusione metodo, double opacita, double riempimento)
+         void Elemento(Foglio dove, Livello livello, MetodoFusione metodo, double opacita, double riempimento)
          {
             if (livello.Gruppo)
             {
-               Gruppo(dove, t => Disegna(t, livelli, inizio, posto, profondita + 1, destinazione), metodo, opacita, riempimento);
+               Gruppo(dove, t => Disegna(t, livelli, inizio, posto, profondita + 1, destinazione), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione);
             }
             else
             {
-               Livello(dove, livello, destinazione, metodo, opacita, riempimento, ritaglio: false);
+               Livello(dove.Tela, livello, destinazione, metodo, opacita, riempimento, ritaglio: false);
             }
          }
       }
@@ -196,14 +263,26 @@ public static class Fusione
 
    /// <summary>
    /// Un gruppo che attraversa mescola i suoi livelli direttamente con quello che c'è sotto; con meno del 100% si vede una via di mezzo fra prima e dopo.
-   /// Con gli altri metodi il contenuto si unisce da solo, e poi entra nell'immagine come un livello
+   /// Con gli altri metodi il contenuto si unisce da solo, e poi entra nell'immagine come un livello. La maschera del gruppo vale per tutto l'insieme
    /// </summary>
-   private static void Gruppo(SKCanvas tela, Action<SKCanvas> contenuto, MetodoFusione metodo, double opacita, double riempimento)
+   private static void Gruppo(Foglio foglio, Action<Foglio> contenuto, MetodoFusione metodo, double opacita, double riempimento, MascheraLivello? maschera, SKRect? destinazione)
    {
       double insieme = opacita * riempimento;
+      if (metodo == MetodoFusione.Attraversa && maschera is not null)
+      {
+         using SKImage prima = foglio.Adesso(), dopo = foglio.AParte(prima, contenuto);
+         using SKShader sotto = prima.ToShader(), sopra = dopo.ToShader(), grigi = Grigi(maschera, destinazione, foglio.Tela.TotalMatrix);
+         using SKRuntimeEffectUniforms valori = new(_fraPrimaEDopo.Value) { ["forza"] = (float)insieme };
+         using SKRuntimeEffectChildren figli = new(_fraPrimaEDopo.Value) { ["prima"] = sotto, ["dopo"] = sopra, ["maschera"] = grigi };
+         using SKShader mezzo = _fraPrimaEDopo.Value.ToShader(valori, figli);
+         using SKPaint copia = new() { Shader = mezzo, BlendMode = SKBlendMode.Src };
+         foglio.SenzaMatrice(t => t.DrawRect(SKRect.Create(dopo.Width, dopo.Height), copia));
+         return;
+      }
+
       if (metodo == MetodoFusione.Attraversa && insieme >= 1)
       {
-         contenuto(tela);
+         contenuto(foglio);
          return;
       }
 
@@ -211,33 +290,46 @@ public static class Fusione
       {
          using SKBlender mescola = SKBlender.CreateArithmetic(0, (float)insieme, (float)(1 - insieme), 0, true);
          using SKPaint via = new() { Blender = mescola };
-         _ = tela.SaveLayer(new SKCanvasSaveLayerRec { Paint = via, Flags = SKCanvasSaveLayerRecFlags.InitializeWithPrevious });
-         contenuto(tela);
-         tela.Restore();
+         foglio.Strato(via, conSotto: true, contenuto);
          return;
       }
 
       if (metodo != MetodoFusione.Dissolvi)
       {
          using SKPaint pennello = Pennello(metodo, opacita, riempimento, ritaglio: false);
-         _ = tela.SaveLayer(pennello);
-         contenuto(tela);
-         tela.Restore();
+         foglio.Strato(pennello, conSotto: false, Mascherato);
          return;
       }
 
       //I puntini si scelgono sul contenuto già unito, che si disegna a parte; la posizione è quella nel documento, uguale in ogni striscia
-      SKRectI zona = tela.DeviceClipBounds;
-      SKMatrix matrice = tela.TotalMatrix;
-      using SKSurface parte = SKSurface.Create(new SKImageInfo(zona.Width, zona.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
-      parte.Canvas.Clear(SKColors.Transparent);
-      parte.Canvas.SetMatrix(SKMatrix.CreateTranslation(-zona.Left, -zona.Top).PreConcat(matrice));
-      contenuto(parte.Canvas);
-      using SKImage unito = parte.Snapshot();
-      using SKShader originale = unito.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default,
-         matrice.Invert().PreConcat(SKMatrix.CreateTranslation(zona.Left, zona.Top)));
-      Puntini(tela, originale, matrice.Invert().MapRect(zona), opacita * riempimento, ritaglio: false);
+      SKMatrix inversa = foglio.Tela.TotalMatrix.Invert();
+      using SKImage unito = foglio.AParte(null, Mascherato);
+      using SKShader originale = unito.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default, inversa);
+      Puntini(foglio.Tela, originale, inversa.MapRect(SKRect.Create(unito.Width, unito.Height)), insieme, ritaglio: false);
+
+      void Mascherato(Foglio dove)
+      {
+         contenuto(dove);
+         if (maschera is not null)
+         {
+            using SKShader grigi = Grigi(maschera, destinazione, SKMatrix.Identity);
+            using SKPaint forma = new() { Shader = grigi, BlendMode = SKBlendMode.DstIn };
+            dove.Tela.DrawRect(destinazione ?? SKRect.Create(maschera.Pixel.Width, maschera.Pixel.Height), forma);
+         }
+      }
    }
+
+   //La maschera come trasparenza, ridotta come i livelli
+   private static SKShader Grigi(MascheraLivello maschera, SKRect? destinazione, SKMatrix matrice)
+   {
+      using SKPixmap mappa = maschera.Pixel.PeekPixels();
+      using SKImage immagine = SKImage.FromPixels(mappa);
+      return immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, Campionamento(destinazione), destinazione is SKRect rettangolo
+         ? matrice.PreConcat(SKMatrix.CreateScale(rettangolo.Width / immagine.Width, rettangolo.Height / immagine.Height)) : matrice);
+   }
+
+   private static SKSamplingOptions Campionamento(SKRect? destinazione) =>
+      destinazione is null ? SKSamplingOptions.Default : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
 
    //Senza riempimento il contenuto non cambia niente, con nessun metodo. Gli stili di livello si vedranno lo stesso: con loro va rivisto
    private static bool Presente(Livello livello) => livello is { Visibile: true, Opacita: > 0, Riempimento: > 0 };
@@ -247,9 +339,10 @@ public static class Fusione
       //L'immagine legge direttamente i pixel del livello, senza copiarli
       using SKPixmap mappa = livello.Pixel.PeekPixels();
       using SKImage immagine = SKImage.FromPixels(mappa);
-      SKSamplingOptions campionamento = destinazione is null ? SKSamplingOptions.Default : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
+      SKSamplingOptions campionamento = Campionamento(destinazione);
+      MascheraLivello? maschera = MascheraLivelli.Attiva(livello);
       SKRect rettangolo = destinazione ?? SKRect.Create(immagine.Width, immagine.Height);
-      if (metodo != MetodoFusione.Dissolvi)
+      if (metodo != MetodoFusione.Dissolvi && maschera is null)
       {
          using SKPaint pennello = Pennello(metodo, opacita, riempimento, ritaglio);
          tela.DrawImage(immagine, rettangolo, campionamento, pennello);
@@ -258,7 +351,17 @@ public static class Fusione
 
       using SKShader originale = immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, campionamento,
          SKMatrix.CreateScale(rettangolo.Width / immagine.Width, rettangolo.Height / immagine.Height));
-      Puntini(tela, originale, rettangolo, opacita * riempimento, ritaglio);
+      using SKShader? grigi = maschera is null ? null : Grigi(maschera, destinazione, SKMatrix.Identity);
+      using SKShader? mascherato = grigi is null ? null : SKShader.CreateCompose(originale, grigi, SKBlendMode.DstIn);
+      if (metodo == MetodoFusione.Dissolvi)
+      {
+         Puntini(tela, mascherato ?? originale, rettangolo, opacita * riempimento, ritaglio);
+         return;
+      }
+
+      using SKPaint aRiempire = Pennello(metodo, opacita, riempimento, ritaglio);
+      aRiempire.Shader = mascherato;
+      tela.DrawRect(rettangolo, aRiempire);
    }
 
    private static void Puntini(SKCanvas tela, SKShader originale, SKRect rettangolo, double opacita, bool ritaglio)
