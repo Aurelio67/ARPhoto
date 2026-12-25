@@ -9,7 +9,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), metodo di fusione, opacità e riempimento (pannello e tastiera), blocchi, collegamenti, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, gruppi (nuovo, da livelli, raggruppa, separa, unisci, apri e chiudi), scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
+/// I livelli: nuovo livello, Sfondo da livello e livello da Sfondo, duplica (anche in un altro documento), rinomina, elimina, ordine nella pila (Disponi, righe trascinate), metodo di fusione, opacità e riempimento (pannello e tastiera), blocchi, collegamenti, maschera di ritaglio, colore dell'etichetta, unisci e timbra, pulizia, filtro del pannello, gruppi (nuovo, da livelli, raggruppa, separa, unisci, apri e chiudi), scelta dei livelli su cui lavorare, visibilità e opzioni del pannello Livelli.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -98,6 +98,7 @@ public sealed partial class MainWindowViewModel
       pannello.Sblocca = indici => CambiaBlocchi("layer.unlock", s => BlocchiLivelli.Sblocca(s, indici), indici.Count);
       pannello.CommutaCollegamento = CommutaCollegamento;
       pannello.SelezionaCollegati = SelezionaCollegati;
+      pannello.CommutaRitaglio = CommutaRitaglio;
       pannello.ImpostaColore = ImpostaColore;
       pannello.Avvisa = testo => Messaggio = testo;
       pannello.ImpostaRigaFiltro = mostra =>
@@ -235,6 +236,10 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.toggleLink":
             CommutaCollegamento(scelti);
+            return true;
+         //Una voce sola: se i livelli selezionati sono già ritagliati, Crea diventa Rilascia
+         case "layer.createClippingMask" or "layer.releaseClippingMask":
+            Ritaglia(rilascia: funzione.Id == "layer.releaseClippingMask" || (documento is not null && RitaglioLivelli.Rilascia(documento.Stato)));
             return true;
          case "layer.setOpacity":
             VaiAspetto("opacita", _factory.Livelli.Opacita.Scrivi);
@@ -930,6 +935,43 @@ public sealed partial class MainWindowViewModel
 
    #endregion
 
+   #region Maschera di ritaglio
+
+   /// <summary>Ritaglia i livelli selezionati su quello che hanno sotto, o li libera</summary>
+   private void Ritaglia(bool rilascia)
+   {
+      if (DocumentoPerCronologia is DocumentoViewModel documento)
+      {
+         Ritaglia(documento, documento.Documento.Stato.Selezionati, rilascia);
+      }
+   }
+
+   private void Ritaglia(DocumentoViewModel documento, IReadOnlyList<int> indici, bool rilascia)
+   {
+      StatoDocumento stato = documento.Documento.Stato;
+      if (rilascia ? !RitaglioLivelli.Rilasciabile(stato, indici) : !RitaglioLivelli.Creabile(stato, indici))
+      {
+         Messaggio = indici.Count == 0 ? MotivoNoElimina(stato)
+            : rilascia ? Lingua.Istanza.T("livelli.ritaglio.nessuno", "Nessuno dei livelli selezionati è ritagliato")
+            : LivelliViewModel.MotivoNoRitaglio(stato, indici);
+         return;
+      }
+
+      string id = rilascia ? "layer.releaseClippingMask" : "layer.createClippingMask";
+      Modifica(documento, CatalogoFunzioni.Trova(id)?.Titolo ?? id, id, s => rilascia ? RitaglioLivelli.Rilascia(s, indici) : RitaglioLivelli.Crea(s, indici));
+   }
+
+   /// <summary>Alt+clic sul bordo fra due righe: quella sopra si ritaglia, o torna libera. I livelli selezionati non cambiano</summary>
+   private void CommutaRitaglio(int indice)
+   {
+      if (DocumentoPerCronologia is DocumentoViewModel documento)
+      {
+         Ritaglia(documento, [indice], rilascia: documento.Documento.Livelli[indice].Ritaglio);
+      }
+   }
+
+   #endregion
+
    #region Colore
 
    /// <summary>I livelli selezionati prendono il colore, o lo perdono; il nome in cronologia dice quale</summary>
@@ -1327,6 +1369,10 @@ public sealed partial class MainWindowViewModel
          case "layer.linkLayers":
             voce.Attiva = stato is not null && (CollegaLivelli.Collegabili(stato) || CollegaLivelli.Scollegabili(stato));
             voce.Titolo = LivelliViewModel.TitoloCollega(stato);
+            break;
+         case "layer.createClippingMask":
+            voce.Attiva = stato is not null && LivelliViewModel.PuoRitagliare(stato);
+            voce.Titolo = LivelliViewModel.TitoloRitaglio(stato);
             break;
          case "layer.selectLinked":
             voce.Attiva = stato is not null && CollegaLivelli.Selezionabili(stato);

@@ -16,7 +16,7 @@ namespace ARPhoto.Views.Pannelli;
 
 /// <summary>
 /// Pannello Livelli: clic su una riga per lavorare su quel livello (Ctrl aggiunge o toglie, Shift prende quelli in mezzo, clic sotto le righe nessuno), clic sull'occhio per mostrarlo o nasconderlo
-/// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, clic sulla freccia di un gruppo per aprirlo o chiuderlo, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia) o su un gruppo per metterle dentro, sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, destra e sinistra aprono e chiudono un gruppo, Shift+frecce ne aggiunge.
+/// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, clic sulla freccia di un gruppo per aprirlo o chiuderlo, Alt+clic sul bordo fra due righe per creare o rilasciare la maschera di ritaglio, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia) o su un gruppo per metterle dentro, sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, destra e sinistra aprono e chiudono un gruppo, Shift+frecce ne aggiunge.
 /// La miniatura della maschera ha i suoi clic, il suo menu e si trascina su un altro livello o sul cestino.
 /// In cima il filtro sceglie quali righe si vedono.
 /// In alto il metodo di fusione dei livelli selezionati, che si prova passando sulle voci dell'elenco, e la loro opacità e il loro riempimento (<see cref="CampoNumericoView"/>).
@@ -31,6 +31,12 @@ public partial class LivelliView : UserControl
    //Riga premuta, o la sua maschera: da dove è partita, la selezione di prima e i livelli che si trascinerebbero (tutti i selezionati, se la riga è fra loro)
    private (RigaLivello Riga, Avalonia.Point Inizio, IReadOnlyList<int> Prima, IReadOnlyList<int> Trascinati, bool Maschera)? _premuta;
    private bool _trascina;
+
+   //Alt+clic sul bordo fra due righe: quella sopra, che al rilascio si ritaglia o torna libera (se invece si trascina ci va una copia)
+   private RigaLivello? _bordoPremuto;
+
+   //Puntatore sul bordo con Alt: la riga che ne ha preso il cursore, l'altezza del bordo, e se ritaglia (true), libera (false) o niente
+   private (Control Riga, double Y, bool? Crea)? _suBordo;
 
    //L'ultimo clic su una riga era con Ctrl o Shift
    private bool _dopoTasti;
@@ -94,6 +100,7 @@ public partial class LivelliView : UserControl
    {
       base.OnDetachedFromVisualTree(e);
       FineTrascinamento();
+      NascondiBordo();
       _finestra?.RemoveHandler(PointerPressedEvent, Finestra_PointerPressed);
       _finestra?.RemoveHandler(KeyDownEvent, Finestra_KeyDown);
       _finestra?.RemoveHandler(KeyUpEvent, Finestra_KeyUp);
@@ -139,6 +146,12 @@ public partial class LivelliView : UserControl
       }
 
       _ = Scorrimento.Focus();
+      if (sender is Control bordo && BordoPremuto(vm, bordo, e))
+      {
+         e.Handled = true;
+         return;
+      }
+
       if (Sulla(e.Source, "maschera"))
       {
          Maschera_PointerPressed(vm, riga, sender, e);
@@ -316,7 +329,7 @@ public partial class LivelliView : UserControl
    private void Catena_PointerPressed(object? sender, PointerPressedEventArgs e)
    {
       if (ViewModel is not LivelliViewModel vm || Riga(sender) is not RigaLivello riga || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
-          || e.KeyModifiers is not (KeyModifiers.Shift or KeyModifiers.Alt))
+          || e.KeyModifiers is not (KeyModifiers.Shift or KeyModifiers.Alt) || SulBordo(e))
       {
          return;
       }
@@ -341,7 +354,7 @@ public partial class LivelliView : UserControl
    /// <summary>La freccia apre e chiude il gruppo senza selezionarlo; i doppi clic veloci contano come due clic</summary>
    private void Freccia_PointerPressed(object? sender, PointerPressedEventArgs e)
    {
-      if (ViewModel is LivelliViewModel vm && Riga(sender) is RigaLivello riga && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+      if (ViewModel is LivelliViewModel vm && Riga(sender) is RigaLivello riga && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && !SulBordo(e))
       {
          _ = Scorrimento.Focus();
          vm.ApriChiudi(riga, conContenuto: e.KeyModifiers.HasFlag(KeyModifiers.Alt), tutti: e.KeyModifiers.HasFlag(KeyModifiers.Control));
@@ -349,16 +362,122 @@ public partial class LivelliView : UserControl
       }
    }
 
-   #region Trascinamento: nella pila, in un gruppo, sul cestino, su Nuovo livello e su Nuovo gruppo
+   #region Maschera di ritaglio: Alt sul bordo fra due righe
 
-   private void Riga_PointerMoved(object? sender, PointerEventArgs e)
+   //Quanto si può essere lontani dal bordo, sopra e sotto
+   private const double TolleranzaBordo = 4;
+
+   /// <summary>Le righe sopra e sotto il bordo a cui si è vicini, e l'altezza del bordo nell'elenco</summary>
+   private (RigaLivello Sopra, RigaLivello Sotto, double Y)? Bordo(double y)
    {
-      if (_premuta is not { } premuta || sender is not Control controllo || ViewModel is not LivelliViewModel vm)
+      IReadOnlyList<RigaLivello> righe = [.. ViewModel?.Righe ?? []];
+      double fine = 0;
+      for (int i = 0; i + 1 < righe.Count; i++)
+      {
+         fine += righe[i].Altezza;
+         if (Math.Abs(y - fine) <= TolleranzaBordo)
+         {
+            return (righe[i], righe[i + 1], fine);
+         }
+      }
+
+      return null;
+   }
+
+   //Alt+clic sul bordo: anche dove la riga ha i suoi pulsanti il clic è del ritaglio
+   private bool SulBordo(PointerEventArgs e) => e.KeyModifiers == KeyModifiers.Alt && Bordo(e.GetPosition(Elenco).Y) is not null;
+
+   private bool BordoPremuto(LivelliViewModel vm, Control riga, PointerPressedEventArgs e)
+   {
+      if (e.KeyModifiers != KeyModifiers.Alt || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || Bordo(e.GetPosition(Elenco).Y) is not { } bordo || Riga(riga) is not RigaLivello premuta)
+      {
+         return false;
+      }
+
+      _dopoTasti = false;
+      _bordoPremuto = bordo.Sopra;
+      _premuta = (premuta, e.GetPosition(this), vm.Selezionati, premuta.Attivo ? vm.Selezionati : [premuta.Indice], false);
+      e.Pointer.Capture(riga);
+      return true;
+   }
+
+   private void RilasciaBordo(LivelliViewModel vm, RigaLivello sopra, Avalonia.Point elenco)
+   {
+      if (Bordo(elenco.Y) is not { } bordo || bordo.Sopra != sopra)
       {
          return;
       }
 
+      if (vm.ProvaRitaglio(bordo.Sopra, bordo.Sotto, out string motivo) is null)
+      {
+         vm.Avvisa?.Invoke(motivo);
+      }
+      else
+      {
+         vm.CommutaRitaglio?.Invoke(sopra.Indice);
+      }
+   }
+
+   /// <summary>Con Alt sul bordo fra due righe il puntatore e una linea dicono che cosa farebbe il clic; altrimenti torna tutto com'era</summary>
+   private void MostraBordo(Control? riga, bool alt)
+   {
+      if (!alt || riga is null || ViewModel is not LivelliViewModel vm || this.TranslatePoint(_ultimo, Elenco) is not Avalonia.Point punto || Bordo(punto.Y) is not { } bordo)
+      {
+         NascondiBordo();
+         return;
+      }
+
+      bool? crea = vm.ProvaRitaglio(bordo.Sopra, bordo.Sotto, out _);
+      if (_suBordo is { } prima && prima.Riga == riga && prima.Y == bordo.Y && prima.Crea == crea && Indicatore.IsVisible == crea is not null)
+      {
+         return;
+      }
+
+      NascondiBordo();
+      _suBordo = (riga, bordo.Y, crea);
+      riga.Cursor = crea is bool si ? CursoreRitaglio.Di(si, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) : new Cursor(StandardCursorType.No);
+      ToolTip.SetServiceEnabled(Elenco, false);
+      if (crea is not null)
+      {
+         Indicatore.Margin = new Avalonia.Thickness(32 + bordo.Sopra.Livello.Profondita * RigaLivello.Passo + (crea == true ? 22 : 0), Math.Max(0, bordo.Y - 2), 0, 0);
+         Indicatore.IsVisible = true;
+      }
+   }
+
+   private void NascondiBordo()
+   {
+      if (_suBordo is { } bordo)
+      {
+         _suBordo = null;
+         bordo.Riga.Cursor = null;
+         Indicatore.IsVisible = false;
+         ToolTip.SetServiceEnabled(Elenco, true);
+      }
+   }
+
+   private void Riga_PointerExited(object? sender, PointerEventArgs e)
+   {
+      _rigaSotto = null;
+      NascondiBordo();
+   }
+
+   //Alt premuto o lasciato a mouse fermo
+   private Control? _rigaSotto;
+
+   #endregion
+
+   #region Trascinamento: nella pila, in un gruppo, sul cestino, su Nuovo livello e su Nuovo gruppo
+
+   private void Riga_PointerMoved(object? sender, PointerEventArgs e)
+   {
       _ultimo = e.GetPosition(this);
+      if (_premuta is not { } premuta || sender is not Control controllo || ViewModel is not LivelliViewModel vm)
+      {
+         _rigaSotto = sender as Control;
+         MostraBordo(_rigaSotto, e.KeyModifiers == KeyModifiers.Alt);
+         return;
+      }
+
       if (!_trascina)
       {
          Avalonia.Point spostamento = _ultimo - premuta.Inizio;
@@ -369,6 +488,8 @@ public partial class LivelliView : UserControl
 
          //Trascinare un livello non lo sceglie: torna la selezione di prima
          _trascina = true;
+         _bordoPremuto = null;
+         NascondiBordo();
          _trascinato = (controllo, e.Pointer);
          vm.InTrascinamento = true;
          vm.SegnaTrascinate(premuta.Maschera ? [] : premuta.Trascinati);
@@ -486,6 +607,20 @@ public partial class LivelliView : UserControl
       bool clic = !_trascina;
       bool conAlt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
       _ultimo = e.GetPosition(this);
+      if (clic && _bordoPremuto is RigaLivello sopra)
+      {
+         Avalonia.Point elenco = e.GetPosition(Elenco);
+         FineTrascinamento();
+         e.Pointer.Capture(null);
+         if (vm is not null)
+         {
+            RilasciaBordo(vm, sopra, elenco);
+            MostraBordo(sender as Control, conAlt);
+         }
+
+         return;
+      }
+
       AggiornaTrascinamento(conAlt);
       if (premuta.Maschera)
       {
@@ -546,6 +681,7 @@ public partial class LivelliView : UserControl
    {
       bool trascinava = _trascina;
       _premuta = null;
+      _bordoPremuto = null;
       _trascina = false;
       _posto = null;
       _cursore = null;
@@ -588,6 +724,11 @@ public partial class LivelliView : UserControl
    {
       if (!_trascina)
       {
+         if (e.Key is Key.LeftAlt or Key.RightAlt && _premuta is null)
+         {
+            MostraBordo(_rigaSotto, premuto && (e.KeyModifiers & ~KeyModifiers.Alt) == 0);
+         }
+
          return;
       }
 

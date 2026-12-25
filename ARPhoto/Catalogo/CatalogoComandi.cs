@@ -41,6 +41,7 @@ public static partial class CatalogoFunzioni
          F("layer.filter", "Filtra livelli", 2, icona: MaterialIconKind.FilterOutline, stato: StatoFunzione.Completata),
          F("layer.cleanup", "Pulizia livelli…", 2, icona: MaterialIconKind.Broom, stato: StatoFunzione.Completata),
          F("layer.panelOptions", "Opzioni pannello…", 2, stato: StatoFunzione.Completata),
+         F("layer.releaseClippingMask", "Rilascia maschera di ritaglio", 5, icona: MaterialIconKind.ArrowDownLeft, stato: StatoFunzione.Completata),
          F("layer.mergeLayers", "Unisci livelli", 2, stato: StatoFunzione.Completata),
          F("layer.moveTo", "Riordina livello", 2, stato: StatoFunzione.Completata),
          F("layer.translate", "Sposta livello", 3),

@@ -1798,6 +1798,41 @@ MascheraLivello nuova = maschera.ConPixel(pixel, fuori);   //rifà anche la copi
 > [!NOTE]
 > La composizione con densità e sfumatura è stata verificata su 13 maschere di prova: scarto massimo 1 su 255, e 8 con sfumature sotto i 5 pixel, dove qui la gaussiana è quella esatta.
 
+### 9.30 Maschera di ritaglio (fase 5)
+
+**ID:** `layer.createClippingMask` (Livello, ☰, tasto destro sulla riga, `Ctrl+Alt+G`) e, fuori dai menu, `layer.releaseClippingMask`. La voce è una sola: `AggiornaVociLivelli` le dà il titolo dell'uno o dell'altro con `LivelliViewModel.TitoloRitaglio`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/RitaglioLivelli.cs` | `Sotto`, `Ritagliabile`, `Creabile`, `Rilasciabile`, `Crea`, `Rilascia` |
+| `ViewModels/MainWindowViewModel.Livelli.cs` | `Ritaglia` per i livelli selezionati, `CommutaRitaglio` per una riga |
+| `ViewModels/Pannelli/LivelliViewModel.cs` | `ProvaRitaglio` (che cosa farebbe il clic su un bordo), `PuoRitagliare`, `TitoloRitaglio`, `MotivoNoRitaglio` |
+| `Views/Pannelli/LivelliView.axaml.cs` | Alt sul bordo: `Bordo`, `MostraBordo`, `BordoPremuto`, `RilasciaBordo` |
+| `Views/Pannelli/CursoreRitaglio.cs` | I due puntatori |
+
+**Il dato** è solo `Livello.Ritaglio`: il fondo non è scritto da nessuna parte, è il primo non ritagliato sotto, nello stesso gruppo. Per questo `Rilascia` libera anche i ritagliati sopra (`AlberoLivelli.RitagliatiSopra`): lasciati com'erano, cambierebbero fondo.
+
+```csharp
+int sotto = RitaglioLivelli.Sotto(stato, indice);   //salta un gruppo con tutto il suo contenuto; -1 se non c'è
+Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
+```
+
+> [!IMPORTANT]
+> Il ritaglio di livelli che ci sono già si cambia solo con `RitaglioLivelli`, che conosce i casi impossibili: gruppi, Sfondo, livello più basso della pila o di un gruppo. Chi sposta, aggiunge o toglie livelli continua a passare da `AlberoLivelli`, che lo rimette a posto (§ 9.26).
+
+**Il bordo.** `Bordo` cerca una riga che finisce entro 4 punti dal puntatore. Con il solo Alt il bordo viene prima dei pulsanti della riga (catena, freccia del gruppo, miniature); la colonna dell'occhio resta all'occhio. Premendo si ricorda la riga sopra, e si agisce al rilascio: se nel frattempo il puntatore si è spostato è cominciato il trascinamento di una copia. Alt premuto o lasciato a mouse fermo aggiorna puntatore e linea dai tasti della finestra.
+
+**I puntatori** si disegnano con `RenderTargetBitmap` alla scala dello schermo e si tengono da parte per scala: un cursore fatto con un'immagine non si ingrandisce da solo.
+
+**Le righe restano quelle.** Cambiando solo il ritaglio il pannello aggiorna `Ritagliato` e `Fondo` senza rifare l'elenco (`PerLaRiga` non guarda il ritaglio): così il puntatore resta sulla stessa riga e un secondo clic torna indietro.
+
+**Con il filtro** due righe vicine possono non esserlo nella pila: `ProvaRitaglio` confronta `Sotto` con la riga che si vede e, se il fondo è nascosto, dà il motivo invece di ritagliare.
+
+> [!NOTE]
+> Le regole sono state verificate su 114 selezioni di prova, la composizione su 5 documenti salvati in PSD e in PSB e riaperti: scarto massimo 1 su 255.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -2024,7 +2059,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2050,6 +2085,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista (bersaglio e vista della maschera in `DocumentoViewModel.Maschera.cs`) |
 | `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`, le maschere in `LivelliViewModel.Maschera.cs`), `ProprietaViewModel`, `CampoNumerico`, `CampoPercento`, `CampoMaschera`, `VoceFiltro`, `OpzioniPannelloLivelli` |
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
+| `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
 | `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `Documenti/`, `Pannelli/`) |
 | `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
@@ -2082,6 +2118,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `nuovoLivello.<chiave>` | Finestra Nuovo livello |
 | `duplica.<chiave>` | Finestra Duplica livello, suffisso delle copie |
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
+| `livelli.ritaglio.<chiave>` | Maschera di ritaglio: motivi per cui non si può e suggerimenti delle righe |
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
@@ -2111,6 +2148,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Maschera di ritaglio: § 9.30, mappa dei file, prefisso `livelli.ritaglio.`. |
 | Dicembre 2026 | Proprietà della maschera: § 9.29, `CampoNumerico` al posto di `CampoPercento` nei pannelli (§§ 9.18 e 9.25), mappa dei file, prefisso `proprieta.`. |
 | Dicembre 2026 | Maschera di livello: § 9.28, `Livello.Maschera` (§ 7.1), composizione (§ 7.2), mappa dei file, prefissi `livelli.maschera.`, `cronologia.maschera.` e `opzioniMaschera.`. |
 | Dicembre 2026 | Livelli collegati: § 9.27, `Livello.Collegamento` (§ 7.1), mappa dei file. |

@@ -41,6 +41,7 @@ public sealed partial class RigaLivello : ObservableObject
          OnPropertyChanged(nameof(MascheraScollegata));
          OnPropertyChanged(nameof(SuggerimentoLegame));
          OnPropertyChanged(nameof(SuggerimentoMaschera));
+         OnPropertyChanged(nameof(Ritagliato));
       }
    }
 
@@ -115,7 +116,9 @@ public sealed partial class RigaLivello : ObservableObject
    public bool Ritagliato => Livello.Ritaglio && Indice > 0;
 
    /// <summary>Ritaglia i livelli sopra di lui: il nome è sottolineato</summary>
-   public bool Fondo { get; init; }
+   [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(Sottolineatura))]
+   public partial bool Fondo { get; set; }
 
    public TextDecorationCollection? Sottolineatura => Fondo ? TextDecorations.Underline : null;
 
@@ -260,6 +263,7 @@ public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, A
 /// Una riga trascinata (o tutte quelle selezionate) fra le altre cambia posto, con Alt ci va una copia; sul cestino si elimina, sul pulsante Nuovo livello si duplica.
 /// Opacità e riempimento dei livelli selezionati si scrivono nei campi (<see cref="CampoPercento"/>), il metodo di fusione si sceglie nell'elenco: finché non si conferma si vedono solo sul quadro.
 /// I pulsanti Blocca valgono per tutti i livelli selezionati; il lucchetto di una riga sblocca quel livello.
+/// Alt+clic sul bordo fra due righe ritaglia quella sopra sulla forma di quella sotto, o la libera.
 /// I livelli collegati a quelli selezionati hanno la catena: con Shift+clic il collegamento si disattiva, con Alt+clic si selezionano tutti.
 /// Un gruppo ha la freccia che lo apre e lo chiude; il suo contenuto sta sotto, rientrato. Una riga trascinata su un gruppo ci va dentro.
 /// La maschera ha la sua miniatura e la sua catena: clic per lavorare su di lei, con i tasti si disattiva o si guarda sul quadro.
@@ -354,6 +358,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>Lo Sfondo diventa un livello: con la finestra (doppio clic) o subito (lucchetto, Alt+doppio clic)</summary>
    public Action<bool>? LivelloDaSfondo { get; set; }
+
+   /// <summary>Alt+clic sul bordo fra due righe: il livello indicato, che sta sopra, si ritaglia o torna libero</summary>
+   public Action<int>? CommutaRitaglio { get; set; }
 
    /// <summary>Dà il colore dell'etichetta ai livelli selezionati</summary>
    public Action<ColoreLivello>? ImpostaColore { get; set; }
@@ -543,7 +550,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    }
 
    /// <summary>
-   /// Riallinea le righe al documento. Se i livelli sono gli stessi (occhio, nome, blocchi, etichetta, collegamento, livello attivo) le righe restano quelle:
+   /// Riallinea le righe al documento. Se i livelli sono gli stessi (occhio, nome, blocchi, etichetta, collegamento, ritaglio, livello attivo) le righe restano quelle:
    /// così non sfarfallano e non si perde il punto in cui si è
    /// </summary>
    public void Aggiorna()
@@ -558,21 +565,21 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       IReadOnlyList<Livello> livelli = Stato?.Livelli ?? [];
       IReadOnlyList<int> mostrati = Documento?.Mostrati ?? [];
       bool stesse = Righe.Select(r => r.Indice).SequenceEqual(mostrati.Reverse())
-         && Righe.All(r => PerLaRiga(r.Livello) == PerLaRiga(livelli[r.Indice])
-            && r.Fondo == Ritaglia(livelli, r.Indice));
+         && Righe.All(r => PerLaRiga(r.Livello) == PerLaRiga(livelli[r.Indice]));
       if (!stesse)
       {
          _ancora = -1;
          Righe.Clear();
          foreach (int i in mostrati.Reverse())
          {
-            Righe.Add(new RigaLivello { Indice = i, Livello = livelli[i], Lato = Opzioni.Lato, Fondo = Ritaglia(livelli, i), Miniatura = MiniaturaDi(livelli[i]), MiniaturaMaschera = MiniaturaDi(livelli[i].Maschera) });
+            Righe.Add(new RigaLivello { Indice = i, Livello = livelli[i], Lato = Opzioni.Lato, Miniatura = MiniaturaDi(livelli[i]), MiniaturaMaschera = MiniaturaDi(livelli[i].Maschera) });
          }
       }
 
       foreach (RigaLivello riga in Righe)
       {
          riga.Livello = livelli[riga.Indice];
+         riga.Fondo = Ritaglia(livelli, riga.Indice);
          riga.Visibile = riga.Livello.Visibile;
          riga.Suggerimento = Lingua.Istanza.F("livelli.suggerimento", riga.Nome, NomiLivelli.Metodo(riga.Livello.Metodo), Percento(riga.Livello.Opacita), Percento(riga.Livello.Riempimento),
             MainWindowViewModel.FormattaMemoria((riga.Gruppo ? GruppiLivelli.Contenuto(Stato!, riga.Indice).Append(riga.Indice) : [riga.Indice]).Sum(i => Memoria(livelli[i]))));
@@ -606,6 +613,12 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
             riga.Suggerimento += Environment.NewLine + Lingua.Istanza.T("livelli.rinomina.suggerimento", "Doppio clic sul nome o F2: rinomina")
                + Environment.NewLine + Lingua.Istanza.T("livelli.riordina.suggerimento", "Trascina: cambia posto nella pila · con Alt: ci va una copia");
+            if (Stato is StatoDocumento s && RitaglioLivelli.Ritagliabile(s, riga.Indice))
+            {
+               riga.Suggerimento += Environment.NewLine + (riga.Ritagliato
+                  ? Lingua.Istanza.T("livelli.ritaglio.suggerimentoRilascia", "Alt+clic sul bordo con la riga sotto: rilascia la maschera di ritaglio")
+                  : Lingua.Istanza.T("livelli.ritaglio.suggerimentoCrea", "Alt+clic sul bordo con la riga sotto: crea una maschera di ritaglio"));
+            }
          }
          else
          {
@@ -622,7 +635,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    private static Livello PerLaRiga(Livello livello) => livello with
    {
       Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno,
-      Collegamento = 0, CollegamentoDisattivato = false, Maschera = livello.Maschera is MascheraLivello m ? m with { Disattivata = false, Scollegata = false } : null
+      Collegamento = 0, CollegamentoDisattivato = false, Ritaglio = false, Maschera = livello.Maschera is MascheraLivello m ? m with { Disattivata = false, Scollegata = false } : null
    };
 
    //Pixel e maschera
@@ -704,6 +717,53 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    //Il livello o il gruppo non è ritagliato e quello sopra, nello stesso gruppo, sì
    private static bool Ritaglia(IReadOnlyList<Livello> livelli, int indice) =>
       indice + 1 < livelli.Count && livelli[indice + 1].Ritaglio && livelli[indice + 1].Profondita == livelli[indice].Profondita && (indice == 0 || !livelli[indice].Ritaglio);
+
+   #region Maschera di ritaglio
+
+   /// <summary>Che cosa farebbe Alt+clic sul bordo fra due righe: ritaglia quella sopra (true), la libera (false) o niente (null), e allora <paramref name="motivo"/> dice perché</summary>
+   public bool? ProvaRitaglio(RigaLivello sopra, RigaLivello sotto, out string motivo)
+   {
+      motivo = string.Empty;
+      if (Stato is not StatoDocumento stato || sopra.Indice >= stato.Livelli.Count)
+      {
+         return null;
+      }
+
+      if (sopra.Ritagliato)
+      {
+         return false;
+      }
+
+      if (!RitaglioLivelli.Ritagliabile(stato, sopra.Indice))
+      {
+         motivo = MotivoNoRitaglio(stato, [sopra.Indice]);
+         return null;
+      }
+
+      //Il filtro può nascondere proprio il livello su cui si ritaglierebbe
+      if (RitaglioLivelli.Sotto(stato, sopra.Indice) is int fondo && fondo != sotto.Indice && Righe.All(r => r.Indice != fondo))
+      {
+         motivo = Lingua.Istanza.F("livelli.ritaglio.nascosto", stato.Livelli[fondo].Nome);
+         return null;
+      }
+
+      return true;
+   }
+
+   /// <summary>Crea o Rilascia maschera di ritaglio ha qualcosa da fare sui livelli selezionati</summary>
+   public static bool PuoRitagliare(StatoDocumento stato) => RitaglioLivelli.Creabile(stato, stato.Selezionati) || RitaglioLivelli.Rilasciabile(stato, stato.Selezionati);
+
+   /// <summary>"Crea maschera di ritaglio" o, se i livelli selezionati sono già ritagliati, "Rilascia maschera di ritaglio"</summary>
+   public static string TitoloRitaglio(StatoDocumento? stato) =>
+      CatalogoFunzioni.Trova(stato is not null && RitaglioLivelli.Rilascia(stato) ? "layer.releaseClippingMask" : "layer.createClippingMask")?.Titolo ?? string.Empty;
+
+   /// <summary>Perché nessuno dei livelli indicati si può ritagliare</summary>
+   public static string MotivoNoRitaglio(StatoDocumento stato, IReadOnlyList<int> indici) =>
+      indici.All(i => stato.Livelli[i].Ritaglio) ? Lingua.Istanza.T("livelli.ritaglio.gia", "I livelli selezionati sono già ritagliati")
+      : indici.Any(i => stato.Livelli[i].Gruppo) ? Lingua.Istanza.T("livelli.ritaglio.gruppo", "Un gruppo non si può ritagliare: può solo ritagliare i livelli sopra di lui")
+      : Lingua.Istanza.T("livelli.ritaglio.senzaFondo", "Non si può ritagliare: sotto non c'è un altro livello nello stesso gruppo");
+
+   #endregion
 
    /// <summary>Clic su una riga: è selezionato solo quel livello</summary>
    public void Seleziona(RigaLivello riga)
@@ -1106,6 +1166,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          VoceMenu.Separatore,
          Voce("layer.smartObjects.convertiInOggettoAvanzato", HaDocumento),
          Voce("layer.maskAllObjects", HaDocumento),
+         VoceMenu.Separatore,
+         Voce("layer.createClippingMask", Stato is StatoDocumento m && PuoRitagliare(m), TitoloRitaglio(Stato)),
+         VoceMenu.Separatore,
          Voce("layer.copyCss", HaDocumento),
          Voce("layer.copySvg", HaDocumento)
       ];

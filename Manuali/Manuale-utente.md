@@ -937,7 +937,7 @@ Ogni riga ha, da sinistra:
 | **Occhio** | Il livello è visibile; con l'occhio barrato è nascosto e la riga è attenuata. |
 | **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. |
 | **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità, riempimento e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
-| **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.5). |
+| **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.23). |
 | **Cartella** | Al posto della miniatura, per un **gruppo** (§ 15.19). La freccia davanti lo apre e lo chiude. |
 | **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine (§ 15.14). |
 | **Seconda miniatura** | La **maschera** del livello, con una piccola catena davanti (§ 15.21). |
@@ -1065,11 +1065,11 @@ Dal menu ☰, **Opzioni pannello…**. Valgono per tutti i documenti e vengono r
 | **Riempi con il colore neutro** | Invece che vuoto, il livello nasce pieno del colore che con quel metodo non cambia niente: bianco, nero o grigio 50%. È spenta con i metodi che non ne hanno uno. |
 | **Posizione** | Sopra o sotto i livelli selezionati. Sotto lo *Sfondo* non ci può essere niente. |
 
-**La maschera di ritaglio.** Uno o più livelli ritagliati prendono la forma del primo livello non ritagliato sotto di loro: se quello si nasconde, spariscono anche loro. Un livello nuovo messo in mezzo a un gruppo così diventa ritagliato anche lui.
+**La maschera di ritaglio.** Uno o più livelli ritagliati prendono la forma del primo livello non ritagliato sotto di loro: se quello si nasconde, spariscono anche loro. Un livello nuovo messo in mezzo a un gruppo così diventa ritagliato anche lui. Per ritagliare o liberare livelli che ci sono già: § 15.23.
 
 <p align="center">
   <img src="immagini/livelli-ritaglio.png" width="60%" alt="Livelli ritagliati nel pannello">
-  <br><em>Figura 15.6 — Neve e Sole sono ritagliati su Monti, che ha il nome sottolineato; Neve ha l'etichetta verde.</em>
+  <br><em>Figura 15.6 — Neve e Sole sono ritagliati su Monti, che ha il nome sottolineato.</em>
 </p>
 
 ### 15.6 Duplicare i livelli
@@ -1195,7 +1195,7 @@ Un livello copre quelli sotto di lui nell'elenco. Per cambiare l'ordine si trasc
 
 <p align="center">
   <img src="immagini/livelli-riordino.png" width="95%" alt="Una riga trascinata nel pannello, con il quadro in anteprima">
-  <br><em>Figura 15.12 — Sole trascinato subito sopra Monti: la linea azzurra rientrata dice che ne prenderà la forma, e il quadro lo mostra già.</em>
+  <br><em>Figura 15.12 — Sole trascinato subito sopra Monti: la linea azzurra rientrata dice che ne prenderà la forma, come Neve, e il quadro lo mostra già.</em>
 </p>
 
 | Per | Fare |
@@ -1484,7 +1484,7 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 | **Visibile** / Non visibile | L'occhio acceso o spento |
 | **Bloccato** / Non bloccato | Con almeno un blocco; lo *Sfondo* è sempre bloccato |
 | **Vuoto** / Non vuoto | Senza nemmeno un pixel; per eliminarli tutti insieme c'è *Pulizia livelli* (§ 15.16) |
-| **Ritagliato** / Non ritagliato | Ritagliato sul livello sotto (§ 15.5) |
+| **Ritagliato** / Non ritagliato | Ritagliato sul livello sotto (§ 15.23) |
 | **Collegato** / Non collegato | Collegato ad altri livelli, anche se il collegamento è disattivato (§ 15.20) |
 | **Maschera di livello** / Senza maschera di livello | Con una maschera, anche disattivata (§ 15.21) |
 | Maschera vettoriale, Effetti, Fusione avanzata | Grigi, con i loro contrari: arrivano con quelle funzioni |
@@ -1713,7 +1713,7 @@ Un gruppo nuovo ha il metodo **Attraversa** (<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kb
 - **L'occhio** del gruppo nasconde tutto il contenuto; ogni livello tiene il suo occhio per quando il gruppo torna visibile.
 - **I blocchi** di un gruppo sono due: *annidamento* e *Tutto*. *Tutto* blocca anche il contenuto, che mostra un lucchetto attenuato: si sblocca dalla riga del gruppo.
 - **L'opacità** e il **riempimento** del gruppo valgono per l'insieme.
-- Si può **ritagliare** un livello su un gruppo: ne prende la forma.
+- Si può **ritagliare** un livello su un gruppo: ne prende la forma (§ 15.23). Un gruppo invece non si può ritagliare.
 - Il filtro (§ 15.15) con il criterio **Gruppo** mostra i gruppi con i loro livelli; con gli altri criteri si vedono solo i livelli trovati.
 - **Pulizia livelli** (§ 15.16) elimina anche i gruppi vuoti, o che resterebbero vuoti.
 - In **PSD** e **PSB** i gruppi si salvano con nome, metodo, opacità, blocchi, colore e stato aperto o chiuso.
@@ -1882,6 +1882,52 @@ Un numero oltre i limiti diventa il limite più vicino, e la barra di stato lo d
 - *Seleziona e maschera…*, *Migliora bordo…* e *Intervallo colori…* sono spenti: arrivano con le loro funzioni, come il pulsante della maschera vettoriale.
 - In **PSD** e **PSB** densità e sfumatura si salvano come valori ancora modificabili; negli altri formati l'immagine è già mascherata.
 
+### 15.23 La maschera di ritaglio
+
+Un livello **ritagliato** si vede solo dov'è quello sotto, che fa da **fondo**: la neve solo sui monti, un colore solo dentro una figura. I suoi pixel non cambiano, e si può liberare in ogni momento.
+
+<p align="center">
+  <img src="immagini/livelli-ritaglio-crea.png" width="95%" alt="Alt sul bordo fra due livelli, prima e dopo il clic">
+  <br><em>Figura 15.40 — Con Alt sul bordo fra Neve e Monti compaiono il puntatore e la linea azzurra; dopo il clic Neve si vede solo sui Monti.</em>
+</p>
+
+| Per | Fare |
+|---|---|
+| Ritagliare un livello | <kbd>Alt</kbd>+clic sul **bordo** fra la sua riga e quella sotto |
+| Liberarlo | Di nuovo <kbd>Alt</kbd>+clic sullo stesso bordo: il puntatore è sbarrato |
+| Ritagliare o liberare i livelli selezionati | **Crea maschera di ritaglio** o **Rilascia maschera di ritaglio**, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd>: nel menu **Livello**, nel menu **☰** del pannello e con il tasto destro sulla riga |
+
+La voce di menu è una sola: dice *Rilascia* quando i livelli selezionati sono già ritagliati, *Crea* negli altri casi. Con <kbd>Alt</kbd>+clic si cambia solo la riga sopra il bordo, e i livelli selezionati restano quelli.
+
+**Che cosa succede**
+
+- Più livelli ritagliati uno sull'altro hanno lo **stesso fondo**: il primo non ritagliato sotto di loro, con il nome sottolineato.
+- **Ritagliando un fondo**, lui e i livelli ritagliati su di lui passano al fondo che c'è sotto.
+- **Liberando** un livello si liberano anche i ritagliati che ha **sopra**; quelli sotto restano ritagliati.
+- Opacità, metodo, colore, maschera, blocchi e collegamenti restano come sono. Ogni comando è una riga della Cronologia.
+- Il ritaglio si salva in **PSD** e **PSB**; negli altri formati l'immagine è già ritagliata.
+
+**Che cosa si può ritagliare**
+
+| Livello | Si può? |
+|---|---|
+| Nascosto, bloccato, collegato o con una maschera | Sì. I livelli collegati a lui non cambiano |
+| Sopra lo *Sfondo* o sopra un gruppo | Sì: fanno da fondo anche loro |
+| Un gruppo | No, può solo fare da fondo |
+| Lo *Sfondo*, il livello più basso, o il più basso di un gruppo | No: sotto non hanno niente su cui ritagliarsi |
+
+Con più livelli selezionati il comando lavora su quelli che si possono ritagliare, anche se non sono vicini, e lascia stare gli altri. Quando non può fare niente la voce è spenta; con <kbd>Alt</kbd>+clic il puntatore diventa un divieto e la barra di stato dice perché.
+
+**Da sapere**
+
+- Se il **filtro** nasconde il livello che sta fra due righe, <kbd>Alt</kbd>+clic lì non ritaglia, perché il fondo non sarebbe quello che si vede: la barra di stato dice quale livello è nascosto.
+- **Trascinando** dal bordo con <kbd>Alt</kbd> si copia il livello, come dal resto della riga (§ 15.10).
+- Nascondendo il fondo spariscono anche i ritagliati; eliminandolo o spostandolo tornano liberi (§§ 15.9 e 15.10).
+- Per unire un fondo e i suoi ritagliati c'è *Unisci maschera di ritaglio* (§ 15.13).
+
+> [!NOTE]
+> Se <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd> non fa niente, un altro programma aperto sul computer usa gli stessi tasti e li prende prima di ARPhoto: vanno cambiati lì. I menu e <kbd>Alt</kbd>+clic funzionano comunque.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -1939,6 +1985,7 @@ Un numero oltre i limiti diventa il limite più vicino, e la barra di stato lo d
 | Trova livelli, per nome | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> |
 | Unisci sotto, i livelli selezionati, il gruppo o la maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>E</kbd> |
 | Lavora sulla maschera / sui pixel del livello | <kbd>Ctrl</kbd>+<kbd>\</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd> |
+| Crea o rilascia una maschera di ritaglio | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd> |
 | Maschera in sovrapposizione | <kbd>\</kbd> |
 | Inverti la maschera su cui si lavora | <kbd>Ctrl</kbd>+<kbd>I</kbd> |
 | Unisci visibili | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
@@ -1987,6 +2034,7 @@ Un numero oltre i limiti diventa il limite più vicino, e la barra di stato lo d
 | Clic sul lucchetto di un livello | Toglie tutti i suoi blocchi |
 | <kbd>Shift</kbd>+clic / <kbd>Alt</kbd>+clic sulla catena di un livello | Disattiva o riattiva il suo collegamento / seleziona i livelli collegati |
 | <kbd>Shift</kbd>+clic / <kbd>Alt</kbd>+clic sulla miniatura di una maschera | La disattiva o riattiva / il quadro mostra solo la maschera; con <kbd>Alt</kbd>+<kbd>Shift</kbd> in sovrapposizione |
+| <kbd>Alt</kbd>+clic sul bordo fra due livelli | Ritaglia quello sopra sulla forma di quello sotto, o lo libera |
 | Trascinare la miniatura di una maschera su un livello | La sposta; <kbd>Alt</kbd> la copia, <kbd>Shift</kbd> la inverte |
 | <kbd>Alt</kbd>+clic sul pulsante Maschera dei Livelli | Maschera nera: il livello è nascosto |
 | Clic sull'occhio di un livello, o trascinamento su più occhi | Nasconde o mostra i livelli |
@@ -2080,7 +2128,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
 | **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22). |
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
-| **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto. |
+| **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
 | **Unire** | Trasformare più livelli in uno solo (§ 15.13). |
@@ -2106,6 +2154,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Ventiquattresima edizione: la maschera di ritaglio (§ 15.23, figura 15.40); §§ 15.1, 15.5, 15.15 e 15.19, scorciatoie, gesti del mouse e glossario aggiornati; figure 15.6 e 15.12 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventitreesima edizione: le proprietà di una maschera (§ 15.22, figure 15.38 e 15.39); §§ 3.4 e 15.21, scorciatoie, gesti del mouse, limiti e glossario aggiornati; figure 3.1 e 10.1 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventiduesima edizione: le maschere di livello (§ 15.21, figure 15.35–15.37); §§ 15.1, 15.4, 15.13 e 15.15, scorciatoie, gesti del mouse e glossario aggiornati; figure 15.1, 15.4 e 15.24 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventunesima edizione: i livelli collegati (§ 15.20, figura 15.34) e l'attributo Collegato del filtro (figura 15.24 rifatta); §§ 15.1, 15.2 e 15.15, gesti del mouse e glossario aggiornati. |

@@ -374,6 +374,7 @@
                            Classes.trascinata="{Binding Trascinata}"
                            Classes.unico="{Binding Unico}"
                            PointerCaptureLost="Riga_PointerCaptureLost"
+                           PointerExited="Riga_PointerExited"
                            PointerMoved="Riga_PointerMoved"
                            PointerPressed="Riga_PointerPressed"
                            PointerReleased="Riga_PointerReleased">
@@ -535,7 +536,7 @@
                   </DataTemplate>
                </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <!--  Dove cadranno le righe trascinate; rientrata se ci entrano ritagliate  -->
+            <!--  Dove cadranno le righe trascinate; rientrata se ci entrano ritagliate. Anche il bordo che Alt+clic ritaglierebbe  -->
             <Border x:Name="Indicatore"
                Height="4"
                VerticalAlignment="Top"
