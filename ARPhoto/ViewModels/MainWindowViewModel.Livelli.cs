@@ -170,6 +170,9 @@ public sealed partial class MainWindowViewModel
          case "layer.rename":
             RinominaAttivo();
             return true;
+         case "layer.layerStyle.opzioniDiFusione":
+            _ = MostraStileLivello();
+            return true;
          case "layer.delete":
             _ = EliminaConDomanda(nascosti: false);
             return true;
@@ -1419,6 +1422,9 @@ public sealed partial class MainWindowViewModel
          case "layer.rename":
             voce.Attiva = stato is not null && RinominaLivelli.Possibile(stato, stato.IndiceAttivo);
             voce.Titolo = LivelliViewModel.TitoloRinomina(stato);
+            break;
+         case "layer.layerStyle.opzioniDiFusione":
+            voce.Attiva = stato is not null && StileLivello.Possibile(stato);
             break;
          case "layer.delete":
             voce.Attiva = stato is not null && EliminaLivelli.PossibileInParte(stato, stato.Selezionati);

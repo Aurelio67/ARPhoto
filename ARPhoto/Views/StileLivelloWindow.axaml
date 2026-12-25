@@ -1,0 +1,200 @@
+<Window x:Class="ARPhoto.Views.StileLivelloWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Title="{loc:T stileLivello.titolo}"
+   x:DataType="vm:StileLivelloViewModel"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Window.Styles>
+      <!--  Prima voce di un gruppo di metodi: una riga la separa da quelle sopra  -->
+      <Style Selector="ComboBoxItem.inizioGruppo">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="0,1,0,0" />
+      </Style>
+      <Style Selector="NumericUpDown.soglia">
+         <Setter Property="Width" Value="50" />
+         <Setter Property="Padding" Value="4,0" />
+         <Setter Property="MinHeight" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="FormatString" Value="0" />
+         <Setter Property="Increment" Value="1" />
+         <Setter Property="Maximum" Value="255" />
+         <Setter Property="Minimum" Value="0" />
+         <Setter Property="ShowButtonSpinner" Value="False" />
+         <Setter Property="FontSize" Value="12" />
+      </Style>
+      <Style Selector="TextBlock.titolo">
+         <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+      <Style Selector="ListBox.pagine ListBoxItem" x:DataType="vm:VoceStile">
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="Padding" Value="8,5" />
+         <Setter Property="IsEnabled" Value="{Binding Disponibile}" />
+         <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button, CheckBox">
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+   </Window.Styles>
+   <Grid Margin="20"
+      ColumnDefinitions="220,410,Auto"
+      ColumnSpacing="20"
+      RowDefinitions="Auto,*"
+      RowSpacing="14">
+      <!--  Il nome si può cambiare anche da qui  -->
+      <Grid Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+         <TextBlock VerticalAlignment="Center" Text="{loc:T stileLivello.nome}" />
+         <TextBox x:Name="Nome" Grid.Column="1" Text="{Binding Nome}" />
+      </Grid>
+
+      <!--  Le pagine: gli effetti si accendono quando arriva la loro funzione  -->
+      <Border Grid.Row="1"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="1"
+         CornerRadius="4">
+         <DockPanel>
+            <Border Padding="4,2"
+               BorderBrush="{DynamicResource SemiColorBorder}"
+               BorderThickness="0,1,0,0"
+               DockPanel.Dock="Bottom">
+               <StackPanel Orientation="Horizontal">
+                  <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoEffetti}"><mi:MaterialIcon Kind="AutoFix" /></Button>
+                  <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoEffetti}"><mi:MaterialIcon Kind="ArrowUp" /></Button>
+                  <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoEffetti}"><mi:MaterialIcon Kind="ArrowDown" /></Button>
+                  <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoEffetti}"><mi:MaterialIcon Kind="DeleteOutline" /></Button>
+               </StackPanel>
+            </Border>
+            <ListBox Classes="pagine" ItemsSource="{Binding Voci}" SelectedItem="{Binding Pagina, Mode=OneWay}">
+               <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:VoceStile">
+                     <StackPanel Margin="{Binding Margine}" Orientation="Horizontal" Spacing="8">
+                        <CheckBox MinHeight="0" IsVisible="{Binding ConCasella}" />
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Testo}" />
+                     </StackPanel>
+                  </DataTemplate>
+               </ListBox.ItemTemplate>
+            </ListBox>
+         </DockPanel>
+      </Border>
+
+      <!--  Opzioni di fusione  -->
+      <StackPanel Grid.Row="1" Grid.Column="1" Spacing="10">
+         <TextBlock Classes="titolo" Text="{loc:T stileLivello.generale}" />
+         <Grid ColumnDefinitions="110,*,Auto,Auto"
+            ColumnSpacing="8"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="8">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
+                  <ComboBox x:Name="Metodo" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="Metodo_SelectionChanged" />
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+                  <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" IsSnapToTickEnabled="True" Maximum="100" Minimum="0" TickFrequency="1" Value="{Binding Opacita}" />
+                  <NumericUpDown x:Name="CampoOpacita" Grid.Row="1" Grid.Column="2" Width="64" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding Opacita}" />
+                  <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+         </Grid>
+
+         <TextBlock Margin="0,6,0,0" Classes="titolo" Text="{loc:T stileLivello.avanzata}" />
+         <Grid ColumnDefinitions="110,*,Auto,Auto"
+            ColumnSpacing="8"
+            RowDefinitions="Auto,Auto,Auto"
+            RowSpacing="8">
+                  <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{loc:T stileLivello.riempimento}" />
+                  <Slider Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" IsSnapToTickEnabled="True" Maximum="100" Minimum="0" TickFrequency="1" Value="{Binding Riempimento}" />
+                  <NumericUpDown x:Name="CampoRiempimento" Grid.Row="0" Grid.Column="2" Width="64" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding Riempimento}" />
+                  <TextBlock Grid.Row="0" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+            <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T stileLivello.canali}" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="16" ToolTip.Tip="{loc:T stileLivello.canali.descrizione}">
+               <CheckBox Content="{loc:T stileLivello.rosso}" IsChecked="{Binding Rosso}" />
+               <CheckBox Content="{loc:T stileLivello.verde}" IsChecked="{Binding Verde}" />
+               <CheckBox Content="{loc:T stileLivello.blu}" IsChecked="{Binding Blu}" />
+            </StackPanel>
+            <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T stileLivello.foratura}" />
+            <ComboBox Grid.Row="2" Grid.Column="1" Width="160" HorizontalAlignment="Left" ItemsSource="{Binding Forature}" SelectedIndex="{Binding ForaturaScelta}" ToolTip.Tip="{loc:T stileLivello.foratura.descrizione}" />
+         </Grid>
+         <StackPanel Spacing="6">
+            <CheckBox Content="{loc:T stileLivello.effettiInsieme}" IsChecked="{Binding EffettiInsieme}" ToolTip.Tip="{loc:T stileLivello.effettiInsieme.descrizione}" />
+            <CheckBox Content="{loc:T stileLivello.ritagliatiInsieme}" IsChecked="{Binding RitagliatiInsieme}" ToolTip.Tip="{loc:T stileLivello.ritagliatiInsieme.descrizione}" />
+            <CheckBox Content="{loc:T stileLivello.trasparenza}" IsChecked="{Binding TrasparenzaForma}" ToolTip.Tip="{loc:T stileLivello.trasparenza.descrizione}" />
+            <CheckBox Content="{loc:T stileLivello.maschera}" IsChecked="{Binding MascheraNascondeEffetti}" ToolTip.Tip="{loc:T stileLivello.maschera.descrizione}" />
+            <CheckBox Content="{loc:T stileLivello.vettoriale}" IsChecked="{Binding VettorialeNascondeEffetti}" ToolTip.Tip="{loc:T stileLivello.vettoriale.descrizione}" />
+         </StackPanel>
+
+         <Border Margin="0,4,0,0"
+            Padding="12,10"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <StackPanel Spacing="10">
+               <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock VerticalAlignment="Center" Classes="titolo" Text="{loc:T stileLivello.fondiSe}" />
+                  <ComboBox x:Name="Canale" Width="130" />
+               </StackPanel>
+               <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T stileLivello.questo}" />
+                  <!--  Nero e bianco: i due numeri di ogni cursore sono uguali finché è intero  -->
+                  <StackPanel Grid.Column="1" x:DataType="vm:SoglieViewModel" DataContext="{Binding SoglieLivello}" Orientation="Horizontal" Spacing="4">
+                     <NumericUpDown Classes="soglia" ToolTip.Tip="{loc:T stileLivello.neroDa}" Value="{Binding NeroDa}" />
+                     <TextBlock VerticalAlignment="Center" Text="/" />
+                     <NumericUpDown Classes="soglia" ToolTip.Tip="{loc:T stileLivello.neroA}" Value="{Binding NeroA}" />
+                     <NumericUpDown Margin="12,0,0,0" Classes="soglia" ToolTip.Tip="{loc:T stileLivello.biancoDa}" Value="{Binding BiancoDa}" />
+                     <TextBlock VerticalAlignment="Center" Text="/" />
+                     <NumericUpDown Classes="soglia" ToolTip.Tip="{loc:T stileLivello.biancoA}" Value="{Binding BiancoA}" />
+                  </StackPanel>
+                  <v:BarraSoglie Grid.Row="1"
+                     Grid.ColumnSpan="2"
+                     AutomationProperties.Name="{loc:T stileLivello.questo}"
+                     Bordo="{DynamicResource SemiColorBorder}"
+                     Canale="{Binding SoglieLivello.Canale}"
+                     Fuoco="{DynamicResource SemiColorPrimary}"
+                     Soglie="{Binding SoglieLivello.Soglie}"
+                     ToolTip.Tip="{loc:T stileLivello.barra}" />
+               </Grid>
+               <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T stileLivello.sotto}" />
+                  <!--  Nero e bianco: i due numeri di ogni cursore sono uguali finché è intero  -->
+                  <StackPanel Grid.Column="1" x:DataType="vm:SoglieViewModel" DataContext="{Binding SoglieSotto}" Orientation="Horizontal" Spacing="4">
+                     <NumericUpDown Classes="soglia" ToolTip.Tip="{loc:T stileLivello.neroDa}" Value="{Binding NeroDa}" />
+                     <TextBlock VerticalAlignment="Center" Text="/" />
+                     <NumericUpDown Classes="soglia" ToolTip.Tip="{loc:T stileLivello.neroA}" Value="{Binding NeroA}" />
+                     <NumericUpDown Margin="12,0,0,0" Classes="soglia" ToolTip.Tip="{loc:T stileLivello.biancoDa}" Value="{Binding BiancoDa}" />
+                     <TextBlock VerticalAlignment="Center" Text="/" />
+                     <NumericUpDown Classes="soglia" ToolTip.Tip="{loc:T stileLivello.biancoA}" Value="{Binding BiancoA}" />
+                  </StackPanel>
+                  <v:BarraSoglie Grid.Row="1"
+                     Grid.ColumnSpan="2"
+                     AutomationProperties.Name="{loc:T stileLivello.sotto}"
+                     Bordo="{DynamicResource SemiColorBorder}"
+                     Canale="{Binding SoglieSotto.Canale}"
+                     Fuoco="{DynamicResource SemiColorPrimary}"
+                     Soglie="{Binding SoglieSotto.Soglie}"
+                     ToolTip.Tip="{loc:T stileLivello.barra}" />
+               </Grid>
+            </StackPanel>
+         </Border>
+      </StackPanel>
+
+      <StackPanel Grid.RowSpan="2" Grid.Column="2" Spacing="8">
+         <Button HorizontalAlignment="Stretch" Click="Ok_Click" Content="{loc:T colore.ok}" IsDefault="True" Theme="{DynamicResource SolidButton}" />
+         <Button HorizontalAlignment="Stretch" Click="Annulla_Click" Content="{loc:T colore.annulla}" IsCancel="True" />
+         <Button HorizontalAlignment="Stretch" Command="{Binding RipristinaCommand}" Content="{loc:T stileLivello.ripristina}" IsEnabled="{Binding Cambiate}" ToolTip.Tip="{loc:T stileLivello.ripristina.descrizione}" />
+         <Button HorizontalAlignment="Stretch" Command="{Binding PredefiniteCommand}" Content="{loc:T stileLivello.predefinite}" IsEnabled="{Binding NonPredefinite}" ToolTip.Tip="{loc:T stileLivello.predefinite.descrizione}" />
+         <Button HorizontalAlignment="Stretch" Content="{loc:T stileLivello.nuovoStile}" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoStili}" />
+         <CheckBox Margin="0,8,0,0" Content="{loc:T stileLivello.anteprima}" IsChecked="{Binding Anteprima}" ToolTip.Tip="{loc:T stileLivello.anteprima.descrizione}" />
+         <Border Width="98"
+            Height="98"
+            HorizontalAlignment="Center"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="1">
+            <Image Source="{Binding Esempio}" />
+         </Border>
+      </StackPanel>
+   </Grid>
+</Window>

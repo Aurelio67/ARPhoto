@@ -94,6 +94,7 @@ public sealed record FiltroLivelli
       AttributoLivello.Ritagliato => livello.Ritaglio,
       AttributoLivello.Collegato => livello.Collegamento != 0,
       AttributoLivello.MascheraLivello => livello.Maschera is not null,
+      AttributoLivello.FusioneAvanzata => livello.Avanzata.Cambiata,
       _ => false
    };
 

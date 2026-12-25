@@ -148,7 +148,7 @@ internal static class FormatoPsd
          using MemoryStream extra = new();
          Scrittore e = new(extra);
          Maschera(e, livello.Maschera);
-         e.U32(0);
+         Soglie(e, livello.Avanzata);
          byte[] nome = Encoding.Latin1.GetBytes(livello.Nome.Length > 255 ? livello.Nome[..255] : livello.Nome);
          int lunghezzaNome = (1 + nome.Length + 3) / 4 * 4;
          byte[] pascal = new byte[lunghezzaNome];
@@ -173,6 +173,8 @@ internal static class FormatoPsd
          e.Byte("8BIMiOpa"u8);
          e.U32(4);
          e.Byte([(byte)Math.Clamp(Math.Round(livello.Riempimento * 255), 0, 255), 0, 0, 0]);
+
+         Fusione(e, livello);
 
          //Gruppo: aperto, chiuso o la sua fine, con il metodo di fusione
          if (sezione != 0)
@@ -399,6 +401,61 @@ internal static class FormatoPsd
       }
 
       e.Byte(new byte[lunghezza - 18 - byteValori]);
+   }
+
+   //Fondi se: per la luminosità, i tre canali e la trasparenza le quattro soglie del livello e le quattro di quello che c'è sotto
+   private static void Soglie(Scrittore e, FusioneAvanzata avanzata)
+   {
+      if (!avanzata.ConSoglie)
+      {
+         e.U32(0);
+         return;
+      }
+
+      e.U32(40);
+      foreach (CanaleFondiSe canale in Enum.GetValues<CanaleFondiSe>())
+      {
+         foreach (SoglieFusione soglie in new[] { avanzata.Soglie(canale, sotto: false), avanzata.Soglie(canale, sotto: true) })
+         {
+            e.Byte([soglie.NeroDa, soglie.NeroA, soglie.BiancoDa, soglie.BiancoA]);
+         }
+      }
+
+      e.Byte([0, 0, 255, 255, 0, 0, 255, 255]);
+   }
+
+   //Le altre opzioni di fusione, un blocco per ognuna; quelle rimaste come in un livello nuovo non servono
+   private static void Fusione(Scrittore e, Livello livello)
+   {
+      FusioneAvanzata avanzata = livello.Avanzata;
+      if (!avanzata.Cambiata)
+      {
+         return;
+      }
+
+      Blocco("clbl"u8, avanzata.RitagliatiInsieme ? (byte)1 : (byte)0);
+      Blocco("infx"u8, avanzata.EffettiInsieme ? (byte)1 : (byte)0);
+      Blocco("knko"u8, (byte)avanzata.Foratura);
+      Blocco("tsly"u8, avanzata.TrasparenzaForma ? (byte)1 : (byte)0);
+      Blocco("lmgm"u8, avanzata.MascheraNascondeEffetti ? (byte)1 : (byte)0);
+      Blocco("vmgm"u8, avanzata.VettorialeNascondeEffetti ? (byte)1 : (byte)0);
+
+      //I canali che il livello non cambia, ognuno con il suo numero
+      uint[] esclusi = [.. new[] { CanaliFusione.Rosso, CanaliFusione.Verde, CanaliFusione.Blu }.Index().Where(c => !avanzata.Canali.HasFlag(c.Item)).Select(c => (uint)c.Index)];
+      if (esclusi.Length > 0)
+      {
+         e.Byte("8BIMbrst"u8);
+         e.U32((uint)esclusi.Length * 4);
+         Array.ForEach(esclusi, e.U32);
+      }
+
+      void Blocco(ReadOnlySpan<byte> chiave, byte valore)
+      {
+         e.Byte("8BIM"u8);
+         e.Byte(chiave);
+         e.U32(4);
+         e.Byte([valore, 0, 0, 0]);
+      }
    }
 
    //Dati di un canale di un livello: compressione (2 byte), poi le righe (con la tabella delle lunghezze se RLE)

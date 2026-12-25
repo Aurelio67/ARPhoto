@@ -169,6 +169,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaConfermaElimina -= ChiediConfermaElimina;
          _viewModel.RichiestaDomanda -= ChiediDomanda;
          _viewModel.RichiestaOpzioniMaschera -= MostraOpzioniMaschera;
+         _viewModel.RichiestaStileLivello -= MostraStileLivello;
          _viewModel.RichiestaOpzioniLivelli -= MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi -= ChiediBlocchi;
          _viewModel.RichiestaPulizia -= ChiediPulizia;
@@ -198,6 +199,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaConfermaElimina += ChiediConfermaElimina;
          _viewModel.RichiestaDomanda += ChiediDomanda;
          _viewModel.RichiestaOpzioniMaschera += MostraOpzioniMaschera;
+         _viewModel.RichiestaStileLivello += MostraStileLivello;
          _viewModel.RichiestaOpzioniLivelli += MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi += ChiediBlocchi;
          _viewModel.RichiestaPulizia += ChiediPulizia;
@@ -337,6 +339,8 @@ public partial class MainWindow : Window
    private Task<RispostaDomanda> ChiediDomanda(Domanda domanda) => ConfermaWindow.Chiedi(this, domanda);
 
    private Task<SKColor?> MostraOpzioniMaschera(SKColor attuale, Action<SKColor> prova) => OpzioniMascheraWindow.Mostra(this, attuale, prova);
+
+   private Task<OpzioniFusione?> MostraStileLivello(Livello livello, Action<OpzioniFusione?> prova) => StileLivelloWindow.Mostra(this, livello, prova);
 
    private Task<RispostaChiusura> ConfermaChiusura(DocumentoViewModel documento, bool altri) => DomandaChiusuraWindow.Chiedi(this, documento.Nome, altri);
 

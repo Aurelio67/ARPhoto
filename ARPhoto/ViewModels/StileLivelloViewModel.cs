@@ -1,0 +1,398 @@
+using Avalonia;
+using Avalonia.Media.Imaging;
+using ARPhoto.Catalogo;
+using ARPhoto.Enums;
+using ARPhoto.Localizzazione;
+using ARPhoto.Modello;
+using SkiaSharp;
+
+namespace ARPhoto.ViewModels;
+
+/// <summary>Una riga dell'elenco della finestra Stile livello: una pagina, o un effetto che arriva con la sua funzione del catalogo</summary>
+/// <param name="idFunzione">La funzione che la realizza</param>
+/// <param name="titolo">Se non è il nome della funzione</param>
+/// <param name="casella">È un effetto: si accende e si spegne con una casella</param>
+/// <param name="rientro">È una parte dell'effetto sopra di lei</param>
+public sealed class VoceStile(string idFunzione, string? titolo = null, bool casella = true, bool rientro = false)
+{
+   public string Testo { get; } = (titolo ?? CatalogoFunzioni.Trova(idFunzione)?.Titolo ?? idFunzione).TrimEnd('…');
+
+   public bool ConCasella { get; } = casella;
+
+   public Thickness Margine { get; } = new(rientro ? 24 : 0, 0, 0, 0);
+
+   public string? Suggerimento { get; } = OpzioneElenco.NonRealizzata(idFunzione);
+
+   public bool Disponibile => Suggerimento is null;
+}
+
+/// <summary>
+/// La finestra Stile livello: a sinistra l'elenco delle pagine, al centro le opzioni di fusione del livello.
+/// Ogni scelta passa da <paramref name="prova"/>, che la mostra sul quadro; il documento cambia solo alla conferma
+/// </summary>
+public sealed partial class StileLivelloViewModel : ObservableObject
+{
+   private const int LatoEsempio = 96;
+
+   private readonly OpzioniFusione _iniziali;
+   private readonly Action<OpzioniFusione?>? _prova;
+   private readonly bool _gruppo;
+   private OpzioniFusione _opzioni;
+   private bool _anteprima = true;
+
+   public StileLivelloViewModel(Livello livello, Action<OpzioniFusione?>? prova = null)
+   {
+      _iniziali = _opzioni = OpzioniFusione.Di(livello);
+      _gruppo = livello.Gruppo;
+      _prova = prova;
+      Metodi = _gruppo ? AspettoLivelli.MetodiGruppo : AspettoLivelli.Metodi;
+      SoglieLivello = new SoglieViewModel(this, sotto: false);
+      SoglieSotto = new SoglieViewModel(this, sotto: true);
+      AggiornaEsempio();
+   }
+
+   /// <summary>Le pagine e gli effetti, nell'ordine in cui si disegnano: il primo sta sopra a tutti</summary>
+   public IReadOnlyList<VoceStile> Voci { get; } =
+   [
+      new("window.panel.stili", casella: false),
+      new("layer.layerStyle.opzioniDiFusione", casella: false),
+      new("layer.layerStyle.smussoEdEffettoRilievo"),
+      new("layer.layerStyle.smussoEdEffettoRilievo", Lingua.Istanza.T("stileLivello.contorno", "Contorno"), rientro: true),
+      new("layer.layerStyle.smussoEdEffettoRilievo", Lingua.Istanza.T("stileLivello.texture", "Texture"), rientro: true),
+      new("layer.layerStyle.traccia"),
+      new("layer.layerStyle.ombraInterna"),
+      new("layer.layerStyle.baglioreInterno"),
+      new("layer.layerStyle.finituraLucida"),
+      new("layer.layerStyle.sovrapposizioneColore"),
+      new("layer.layerStyle.sovrapposizioneSfumatura"),
+      new("layer.layerStyle.sovrapposizionePattern"),
+      new("layer.layerStyle.baglioreEsterno"),
+      new("layer.layerStyle.ombraEsterna")
+   ];
+
+   public VoceStile Pagina => Voci[1];
+
+   public string? SuggerimentoEffetti { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.ombraEsterna");
+
+   public string? SuggerimentoStili { get; } = OpzioneElenco.NonRealizzata("window.panel.stili");
+
+   public string? SuggerimentoVettoriale { get; } = OpzioneElenco.NonRealizzata("layer.vectorMask.add");
+
+   public IReadOnlyList<MetodoFusione> Metodi { get; }
+
+   /// <summary>Quello che si è scelto finora</summary>
+   public OpzioniFusione Opzioni
+   {
+      get => _opzioni;
+      private set
+      {
+         if (value == _opzioni)
+         {
+            return;
+         }
+
+         _opzioni = value;
+         OnPropertyChanged(string.Empty);
+         SoglieLivello.Aggiorna();
+         SoglieSotto.Aggiorna();
+         AggiornaEsempio();
+         Mostra();
+      }
+   }
+
+   public string Nome
+   {
+      get => _opzioni.Nome;
+      set => Opzioni = _opzioni with { Nome = value ?? string.Empty };
+   }
+
+   public MetodoFusione Metodo
+   {
+      get => _opzioni.Metodo;
+      set => Opzioni = _opzioni with { Metodo = value };
+   }
+
+   public double Opacita
+   {
+      get => Math.Round(_opzioni.Opacita * 100);
+      set => Opzioni = _opzioni with { Opacita = Math.Round(Math.Clamp(value, 0, 100)) / 100 };
+   }
+
+   public double Riempimento
+   {
+      get => Math.Round(_opzioni.Riempimento * 100);
+      set => Opzioni = _opzioni with { Riempimento = Math.Round(Math.Clamp(value, 0, 100)) / 100 };
+   }
+
+   public bool Rosso
+   {
+      get => _opzioni.Avanzata.Canali.HasFlag(CanaliFusione.Rosso);
+      set => ConCanale(CanaliFusione.Rosso, value);
+   }
+
+   public bool Verde
+   {
+      get => _opzioni.Avanzata.Canali.HasFlag(CanaliFusione.Verde);
+      set => ConCanale(CanaliFusione.Verde, value);
+   }
+
+   public bool Blu
+   {
+      get => _opzioni.Avanzata.Canali.HasFlag(CanaliFusione.Blu);
+      set => ConCanale(CanaliFusione.Blu, value);
+   }
+
+   /// <summary>Le tre forature, nell'ordine dell'enum</summary>
+   public IReadOnlyList<string> Forature { get; } =
+   [
+      Lingua.Istanza.T("stileLivello.foratura.nessuna", "Nessuna"),
+      Lingua.Istanza.T("stileLivello.foratura.superficiale", "Superficiale"),
+      Lingua.Istanza.T("stileLivello.foratura.profonda", "Profonda")
+   ];
+
+   public int ForaturaScelta
+   {
+      get => (int)_opzioni.Avanzata.Foratura;
+      set
+      {
+         //L'elenco manda -1 mentre si chiude
+         if (value >= 0)
+         {
+            Avanzata = Avanzata with { Foratura = (Foratura)value };
+         }
+      }
+   }
+
+   public bool EffettiInsieme
+   {
+      get => Avanzata.EffettiInsieme;
+      set => Avanzata = Avanzata with { EffettiInsieme = value };
+   }
+
+   public bool RitagliatiInsieme
+   {
+      get => Avanzata.RitagliatiInsieme;
+      set => Avanzata = Avanzata with { RitagliatiInsieme = value };
+   }
+
+   public bool TrasparenzaForma
+   {
+      get => Avanzata.TrasparenzaForma;
+      set => Avanzata = Avanzata with { TrasparenzaForma = value };
+   }
+
+   public bool MascheraNascondeEffetti
+   {
+      get => Avanzata.MascheraNascondeEffetti;
+      set => Avanzata = Avanzata with { MascheraNascondeEffetti = value };
+   }
+
+   public bool VettorialeNascondeEffetti
+   {
+      get => Avanzata.VettorialeNascondeEffetti;
+      set => Avanzata = Avanzata with { VettorialeNascondeEffetti = value };
+   }
+
+   /// <summary>I quattro colori su cui si possono mettere le soglie; accanto a quelli che ne hanno c'è un punto</summary>
+   public IReadOnlyList<string> CanaliSoglie =>
+      [.. Enum.GetValues<CanaleFondiSe>().Select(c => NomeCanale(c) + (HaSoglie(c) ? " •" : string.Empty))];
+
+   public CanaleFondiSe CanaleSoglie
+   {
+      get;
+      private set
+      {
+         if (SetProperty(ref field, value))
+         {
+            OnPropertyChanged(nameof(CanaleScelto));
+            SoglieLivello.Aggiorna();
+            SoglieSotto.Aggiorna();
+         }
+      }
+   }
+
+   public int CanaleScelto
+   {
+      get => (int)CanaleSoglie;
+      set => CanaleSoglie = value >= 0 ? (CanaleFondiSe)value : CanaleSoglie;
+   }
+
+   public SoglieViewModel SoglieLivello { get; }
+
+   public SoglieViewModel SoglieSotto { get; }
+
+   /// <summary>Le scelte si vedono sul quadro mentre si fanno</summary>
+   public bool Anteprima
+   {
+      get => _anteprima;
+      set
+      {
+         if (SetProperty(ref _anteprima, value))
+         {
+            Mostra();
+         }
+      }
+   }
+
+   /// <summary>Un quadrato grigio con le opzioni scelte sopra una sfumatura: si vede anche quando il livello è nascosto o fuori vista</summary>
+   [ObservableProperty]
+   public partial Bitmap? Esempio { get; private set; }
+
+   public bool Cambiate => _opzioni != _iniziali;
+
+   public bool NonPredefinite => _opzioni != _opzioni.Predefinite(_gruppo);
+
+   internal FusioneAvanzata Avanzata
+   {
+      get => _opzioni.Avanzata;
+      set => Opzioni = _opzioni with { Avanzata = value };
+   }
+
+   /// <summary>Tutto torna com'era aprendo la finestra</summary>
+   [RelayCommand]
+   private void Ripristina() => Opzioni = _iniziali;
+
+   /// <summary>I valori di un livello nuovo; il nome resta</summary>
+   [RelayCommand]
+   private void Predefinite() => Opzioni = _opzioni.Predefinite(_gruppo);
+
+   public static string NomeCanale(CanaleFondiSe canale) => canale switch
+   {
+      CanaleFondiSe.Rosso => Lingua.Istanza.T("stileLivello.rosso", "Rosso"),
+      CanaleFondiSe.Verde => Lingua.Istanza.T("stileLivello.verde", "Verde"),
+      CanaleFondiSe.Blu => Lingua.Istanza.T("stileLivello.blu", "Blu"),
+      _ => Lingua.Istanza.T("stileLivello.grigio", "Grigio")
+   };
+
+   /// <summary>Le opzioni avanzate diverse da quelle di un livello nuovo, una per riga: le dice il segno sulla riga del pannello</summary>
+   public static string Descrivi(FusioneAvanzata avanzata)
+   {
+      List<string> righe = [];
+      if (avanzata.Canali != CanaliFusione.Tutti)
+      {
+         string[] esclusi =
+         [
+            .. new[] { (CanaliFusione.Rosso, CanaleFondiSe.Rosso), (CanaliFusione.Verde, CanaleFondiSe.Verde), (CanaliFusione.Blu, CanaleFondiSe.Blu) }
+               .Where(c => !avanzata.Canali.HasFlag(c.Item1)).Select(c => NomeCanale(c.Item2))
+         ];
+         righe.Add(Lingua.Istanza.F("stileLivello.segno.canali", string.Join(", ", esclusi)));
+      }
+
+      Aggiungi(avanzata.Foratura == Foratura.Superficiale, "stileLivello.segno.superficiale");
+      Aggiungi(avanzata.Foratura == Foratura.Profonda, "stileLivello.segno.profonda");
+      Aggiungi(avanzata.EffettiInsieme, "stileLivello.segno.effettiInsieme");
+      Aggiungi(!avanzata.RitagliatiInsieme, "stileLivello.segno.ritagliati");
+      Aggiungi(!avanzata.TrasparenzaForma, "stileLivello.segno.trasparenza");
+      Aggiungi(avanzata.MascheraNascondeEffetti, "stileLivello.segno.maschera");
+      Aggiungi(avanzata.VettorialeNascondeEffetti, "stileLivello.segno.vettoriale");
+      string[] canali = [.. Enum.GetValues<CanaleFondiSe>().Where(c => HaSoglie(avanzata, c)).Select(NomeCanale)];
+      if (canali.Length > 0)
+      {
+         righe.Add(Lingua.Istanza.F("stileLivello.segno.soglie", string.Join(", ", canali)));
+      }
+
+      return string.Join(Environment.NewLine, righe.Select(r => "• " + r));
+
+      void Aggiungi(bool si, string chiave)
+      {
+         if (si)
+         {
+            righe.Add(Lingua.Istanza.T(chiave));
+         }
+      }
+   }
+
+   private static bool HaSoglie(FusioneAvanzata avanzata, CanaleFondiSe canale) =>
+      avanzata.Soglie(canale, sotto: false) != SoglieFusione.Piene || avanzata.Soglie(canale, sotto: true) != SoglieFusione.Piene;
+
+   private bool HaSoglie(CanaleFondiSe canale) => HaSoglie(Avanzata, canale);
+
+   private void ConCanale(CanaliFusione canale, bool si) => Avanzata = Avanzata with { Canali = si ? Avanzata.Canali | canale : Avanzata.Canali & ~canale };
+
+   private void Mostra() => _prova?.Invoke(_anteprima ? _opzioni : null);
+
+   private void AggiornaEsempio()
+   {
+      using SKBitmap sfondo = StatoDocumento.NuovaBitmap(LatoEsempio, LatoEsempio), quadrato = StatoDocumento.NuovaBitmap(LatoEsempio, LatoEsempio), risultato = StatoDocumento.NuovaBitmap(LatoEsempio, LatoEsempio);
+      using (SKCanvas tela = new(sfondo))
+      using (SKShader sfumatura = SKShader.CreateLinearGradient(new SKPoint(0, 0), new SKPoint(LatoEsempio, LatoEsempio), [new SKColor(20, 40, 90), new SKColor(240, 170, 90), SKColors.White], SKShaderTileMode.Clamp))
+      using (SKPaint pennello = new() { Shader = sfumatura })
+      {
+         tela.DrawPaint(pennello);
+      }
+
+      using (SKCanvas tela = new(quadrato))
+      using (SKShader sfumatura = SKShader.CreateLinearGradient(new SKPoint(0, 20), new SKPoint(0, 76), [new SKColor(190, 190, 190), new SKColor(90, 90, 90)], SKShaderTileMode.Clamp))
+      using (SKPaint pennello = new() { Shader = sfumatura })
+      {
+         tela.DrawRect(SKRect.Create(20, 20, 56, 56), pennello);
+      }
+
+      Livello livello = new("e", quadrato, Sfondo: false)
+      {
+         Metodo = _opzioni.Metodo == MetodoFusione.Attraversa ? MetodoFusione.Normale : _opzioni.Metodo, Opacita = _opzioni.Opacita, Riempimento = _opzioni.Riempimento, Avanzata = _opzioni.Avanzata
+      };
+      Fusione.Componi([new Livello("s", sfondo, Sfondo: true), livello], risultato);
+      Bitmap? prima = Esempio;
+      Esempio = new Bitmap(Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Premul, risultato.GetPixels(), new PixelSize(LatoEsempio, LatoEsempio), new Vector(96, 96), risultato.RowBytes);
+      prima?.Dispose();
+   }
+}
+
+/// <summary>
+/// Una barra di Fondi se, del livello o di quello che c'è sotto, per il canale scelto: quattro numeri e i due cursori.
+/// Finché un cursore è intero le sue due metà si muovono insieme; scrivendo la seconda si divide
+/// </summary>
+public sealed class SoglieViewModel(StileLivelloViewModel finestra, bool sotto) : ObservableObject
+{
+   public CanaleFondiSe Canale => finestra.CanaleSoglie;
+
+   public SoglieFusione Soglie
+   {
+      get => finestra.Avanzata.Soglie(Canale, sotto);
+      set
+      {
+         if (value is not null)
+         {
+            finestra.Avanzata = finestra.Avanzata.ConSoglia(Canale, sotto, value);
+         }
+      }
+   }
+
+   public decimal? NeroDa
+   {
+      get => Soglie.NeroDa;
+      set => Scrivi(value, v => Soglie.Con(nero: true, v, Soglie.NeroDa == Soglie.NeroA ? v : Math.Max(v, Soglie.NeroA)));
+   }
+
+   public decimal? NeroA
+   {
+      get => Soglie.NeroA;
+      set => Scrivi(value, v => Soglie.Con(nero: true, Math.Min(v, Soglie.NeroDa), v));
+   }
+
+   public decimal? BiancoDa
+   {
+      get => Soglie.BiancoDa;
+      set => Scrivi(value, v => Soglie.Con(nero: false, v, Math.Max(v, Soglie.BiancoA)));
+   }
+
+   public decimal? BiancoA
+   {
+      get => Soglie.BiancoA;
+      set => Scrivi(value, v => Soglie.Con(nero: false, Soglie.BiancoDa == Soglie.BiancoA ? v : Math.Min(v, Soglie.BiancoDa), v));
+   }
+
+   public void Aggiorna() => OnPropertyChanged(string.Empty);
+
+   private void Scrivi(decimal? valore, Func<int, SoglieFusione> con)
+   {
+      if (valore is decimal v)
+      {
+         Soglie = con((int)Math.Clamp(Math.Round(v), 0, 255));
+      }
+
+      //Un campo vuoto riprende il suo valore, e scrivendone uno possono spostarsi anche gli altri
+      Aggiorna();
+   }
+}

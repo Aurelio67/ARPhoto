@@ -457,8 +457,9 @@ public static partial class CatalogoFunzioni
       F("layer.exportAs", "Esporta come…", 9),
       S,
       F("layer.rename", "Rinomina livello…", 2, "F2", MaterialIconKind.RenameOutline, StatoFunzione.Completata),
-      G("Stile livello", MaterialIconKind.AutoFix, L("layer.layerStyle", 5,
-         "Opzioni di fusione…", "-", "Smusso ed effetto rilievo…", "Traccia…", "Ombra interna…", "Bagliore interno…", "Finitura lucida…",
+      G("Stile livello", MaterialIconKind.AutoFix, [
+         F("layer.layerStyle.opzioniDiFusione", "Opzioni di fusione…", 5, icona: MaterialIconKind.AutoFix, stato: StatoFunzione.Completata), S,
+         .. L("layer.layerStyle", 5, "Smusso ed effetto rilievo…", "Traccia…", "Ombra interna…", "Bagliore interno…", "Finitura lucida…",
          "Sovrapposizione colore…", "Sovrapposizione sfumatura…", "Sovrapposizione pattern…", "Bagliore esterno…", "Ombra esterna…", "-",
          "Copia stile livello", "Incolla stile livello", "Cancella stile livello", "-", "Crea livello", "Nascondi tutti gli effetti", "Scala effetti…"),
          F("layer.layerStyle.showAllEffects", "Mostra tutti gli effetti", 5),
@@ -467,7 +468,7 @@ public static partial class CatalogoFunzioni
          S,
          F("layer.layerStyle.globalLight", "Luce globale…", 5),
          F("layer.layerStyle.makeDefault", "Imposta come stile predefinito", 5),
-         F("layer.layerStyle.defaultFor", "Ripristina stile predefinito", 5)),
+         F("layer.layerStyle.defaultFor", "Ripristina stile predefinito", 5)]),
       G("Filtro avanzato", [
          .. L("layer.smartFilter", 6, "Disattiva filtri avanzati", "Elimina maschera filtro", "Disattiva maschera filtro", "Cancella filtri avanzati"), S,
          F("layer.smartFilter.setParams", "Modifica filtro avanzato…", 6),

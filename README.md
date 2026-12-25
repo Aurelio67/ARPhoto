@@ -40,6 +40,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Riordinarli trascinando le righe, con l'anteprima sul quadro mentre li sposti.
 - Regolare l'opacità con il cursore, trascinando l'etichetta o dai tasti numerici.
 - Scegliere fra 27 metodi di fusione, provandoli sul quadro mentre scorri l'elenco, e regolare il riempimento.
+- Decidere nei dettagli come un livello si mescola: solo in certi canali, solo dove i colori sono chiari o scuri abbastanza (*Fondi se*, anche con passaggi graduali), o bucando i livelli sotto.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
 - Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
@@ -47,7 +48,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Ritagliare un livello, o più livelli insieme, sulla forma di quello sotto: basta Alt+clic sul bordo fra le due righe, e un altro per liberarlo.
 - Dare un colore a quelli da riconoscere nel pannello, anche a più livelli insieme.
 - Pulire la pila: eliminare i livelli vuoti e dare agli altri un nome secondo il contenuto, con l'elenco da correggere prima di applicare. Tutto in locale.
-- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, collegati, ritagliati, con maschera), oppure isolare quelli selezionati.
+- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, collegati, ritagliati, con maschera, con fusione avanzata), oppure isolare quelli selezionati.
 - Unirli (sotto, selezionati, visibili o tutta l'immagine) o timbrarli in un livello, lasciando gli originali.
 - Bloccare trasparenza, immagine, posizione, annidamento o tutto. *Tutto* protegge già da eliminazione, unione e cambi di opacità, riempimento e metodo; *Immagine* dall'unione; gli altri blocchi si salvano nel livello e avranno effetto con i loro strumenti.
 
@@ -121,7 +122,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 157. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 158. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -130,14 +131,14 @@ Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 157. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 117 |
-| 5 | Livelli avanzati | 33 / 169 |
+| 5 | Livelli avanzati | 34 / 169 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Il prossimo passo sono le opzioni di fusione e gli stili di livello, un effetto per volta.
+Il prossimo passo sono gli effetti di livello, uno per volta, a partire da quelli più semplici.
 
 ## Manuali
 

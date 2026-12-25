@@ -8,7 +8,7 @@ namespace ARPhoto.Modello;
 /// I metodi di fusione: il colore neutro di ognuno e la composizione della pila dei livelli.
 /// Le formule lavorano in virgola mobile con programmi Skia (SkSL), uno per metodo, preparati la prima volta che servono.
 /// </summary>
-public static class Fusione
+public static partial class Fusione
 {
    //Righe disegnate da ogni attività: le strisce si compongono in parallelo
    private const int RigheStriscia = 256;
@@ -106,7 +106,7 @@ public static class Fusione
          using SKSurface striscia = SKSurface.Create(info, pixel + ((nint)alto * passo), passo);
          striscia.Canvas.Clear(SKColors.Transparent);
          striscia.Canvas.Translate(0, -alto);
-         Disegna(new Foglio(striscia, ConSuperfici(livelli)), livelli, 0, livelli.Count, 0, null);
+         DisegnaTutto(new Foglio(striscia, ConSuperfici(livelli)), livelli, null);
       });
    }
 
@@ -115,12 +115,13 @@ public static class Fusione
    {
       using SKSurface superficie = SKSurface.Create(risultato.Info, risultato.GetPixels(), risultato.RowBytes);
       superficie.Canvas.Clear(SKColors.Transparent);
-      Disegna(new Foglio(superficie, ConSuperfici(livelli)), livelli, 0, livelli.Count, 0, SKRect.Create(risultato.Width, risultato.Height));
+      DisegnaTutto(new Foglio(superficie, ConSuperfici(livelli)), livelli, SKRect.Create(risultato.Width, risultato.Height));
    }
 
-   //Per la maschera di un gruppo che attraversa bisogna rileggere quello che c'era prima del gruppo: gli strati della tela non lo permettono
+   //Per la maschera di un gruppo che attraversa, e per le opzioni di fusione avanzate, bisogna rileggere quello che c'era prima: gli strati della tela non lo permettono
    private static bool ConSuperfici(IReadOnlyList<Livello> livelli) =>
-      livelli.Any(l => l is { Gruppo: true, Metodo: MetodoFusione.Attraversa, Visibile: true } && MascheraLivelli.Attiva(l) is not null);
+      livelli.Any(l => l.Visibile && (!Semplice(l) || !l.Avanzata.RitagliatiInsieme
+         || (l is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (MascheraLivelli.Attiva(l) is not null || VelaGruppo(l) || livelli.Any(r => r.Ritaglio)))));
 
    /// <summary>Dove si disegna: la tela e, sotto, la sua superficie. Uno strato si disegna a parte e poi entra nell'immagine con un pennello</summary>
    private sealed class Foglio(SKSurface superficie, bool conSuperfici)
@@ -162,6 +163,13 @@ public static class Fusione
       /// <summary>L'immagine com'è adesso: finché non si disegna altro è sempre lo stesso oggetto, da liberare una volta sola</summary>
       public SKImage Adesso() => superficie.Snapshot();
 
+      /// <summary>Come <see cref="Adesso"/>, ma un oggetto suo: può durare mentre altri leggono e liberano l'immagine di adesso</summary>
+      public SKImage Copia()
+      {
+         using SKImage adesso = Adesso();
+         return AParte(adesso, _ => { });
+      }
+
       /// <summary>Disegna contando i pixel della superficie, non quelli del documento</summary>
       public void SenzaMatrice(Action<SKCanvas> come)
       {
@@ -174,7 +182,7 @@ public static class Fusione
 
    //Il tratto della pila da un posto a un altro (escluso), con i livelli e i gruppi che stanno a quella profondità. Con "destinazione" ogni livello è ridotto
    //a quel rettangolo. Un livello ritagliato si vede solo dov'è il primo livello, o gruppo, non ritagliato sotto di lui, e sparisce se quello è nascosto
-   private static void Disegna(Foglio tela, IReadOnlyList<Livello> livelli, int da, int a, int profondita, SKRect? destinazione)
+   private static void Disegna(Foglio tela, IReadOnlyList<Livello> livelli, int da, int a, int profondita, SKRect? destinazione, Fori fori)
    {
       for (int i = da; i < a;)
       {
@@ -184,7 +192,7 @@ public static class Fusione
          i = posto + 1;
          while (i < a && livelli[i] is { Ritaglio: true } ritagliato && ritagliato.Profondita == profondita)
          {
-            if (Presente(ritagliato))
+            if (Presente(ritagliato, conRitagliati: false))
             {
                ritagliati.Add(ritagliato);
             }
@@ -192,28 +200,28 @@ public static class Fusione
             i++;
          }
 
-         if (!Presente(fondo))
+         if (!Presente(fondo, ritagliati.Count > 0))
          {
+            continue;
+         }
+
+         //Attraversare conta solo se un metodo guarda quello che c'è sotto il gruppo: con tutto in Normale unirsi da solo dà lo stesso risultato, molto più in fretta.
+         //Riempimento e opacità del gruppo allora sono la stessa cosa
+         if (fondo is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (ritagliati.Count > 0 || VelaGruppo(fondo)) && TuttoNormale(livelli, inizio, posto, ritagliati))
+         {
+            fondo = fondo with { Metodo = MetodoFusione.Normale, Opacita = fondo.Opacita * fondo.Riempimento, Riempimento = 1 };
+         }
+
+         //Con un gruppo che attraversa non c'è un'unione a parte: anche i ritagliati si mescolano con quello che c'è sotto
+         if (!Semplice(fondo) || VelaGruppo(fondo) || (ritagliati.Count > 0 && (fondo.Metodo == MetodoFusione.Attraversa || !fondo.Avanzata.RitagliatiInsieme || ritagliati.Exists(l => !Semplice(l)))))
+         {
+            Avanzato(tela, livelli, inizio, posto, ritagliati, destinazione, fori);
             continue;
          }
 
          if (ritagliati.Count == 0)
          {
             Elemento(tela, fondo, fondo.Metodo, fondo.Opacita, fondo.Riempimento);
-            continue;
-         }
-
-         if (fondo.Metodo == MetodoFusione.Attraversa)
-         {
-            //Non c'è un'unione a parte: anche i ritagliati si mescolano con quello che c'è sotto, ma solo dov'è il contenuto del gruppo
-            Gruppo(tela, t =>
-            {
-               Disegna(t, livelli, inizio, posto, profondita + 1, destinazione);
-               foreach (Livello livello in ritagliati)
-               {
-                  Gruppo(t, r => NellaForma(r, livello), livello.Metodo, livello.Opacita, livello.Riempimento, null, destinazione);
-               }
-            }, MetodoFusione.Attraversa, fondo.Opacita, fondo.Riempimento, MascheraLivelli.Attiva(fondo), destinazione);
             continue;
          }
 
@@ -229,18 +237,11 @@ public static class Fusione
             }
          });
 
-         void NellaForma(Foglio dove, Livello livello)
-         {
-            Livello(dove.Tela, livello, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false);
-            using SKPaint forma = new() { BlendMode = SKBlendMode.DstIn };
-            dove.Strato(forma, conSotto: false, t => Disegna(t, livelli, inizio, posto, profondita + 1, destinazione));
-         }
-
          void Elemento(Foglio dove, Livello livello, MetodoFusione metodo, double opacita, double riempimento)
          {
             if (livello.Gruppo)
             {
-               Gruppo(dove, t => Disegna(t, livelli, inizio, posto, profondita + 1, destinazione), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione);
+               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione);
             }
             else
             {
@@ -342,8 +343,10 @@ public static class Fusione
    private static SKSamplingOptions Campionamento(SKRect? destinazione) =>
       destinazione is null ? SKSamplingOptions.Default : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
 
-   //Senza riempimento il contenuto non cambia niente, con nessun metodo. Gli stili di livello si vedranno lo stesso: con loro va rivisto
-   private static bool Presente(Livello livello) => livello is { Visibile: true, Opacita: > 0, Riempimento: > 0 };
+   //Senza riempimento il contenuto non cambia niente, con nessun metodo, ma il livello può ancora bucare quelli sotto o dare la forma ai ritagliati che si
+   //mescolano da soli. Gli stili di livello si vedranno lo stesso: con loro va rivisto
+   private static bool Presente(Livello livello, bool conRitagliati) => livello is { Visibile: true, Opacita: > 0 }
+      && (livello.Riempimento > 0 || livello.Avanzata.Foratura != Foratura.Nessuna || (conRitagliati && !livello.Avanzata.RitagliatiInsieme));
 
    private static void Livello(SKCanvas tela, Livello livello, SKRect? destinazione, MetodoFusione metodo, double opacita, double riempimento, bool ritaglio)
    {
@@ -452,6 +455,8 @@ public static class Fusione
       _ => throw new ArgumentOutOfRangeException(nameof(metodo), metodo, null)
    };
 
+   private const string FunzioniRiempimento = "float3 piena(float3 s) { return 1.0 - pieno * (1.0 - s); }\nfloat3 media(float3 s) { return 0.5 + pieno * (meta(s) - 0.5); }\n";
+
    private static SKBlender Fusore(MetodoFusione metodo, bool ritaglio)
    {
       using SKRuntimeEffect effetto = Compila(metodo, ritaglio, conRiempimento: false);
@@ -463,7 +468,7 @@ public static class Fusione
    private static SKRuntimeEffect Compila(MetodoFusione metodo, bool ritaglio, bool conRiempimento)
    {
       string valore = conRiempimento
-         ? "uniform float pieno;\nfloat3 piena(float3 s) { return 1.0 - pieno * (1.0 - s); }\nfloat3 media(float3 s) { return 0.5 + pieno * (meta(s) - 0.5); }\n"
+         ? "uniform float pieno;\n" + FunzioniRiempimento
          : "const float pieno = 1.0;\n";
       string programma = Comuni + valore + $$"""
          half4 main(half4 sopra, half4 sotto) {

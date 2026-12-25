@@ -330,6 +330,7 @@
                      <Button Classes="icona piccola"
                         Classes.bersaglio="{Binding Bersaglio}"
                         Classes.elimina="{Binding Elimina}"
+                        Click="Pulsante_Click"
                         Command="{Binding Comando}"
                         IsEnabled="{Binding Attivo}"
                         ToolTip.Tip="{Binding Suggerimento}">
@@ -378,7 +379,7 @@
                            PointerMoved="Riga_PointerMoved"
                            PointerPressed="Riga_PointerPressed"
                            PointerReleased="Riga_PointerReleased">
-                           <Grid ColumnDefinitions="32,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto">
+                           <Grid ColumnDefinitions="32,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
                               <Border Classes="occhio"
                                  Classes.etichetta="{Binding ConEtichetta}"
                                  PointerCaptureLost="Occhio_PointerCaptureLost"
@@ -504,8 +505,20 @@
                               KeyDown="Nome_KeyDown"
                               LostFocus="Nome_LostFocus"
                               Text="{Binding NomeNuovo}" />
-                           <!--  La catena: Shift+clic disattiva il collegamento, Alt+clic seleziona i collegati; un clic solo sceglie la riga  -->
+                           <!--  Il segno delle opzioni di fusione avanzate; il doppio clic, come sul resto della riga, le apre  -->
                            <Border Grid.Column="7"
+                              Width="20"
+                              Margin="2,0,0,0"
+                              Background="Transparent"
+                              IsVisible="{Binding FusioneAvanzata}"
+                              ToolTip.Placement="BottomEdgeAlignedRight"
+                              ToolTip.Tip="{Binding SuggerimentoFusione}">
+                              <mi:MaterialIcon Width="14"
+                                 Height="14"
+                                 Kind="VectorCombine" />
+                           </Border>
+                           <!--  La catena: Shift+clic disattiva il collegamento, Alt+clic seleziona i collegati; un clic solo sceglie la riga  -->
+                           <Border Grid.Column="8"
                               Width="24"
                               Margin="2,0,0,0"
                               Classes="catena"
@@ -520,7 +533,7 @@
                                  Kind="{Binding IconaCatena}" />
                            </Border>
                            <!--  Il lucchetto: un clic sblocca il livello, o trasforma lo Sfondo in un livello. Il suggerimento sta sotto: di lato coprirebbe la riga e ne prenderebbe i clic  -->
-                           <Button Grid.Column="8"
+                           <Button Grid.Column="9"
                               Margin="2,0,4,0"
                               Classes="icona piccola"
                               Classes.delGruppo="{Binding BloccatoSoloDalGruppo}"

@@ -548,6 +548,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public ColoreLivello Colore { get; init; }             //Etichetta nel pannello
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
+   public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -583,6 +584,7 @@ public sealed class Documento : IDisposable
 - `Componi` divide l'immagine in strisce di 256 righe composte in parallelo direttamente nella memoria del risultato (21 megapixel: circa 10-170 ms per due livelli, secondo il metodo).
 - `Disegna` disegna la pila su una tela; con un rettangolo la riduce (miniature). Un livello non ritagliato e i ritagliati sopra di lui si uniscono in un gruppo (`SaveLayer`), che entra nell'immagine con metodo e opacità del fondo. Fondo nascosto: sparisce tutto il gruppo. I gruppi di livelli si compongono con la stessa funzione, un livello di annidamento alla volta (§ 9.26). La maschera di un livello o di un gruppo si applica qui (§ 9.28).
 - Ogni metodo è una formula SkSL (`Formula`) su colori non premoltiplicati, `b` sotto e `s` sopra. `Fusore` la compila la prima volta in uno `SKBlender`, in due versioni: libera e ritagliata (l'alfa resta quella di sotto).
+- I livelli con opzioni di fusione avanzate passano da [Fusione.Avanzata.cs](../ARPhoto/Modello/Fusione.Avanzata.cs) (§ 9.31).
 - Il riempimento sotto il 100% ha formule sue per otto metodi (`FormulaRiempimento`, § 9.25); per gli altri si moltiplica con l'opacità.
 
 ```csharp
@@ -1629,7 +1631,7 @@ Il colore del livello va verso il neutro del metodo, e dove c'è qualcosa sotto 
 **Le scelte:** Unisci sotto porta il riempimento nei pixel e lo rimette al 100%, così l'immagine non cambia; se il livello unito era ritagliato sull'altro, il fondo lo tiene. Con gli strumenti di `_strumentiPittura` i tasti non toccano il livello.
 
 > [!NOTE]
-> `Fusione.Presente` salta i livelli con il riempimento a 0. Quando arriveranno gli stili di livello non sarà più vero: gli effetti si vedono anche senza contenuto.
+> `Fusione.Presente` salta i livelli con il riempimento a 0. Fanno eccezione quelli con la foratura o con ritagliati che si mescolano da soli (§ 9.31); con i primi effetti va rivisto, perché si vedono anche senza contenuto.
 
 **Un limite:** con BlocNum acceso, Shift e un numero del tastierino arrivano ad Avalonia come Fine, Freccia giù e così via. Per il riempimento valgono solo i numeri in alto.
 
@@ -1832,6 +1834,64 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 > [!NOTE]
 > Le regole sono state verificate su 114 selezioni di prova, la composizione su 5 documenti salvati in PSD e in PSB e riaperti: scarto massimo 1 su 255.
+
+### 9.31 Stile livello: Opzioni di fusione (fase 5)
+
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti: nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/FusioneAvanzata.cs`, `Modello/SoglieFusione.cs` | I dati: canali, foratura, caselle, soglie di Fondi se |
+| `Enums/Foratura.cs`, `CanaliFusione.cs`, `CanaleFondiSe.cs` | Le scelte |
+| `Modello/StileLivello.cs` | `OpzioniFusione` (tutto ciò che c'è nella pagina), `Possibile`, `Imposta` |
+| `Modello/Fusione.Avanzata.cs` | La composizione dei livelli con opzioni avanzate |
+| `ViewModels/StileLivelloViewModel.cs` | La finestra, l'esempio, `Descrivi` per il segno della riga |
+| `ViewModels/MainWindowViewModel.StileLivello.cs` | Il flusso: anteprima, conferma, motivo quando non si può |
+| `Views/StileLivelloWindow.axaml(.cs)`, `Views/BarraSoglie.cs` | La finestra e la barra con i cursori divisibili |
+| `Servizi/Salvataggio/FormatoPsd.cs` | Soglie e blocchi delle opzioni |
+
+**Il dato** è `Livello.Avanzata`, immutabile, con `FusioneAvanzata.Predefinita` per un livello nuovo. `Avanzata.Cambiata` decide segno e filtro.
+
+```csharp
+OpzioniFusione opzioni = OpzioniFusione.Di(livello) with
+{
+   Riempimento = 0,
+   Avanzata = livello.Avanzata with { Foratura = Foratura.Profonda }
+};
+documento.MostraAnteprima(StileLivello.Imposta(stato, indice, opzioni));                            //durante la prova
+Modifica(documento, nome, "layer.layerStyle.opzioniDiFusione", s => StileLivello.Imposta(s, indice, opzioni));   //una sola volta, con OK
+```
+
+**La composizione.** I livelli senza opzioni avanzate (`Semplice`) seguono la strada di sempre, e il loro risultato non cambia di un punto. Gli altri passano da `Avanzato`: si preparano a parte i pixel, la forma e, se serve, ciò che si scopre, poi un programma SkSL li unisce a ciò che c'è sotto. Le regole:
+
+| Opzione | Regola |
+|---|---|
+| Canali esclusi | Resta il valore premoltiplicato di sotto; l'alfa è il massimo dei due |
+| Soglie | Nero `(v − da + 1) / (a − da + 1)`, bianco `(a − v + 1) / (a − da + 1)`, tenuti fra 0 e 1 e arrotondati in basso a 1/255. Si prende il minore dei due; il maggiore, se il nero supera il bianco. Grigio = `(4915 R + 9667 G + 1802 B + 8192) / 16384` |
+| Soglie del livello sottostante | Dove sotto è trasparente non contano; dentro una maschera di ritaglio contano per intero |
+| Foratura | Il livello si mescola con ciò che si scopre, e il risultato prende il posto di ciò che c'era, secondo forma × opacità. Le soglie nascondono i pixel, non il buco |
+| Che cosa si scopre | `Fori`: lo Sfondo visibile, o la trasparenza. In un gruppo che attraversa la superficiale si ferma sotto il gruppo; un gruppo che si unisce da solo ferma tutte e due |
+| Ritagliati non insieme | Il fondo si mescola come se non avesse bordi, sopra vanno i ritagliati, e la forma del fondo si applica alla fine |
+| Gruppo che attraversa, con ritagliati, soglie, foratura o riempimento sotto 100 | Il contenuto si mescola con ciò che c'è sotto e poi si tolgono i bordi (`GruppoPieno`) |
+
+> [!TIP]
+> Un gruppo che attraversa, con tutto in *Normale*, dà lo stesso risultato se si unisce da solo: `TuttoNormale` lo riconosce e sceglie la strada veloce (21 megapixel: 31 ms invece di 890).
+
+**Tempi** su 21 megapixel e tre livelli: canali o Fondi se 315 ms, foratura 530, ritagliati non insieme 550. Senza opzioni avanzate sono quelli di prima.
+
+**Gli altri comandi.** `UnisciLivelli` applica ai pixel le opzioni di chi arriva e lascia a chi riceve le sue; con più livelli insieme il risultato ha quelle predefinite, un gruppo unito quelle del gruppo. Un comando nuovo che crea un `Livello` da capo decide che cosa farne.
+
+**Nel PSD** le soglie stanno nei 40 byte degli intervalli di fusione (grigio, rosso, verde, blu, ognuno per il livello e per ciò che c'è sotto); le altre opzioni nei blocchi `brst` (canali esclusi), `knko` (foratura), `infx`, `clbl`, `tsly`, `lmgm`, `vmgm`.
+
+**La barra** è un controllo disegnato: `BarraSoglie` non sa niente del livello, ha solo `Soglie`, `Canale` e i due colori. Con Alt il cursore intero si divide, e si muove la metà dalla parte in cui si va.
+
+> [!IMPORTANT]
+> `Fusione.Presente` non salta più un livello con il riempimento a 0 se buca, o se dà la forma a ritagliati che si mescolano da soli. Con i primi effetti va rivisto ancora: si vedono anche senza contenuto.
+
+> [!NOTE]
+> Verificata su 152 documenti di prova: la maggior parte entro 2 su 255, quasi tutti entro 6. Restano differenze più grandi, su pochi punti dei bordi sfumati, con due metodi diversi da *Normale* sovrapposti dentro un gruppo che attraversa e con forature una dentro l'altra (fino a 19 su 255; oltre solo in qualche punto isolato). 216 composizioni senza opzioni avanzate sono identiche a prima, byte per byte.
 
 <div style="page-break-after: always;"></div>
 
@@ -2056,10 +2116,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`), `FusioneAvanzata`, `SoglieFusione`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2079,15 +2139,17 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
+| `ARPhoto/ViewModels/StileLivelloViewModel.cs` | Finestra Stile livello (§ 9.31) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
 | `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
 | `ARPhoto/ViewModels/Documenti/DocumentoViewModel.cs` | Scheda del documento e vista (bersaglio e vista della maschera in `DocumentoViewModel.Maschera.cs`) |
 | `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`, le maschere in `LivelliViewModel.Maschera.cs`), `ProprietaViewModel`, `CampoNumerico`, `CampoPercento`, `CampoMaschera`, `VoceFiltro`, `OpzioniPannelloLivelli` |
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
+| `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
-| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `Documenti/`, `Pannelli/`) |
+| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `StileLivelloWindow`, `Documenti/`, `Pannelli/`) |
 | `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
 | `README.md` | Presentazione del progetto |
 | `LICENSE` | Licenza: MIT con Commons Clause |
@@ -2120,6 +2182,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
 | `livelli.ritaglio.<chiave>` | Maschera di ritaglio: motivi per cui non si può e suggerimenti delle righe |
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
+| `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
 | `blocco.<blocco>`, `bloccaLivelli.<chiave>` | Nomi e spiegazioni dei blocchi, finestra Blocca livelli |
@@ -2148,6 +2211,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Stile livello, Opzioni di fusione: § 9.31, `Livello.Avanzata`, composizione (§ 7.2), mappa dei file, prefisso `stileLivello.`. |
 | Dicembre 2026 | Maschera di ritaglio: § 9.30, mappa dei file, prefisso `livelli.ritaglio.`. |
 | Dicembre 2026 | Proprietà della maschera: § 9.29, `CampoNumerico` al posto di `CampoPercento` nei pannelli (§§ 9.18 e 9.25), mappa dei file, prefisso `proprieta.`. |
 | Dicembre 2026 | Maschera di livello: § 9.28, `Livello.Maschera` (§ 7.1), composizione (§ 7.2), mappa dei file, prefissi `livelli.maschera.`, `cronologia.maschera.` e `opzioniMaschera.`. |

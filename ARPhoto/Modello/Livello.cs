@@ -33,6 +33,9 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    /// <summary>Come si mescola con i livelli sotto</summary>
    public MetodoFusione Metodo { get; init; }
 
+   /// <summary>Canali, foratura, soglie e le altre opzioni di fusione</summary>
+   public FusioneAvanzata Avanzata { get; init; } = FusioneAvanzata.Predefinita;
+
    /// <summary>Si vede solo dov'è il primo livello non ritagliato sotto di lui (maschera di ritaglio)</summary>
    public bool Ritaglio { get; init; }
 

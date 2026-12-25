@@ -205,6 +205,11 @@ public partial class LivelliView : UserControl
       {
          vm.IniziaRinomina(riga);
       }
+      else if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && clic == 2 && e.KeyModifiers == KeyModifiers.None && !riga.Sfondo)
+      {
+         //Sulla miniatura o dove la riga è vuota. Dopo il clic: la finestra non deve aprirsi con il tasto ancora premuto
+         Dispatcher.UIThread.Post(() => vm.Comando?.Invoke("layer.layerStyle.opzioniDiFusione"), DispatcherPriority.Background);
+      }
       else if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && sender is Control controllo)
       {
          _premuta = (riga, e.GetPosition(this), prima, nelGruppo ? prima : [riga.Indice], false);
@@ -1025,6 +1030,15 @@ public partial class LivelliView : UserControl
       if (ViewModel is LivelliViewModel vm && sender is Control pulsante)
       {
          MostraMenu(pulsante, vm.VociMenu(), PlacementMode.TopEdgeAlignedRight);
+      }
+   }
+
+   //Il pulsante dello stile non ha un comando suo: apre il menu degli effetti
+   private void Pulsante_Click(object? sender, RoutedEventArgs e)
+   {
+      if (ViewModel is LivelliViewModel vm && sender is Control { DataContext: PulsanteLivelli pulsante } bottone && pulsante == vm.Stile)
+      {
+         MostraMenu(bottone, vm.VociStile(), PlacementMode.TopEdgeAlignedLeft);
       }
    }
 

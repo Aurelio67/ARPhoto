@@ -42,6 +42,8 @@ public sealed partial class RigaLivello : ObservableObject
          OnPropertyChanged(nameof(SuggerimentoLegame));
          OnPropertyChanged(nameof(SuggerimentoMaschera));
          OnPropertyChanged(nameof(Ritagliato));
+         OnPropertyChanged(nameof(FusioneAvanzata));
+         OnPropertyChanged(nameof(SuggerimentoFusione));
       }
    }
 
@@ -114,6 +116,11 @@ public sealed partial class RigaLivello : ObservableObject
 
    /// <summary>Si vede solo dov'è il livello che lo ritaglia: la riga è rientrata, con la freccia</summary>
    public bool Ritagliato => Livello.Ritaglio && Indice > 0;
+
+   /// <summary>Ha delle opzioni di fusione avanzate: la riga ha il loro segno</summary>
+   public bool FusioneAvanzata => Livello.Avanzata.Cambiata;
+
+   public string SuggerimentoFusione => Lingua.Istanza.T("livelli.fusioneAvanzata", "Opzioni di fusione avanzate · Doppio clic: cambia") + Environment.NewLine + StileLivelloViewModel.Descrivi(Livello.Avanzata);
 
    /// <summary>Ritaglia i livelli sopra di lui: il nome è sottolineato</summary>
    [ObservableProperty]
@@ -311,7 +318,12 @@ public sealed partial class LivelliViewModel : PannelloViewModel
                : CollegaLivelli.Collegabili(s) ? Lingua.Istanza.T("livelli.collega.pulsante", "Collega i livelli selezionati: si sposteranno e si trasformeranno insieme")
                : TitoloCollega(s) + Environment.NewLine + MainWindowViewModel.MotivoNoCollega,
             () => Stato is StatoDocumento s && (CollegaLivelli.Collegabili(s) || CollegaLivelli.Scollegabili(s))),
-         new("layer.layerStyle.opzioniDiFusione", MaterialIconKind.AutoFix, Esegui),
+         //Il clic apre il menu degli effetti, che mostra la View
+         Stile = new("layer.layerStyle.opzioniDiFusione", MaterialIconKind.AutoFix, _ => { },
+            () => Stato is not StatoDocumento s || StileLivello.Possibile(s)
+               ? Lingua.Istanza.T("livelli.stile.pulsante", "Stile del livello: opzioni di fusione ed effetti")
+               : MainWindowViewModel.MotivoNoStile(s),
+            () => Stato is StatoDocumento s && StileLivello.Possibile(s)),
          Maschera = new("layer.layerMask.mostraTutto", MaterialIconKind.CircleBoxOutline, id => Esegui(ConAlt ? "layer.layerMask.nascondiTutto" : id),
             SuggerimentoPulsanteMaschera, () => MascheraPossibile(Documento, "layer.layerMask.mostraTutto") == true),
          new("layer.newAdjustmentLayer.curve", MaterialIconKind.CircleHalfFull, Esegui),
@@ -432,6 +444,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>La catena: collega i livelli selezionati o, se lo sono già tutti, li scollega</summary>
    public PulsanteLivelli Collega { get; }
+
+   /// <summary>Il pulsante che apre il menu delle opzioni di fusione e degli effetti</summary>
+   public PulsanteLivelli Stile { get; }
 
    /// <summary>La scopa: si spegne con il solo Sfondo</summary>
    public PulsanteLivelli Pulizia { get; }
@@ -634,7 +649,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    //Quello che nella riga non cambia da solo: se è diverso la riga si rifà
    private static Livello PerLaRiga(Livello livello) => livello with
    {
-      Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno,
+      Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Avanzata = FusioneAvanzata.Predefinita, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno,
       Collegamento = 0, CollegamentoDisattivato = false, Ritaglio = false, Maschera = livello.Maschera is MascheraLivello m ? m with { Disattivata = false, Scollegata = false } : null
    };
 
@@ -693,6 +708,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       AggiornaMaschere();
       Cestino.AggiornaAttivo();
       Collega.AggiornaAttivo();
+      Stile.AggiornaAttivo();
       Pulizia.AggiornaAttivo();
       foreach (PulsanteLivelli blocco in Blocchi)
       {
@@ -1158,7 +1174,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
             Voci = VociColore(Stato, colore => ImpostaColore?.Invoke(colore))
          },
          VoceMenu.Separatore,
-         Voce("layer.layerStyle.opzioniDiFusione", HaDocumento),
+         Voce("layer.layerStyle.opzioniDiFusione", Stato is StatoDocumento st && StileLivello.Possibile(st)),
          Voce("layer.new.groupFromLayers", Stato is StatoDocumento r && GruppiLivelli.Raggruppabili(r), Lingua.Istanza.T("livelli.gruppoDaLivelli", "Nuovo gruppo da livelli…")),
          Voce("layer.new.frameFromLayers", HaDocumento),
          Voce("layer.new.artboard", HaDocumento),
@@ -1173,6 +1189,15 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.copySvg", HaDocumento)
       ];
    }
+
+   /// <summary>Il menu del pulsante dello stile: le opzioni di fusione e gli effetti</summary>
+   public IReadOnlyList<VoceMenu> VociStile() =>
+   [
+      Voce("layer.layerStyle.opzioniDiFusione", Stato is StatoDocumento s && StileLivello.Possibile(s)),
+      VoceMenu.Separatore,
+      .. new[] { "smussoEdEffettoRilievo", "traccia", "ombraInterna", "baglioreInterno", "finituraLucida", "sovrapposizioneColore", "sovrapposizioneSfumatura", "sovrapposizionePattern", "baglioreEsterno", "ombraEsterna" }
+         .Select(e => Voce("layer.layerStyle." + e))
+   ];
 
    private VoceMenu VoceIsola()
    {

@@ -125,7 +125,7 @@ public static class UnisciLivelli
             return Inserisci(stato, new Livello(nome, timbro.Pixel, Sfondo: false)
             {
                Opacita = timbro.Opacita, Riempimento = timbro.Riempimento, Metodo = timbro.Metodo, Colore = timbro.Colore, Blocchi = timbro.Blocchi,
-               Collegamento = timbro.Collegamento, Maschera = timbro.Maschera
+               Collegamento = timbro.Collegamento, Maschera = timbro.Maschera, Avanzata = timbro.Avanzata
             });
          default:
             return PostoSfondo(scelti) is NodoLivello sfondo
@@ -147,7 +147,11 @@ public static class UnisciLivelli
       bool sulFondo = livello.Ritaglio && !sotto.Ritaglio;
       SKBitmap pixel = Componi(stato,
          [
-            sotto with { Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita, Riempimento = sulFondo ? 1 : sotto.Riempimento, Profondita = 0, Maschera = applicaMaschera ? sotto.Maschera : null },
+            sotto with
+            {
+               Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita, Riempimento = sulFondo ? 1 : sotto.Riempimento, Profondita = 0,
+               Maschera = applicaMaschera ? sotto.Maschera : null, Avanzata = FusioneAvanzata.Predefinita
+            },
             livello with { Ritaglio = sulFondo, Profondita = 0 }
          ]);
       return sotto with { Pixel = pixel, Maschera = resta, Opacita = sulFondo ? sotto.Opacita : 1, Riempimento = sulFondo ? sotto.Riempimento : 1 };
@@ -160,7 +164,7 @@ public static class UnisciLivelli
       {
          Pixel = Componi(stato,
             [
-               fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1, Profondita = 0, Maschera = null },
+               fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1, Profondita = 0, Maschera = null, Avanzata = FusioneAvanzata.Predefinita },
                .. AlberoLivelli.RitagliatiSopra(nodo).Select(n => n.Livello with { Profondita = 0 })
             ])
       };
@@ -264,7 +268,7 @@ public static class UnisciLivelli
       int indice = stato.IndiceAttivo;
       SKBitmap pixel = stato.Unisci();
       return stato.LivelloAttivo is { Sfondo: false, Gruppo: false, Maschera: null } attivo && !BlocchiLivelli.Vale(stato, indice, BlocchiLivello.Trasparenza) && Vuoto(attivo.Pixel)
-         ? Con(stato, indice, attivo with { Pixel = pixel, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale }).ConSelezionati([indice])
+         ? Con(stato, indice, attivo with { Pixel = pixel, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Avanzata = FusioneAvanzata.Predefinita }).ConSelezionati([indice])
          : Inserisci(stato, new Livello(nome, pixel, Sfondo: false) { Colore = stato.LivelloAttivo?.Colore ?? ColoreLivello.Nessuno });
    }
 
