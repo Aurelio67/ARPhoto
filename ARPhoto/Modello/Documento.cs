@@ -163,6 +163,19 @@ public sealed class Documento : IDisposable
       AttivoCambiato?.Invoke();
    }
 
+   /// <summary>Mostra o nasconde nel pannello Livelli le righe degli effetti dei livelli indicati; come <see cref="ApriGruppi"/>, non è un'operazione</summary>
+   public void ApriEffetti(IReadOnlyCollection<int> indici, bool aperti)
+   {
+      if (indici.All(i => Livelli[i].EffettiAperti == aperti))
+      {
+         return;
+      }
+
+      Stato = Stato.ConLivelli([.. Livelli.Select((l, i) => indici.Contains(i) ? l with { EffettiAperti = aperti } : l)]);
+      Cronologia.Sostituisci(Stato);
+      AttivoCambiato?.Invoke();
+   }
+
    /// <summary>
    /// Cambia il documento senza una riga nella cronologia: per la visibilità dei livelli, quando le opzioni la vogliono non annullabile
    /// </summary>

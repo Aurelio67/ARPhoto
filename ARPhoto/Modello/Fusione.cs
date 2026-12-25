@@ -121,7 +121,7 @@ public static partial class Fusione
    //Per la maschera di un gruppo che attraversa, e per le opzioni di fusione avanzate, bisogna rileggere quello che c'era prima: gli strati della tela non lo permettono
    private static bool ConSuperfici(IReadOnlyList<Livello> livelli) =>
       livelli.Any(l => l.Visibile && (!Semplice(l) || !l.Avanzata.RitagliatiInsieme
-         || (l is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (MascheraLivelli.Attiva(l) is not null || VelaGruppo(l) || livelli.Any(r => r.Ritaglio)))));
+         || (l is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (MascheraLivelli.Attiva(l) is not null || VelaGruppo(l) || l.Effetti.SiVedono || livelli.Any(r => r.Ritaglio)))));
 
    /// <summary>Dove si disegna: la tela e, sotto, la sua superficie. Uno strato si disegna a parte e poi entra nell'immagine con un pennello</summary>
    private sealed class Foglio(SKSurface superficie, bool conSuperfici)
@@ -207,13 +207,13 @@ public static partial class Fusione
 
          //Attraversare conta solo se un metodo guarda quello che c'è sotto il gruppo: con tutto in Normale unirsi da solo dà lo stesso risultato, molto più in fretta.
          //Riempimento e opacità del gruppo allora sono la stessa cosa
-         if (fondo is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (ritagliati.Count > 0 || VelaGruppo(fondo)) && TuttoNormale(livelli, inizio, posto, ritagliati))
+         if (fondo is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (ritagliati.Count > 0 || VelaGruppo(fondo) || fondo.Effetti.SiVedono) && TuttoNormale(livelli, inizio, posto, ritagliati))
          {
             fondo = fondo with { Metodo = MetodoFusione.Normale, Opacita = fondo.Opacita * fondo.Riempimento, Riempimento = 1 };
          }
 
          //Con un gruppo che attraversa non c'è un'unione a parte: anche i ritagliati si mescolano con quello che c'è sotto
-         if (!Semplice(fondo) || VelaGruppo(fondo) || (ritagliati.Count > 0 && (fondo.Metodo == MetodoFusione.Attraversa || !fondo.Avanzata.RitagliatiInsieme || ritagliati.Exists(l => !Semplice(l)))))
+         if (!Semplice(fondo) || VelaGruppo(fondo) || (fondo.Metodo == MetodoFusione.Attraversa && fondo.Effetti.SiVedono) || (ritagliati.Count > 0 && (fondo.Metodo == MetodoFusione.Attraversa || !fondo.Avanzata.RitagliatiInsieme || ritagliati.Exists(l => !Semplice(l)))))
          {
             Avanzato(tela, livelli, inizio, posto, ritagliati, destinazione, fori);
             continue;
@@ -221,31 +221,36 @@ public static partial class Fusione
 
          if (ritagliati.Count == 0)
          {
-            Elemento(tela, fondo, fondo.Metodo, fondo.Opacita, fondo.Riempimento);
+            using SKColorFilter? tinta = Tinta(fondo);
+            Elemento(tela, fondo, fondo.Metodo, fondo.Opacita, fondo.Riempimento, tinta);
             continue;
          }
 
          //Il fondo e i suoi ritagliati si uniscono fra loro, poi entrano nell'immagine con il metodo, l'opacità e il riempimento del fondo
          bool dissolvi = fondo.Metodo == MetodoFusione.Dissolvi;
          using SKPaint insieme = Pennello(dissolvi ? MetodoFusione.Normale : fondo.Metodo, dissolvi ? 1 : fondo.Opacita, dissolvi ? 1 : fondo.Riempimento, ritaglio: false);
+         //Gli effetti del fondo coprono anche i ritagliati
+         using SKColorFilter? tintaInsieme = Tinta(fondo);
+         insieme.ColorFilter = tintaInsieme;
          tela.Strato(insieme, conSotto: false, t =>
          {
-            Elemento(t, fondo, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1);
+            Elemento(t, fondo, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1, null);
             foreach (Livello livello in ritagliati)
             {
-               Livello(t.Tela, livello, destinazione, livello.Metodo, livello.Opacita, livello.Riempimento, ritaglio: true);
+               using SKColorFilter? tinta = Tinta(livello);
+               Livello(t.Tela, livello, destinazione, livello.Metodo, livello.Opacita, livello.Riempimento, ritaglio: true, tinta);
             }
          });
 
-         void Elemento(Foglio dove, Livello livello, MetodoFusione metodo, double opacita, double riempimento)
+         void Elemento(Foglio dove, Livello livello, MetodoFusione metodo, double opacita, double riempimento, SKColorFilter? tinta)
          {
             if (livello.Gruppo)
             {
-               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione);
+               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione, tinta);
             }
             else
             {
-               Livello(dove.Tela, livello, destinazione, metodo, opacita, riempimento, ritaglio: false);
+               Livello(dove.Tela, livello, destinazione, metodo, opacita, riempimento, ritaglio: false, tinta);
             }
          }
       }
@@ -266,7 +271,7 @@ public static partial class Fusione
    /// Un gruppo che attraversa mescola i suoi livelli direttamente con quello che c'è sotto; con meno del 100% si vede una via di mezzo fra prima e dopo.
    /// Con gli altri metodi il contenuto si unisce da solo, e poi entra nell'immagine come un livello. La maschera del gruppo vale per tutto l'insieme
    /// </summary>
-   private static void Gruppo(Foglio foglio, Action<Foglio> contenuto, MetodoFusione metodo, double opacita, double riempimento, MascheraLivello? maschera, SKRect? destinazione)
+   private static void Gruppo(Foglio foglio, Action<Foglio> contenuto, MetodoFusione metodo, double opacita, double riempimento, MascheraLivello? maschera, SKRect? destinazione, SKColorFilter? tinta = null)
    {
       double insieme = opacita * riempimento;
       if (metodo == MetodoFusione.Attraversa && maschera is not null)
@@ -298,6 +303,7 @@ public static partial class Fusione
       if (metodo != MetodoFusione.Dissolvi)
       {
          using SKPaint pennello = Pennello(metodo, opacita, riempimento, ritaglio: false);
+         pennello.ColorFilter = tinta;
          foglio.Strato(pennello, conSotto: false, Mascherato);
          return;
       }
@@ -344,11 +350,11 @@ public static partial class Fusione
       destinazione is null ? SKSamplingOptions.Default : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
 
    //Senza riempimento il contenuto non cambia niente, con nessun metodo, ma il livello può ancora bucare quelli sotto o dare la forma ai ritagliati che si
-   //mescolano da soli. Gli stili di livello si vedranno lo stesso: con loro va rivisto
+   //mescolano da soli. Gli effetti si vedono lo stesso, se non fanno parte dei suoi pixel
    private static bool Presente(Livello livello, bool conRitagliati) => livello is { Visibile: true, Opacita: > 0 }
-      && (livello.Riempimento > 0 || livello.Avanzata.Foratura != Foratura.Nessuna || (conRitagliati && !livello.Avanzata.RitagliatiInsieme));
+      && (livello.Riempimento > 0 || (livello.Effetti.SiVedono && !livello.Avanzata.EffettiInsieme) || livello.Avanzata.Foratura != Foratura.Nessuna || (conRitagliati && !livello.Avanzata.RitagliatiInsieme));
 
-   private static void Livello(SKCanvas tela, Livello livello, SKRect? destinazione, MetodoFusione metodo, double opacita, double riempimento, bool ritaglio)
+   private static void Livello(SKCanvas tela, Livello livello, SKRect? destinazione, MetodoFusione metodo, double opacita, double riempimento, bool ritaglio, SKColorFilter? tinta = null)
    {
       //L'immagine legge direttamente i pixel del livello, senza copiarli
       using SKPixmap mappa = livello.Pixel.PeekPixels();
@@ -359,6 +365,7 @@ public static partial class Fusione
       if (metodo != MetodoFusione.Dissolvi && maschera is null)
       {
          using SKPaint pennello = Pennello(metodo, opacita, riempimento, ritaglio);
+         pennello.ColorFilter = tinta;
          tela.DrawImage(immagine, rettangolo, campionamento, pennello);
          return;
       }
@@ -375,6 +382,7 @@ public static partial class Fusione
 
       using SKPaint aRiempire = Pennello(metodo, opacita, riempimento, ritaglio);
       aRiempire.Shader = mascherato;
+      aRiempire.ColorFilter = tinta;
       tela.DrawRect(rettangolo, aRiempire);
    }
 

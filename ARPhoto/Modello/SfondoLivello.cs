@@ -77,7 +77,7 @@ public static class SfondoLivello
    //Un livello già pieno e normale tiene la sua bitmap: non serve altra memoria
    private static SKBitmap Riempi(Livello livello, SKColor colore)
    {
-      if (livello is { Metodo: MetodoFusione.Normale or MetodoFusione.Dissolvi, Opacita: >= 1, Riempimento: >= 1, Avanzata.Cambiata: false } && MascheraLivelli.Attiva(livello) is null && MascheraLivelli.Pieno(livello.Pixel))
+      if (livello is { Metodo: MetodoFusione.Normale or MetodoFusione.Dissolvi, Opacita: >= 1, Riempimento: >= 1, Avanzata.Cambiata: false, Effetti.SiVedono: false } && MascheraLivelli.Attiva(livello) is null && MascheraLivelli.Pieno(livello.Pixel))
       {
          return livello.Pixel;
       }

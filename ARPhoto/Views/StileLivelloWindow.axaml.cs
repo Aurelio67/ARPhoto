@@ -3,15 +3,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using ARPhoto.Enums;
+using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 using ARPhoto.ViewModels;
 
 namespace ARPhoto.Views;
 
 /// <summary>
-/// Stile livello, con la pagina Opzioni di fusione: metodo, opacità, riempimento, canali, foratura e soglie di Fondi se. Le scelte si vedono subito sul quadro.
+/// Stile livello, con la pagina Opzioni di fusione (metodo, opacità, riempimento, canali, foratura e soglie di Fondi se) e una pagina per ogni effetto. Le scelte si vedono subito sul quadro.
 /// Con Alt, Annulla diventa Ripristina: la finestra resta aperta e tutto torna com'era
 /// </summary>
 public partial class StileLivelloWindow : Window
@@ -29,23 +31,18 @@ public partial class StileLivelloWindow : Window
 
    private StileLivelloViewModel? ViewModel => DataContext as StileLivelloViewModel;
 
-   /// <summary>Le opzioni scelte per il livello, o null se si annulla. A ogni cambio avvisa <paramref name="prova"/>; con null il quadro torna com'era</summary>
-   public static async Task<OpzioniFusione?> Mostra(Window proprietaria, Livello livello, Action<OpzioniFusione?> prova)
+   /// <summary>Vero se si preme OK: le scelte sono in <paramref name="stile"/></summary>
+   public static Task<bool> Mostra(Window proprietaria, StileLivelloViewModel stile)
    {
-      StileLivelloViewModel vm = new(livello, prova);
       StileLivelloWindow finestra = new();
-      finestra.Prepara(vm, livello.Gruppo);
-      return await finestra.ShowDialog<bool>(proprietaria) ? vm.Opzioni : null;
+      finestra.Prepara(stile);
+      return finestra.ShowDialog<bool>(proprietaria);
    }
 
-   private void Prepara(StileLivelloViewModel vm, bool gruppo)
+   private void Prepara(StileLivelloViewModel vm)
    {
-      foreach (MetodoFusione metodo in vm.Metodi)
-      {
-         ComboBoxItem voce = new() { Content = NomiLivelli.Metodo(metodo), Tag = metodo, MinHeight = 0, Padding = new Thickness(12, 3) };
-         voce.Classes.Set("inizioGruppo", NomiLivelli.Separato(metodo, gruppo));
-         _ = Metodo.Items.Add(voce);
-      }
+      Riempi(Metodo, vm.Metodi, vm.PerGruppo);
+      Riempi(MetodoColore, vm.MetodiEffetto, gruppo: false);
 
       DataContext = vm;
       vm.PropertyChanged += ViewModel_PropertyChanged;
@@ -58,7 +55,17 @@ public partial class StileLivelloWindow : Window
       };
       Aggiorna(vm);
       //Come aprendo il pannello per scriverla: l'opacità è già scelta
-      Opened += (_, _) => VaiAlCampo(CampoOpacita);
+      Opened += (_, _) => VaiAlCampo(vm.PaginaColore ? CampoOpacitaColore : CampoOpacita);
+   }
+
+   private static void Riempi(ComboBox elenco, IReadOnlyList<MetodoFusione> metodi, bool gruppo)
+   {
+      foreach (MetodoFusione metodo in metodi)
+      {
+         ComboBoxItem voce = new() { Content = NomiLivelli.Metodo(metodo), Tag = metodo, MinHeight = 0, Padding = new Thickness(12, 3) };
+         voce.Classes.Set("inizioGruppo", NomiLivelli.Separato(metodo, gruppo));
+         _ = elenco.Items.Add(voce);
+      }
    }
 
    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -74,6 +81,7 @@ public partial class StileLivelloWindow : Window
    {
       _aggiorna = true;
       Metodo.SelectedIndex = vm.Metodi.ToList().IndexOf(vm.Metodo);
+      MetodoColore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoColore);
       if (Canale.ItemsSource is not IReadOnlyList<string> prima || !prima.SequenceEqual(vm.CanaliSoglie))
       {
          Canale.ItemsSource = vm.CanaliSoglie;
@@ -90,6 +98,36 @@ public partial class StileLivelloWindow : Window
          vm.Metodo = metodo;
       }
    }
+
+   private void MetodoColore_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+   {
+      if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoColore.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
+      {
+         vm.MetodoColore = metodo;
+      }
+   }
+
+   //Il colore si prova mentre lo si sceglie; annullando torna quello di prima
+   private async void Tinta_Click(object? sender, RoutedEventArgs e)
+   {
+      if (ViewModel is not StileLivelloViewModel vm)
+      {
+         return;
+      }
+
+      Color prima = vm.TintaScelta;
+      if (await SceltaColoreWindow.Scegli(this, prima, colore => vm.TintaScelta = colore, Lingua.Istanza.T("effetti.tinta.titolo", "Colore della sovrapposizione")) is Color scelto)
+      {
+         vm.TintaScelta = scelto;
+         vm.Ricorda(scelto);
+      }
+      else
+      {
+         vm.TintaScelta = prima;
+      }
+   }
+
+   private void RipristinaPredefinito_Click(object? sender, RoutedEventArgs e) => ViewModel?.RipristinaPredefinito(originali: _conAlt);
 
    //Nei campi una freccia cambia di uno, con Shift di dieci (da solo il campo ignora la prima freccia dopo l'apertura)
    private void Campo_KeyDown(object? sender, KeyEventArgs e)

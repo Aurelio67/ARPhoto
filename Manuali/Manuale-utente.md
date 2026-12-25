@@ -452,7 +452,7 @@ Le scelte di ogni formato vengono **ricordate** per i salvataggi successivi.
 
 | Formato | Opzioni |
 |---|---|
-| **PSD a livelli**, **PSB** | Massimizza la compatibilità (aggiunge l'immagine unita); compressione RLE o nessuna. I livelli restano livelli, con nome, metodo di fusione, opacità, ritaglio, colore dell'etichetta e visibilità. Il PSD arriva a 30.000 pixel per lato, il PSB a 300.000. |
+| **PSD a livelli**, **PSB** | Massimizza la compatibilità (aggiunge l'immagine unita); compressione RLE o nessuna. I livelli restano livelli, con nome, metodo di fusione, opacità, ritaglio, effetti, colore dell'etichetta e visibilità. Il PSD arriva a 30.000 pixel per lato, il PSB a 300.000. |
 | **AVIF** | Senza perdita o con perdita; qualità; fedeltà del colore 4:4:4, 4:2:2, 4:2:0; velocità in cinque gradi. |
 | **BMP** | Windows o OS/2; profondità 16, 24 o 32 bit (1, 4 e 8 bit arrivano con i modi Bitmap e Scala colore); righe dall'alto; modi avanzati a 16 bit (X1 R5 G5 B5, A1 R5 G5 B5, R5 G6 B5, X4 R4 G4 B4, A4 R4 G4 B4) e a 32 bit (A8 R8 G8 B8, X8 R8 G8 B8). |
 | **EPS** | Anteprima nessuna, TIFF 1 bit o TIFF 8 bit; codifica ASCII, ASCII85, binaria o JPEG in quattro qualità; interpolazione dell'immagine. |
@@ -926,7 +926,7 @@ Un documento è una pila di **livelli**: quello in cima copre quelli sotto, e do
 ### 15.1 Il pannello Livelli
 
 <p align="center">
-  <img src="immagini/livelli.png" width="60%" alt="Il pannello Livelli">
+  <img src="immagini/livelli.png" width="40%" alt="Il pannello Livelli">
   <br><em>Figura 15.1 — Il pannello Livelli con cinque livelli: Sole è nascosto, Casa è quello attivo.</em>
 </p>
 
@@ -942,6 +942,7 @@ Ogni riga ha, da sinistra:
 | **Colore dietro l'occhio** | L'etichetta scelta per riconoscere il livello; non cambia l'immagine (§ 15.14). |
 | **Seconda miniatura** | La **maschera** del livello, con una piccola catena davanti (§ 15.21). |
 | **Due quadrati sovrapposti** | Il livello ha opzioni di fusione avanzate; fermando il puntatore si legge quali (§ 15.24). |
+| ***fx*** e freccia | Il livello ha degli effetti; la freccia ne mostra le righe (§ 15.25). |
 | **Catena** a destra | Il livello è **collegato** a uno di quelli selezionati; attenuata se lo è il suo gruppo, rossa e spezzata se il collegamento è disattivato (§ 15.20). |
 | **Lucchetto** | Il livello è bloccato: vuoto se solo in parte, pieno se del tutto. Fermando il puntatore si legge che cosa è bloccato; un clic lo sblocca (§ 15.12). Sullo *Sfondo* c'è sempre, e un clic lo trasforma in un livello (§ 15.8). |
 
@@ -1038,7 +1039,7 @@ Dal menu ☰, **Opzioni pannello…**. Valgono per tutti i documenti e vengono r
 | **Aggiungi "copia" ai livelli e ai gruppi copiati** | Accesa all'inizio. Spenta, le copie tengono il nome dell'originale (§ 15.6). |
 | **Anteprima sul quadro durante il riordino dei livelli** | Accesa all'inizio: mentre si trascina una riga, l'immagine si vede già con il nuovo ordine. Spenta, cambia solo al rilascio; conviene con immagini enormi (§ 15.10). |
 | **Usa maschere predefinite sui livelli di riempimento** | Arriva con i livelli di riempimento. |
-| **Espandi i nuovi effetti** | Arriva con gli stili di livello. |
+| **Espandi i nuovi effetti** | Accesa all'inizio: le righe di un effetto nuovo si aprono da sole. Spenta, restano chiuse (§ 15.25). |
 | **Mostra i segni delle maschere di livello** | Arriva più avanti. |
 
 ### 15.5 Nuovo livello
@@ -1367,7 +1368,7 @@ I primi tre sono **una voce sola**, che cambia nome secondo i livelli selezionat
 
 | Comando | Il livello che resta |
 |---|---|
-| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta e blocchi. Opacità e riempimento passano nei pixel e tornano al 100%; se il livello unito era ritagliato su di lui, resta com'è. Se ha una maschera, si chiede se applicarla (§ 15.21) |
+| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta, blocchi ed effetti. Opacità e riempimento passano nei pixel e tornano al 100% (con degli effetti il riempimento resta); se il livello unito era ritagliato su di lui, resta com'è. Se ha una maschera, si chiede se applicarla (§ 15.21) |
 | **Unisci maschera di ritaglio** | Quello che ritagliava, con tutte le sue proprietà |
 | **Unisci livelli** | Uno nuovo con il nome e il posto del più alto: metodo *Normale*, 100%, senza etichetta né blocchi. Se fra i selezionati c'è lo *Sfondo* visibile, si unisce tutto lì |
 | **Unisci visibili** | Uno con il nome, l'etichetta e il posto del livello attivo, in *Normale* e senza blocchi. Se lo *Sfondo* è visibile, si unisce tutto lì |
@@ -1458,7 +1459,7 @@ Quando la pila è lunga, il filtro lascia nell'elenco solo i livelli che servono
 Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi controlli e l'**interruttore** (l'imbuto).
 
 <p align="center">
-  <img src="immagini/livelli-filtro-criteri.png" width="60%" alt="L'elenco dei criteri del filtro">
+  <img src="immagini/livelli-filtro-criteri.png" width="40%" alt="L'elenco dei criteri del filtro">
   <br><em>Figura 15.23 — I criteri. Quelli grigi arrivano con le loro funzioni.</em>
 </p>
 
@@ -1471,12 +1472,13 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 | **Colore** | I livelli con un'etichetta (§ 15.14); *Nessuno*: quelli senza |
 | **Selezionati** | I livelli selezionati nel momento in cui si sceglie la voce, come *Isola livelli* |
 | **Gruppo** | I gruppi, con i loro livelli (§ 15.19) |
-| **Effetto**, **Oggetto avanzato**, **Tavola** | Arrivano con gli stili di livello, gli oggetti avanzati e le tavole da disegno |
+| **Effetto** | I livelli con l'effetto scelto, anche se è nascosto (§ 15.25) |
+| **Oggetto avanzato**, **Tavola** | Arrivano con gli oggetti avanzati e le tavole da disegno |
 
 **Gli attributi:**
 
 <p align="center">
-  <img src="immagini/livelli-filtro-attributi.png" width="60%" alt="L'elenco degli attributi">
+  <img src="immagini/livelli-filtro-attributi.png" width="40%" alt="L'elenco degli attributi">
   <br><em>Figura 15.24 — Gli attributi e, sotto la riga, i loro contrari.</em>
 </p>
 
@@ -1489,7 +1491,8 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 | **Collegato** / Non collegato | Collegato ad altri livelli, anche se il collegamento è disattivato (§ 15.20) |
 | **Maschera di livello** / Senza maschera di livello | Con una maschera, anche disattivata (§ 15.21) |
 | **Fusione avanzata** / Senza fusione avanzata | Con almeno un'opzione di fusione avanzata cambiata (§ 15.24) |
-| Maschera vettoriale, Effetti | Grigi, con i loro contrari: arrivano con quelle funzioni |
+| **Effetti** / Senza effetti | Con almeno un effetto, anche nascosto (§ 15.25) |
+| Maschera vettoriale | Grigia, con il suo contrario: arriva con quella funzione |
 
 **Accendere, spegnere, cercare:**
 
@@ -1634,7 +1637,7 @@ Il **riempimento** (*Riemp.*), sotto l'opacità, dice quanto si vede il **conten
 **Che differenza c'è con l'opacità**
 
 - Con otto metodi, **Colore brucia**, **Lineare brucia**, **Colore scherma**, **Lineare scherma**, **Luce vivida**, **Luce lineare**, **Miscela dura** e **Differenza**, il riempimento ammorbidisce l'effetto invece di sfumare il risultato, e l'immagine è diversa da quella che si ha con la stessa opacità.
-- Con tutti gli altri metodi, per ora, fa lo stesso dell'opacità. Quando arriveranno gli stili di livello (ombre, tracce, bagliori) il riempimento non li toccherà, l'opacità sì.
+- Con tutti gli altri metodi fa lo stesso dell'opacità, tranne che per gli effetti (§ 15.25): il riempimento non li tocca, l'opacità sì.
 - I due valori si combinano: opacità 50% e riempimento 50%, in *Normale*, danno 25%.
 
 **Con i tasti:** <kbd>Shift</kbd> e i numeri, con le stesse regole dell'opacità: <kbd>Shift</kbd>+<kbd>5</kbd> è 50%, <kbd>Shift</kbd>+<kbd>0</kbd> è 100%, due cifre veloci danno il numero intero. Valgono i numeri in alto sulla tastiera: con <kbd>Shift</kbd> il tastierino numerico fa altro.
@@ -1933,11 +1936,11 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Oggi ha una pagina, **Opzioni di fusione**. Gli effetti (ombre, tracce, bagliori, sovrapposizioni) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha due pagine: **Opzioni di fusione**, descritta qui, e **Sovrapposizione colore** (§ 15.25). Gli altri effetti (ombre, tracce, bagliori) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
-  <br><em>Figura 15.41 — La finestra Stile livello. L'elenco a sinistra ha già il posto degli effetti.</em>
+  <br><em>Figura 15.41 — La finestra Stile livello. A sinistra le pagine e gli effetti.</em>
 </p>
 
 **Aprirla**
@@ -1957,7 +1960,7 @@ Mentre si cambia, il quadro mostra subito il risultato. **OK** o <kbd>Invio</kbd
 |---|---|
 | **Nome** | Il nome del livello |
 | **Ripristina** | Tutto torna com'era aprendo la finestra; anche con <kbd>Alt</kbd>+clic su **Annulla** |
-| **Predefinite** | Le opzioni di un livello nuovo; il nome resta |
+| **Predefinite** | Le opzioni di fusione di un livello nuovo; il nome e gli effetti restano |
 | **Nuovo stile…** | Grigio: arriva con gli stili |
 | **Anteprima** | Spenta, il quadro mostra il livello com'era prima |
 | Riquadro sotto l'anteprima | Un esempio di come un grigio si mescola con questi valori |
@@ -1972,10 +1975,11 @@ Mentre si cambia, il quadro mostra subito il risultato. **OK** o <kbd>Invio</kbd
 |---|---|
 | **Canali** *Rosso*, *Verde*, *Blu* | Un canale spento non riceve il livello: lì resta il colore che c'era sotto |
 | **Foratura** | Il livello **buca** quelli sotto. *Superficiale*: fino a sotto il suo gruppo, o al fondo se è ritagliato. *Profonda*: fino allo *Sfondo*, o alla trasparenza se non c'è. Si vede abbassando il **riempimento**, o con un metodo diverso da *Normale* |
-| **Fondi effetti interni come gruppo** | Riguarda gli effetti: per ora si salva, ma non cambia l'immagine |
+| **Fondi effetti interni come gruppo** | Accesa, gli effetti si uniscono ai pixel del livello prima di mescolarsi con quello che c'è sotto, e ne seguono metodo e riempimento (§ 15.25) |
 | **Fondi livelli ritagliati come gruppo** | Accesa, i livelli ritagliati su questo si uniscono a lui e prendono il suo metodo. Spenta, ognuno si mescola con quello che c'è sotto, con il proprio metodo |
 | **La trasparenza dà forma al livello** | Accesa, foratura e livelli ritagliati valgono solo dove il livello ha dei pixel. Spenta, valgono su tutta la maschera, o su tutto il quadro |
-| **La maschera di livello nasconde gli effetti**, **La maschera vettoriale nasconde gli effetti** | Riguardano gli effetti: per ora si salvano, ma non cambiano l'immagine |
+| **La maschera di livello nasconde gli effetti** | Accesa, la maschera nasconde anche gli effetti; spenta, dà loro la forma |
+| **La maschera vettoriale nasconde gli effetti** | Si salva, ma si vedrà quando ci saranno le maschere vettoriali |
 
 Un esempio di foratura: un livello con una scritta, sopra una foto e uno *Sfondo* bianco, con riempimento 0 e foratura *Profonda*, taglia la scritta nella foto e lascia vedere il bianco.
 
@@ -2018,6 +2022,81 @@ Un livello con almeno un'opzione avanzata cambiata ha a destra **due quadrati so
 - **Unisci sotto**, e unire o timbrare un livello in quello sotto: quello che riceve tiene le proprie, quelle dell'altro entrano nei pixel. **Unisci gruppo** tiene quelle del gruppo. Unendo più livelli insieme, i visibili o tutta l'immagine si torna alle predefinite.
 - **Separa** toglie il gruppo, e con lui le sue opzioni.
 - In **PSD** e **PSB** si salvano tutte, ancora modificabili; negli altri formati l'immagine è già come si vede.
+
+### 15.25 Gli effetti: Sovrapposizione colore
+
+Un **effetto** cambia l'aspetto di un livello senza toccarne i pixel: si può modificare, nascondere o eliminare in ogni momento, e segue il livello se il contenuto cambia. Il primo è la **Sovrapposizione colore**, che copre il livello con una tinta unita. Serve a provare un logo in un altro colore, a fare una sagoma, a dare una dominante a una foto con un metodo come *Tonalità* o *Colore*.
+
+<p align="center">
+  <img src="immagini/sovrapposizione-colore.png" width="95%" alt="La casa coperta da una Sovrapposizione colore viola, con le righe degli effetti nel pannello Livelli">
+  <br><em>Figura 15.44 — La casa con una Sovrapposizione colore. I pixel sono quelli di prima: la miniatura è ancora rossa.</em>
+</p>
+
+**Metterla**
+
+| Da dove | Come |
+|---|---|
+| Pulsante **Stile** in fondo al pannello | *Sovrapposizione colore…* |
+| Menu **Livello** | *Stile livello › Sovrapposizione colore…* |
+| Finestra Stile livello (§ 15.24) | Clic su *Sovrapposizione colore* nell'elenco: l'effetto si accende e si apre la sua pagina |
+
+Vale per un livello o un gruppo alla volta, come le opzioni di fusione. Se l'effetto c'è già, la voce ha una spunta e apre i suoi valori; altrimenti si parte dagli ultimi usati o, dopo aver riaperto ARPhoto, da quelli predefiniti.
+
+<p align="center">
+  <img src="immagini/stile-livello-colore.png" width="80%" alt="La pagina Sovrapposizione colore della finestra Stile livello">
+  <br><em>Figura 15.45 — La pagina Sovrapposizione colore.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Metodo** | Come la tinta si mescola con i colori del livello, con i 27 metodi del § 15.17 |
+| **Colore** | Clic sul riquadro: si apre la scelta del colore, e il quadro cambia mentre si sceglie |
+| **Recenti** | Gli ultimi dieci colori confermati |
+| **Opacità** | Quella dell'effetto, dallo 0 al 100% |
+| **Imposta come predefinito** | Questi valori diventano quelli di partenza, anche dopo aver chiuso ARPhoto |
+| **Ripristina predefinito** | Rimette i valori predefiniti. Con <kbd>Alt</kbd>+clic quelli originali: grigio, *Normale*, 100% |
+| Casella nell'elenco a sinistra | Toglie e rimette l'effetto. I valori restano finché la finestra è aperta; con **OK** un effetto senza spunta viene eliminato |
+
+<p align="center">
+  <img src="immagini/colore-sovrapposizione.png" width="35%" alt="La finestra Colore della sovrapposizione">
+  <br><em>Figura 15.46 — La scelta del colore. Un clic su Attuale rimette il colore di prima.</em>
+</p>
+
+Le tre schede in alto permettono di scegliere il colore dallo spettro, da una tavolozza o scrivendo i valori. Il contagocce e i campioni accanto al colore sono grigi: arrivano con le loro funzioni.
+
+**Le righe nel pannello**
+
+<p align="center">
+  <img src="immagini/livelli-effetti.png" width="38%" alt="Le righe degli effetti sotto il livello Casa">
+  <img src="immagini/livelli-effetti-menu.png" width="38%" alt="Il menu del tasto destro sugli effetti">
+  <br><em>Figura 15.47 — Le righe degli effetti e il loro menu, con il tasto destro.</em>
+</p>
+
+Un livello con effetti ha a destra il segno ***fx***, grigio se sono tutti nascosti, e una freccia.
+
+| Per | Fare |
+|---|---|
+| Aprire o chiudere le righe degli effetti | Clic sulla **freccia**; con <kbd>Alt</kbd> quelle di tutti i livelli |
+| Nascondere un effetto | L'**occhio** della sua riga: i valori restano |
+| Nasconderli tutti insieme | L'occhio della riga *Effetti*, o tasto destro › *Disattiva effetti di livello*, che vale per tutti i livelli selezionati |
+| Cambiare un effetto | **Doppio clic** sulla sua riga |
+| Eliminare un effetto | Trascinare la sua riga sul **cestino**; trascinando *fx* o la riga *Effetti* si eliminano tutti |
+| Aprire le opzioni di fusione | Doppio clic su *fx* o sulla riga *Effetti* |
+
+Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire e chiudere le righe no. Con *Espandi i nuovi effetti* (§ 15.4) spenta, le righe di un effetto nuovo restano chiuse. Il filtro trova i livelli con un certo **Effetto**, o con l'attributo **Effetti** (§ 15.15).
+
+**Con il resto**
+
+- L'**opacità** del livello attenua anche l'effetto, il **riempimento** no: con il riempimento a 0 resta solo l'effetto.
+- L'effetto prende la forma del livello e della sua maschera. Su un **gruppo** copre tutto il contenuto.
+- **Fondi effetti interni come gruppo** (§ 15.24): spenta, la tinta copre il risultato del livello già mescolato; accesa, si unisce prima ai suoi pixel e ne segue metodo e riempimento.
+- **La maschera di livello nasconde gli effetti**: per questo effetto l'immagine di solito non cambia, perché resta comunque dentro la maschera; conterà di più con quelli che escono dal bordo.
+- Duplicando, raggruppando, ruotando o ritagliando un livello gli effetti restano. Il blocco *Tutto* li protegge.
+- **Unisci sotto**: chi riceve tiene i suoi effetti e il suo riempimento, e gli effetti coprono anche ciò che arriva; quelli dell'altro entrano nei pixel. Con gli altri modi di unire, e con lo *Sfondo da livello*, entrano nei pixel. **Separa** toglie il gruppo e i suoi effetti.
+- In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
+
+> [!NOTE]
+> Gli altri effetti, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
 
 <div style="page-break-after: always;"></div>
 
@@ -2121,6 +2200,9 @@ Un livello con almeno un'opzione avanzata cambiata ha a destra **due quadrati so
 | Clic sotto le righe dei Livelli | Nessun livello selezionato |
 | Doppio clic sul nome di un livello | Rinomina |
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
+| Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
+| <kbd>Alt</kbd>+clic sulla freccia degli effetti | Apre o chiude quelli di tutti i livelli |
+| <kbd>Alt</kbd>+clic su *Ripristina predefinito* | I valori originali dell'effetto |
 | <kbd>Alt</kbd>+trascinare un cursore di *Fondi se* / doppio clic | Lo divide in due / lo riunisce e lo riporta in fondo |
 | <kbd>Alt</kbd>+clic su *Annulla* di Stile livello | Ripristina, senza chiudere |
 | Doppio clic sulla riga dello *Sfondo* | Lo trasforma in un livello, con la finestra |
@@ -2224,6 +2306,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
+| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25). |
 | **Foratura** | Un livello che buca quelli sotto e lascia vedere più giù (§ 15.24). |
 | **Fondi se** | Le soglie di colore che dicono dove si vede un livello (§ 15.24). |
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
@@ -2250,6 +2333,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.3.0 | Ventiseiesima edizione: gli effetti e la Sovrapposizione colore (§ 15.25, figure 15.44–15.47); §§ 15.1, 15.4, 15.13, 15.15, 15.18 e 15.24, gesti del mouse e glossario aggiornati; figure 15.1, 15.4, 15.23, 15.24, 15.41 e 15.43 rifatte. |
 | Dicembre 2026 | 0.3.0 | Venticinquesima edizione: la finestra Stile livello con le opzioni di fusione (§ 15.24, figure 15.41–15.43); §§ 15.1, 15.15 e 15.18, gesti del mouse e glossario aggiornati; figure 15.24, 15.28, 15.29 e quella dell'opacità (§ 15.11) rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventiquattresima edizione: la maschera di ritaglio (§ 15.23, figura 15.40); §§ 15.1, 15.5, 15.15 e 15.19, scorciatoie, gesti del mouse e glossario aggiornati; figure 15.6 e 15.12 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventitreesima edizione: le proprietà di una maschera (§ 15.22, figure 15.38 e 15.39); §§ 3.4 e 15.21, scorciatoie, gesti del mouse, limiti e glossario aggiornati; figure 3.1 e 10.1 rifatte. |

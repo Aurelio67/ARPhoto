@@ -15,7 +15,7 @@ public sealed record FusioneAvanzata
 
    public Foratura Foratura { get; init; }
 
-   /// <summary>Gli effetti che stanno dentro il livello si fondono insieme a lui. Senza effetti non cambia niente</summary>
+   /// <summary>Gli effetti che stanno dentro il livello cambiano prima i suoi pixel, e poi si mescola tutto con il metodo e il riempimento del livello. Altrimenti si vedono sopra di lui, interi</summary>
    public bool EffettiInsieme { get; init; }
 
    /// <summary>I ritagliati si uniscono al loro fondo e poi entrano nell'immagine con il suo metodo; altrimenti ognuno si mescola con quello che c'è sotto al gruppo di ritaglio</summary>

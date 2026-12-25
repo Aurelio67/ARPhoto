@@ -124,6 +124,10 @@
          <Setter Property="Opacity" Value="0.4" />
          <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
       </Style>
+      <!--  Gli effetti: attenuati se non si vedono  -->
+      <Style Selector="Border.effetto.spento">
+         <Setter Property="Opacity" Value="0.45" />
+      </Style>
       <!--  La catena fra il livello e la sua maschera  -->
       <Style Selector="Border.legame">
          <Setter Property="Background" Value="Transparent" />
@@ -379,7 +383,8 @@
                            PointerMoved="Riga_PointerMoved"
                            PointerPressed="Riga_PointerPressed"
                            PointerReleased="Riga_PointerReleased">
-                           <Grid ColumnDefinitions="32,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+                           <DockPanel LastChildFill="False">
+                           <Grid Height="{Binding AltezzaRiga}" ColumnDefinitions="32,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" DockPanel.Dock="Top">
                               <Border Classes="occhio"
                                  Classes.etichetta="{Binding ConEtichetta}"
                                  PointerCaptureLost="Occhio_PointerCaptureLost"
@@ -544,7 +549,75 @@
                               ToolTip.Tip="{Binding SuggerimentoLucchetto}">
                               <mi:MaterialIcon Kind="{Binding Lucchetto}" />
                            </Button>
+                           <!--  Il segno degli effetti e la freccia che ne mostra le righe  -->
+                           <Border Grid.Column="10"
+                              Width="22"
+                              Background="Transparent"
+                              Classes="effetto"
+                              Classes.spento="{Binding EffettiSpenti}"
+                              IsVisible="{Binding HaEffetti}"
+                              PointerCaptureLost="Effetto_PointerCaptureLost"
+                              PointerMoved="Effetto_PointerMoved"
+                              PointerPressed="Effetto_PointerPressed"
+                              PointerReleased="Effetto_PointerReleased"
+                              ToolTip.Placement="BottomEdgeAlignedRight"
+                              ToolTip.Tip="{Binding SuggerimentoEffetti}">
+                              <TextBlock HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 FontSize="13"
+                                 FontStyle="Italic"
+                                 FontWeight="SemiBold"
+                                 Text="fx" />
+                           </Border>
+                           <Border Grid.Column="11"
+                              Width="20"
+                              Margin="0,0,4,0"
+                              Background="Transparent"
+                              Cursor="Hand"
+                              IsVisible="{Binding HaEffetti}"
+                              PointerPressed="FrecciaEffetti_PointerPressed"
+                              ToolTip.Placement="BottomEdgeAlignedRight"
+                              ToolTip.Tip="{Binding SuggerimentoFrecciaEffetti}">
+                              <mi:MaterialIcon Width="16"
+                                 Height="16"
+                                 Kind="{Binding IconaFrecciaEffetti}" />
+                           </Border>
                         </Grid>
+                        <!--  Una riga per tutti gli effetti e una per ognuno, con il suo occhio  -->
+                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding RigheEffetti}">
+                           <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:RigaEffetto">
+                                 <Grid Height="{x:Static vm:RigaEffetto.Altezza}" ColumnDefinitions="32,*">
+                                    <Border Grid.ColumnSpan="2"
+                                       Background="Transparent"
+                                       Classes="effetto"
+                                       Classes.spento="{Binding Spento}"
+                                       PointerCaptureLost="Effetto_PointerCaptureLost"
+                                       PointerMoved="Effetto_PointerMoved"
+                                       PointerPressed="Effetto_PointerPressed"
+                                       PointerReleased="Effetto_PointerReleased"
+                                       ToolTip.Placement="Left"
+                                       ToolTip.Tip="{Binding Suggerimento}">
+                                       <StackPanel Margin="{Binding Rientro}" Orientation="Horizontal" Spacing="4">
+                                          <Border Width="22"
+                                             Background="Transparent"
+                                             Cursor="Hand"
+                                             PointerPressed="OcchioEffetto_PointerPressed"
+                                             ToolTip.Placement="Left"
+                                             ToolTip.Tip="{Binding SuggerimentoOcchio}">
+                                             <Panel>
+                                                <mi:MaterialIcon Width="14" Height="14" IsVisible="{Binding Acceso}" Kind="EyeOutline" />
+                                                <mi:MaterialIcon Width="14" Height="14" IsVisible="{Binding !Acceso}" Kind="EyeOffOutline" />
+                                             </Panel>
+                                          </Border>
+                                          <TextBlock VerticalAlignment="Center" FontSize="12" Text="{Binding Nome}" />
+                                       </StackPanel>
+                                    </Border>
+                                 </Grid>
+                              </DataTemplate>
+                           </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </DockPanel>
                      </Border>
                   </DataTemplate>
                </ItemsControl.ItemTemplate>

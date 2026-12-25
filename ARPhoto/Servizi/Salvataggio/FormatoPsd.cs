@@ -9,10 +9,10 @@ using static ARPhoto.Servizi.Salvataggio.Opz;
 namespace ARPhoto.Servizi.Salvataggio;
 
 /// <summary>
-/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza, blocchi e maschera, i gruppi, i collegamenti, il livello di sfondo,
+/// PSD e PSB (documento grande) a livelli: ogni livello con nome, opacità, visibilità, trasparenza, blocchi, maschera ed effetti, i gruppi, i collegamenti, il livello di sfondo,
 /// la risoluzione e, per la massima compatibilità, l'immagine unita che leggono i programmi senza livelli
 /// </summary>
-internal static class FormatoPsd
+internal static partial class FormatoPsd
 {
    public static OpzioniFormato Opzioni(ImmagineDaSalvare immagine, string percorso, bool grande) => new(grande ? "PSB" : "PSD",
    [
@@ -175,6 +175,7 @@ internal static class FormatoPsd
          e.Byte([(byte)Math.Clamp(Math.Round(livello.Riempimento * 255), 0, 255), 0, 0, 0]);
 
          Fusione(e, livello);
+         Effetti(e, livello);
 
          //Gruppo: aperto, chiuso o la sua fine, con il metodo di fusione
          if (sezione != 0)

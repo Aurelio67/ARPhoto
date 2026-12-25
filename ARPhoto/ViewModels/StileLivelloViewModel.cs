@@ -4,6 +4,7 @@ using ARPhoto.Catalogo;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
+using ARPhoto.Servizi;
 using SkiaSharp;
 
 namespace ARPhoto.ViewModels;
@@ -13,8 +14,44 @@ namespace ARPhoto.ViewModels;
 /// <param name="titolo">Se non è il nome della funzione</param>
 /// <param name="casella">È un effetto: si accende e si spegne con una casella</param>
 /// <param name="rientro">È una parte dell'effetto sopra di lei</param>
-public sealed class VoceStile(string idFunzione, string? titolo = null, bool casella = true, bool rientro = false)
+/// <param name="tipo">L'effetto che accende</param>
+public sealed partial class VoceStile(string idFunzione, string? titolo = null, bool casella = true, bool rientro = false, TipoEffetto? tipo = null) : ObservableObject
 {
+   private static readonly Dictionary<TipoEffetto, string> _funzioni = new()
+   {
+      [TipoEffetto.SmussoRilievo] = "layer.layerStyle.smussoEdEffettoRilievo",
+      [TipoEffetto.Traccia] = "layer.layerStyle.traccia",
+      [TipoEffetto.OmbraInterna] = "layer.layerStyle.ombraInterna",
+      [TipoEffetto.BaglioreInterno] = "layer.layerStyle.baglioreInterno",
+      [TipoEffetto.Finitura] = "layer.layerStyle.finituraLucida",
+      [TipoEffetto.SovrapposizioneColore] = "layer.layerStyle.sovrapposizioneColore",
+      [TipoEffetto.SovrapposizioneSfumatura] = "layer.layerStyle.sovrapposizioneSfumatura",
+      [TipoEffetto.SovrapposizionePattern] = "layer.layerStyle.sovrapposizionePattern",
+      [TipoEffetto.BaglioreEsterno] = "layer.layerStyle.baglioreEsterno",
+      [TipoEffetto.OmbraEsterna] = "layer.layerStyle.ombraEsterna"
+   };
+
+   private VoceStile(TipoEffetto tipo) : this(IdFunzione(tipo), tipo: tipo)
+   {
+   }
+
+   /// <summary>La funzione del catalogo che realizza l'effetto</summary>
+   public static string IdFunzione(TipoEffetto tipo) => _funzioni[tipo];
+
+   /// <summary>L'effetto di una funzione del catalogo; null se è un'altra funzione</summary>
+   public static TipoEffetto? Effetto(string idFunzione) => _funzioni.Where(f => f.Value == idFunzione).Select(f => (TipoEffetto?)f.Key).FirstOrDefault();
+
+   /// <summary>Il nome dell'effetto, senza i puntini del menu</summary>
+   public static string Nome(TipoEffetto tipo) => (CatalogoFunzioni.Trova(IdFunzione(tipo))?.Titolo ?? tipo.ToString()).TrimEnd('…');
+
+   public static VoceStile Di(TipoEffetto tipo) => new(tipo);
+
+   public TipoEffetto? Tipo { get; } = tipo;
+
+   /// <summary>La casella: l'effetto si vede. La cambia l'utente, e la finestra quando le scelte tornano com'erano</summary>
+   [ObservableProperty]
+   public partial bool Accesa { get; set; }
+
    public string Testo { get; } = (titolo ?? CatalogoFunzioni.Trova(idFunzione)?.Titolo ?? idFunzione).TrimEnd('…');
 
    public bool ConCasella { get; } = casella;
@@ -27,7 +64,7 @@ public sealed class VoceStile(string idFunzione, string? titolo = null, bool cas
 }
 
 /// <summary>
-/// La finestra Stile livello: a sinistra l'elenco delle pagine, al centro le opzioni di fusione del livello.
+/// La finestra Stile livello: a sinistra l'elenco delle pagine, al centro le opzioni di fusione del livello o quelle di un effetto.
 /// Ogni scelta passa da <paramref name="prova"/>, che la mostra sul quadro; il documento cambia solo alla conferma
 /// </summary>
 public sealed partial class StileLivelloViewModel : ObservableObject
@@ -39,16 +76,43 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    private readonly bool _gruppo;
    private OpzioniFusione _opzioni;
    private bool _anteprima = true;
+   private bool _aggiornaCaselle;
+   private readonly Impostazioni _impostazioni;
+   private readonly Action? _salva;
 
-   public StileLivelloViewModel(Livello livello, Action<OpzioniFusione?>? prova = null)
+   /// <param name="livello">Il livello da cambiare</param>
+   /// <param name="pagina">L'effetto da accendere e mostrare; null = le opzioni di fusione</param>
+   /// <param name="impostazioni">I valori predefiniti degli effetti e i colori recenti</param>
+   /// <param name="salva">Salva le impostazioni</param>
+   /// <param name="prova">Mostra le scelte sul quadro; con null torna com'era</param>
+   public StileLivelloViewModel(Livello livello, TipoEffetto? pagina = null, Impostazioni? impostazioni = null, Action? salva = null, Action<OpzioniFusione?>? prova = null)
    {
+      _impostazioni = impostazioni ?? new Impostazioni();
+      _salva = salva;
       _iniziali = _opzioni = OpzioniFusione.Di(livello);
       _gruppo = livello.Gruppo;
       _prova = prova;
       Metodi = _gruppo ? AspettoLivelli.MetodiGruppo : AspettoLivelli.Metodi;
       SoglieLivello = new SoglieViewModel(this, sotto: false);
       SoglieSotto = new SoglieViewModel(this, sotto: true);
+      Pagina = Voci[1];
+      AggiornaCaselle();
+      foreach (VoceStile voce in Voci.Where(v => v.Tipo is not null))
+      {
+         voce.PropertyChanged += (_, e) =>
+         {
+            if (e.PropertyName == nameof(VoceStile.Accesa) && !_aggiornaCaselle)
+            {
+               Accendi(voce.Tipo!.Value, voce.Accesa);
+            }
+         };
+      }
+
       AggiornaEsempio();
+      if (pagina is TipoEffetto tipo)
+      {
+         Pagina = Voci.First(v => v.Tipo == tipo);
+      }
    }
 
    /// <summary>Le pagine e gli effetti, nell'ordine in cui si disegnano: il primo sta sopra a tutti</summary>
@@ -56,21 +120,38 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    [
       new("window.panel.stili", casella: false),
       new("layer.layerStyle.opzioniDiFusione", casella: false),
-      new("layer.layerStyle.smussoEdEffettoRilievo"),
+      VoceStile.Di(TipoEffetto.SmussoRilievo),
       new("layer.layerStyle.smussoEdEffettoRilievo", Lingua.Istanza.T("stileLivello.contorno", "Contorno"), rientro: true),
       new("layer.layerStyle.smussoEdEffettoRilievo", Lingua.Istanza.T("stileLivello.texture", "Texture"), rientro: true),
-      new("layer.layerStyle.traccia"),
-      new("layer.layerStyle.ombraInterna"),
-      new("layer.layerStyle.baglioreInterno"),
-      new("layer.layerStyle.finituraLucida"),
-      new("layer.layerStyle.sovrapposizioneColore"),
-      new("layer.layerStyle.sovrapposizioneSfumatura"),
-      new("layer.layerStyle.sovrapposizionePattern"),
-      new("layer.layerStyle.baglioreEsterno"),
-      new("layer.layerStyle.ombraEsterna")
+      .. Enum.GetValues<TipoEffetto>().Where(t => t != TipoEffetto.SmussoRilievo).Select(VoceStile.Di)
    ];
 
-   public VoceStile Pagina => Voci[1];
+   /// <summary>La riga scelta nell'elenco. Scegliere un effetto lo accende anche</summary>
+   public VoceStile? Pagina
+   {
+      get;
+      set
+      {
+         if (value is null || !SetProperty(ref field, value))
+         {
+            return;
+         }
+
+         OnPropertyChanged(nameof(PaginaFusione));
+         OnPropertyChanged(nameof(PaginaColore));
+         OnPropertyChanged(nameof(NonPredefinite));
+         if (value.Tipo is TipoEffetto tipo)
+         {
+            Accendi(tipo, true);
+         }
+      }
+   }
+
+   public TipoEffetto? PaginaEffetto => Pagina?.Tipo;
+
+   public bool PaginaFusione => PaginaEffetto is null;
+
+   public bool PaginaColore => PaginaEffetto == TipoEffetto.SovrapposizioneColore;
 
    public string? SuggerimentoEffetti { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.ombraEsterna");
 
@@ -79,6 +160,8 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    public string? SuggerimentoVettoriale { get; } = OpzioneElenco.NonRealizzata("layer.vectorMask.add");
 
    public IReadOnlyList<MetodoFusione> Metodi { get; }
+
+   public bool PerGruppo => _gruppo;
 
    /// <summary>Quello che si è scelto finora</summary>
    public OpzioniFusione Opzioni
@@ -92,9 +175,11 @@ public sealed partial class StileLivelloViewModel : ObservableObject
          }
 
          _opzioni = value;
+         Messaggio = null;
          OnPropertyChanged(string.Empty);
          SoglieLivello.Aggiorna();
          SoglieSotto.Aggiorna();
+         AggiornaCaselle();
          AggiornaEsempio();
          Mostra();
       }
@@ -240,7 +325,7 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
    public bool Cambiate => _opzioni != _iniziali;
 
-   public bool NonPredefinite => _opzioni != _opzioni.Predefinite(_gruppo);
+   public bool NonPredefinite => PaginaFusione && _opzioni != _opzioni.Predefinite(_gruppo);
 
    internal FusioneAvanzata Avanzata
    {
@@ -252,7 +337,7 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    [RelayCommand]
    private void Ripristina() => Opzioni = _iniziali;
 
-   /// <summary>I valori di un livello nuovo; il nome resta</summary>
+   /// <summary>Le opzioni di fusione di un livello nuovo; il nome e gli effetti restano</summary>
    [RelayCommand]
    private void Predefinite() => Opzioni = _opzioni.Predefinite(_gruppo);
 
@@ -330,7 +415,7 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
       Livello livello = new("e", quadrato, Sfondo: false)
       {
-         Metodo = _opzioni.Metodo == MetodoFusione.Attraversa ? MetodoFusione.Normale : _opzioni.Metodo, Opacita = _opzioni.Opacita, Riempimento = _opzioni.Riempimento, Avanzata = _opzioni.Avanzata
+         Metodo = _opzioni.Metodo == MetodoFusione.Attraversa ? MetodoFusione.Normale : _opzioni.Metodo, Opacita = _opzioni.Opacita, Riempimento = _opzioni.Riempimento, Avanzata = _opzioni.Avanzata, Effetti = _opzioni.Effetti
       };
       Fusione.Componi([new Livello("s", sfondo, Sfondo: true), livello], risultato);
       Bitmap? prima = Esempio;

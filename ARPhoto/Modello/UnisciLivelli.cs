@@ -139,7 +139,8 @@ public static class UnisciLivelli
       Tipo(stato) == TipoUnione.Sotto && MascheraLivelli.Attiva(stato.Livelli[PostoSotto(stato)]) is not null;
 
    //La maschera di chi arriva si applica sempre; quella di chi riceve resta sua, se non si è chiesto di applicarla.
-   //Chi era ritagliato sul livello che riceve entra nel suo gruppo, che tiene opacità e riempimento; altrimenti passano nei pixel, e il livello torna al 100%
+   //Chi era ritagliato sul livello che riceve entra nel suo gruppo, che tiene opacità e riempimento; altrimenti passano nei pixel, e il livello torna al 100%.
+   //Gli effetti di chi arriva entrano nei pixel; chi riceve tiene i suoi, che coprono tutto, e con loro il suo riempimento
    private static Livello InSotto(StatoDocumento stato, NodoLivello nodo, NodoLivello nodoSotto, bool applicaMaschera)
    {
       Livello livello = nodo.Livello, sotto = nodoSotto.Livello;
@@ -150,11 +151,11 @@ public static class UnisciLivelli
             sotto with
             {
                Metodo = MetodoFusione.Normale, Ritaglio = false, Opacita = sulFondo ? 1 : sotto.Opacita, Riempimento = sulFondo ? 1 : sotto.Riempimento, Profondita = 0,
-               Maschera = applicaMaschera ? sotto.Maschera : null, Avanzata = FusioneAvanzata.Predefinita
+               Maschera = applicaMaschera ? sotto.Maschera : null, Avanzata = FusioneAvanzata.Predefinita, Effetti = EffettiLivello.Nessuno
             },
             livello with { Ritaglio = sulFondo, Profondita = 0 }
          ]);
-      return sotto with { Pixel = pixel, Maschera = resta, Opacita = sulFondo ? sotto.Opacita : 1, Riempimento = sulFondo ? sotto.Riempimento : 1 };
+      return sotto with { Pixel = pixel, Maschera = resta, Opacita = sulFondo ? sotto.Opacita : 1, Riempimento = sulFondo || !sotto.Effetti.Vuoto ? sotto.Riempimento : 1 };
    }
 
    private static Livello InFondo(StatoDocumento stato, NodoLivello nodo)
@@ -164,20 +165,34 @@ public static class UnisciLivelli
       {
          Pixel = Componi(stato,
             [
-               fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1, Profondita = 0, Maschera = null, Avanzata = FusioneAvanzata.Predefinita },
+               fondo with { Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1, Profondita = 0, Maschera = null, Avanzata = FusioneAvanzata.Predefinita, Effetti = EffettiLivello.Nessuno },
                .. AlberoLivelli.RitagliatiSopra(nodo).Select(n => n.Livello with { Profondita = 0 })
             ])
       };
    }
 
-   //Il contenuto si unisce da solo, senza quello che c'è sotto il gruppo: le proprietà del gruppo passano al livello
-   private static Livello InLivello(StatoDocumento stato, NodoLivello nodo) => nodo.Livello with
+   //Il contenuto si unisce da solo, senza quello che c'è sotto il gruppo: le proprietà del gruppo passano al livello.
+   //I suoi effetti entrano nei pixel, e con loro il riempimento, che altrimenti velerebbe anche gli effetti
+   private static Livello InLivello(StatoDocumento stato, NodoLivello nodo)
    {
-      Pixel = Componi(stato, AlberoLivelli.Pila(nodo.Figli)),
-      Gruppo = false,
-      Aperto = false,
-      Metodo = nodo.Livello.Metodo == MetodoFusione.Attraversa ? MetodoFusione.Normale : nodo.Livello.Metodo
-   };
+      Livello gruppo = nodo.Livello;
+      IReadOnlyList<Livello> pila = AlberoLivelli.Pila(nodo.Figli);
+      if (gruppo.Effetti.SiVedono)
+      {
+         pila = AlberoLivelli.Pila([nodo]);
+         pila = [.. pila.Take(pila.Count - 1), pila[^1] with { Metodo = MetodoFusione.Normale, Opacita = 1, Maschera = null, Ritaglio = false, Avanzata = new FusioneAvanzata { EffettiInsieme = gruppo.Avanzata.EffettiInsieme, TrasparenzaForma = gruppo.Avanzata.TrasparenzaForma } }];
+      }
+
+      return gruppo with
+      {
+         Pixel = Componi(stato, pila),
+         Gruppo = false,
+         Aperto = false,
+         Riempimento = gruppo.Effetti.SiVedono ? 1 : gruppo.Riempimento,
+         Effetti = EffettiLivello.Nessuno,
+         Metodo = gruppo.Metodo == MetodoFusione.Attraversa ? MetodoFusione.Normale : gruppo.Metodo
+      };
+   }
 
    private static SKBitmap ComponiScelti(StatoDocumento stato, List<NodoLivello> scelti)
    {
@@ -268,7 +283,7 @@ public static class UnisciLivelli
       int indice = stato.IndiceAttivo;
       SKBitmap pixel = stato.Unisci();
       return stato.LivelloAttivo is { Sfondo: false, Gruppo: false, Maschera: null } attivo && !BlocchiLivelli.Vale(stato, indice, BlocchiLivello.Trasparenza) && Vuoto(attivo.Pixel)
-         ? Con(stato, indice, attivo with { Pixel = pixel, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Avanzata = FusioneAvanzata.Predefinita }).ConSelezionati([indice])
+         ? Con(stato, indice, attivo with { Pixel = pixel, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Avanzata = FusioneAvanzata.Predefinita, Effetti = EffettiLivello.Nessuno }).ConSelezionati([indice])
          : Inserisci(stato, new Livello(nome, pixel, Sfondo: false) { Colore = stato.LivelloAttivo?.Colore ?? ColoreLivello.Nessuno });
    }
 

@@ -26,6 +26,9 @@ public sealed record FiltroLivelli
    /// <summary>Le parole che il nome deve contenere (vuoto = tutti i livelli)</summary>
    public string Nome { get; init; } = string.Empty;
 
+   /// <summary>Con Effetto: si vedono i livelli che ce l'hanno, acceso o spento</summary>
+   public TipoEffetto Effetto { get; init; } = TipoEffetto.SovrapposizioneColore;
+
    public MetodoFusione Metodo { get; init; }
 
    public AttributoLivello Attributo { get; init; }
@@ -61,12 +64,13 @@ public sealed record FiltroLivelli
    {
       CriterioFiltro.Tipo => (Tipi & TipoDi(livello)) != 0,
       CriterioFiltro.Nome => NomeContiene(livello.Nome),
+      CriterioFiltro.Effetto => livello.Effetti.Di(Effetto) is not null,
       CriterioFiltro.Metodo => livello.Metodo == Metodo,
       CriterioFiltro.Attributo => Ha(stato, indice, Attributo) != SenzaAttributo,
       CriterioFiltro.Colore => livello.Colore == Colore,
       CriterioFiltro.Selezionati => !Esclusi.Contains(livello.Id),
       CriterioFiltro.Gruppo => livello.Profondita > 0 || livello.Gruppo,
-      //Effetti, oggetti avanzati e tavole: arrivano con le loro funzioni, e fino ad allora il criterio non si può scegliere
+      //Oggetti avanzati e tavole: arrivano con le loro funzioni, e fino ad allora il criterio non si può scegliere
       _ => true
    };
 
@@ -94,6 +98,7 @@ public sealed record FiltroLivelli
       AttributoLivello.Ritagliato => livello.Ritaglio,
       AttributoLivello.Collegato => livello.Collegamento != 0,
       AttributoLivello.MascheraLivello => livello.Maschera is not null,
+      AttributoLivello.Effetti => !livello.Effetti.Vuoto,
       AttributoLivello.FusioneAvanzata => livello.Avanzata.Cambiata,
       _ => false
    };

@@ -54,7 +54,9 @@ public static class PulisciLivelli
             continue;
          }
 
-         bool vuoto = livello.Gruppo ? GruppiLivelli.Contenuto(stato, i).All(daEliminare.Contains) : FiltroLivelli.Ha(stato, i, AttributoLivello.Vuoto);
+         bool vuoto = livello.Gruppo ? GruppiLivelli.Contenuto(stato, i).All(daEliminare.Contains) : FiltroLivelli.Ha(stato, i, AttributoLivello.Vuoto)
+            //Senza pixel, ma con un effetto che copre tutto il quadro: si vede
+            && (livello.Avanzata.TrasparenzaForma || !livello.Effetti.SiVedono);
          if (livello.Gruppo && !vuoto)
          {
             continue;

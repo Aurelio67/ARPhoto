@@ -549,6 +549,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
+   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§ 9.32)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1631,7 +1632,7 @@ Il colore del livello va verso il neutro del metodo, e dove c'è qualcosa sotto 
 **Le scelte:** Unisci sotto porta il riempimento nei pixel e lo rimette al 100%, così l'immagine non cambia; se il livello unito era ritagliato sull'altro, il fondo lo tiene. Con gli strumenti di `_strumentiPittura` i tasti non toccano il livello.
 
 > [!NOTE]
-> `Fusione.Presente` salta i livelli con il riempimento a 0. Fanno eccezione quelli con la foratura o con ritagliati che si mescolano da soli (§ 9.31); con i primi effetti va rivisto, perché si vedono anche senza contenuto.
+> `Fusione.Presente` salta i livelli con il riempimento a 0. Fanno eccezione quelli con la foratura o con ritagliati che si mescolano da soli (§ 9.31), e quelli con effetti, che si vedono anche senza contenuto (§ 9.32).
 
 **Un limite:** con BlocNum acceso, Shift e un numero del tastierino arrivano ad Avalonia come Fine, Freccia giù e così via. Per il riempimento valgono solo i numeri in alto.
 
@@ -1837,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti: nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§ 9.32): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1888,10 +1889,66 @@ Modifica(documento, nome, "layer.layerStyle.opzioniDiFusione", s => StileLivello
 **La barra** è un controllo disegnato: `BarraSoglie` non sa niente del livello, ha solo `Soglie`, `Canale` e i due colori. Con Alt il cursore intero si divide, e si muove la metà dalla parte in cui si va.
 
 > [!IMPORTANT]
-> `Fusione.Presente` non salta più un livello con il riempimento a 0 se buca, o se dà la forma a ritagliati che si mescolano da soli. Con i primi effetti va rivisto ancora: si vedono anche senza contenuto.
+> `Fusione.Presente` non salta più un livello con il riempimento a 0 se buca, o se dà la forma a ritagliati che si mescolano da soli. Lo stesso vale per un livello con effetti (§ 9.32).
 
 > [!NOTE]
 > Verificata su 152 documenti di prova: la maggior parte entro 2 su 255, quasi tutti entro 6. Restano differenze più grandi, su pochi punti dei bordi sfumati, con due metodi diversi da *Normale* sovrapposti dentro un gruppo che attraversa e con forature una dentro l'altra (fino a 19 su 255; oltre solo in qualche punto isolato). 216 composizioni senza opzioni avanzate sono identiche a prima, byte per byte.
+
+### 9.32 Gli effetti di livello: Sovrapposizione colore (fase 5)
+
+**ID:** `layer.layerStyle.sovrapposizioneColore` (menu, pulsante Stile, finestra), `layer.setEffectsVisible` (occhi e *Disattiva effetti di livello*), `layer.setEffectsExpanded` (freccia). È il primo effetto, e porta ciò che serve agli altri.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/TipoEffetto.cs` | I tipi, nell'ordine in cui si disegnano: il primo sta più in alto |
+| `Modello/EffettiLivello.cs` | `EffettoLivello`, `SovrapposizioneColore`, `EffettiLivello` |
+| `Modello/Fusione.Effetti.cs` | Come si disegnano |
+| `Modello/StileLivello.cs` | `OpzioniFusione.Effetti`, `ImpostaEffetti` per occhi e cestino |
+| `ViewModels/StileLivelloViewModel.Effetti.cs` | La pagina, i colori recenti, i valori predefiniti |
+| `ViewModels/MainWindowViewModel.StileLivello.cs` | Apertura sulla pagina giusta, occhi, eliminazione, freccia |
+| `ViewModels/Pannelli/LivelliViewModel.Effetti.cs` | `RigaEffetto`, i menu *fx* |
+| `Views/SceltaColoreWindow` | Il colore, con la prova sul quadro |
+| `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | Il blocco `lfx2` |
+
+**Il dato** è `Livello.Effetti`: un elenco immutabile, dal più alto al più basso, più l'interruttore di tutti (`Visibili`). Ogni effetto è un `record` con `Acceso`, `Metodo`, `Opacita` e i valori suoi. L'elenco accetta già più copie dello stesso tipo.
+
+```csharp
+SovrapposizioneColore blu = SovrapposizioneColore.Iniziale with { Colore = new SKColor(30, 90, 220), Opacita = 0.6 };
+EffettiLivello effetti = livello.Effetti.Con(blu);          //al posto di quello dello stesso tipo, o al posto che gli spetta
+Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLivello.ImpostaEffetti(s, indice, effetti));
+```
+
+`Vuoto` dice se ce ne sono, `SiVedono` se almeno uno cambia l'immagine: il filtro usa il primo, la composizione il secondo.
+
+**La composizione** ha due strade:
+
+| Quando | Come |
+|---|---|
+| L'effetto fa solo da tinta dei pixel (`SoloTinta`): livello in *Normale* con riempimento 100, oppure *Fondi effetti interni come gruppo* | Un filtro di colore, insieme al livello: su 21 megapixel non costa quasi niente |
+| Gli altri casi | Il livello si mescola con ciò che c'è sotto come se non avesse bordi, sopra vanno gli effetti (`DisegnaEffetti`), e alla fine tutto prende la forma del livello (§ 9.31) |
+
+- L'opacità del livello vale anche per gli effetti, il riempimento no. L'opacità *dell'effetto* agisce come un riempimento: con gli otto metodi del § 9.25 ammorbidisce la tinta.
+- *Fondi se* del livello nasconde i suoi pixel, non gli effetti; quello del livello sottostante nasconde tutti e due.
+- `Fusione.Presente` tiene un livello con il riempimento a 0 se i suoi effetti si vedono.
+
+**Chi crea o unisce livelli** decide che cosa fare degli effetti. `UnisciLivelli`: chi riceve tiene i suoi e il suo riempimento; quelli di chi arriva, e di un gruppo unito, entrano nei pixel. Le righe aperte o chiuse (`Livello.EffettiAperti`) si cambiano con `Documento.ApriEffetti`, che come `ApriGruppi` non crea uno stato.
+
+**Nel pannello** `RigaLivello.Altezza` comprende le righe degli effetti, `AltezzaRiga` è solo quella del livello: chi trascina o cerca il bordo fra due righe sceglie quella giusta. Mentre la finestra è aperta la riga mostra gli effetti in prova (`ProvaEffetti`).
+
+**Il colore** si sceglie con `SceltaColoreWindow.Scegli(proprietaria, iniziale, prova, titolo)`: con `prova` la finestra chiama a ogni cambio, mostra *Nuovo* e *Attuale* e con Annulla rimette il colore di partenza.
+
+**Nelle impostazioni:** `SovrapposizioneColore` (i valori predefiniti, `null` se sono quelli originali) e `ColoriRecenti` (dieci).
+
+**Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
+
+**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`); la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
+
+> [!NOTE]
+> Verificato su 220 documenti PSD e 64 PSB. Nei casi confrontabili punto per punto lo scarto è entro 3 su 255, tranne cinque con un massimo fra 4 e 7: un gruppo che attraversa con effetto, e *Fondi se* con gli effetti uniti ai pixel. Quattordici casi con *Dissolvi*, che è casuale, sono confrontati solo per colore medio. 1200 composizioni senza effetti sono identiche a prima, byte per byte.
+>
+> Tempi su 21 megapixel, tre livelli: senza effetti 10 ms come prima; con una sovrapposizione in *Normale* 11, in *Moltiplica* 41; su un livello in *Moltiplica* 435, con il riempimento a 0 418, in *Dissolvi* 457.
 
 <div style="page-break-after: always;"></div>
 
@@ -2116,10 +2173,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`), `FusioneAvanzata`, `SoglieFusione`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs` e `Fusione.Effetti.cs`), `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2139,7 +2196,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel.cs` | Finestra Stile livello (§ 9.31) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31 e 9.32) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
 | `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
@@ -2182,6 +2239,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
 | `livelli.ritaglio.<chiave>` | Maschera di ritaglio: motivi per cui non si può e suggerimenti delle righe |
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
+| `effetti.<chiave>` | Effetti di livello: pagina, righe del pannello, menu |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
@@ -2211,6 +2269,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Effetti di livello e Sovrapposizione colore: § 9.32, `Livello.Effetti`, `SceltaColoreWindow` con la prova, § 9.31 aggiornato, mappa dei file, prefisso `effetti.`. |
 | Dicembre 2026 | Stile livello, Opzioni di fusione: § 9.31, `Livello.Avanzata`, composizione (§ 7.2), mappa dei file, prefisso `stileLivello.`. |
 | Dicembre 2026 | Maschera di ritaglio: § 9.30, mappa dei file, prefisso `livelli.ritaglio.`. |
 | Dicembre 2026 | Proprietà della maschera: § 9.29, `CampoNumerico` al posto di `CampoPercento` nei pannelli (§§ 9.18 e 9.25), mappa dei file, prefisso `proprieta.`. |

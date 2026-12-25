@@ -340,7 +340,7 @@ public partial class MainWindow : Window
 
    private Task<SKColor?> MostraOpzioniMaschera(SKColor attuale, Action<SKColor> prova) => OpzioniMascheraWindow.Mostra(this, attuale, prova);
 
-   private Task<OpzioniFusione?> MostraStileLivello(Livello livello, Action<OpzioniFusione?> prova) => StileLivelloWindow.Mostra(this, livello, prova);
+   private Task<bool> MostraStileLivello(StileLivelloViewModel stile) => StileLivelloWindow.Mostra(this, stile);
 
    private Task<RispostaChiusura> ConfermaChiusura(DocumentoViewModel documento, bool altri) => DomandaChiusuraWindow.Chiedi(this, documento.Nome, altri);
 

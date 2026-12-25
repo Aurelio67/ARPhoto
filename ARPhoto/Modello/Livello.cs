@@ -26,7 +26,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
 
    /// <summary>
    /// Riempimento da 0 a 1: quanto si vede il contenuto del livello. Con otto metodi agisce sul colore prima della fusione (<see cref="Fusione"/>),
-   /// con gli altri è come l'opacità. Gli stili di livello, quando ci saranno, non lo seguono
+   /// con gli altri è come l'opacità. Gli effetti di livello non lo seguono
    /// </summary>
    public double Riempimento { get; init; } = 1;
 
@@ -35,6 +35,12 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
 
    /// <summary>Canali, foratura, soglie e le altre opzioni di fusione</summary>
    public FusioneAvanzata Avanzata { get; init; } = FusioneAvanzata.Predefinita;
+
+   /// <summary>Gli effetti: non toccano i pixel, si aggiungono quando si compone l'immagine (<see cref="Fusione"/>)</summary>
+   public EffettiLivello Effetti { get; init; } = EffettiLivello.Nessuno;
+
+   /// <summary>Il pannello Livelli mostra una riga per ogni effetto. Come <see cref="Aperto"/>, non è una modifica del documento</summary>
+   public bool EffettiAperti { get; init; } = true;
 
    /// <summary>Si vede solo dov'è il primo livello non ritagliato sotto di lui (maschera di ritaglio)</summary>
    public bool Ritaglio { get; init; }

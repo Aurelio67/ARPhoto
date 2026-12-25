@@ -63,11 +63,11 @@ public sealed class StatoDocumento
    /// <summary>Lo stesso documento con un'altra pila di livelli e altri livelli selezionati</summary>
    public StatoDocumento ConLivelli(IReadOnlyList<Livello> livelli, IEnumerable<int> selezionati) => new(Larghezza, Altezza, Risoluzione, livelli, selezionati);
 
-   /// <summary>I due stati hanno la stessa immagine e gli stessi livelli: la selezione e i gruppi aperti o chiusi non contano, non sono modifiche da salvare</summary>
+   /// <summary>I due stati hanno la stessa immagine e gli stessi livelli: la selezione e i gruppi e gli effetti aperti o chiusi non contano, non sono modifiche da salvare</summary>
    public bool StessoContenuto(StatoDocumento? altro) => altro is not null
       && (ReferenceEquals(this, altro)
          || (Larghezza == altro.Larghezza && Altezza == altro.Altezza && Risoluzione == altro.Risoluzione && Livelli.Count == altro.Livelli.Count
-            && Livelli.Zip(altro.Livelli).All(c => ReferenceEquals(c.First, c.Second) || c.First with { Aperto = c.Second.Aperto } == c.Second)));
+            && Livelli.Zip(altro.Livelli).All(c => ReferenceEquals(c.First, c.Second) || c.First with { Aperto = c.Second.Aperto, EffettiAperti = c.Second.EffettiAperti } == c.Second)));
 
    /// <summary>Immagine finale su una bitmap grande quanto il documento: i livelli visibili uno sopra l'altro, dal basso, con gruppi, metodo di fusione, opacità e ritaglio</summary>
    public void ComponiSu(SKBitmap risultato) => Fusione.Componi(Livelli, risultato);

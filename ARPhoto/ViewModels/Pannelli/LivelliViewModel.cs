@@ -44,6 +44,7 @@ public sealed partial class RigaLivello : ObservableObject
          OnPropertyChanged(nameof(Ritagliato));
          OnPropertyChanged(nameof(FusioneAvanzata));
          OnPropertyChanged(nameof(SuggerimentoFusione));
+         AggiornaEffetti();
       }
    }
 
@@ -143,7 +144,10 @@ public sealed partial class RigaLivello : ObservableObject
    public bool HaMiniatura => Lato > 0 && !Gruppo;
 
    /// <summary>Un gruppo non ha miniatura: la sua riga è bassa, se non ha una maschera</summary>
-   public double Altezza => HaMaschera ? Math.Max(30, LatoMaschera + 8) : Gruppo ? 30 : Math.Max(30, Lato + 8);
+   public double AltezzaRiga => HaMaschera ? Math.Max(30, LatoMaschera + 8) : Gruppo ? 30 : Math.Max(30, Lato + 8);
+
+   /// <summary>La riga con sotto quelle dei suoi effetti</summary>
+   public double Altezza => AltezzaRiga + (RigheEffetti.Count * RigaEffetto.Altezza);
 
    #region Maschera
 
@@ -649,7 +653,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    //Quello che nella riga non cambia da solo: se è diverso la riga si rifà
    private static Livello PerLaRiga(Livello livello) => livello with
    {
-      Aperto = false, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Avanzata = FusioneAvanzata.Predefinita, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno,
+      Aperto = false, EffettiAperti = true, Effetti = EffettiLivello.Nessuno, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Avanzata = FusioneAvanzata.Predefinita, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno,
       Collegamento = 0, CollegamentoDisattivato = false, Ritaglio = false, Maschera = livello.Maschera is MascheraLivello m ? m with { Disattivata = false, Scollegata = false } : null
    };
 
@@ -657,11 +661,11 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    private static long Memoria(Livello livello) => (livello.Gruppo ? 0 : (long)livello.Pixel.RowBytes * livello.Pixel.Height)
       + (livello.Maschera?.Bitmap.Sum(b => (long)b.RowBytes * b.Height) ?? 0);
 
-   //I livelli selezionati sono cambiati, o si è aperto o chiuso un gruppo: allora cambiano anche le righe
+   //I livelli selezionati sono cambiati, o si sono aperti o chiusi un gruppo o degli effetti: allora cambiano anche le righe
    private void AggiornaRighe()
    {
       if (Stato is StatoDocumento stato && Documento is DocumentoViewModel documento
-          && (!Righe.Select(r => r.Indice).SequenceEqual(documento.Mostrati.Reverse()) || Righe.Any(r => r.Aperto != stato.Livelli[r.Indice].Aperto)))
+          && (!Righe.Select(r => r.Indice).SequenceEqual(documento.Mostrati.Reverse()) || Righe.Any(r => r.Aperto != stato.Livelli[r.Indice].Aperto || r.Livello.EffettiAperti != stato.Livelli[r.Indice].EffettiAperti)))
       {
          ConfermaInSospeso();
          Aggiorna();
@@ -1189,15 +1193,6 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.copySvg", HaDocumento)
       ];
    }
-
-   /// <summary>Il menu del pulsante dello stile: le opzioni di fusione e gli effetti</summary>
-   public IReadOnlyList<VoceMenu> VociStile() =>
-   [
-      Voce("layer.layerStyle.opzioniDiFusione", Stato is StatoDocumento s && StileLivello.Possibile(s)),
-      VoceMenu.Separatore,
-      .. new[] { "smussoEdEffettoRilievo", "traccia", "ombraInterna", "baglioreInterno", "finituraLucida", "sovrapposizioneColore", "sovrapposizioneSfumatura", "sovrapposizionePattern", "baglioreEsterno", "ombraEsterna" }
-         .Select(e => Voce("layer.layerStyle." + e))
-   ];
 
    private VoceMenu VoceIsola()
    {

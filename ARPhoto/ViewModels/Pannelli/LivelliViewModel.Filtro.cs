@@ -51,6 +51,7 @@ public sealed partial class LivelliViewModel
    {
       get => _aggiornaFiltro ? null : Valori.FirstOrDefault(v => v.Valore.Equals(Filtro.Criterio switch
       {
+         CriterioFiltro.Effetto => Filtro.Effetto,
          CriterioFiltro.Metodo => Filtro.Metodo,
          CriterioFiltro.Colore => Filtro.Colore,
          _ => (object)(Filtro.Attributo, Filtro.SenzaAttributo)
@@ -64,6 +65,9 @@ public sealed partial class LivelliViewModel
 
          switch (value.Valore)
          {
+            case TipoEffetto effetto:
+               ImpostaFiltro(Filtro with { Effetto = effetto });
+               break;
             case MetodoFusione metodo:
                ImpostaFiltro(Filtro with { Metodo = metodo });
                break;
@@ -94,7 +98,7 @@ public sealed partial class LivelliViewModel
 
    public bool PerNome => Filtro.Criterio == CriterioFiltro.Nome;
 
-   public bool PerValore => Filtro.Criterio is CriterioFiltro.Metodo or CriterioFiltro.Attributo or CriterioFiltro.Colore;
+   public bool PerValore => Filtro.Criterio is CriterioFiltro.Effetto or CriterioFiltro.Metodo or CriterioFiltro.Attributo or CriterioFiltro.Colore;
 
    /// <summary>L'interruttore: spento, le scelte restano ma non valgono</summary>
    public bool FiltroAcceso => Filtro.Acceso;
@@ -217,7 +221,7 @@ public sealed partial class LivelliViewModel
       [
          Criterio(CriterioFiltro.Tipo, null),
          Criterio(CriterioFiltro.Nome, null),
-         Criterio(CriterioFiltro.Effetto, "layer.layerStyle.ombraEsterna"),
+         Criterio(CriterioFiltro.Effetto, null),
          Criterio(CriterioFiltro.Metodo, null),
          Criterio(CriterioFiltro.Attributo, null),
          Criterio(CriterioFiltro.Colore, null),
@@ -262,6 +266,8 @@ public sealed partial class LivelliViewModel
       _valoriDi = Filtro.Criterio;
       Valori = Filtro.Criterio switch
       {
+         //Gli effetti che arrivano con altre funzioni si vedono spenti
+         CriterioFiltro.Effetto => [.. Enum.GetValues<TipoEffetto>().Select(e => new VoceFiltro(e, VoceStile.Nome(e), VoceStile.IdFunzione(e)))],
          CriterioFiltro.Metodo => [.. AspettoLivelli.MetodiGruppo.Select(m => new VoceFiltro(m, NomiLivelli.Metodo(m)) { InizioGruppo = NomiLivelli.Separato(m, conAttraversa: true) })],
          CriterioFiltro.Colore => [.. Enum.GetValues<ColoreLivello>().Select(c => new VoceFiltro(c, NomiLivelli.Colore(c))
             {
@@ -281,7 +287,7 @@ public sealed partial class LivelliViewModel
          AttributoLivello.Collegato => "layer.linkLayers",
          AttributoLivello.MascheraLivello => "layer.layerMask.mostraTutto",
          AttributoLivello.MascheraVettoriale => "layer.vectorMask.add",
-         AttributoLivello.Effetti => "layer.layerStyle.ombraEsterna",
+         AttributoLivello.Effetti => "layer.layerStyle.opzioniDiFusione",
          AttributoLivello.FusioneAvanzata => "layer.layerStyle.opzioniDiFusione",
          _ => null
       }) { InizioGruppo = senza && a == AttributoLivello.Visibile });

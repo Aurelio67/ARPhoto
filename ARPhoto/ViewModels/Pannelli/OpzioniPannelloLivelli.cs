@@ -40,6 +40,9 @@ public sealed class OpzioniPannelloLivelli
    /// <summary>Trascinando le righe, il quadro mostra già l'immagine con il nuovo ordine</summary>
    public bool AnteprimaRiordino { get; set; } = true;
 
+   /// <summary>Il primo effetto di un livello apre le righe dei suoi effetti</summary>
+   public bool EspandiEffetti { get; set; } = true;
+
    /// <summary>La riga del filtro in cima al pannello (☰ › Opzioni filtro)</summary>
    public bool MostraFiltro { get; set; } = true;
 

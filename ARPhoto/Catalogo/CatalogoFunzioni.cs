@@ -459,8 +459,9 @@ public static partial class CatalogoFunzioni
       F("layer.rename", "Rinomina livello…", 2, "F2", MaterialIconKind.RenameOutline, StatoFunzione.Completata),
       G("Stile livello", MaterialIconKind.AutoFix, [
          F("layer.layerStyle.opzioniDiFusione", "Opzioni di fusione…", 5, icona: MaterialIconKind.AutoFix, stato: StatoFunzione.Completata), S,
-         .. L("layer.layerStyle", 5, "Smusso ed effetto rilievo…", "Traccia…", "Ombra interna…", "Bagliore interno…", "Finitura lucida…",
-         "Sovrapposizione colore…", "Sovrapposizione sfumatura…", "Sovrapposizione pattern…", "Bagliore esterno…", "Ombra esterna…", "-",
+         .. L("layer.layerStyle", 5, "Smusso ed effetto rilievo…", "Traccia…", "Ombra interna…", "Bagliore interno…", "Finitura lucida…"),
+         F("layer.layerStyle.sovrapposizioneColore", "Sovrapposizione colore…", 5, icona: MaterialIconKind.FormatColorFill, stato: StatoFunzione.Completata),
+         .. L("layer.layerStyle", 5, "Sovrapposizione sfumatura…", "Sovrapposizione pattern…", "Bagliore esterno…", "Ombra esterna…", "-",
          "Copia stile livello", "Incolla stile livello", "Cancella stile livello", "-", "Crea livello", "Nascondi tutti gli effetti", "Scala effetti…"),
          F("layer.layerStyle.showAllEffects", "Mostra tutti gli effetti", 5),
          F("layer.layerStyle.clearDisabled", "Cancella stili di livello disattivati", 5),

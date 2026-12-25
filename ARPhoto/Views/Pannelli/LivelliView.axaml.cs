@@ -17,6 +17,7 @@ namespace ARPhoto.Views.Pannelli;
 /// <summary>
 /// Pannello Livelli: clic su una riga per lavorare su quel livello (Ctrl aggiunge o toglie, Shift prende quelli in mezzo, clic sotto le righe nessuno), clic sull'occhio per mostrarlo o nasconderlo
 /// (trascinando sugli occhi, più livelli insieme; con Alt, solo quello), doppio clic sul nome per cambiarlo, doppio clic sullo Sfondo o clic sul suo lucchetto per farne un livello, clic sulla freccia di un gruppo per aprirlo o chiuderlo, Alt+clic sul bordo fra due righe per creare o rilasciare la maschera di ritaglio, righe trascinate fra le altre per cambiare l'ordine (con Alt, per metterci una copia) o su un gruppo per metterle dentro, sul cestino per eliminarle o sul pulsante Nuovo livello per duplicarle, tasto destro per i menu; frecce, Inizio e Fine cambiano livello, destra e sinistra aprono e chiudono un gruppo, Shift+frecce ne aggiunge.
+/// Gli effetti di un livello hanno le loro righe sotto di lui: occhio, doppio clic per cambiarli, trascinati sul cestino si eliminano.
 /// La miniatura della maschera ha i suoi clic, il suo menu e si trascina su un altro livello o sul cestino.
 /// In cima il filtro sceglie quali righe si vedono.
 /// In alto il metodo di fusione dei livelli selezionati, che si prova passando sulle voci dell'elenco, e la loro opacità e il loro riempimento (<see cref="CampoNumericoView"/>).
@@ -100,6 +101,7 @@ public partial class LivelliView : UserControl
    {
       base.OnDetachedFromVisualTree(e);
       FineTrascinamento();
+      FineEffetto();
       NascondiBordo();
       _finestra?.RemoveHandler(PointerPressedEvent, Finestra_PointerPressed);
       _finestra?.RemoveHandler(KeyDownEvent, Finestra_KeyDown);
@@ -716,6 +718,14 @@ public partial class LivelliView : UserControl
 
    private void Finestra_KeyDown(object? sender, KeyEventArgs e)
    {
+      if (e.Key == Key.Escape && _effetto is { Trascina: true } effetto)
+      {
+         FineEffetto();
+         effetto.Puntatore.Capture(null);
+         e.Handled = true;
+         return;
+      }
+
       TastoNelTrascinamento(e, premuto: true);
    }
 
@@ -819,6 +829,168 @@ public partial class LivelliView : UserControl
    private bool Sopra(PulsanteLivelli pulsante) =>
       Barra.ContainerFromItem(pulsante) is Control controllo && this.TranslatePoint(_ultimo, controllo) is Avalonia.Point punto
       && new Avalonia.Rect(controllo.Bounds.Size).Contains(punto);
+
+   #endregion
+
+   #region Effetti
+
+   //L'effetto premuto (posto -1 = tutti quelli del livello): da dove è partito e se lo si sta già trascinando
+   private (RigaLivello Riga, int Posto, Control Controllo, IPointer Puntatore, Avalonia.Point Inizio, bool Trascina)? _effetto;
+
+   private static (RigaLivello Riga, int Posto, TipoEffetto? Tipo)? Effetto(object? sender) => (sender as Control)?.DataContext switch
+   {
+      RigaEffetto effetto => (effetto.Livello, effetto.Posto, effetto.Tipo),
+      RigaLivello riga => (riga, -1, null),
+      _ => null
+   };
+
+   /// <summary>Un effetto, l'intestazione o il segno fx: clic sceglie il livello, doppio clic apre la sua pagina, tasto destro il menu degli effetti</summary>
+   private void Effetto_PointerPressed(object? sender, PointerPressedEventArgs e)
+   {
+      if (ViewModel is not LivelliViewModel vm || sender is not Control controllo || Effetto(sender) is not { } effetto || SulBordo(e))
+      {
+         return;
+      }
+
+      PointerPointProperties tasti = e.GetCurrentPoint(this).Properties;
+      //Con Ctrl e Shift è un clic sulla riga, come altrove
+      if (tasti.IsLeftButtonPressed && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Shift)) != 0)
+      {
+         return;
+      }
+
+      _ = Scorrimento.Focus();
+      _dopoTasti = false;
+      e.Handled = true;
+      //Il menu vale per tutti i livelli selezionati, se la riga è fra loro
+      if (!tasti.IsRightButtonPressed || !effetto.Riga.Attivo)
+      {
+         vm.Seleziona(effetto.Riga);
+      }
+
+      if (tasti.IsRightButtonPressed)
+      {
+         MostraMenu(this, vm.VociEffetti(), PlacementMode.Pointer);
+      }
+      else if (tasti.IsLeftButtonPressed && e.ClickCount == 2)
+      {
+         //Dopo il clic: la finestra non deve aprirsi con il tasto ancora premuto
+         string id = effetto.Tipo is TipoEffetto tipo ? VoceStile.IdFunzione(tipo) : "layer.layerStyle.opzioniDiFusione";
+         Dispatcher.UIThread.Post(() => vm.Comando?.Invoke(id), DispatcherPriority.Background);
+      }
+      else if (tasti.IsLeftButtonPressed)
+      {
+         _effetto = (effetto.Riga, effetto.Posto, controllo, e.Pointer, e.GetPosition(this), false);
+         e.Pointer.Capture(controllo);
+      }
+   }
+
+   private void OcchioEffetto_PointerPressed(object? sender, PointerPressedEventArgs e)
+   {
+      if (Effetto(sender) is { } effetto && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && !SulBordo(e))
+      {
+         _ = Scorrimento.Focus();
+         ViewModel?.CommutaEffetto?.Invoke(effetto.Riga.Indice, effetto.Posto);
+         e.Handled = true;
+      }
+   }
+
+   private void FrecciaEffetti_PointerPressed(object? sender, PointerPressedEventArgs e)
+   {
+      if (ViewModel is LivelliViewModel vm && Riga(sender) is RigaLivello riga && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && !SulBordo(e))
+      {
+         _ = Scorrimento.Focus();
+         vm.ApriChiudiEffetti(riga, tutti: e.KeyModifiers.HasFlag(KeyModifiers.Alt));
+         e.Handled = true;
+      }
+   }
+
+   private void Effetto_PointerMoved(object? sender, PointerEventArgs e)
+   {
+      if (_effetto is not { } effetto || ViewModel is not LivelliViewModel vm)
+      {
+         return;
+      }
+
+      _ultimo = e.GetPosition(this);
+      e.Handled = true;
+      if (!effetto.Trascina)
+      {
+         Avalonia.Point spostamento = _ultimo - effetto.Inizio;
+         if (Math.Max(Math.Abs(spostamento.X), Math.Abs(spostamento.Y)) < SogliaTrascinamento)
+         {
+            return;
+         }
+
+         _effetto = effetto with { Trascina = true };
+         ToolTip.SetServiceEnabled(Barra, false);
+         ToolTip.SetServiceEnabled(Elenco, false);
+         FantasmaImmagine.IsVisible = false;
+         FantasmaCopia.IsVisible = false;
+         FantasmaNome.Text = "fx " + (effetto.Posto < 0 ? Lingua.Istanza.T("effetti.titolo", "Effetti") : VoceStile.Nome(effetto.Riga.Livello.Effetti.Elenco[effetto.Posto].Tipo));
+      }
+
+      bool sulCestino = Sopra(vm.Cestino);
+      vm.Cestino.Bersaglio = sulCestino;
+      Avalonia.Point area = this.TranslatePoint(_ultimo, Area) ?? default;
+      Fantasma.RenderTransform = new TranslateTransform(area.X + 14, area.Y + 10);
+      Fantasma.IsVisible = true;
+      StandardCursorType cursore = sulCestino ? StandardCursorType.DragMove : StandardCursorType.No;
+      if (_cursore != cursore)
+      {
+         _cursore = cursore;
+         effetto.Controllo.Cursor = new Cursor(cursore);
+      }
+   }
+
+   private void Effetto_PointerReleased(object? sender, PointerReleasedEventArgs e)
+   {
+      if (_effetto is not { } effetto || e.InitialPressMouseButton != MouseButton.Left)
+      {
+         return;
+      }
+
+      _ultimo = e.GetPosition(this);
+      LivelliViewModel? vm = ViewModel;
+      FineEffetto();
+      e.Pointer.Capture(null);
+      e.Handled = true;
+      if (!effetto.Trascina || vm is null)
+      {
+         return;
+      }
+
+      if (Sopra(vm.Cestino))
+      {
+         vm.EliminaEffetto?.Invoke(effetto.Riga.Indice, effetto.Posto);
+      }
+      else if (RigaSotto(vm) is RigaLivello altra && altra != effetto.Riga)
+      {
+         //Spostarlo su un altro livello è una funzione a parte: finché non c'è lo dice il suo avviso
+         vm.Comando?.Invoke("layer.layerStyle.transferEffects");
+      }
+   }
+
+   private void Effetto_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => FineEffetto();
+
+   private void FineEffetto()
+   {
+      if (_effetto is not { } effetto)
+      {
+         return;
+      }
+
+      _effetto = null;
+      _cursore = null;
+      effetto.Controllo.Cursor = null;
+      Fantasma.IsVisible = false;
+      ToolTip.SetServiceEnabled(Barra, true);
+      ToolTip.SetServiceEnabled(Elenco, true);
+      if (ViewModel is LivelliViewModel vm)
+      {
+         vm.Cestino.Bersaglio = false;
+      }
+   }
 
    #endregion
 

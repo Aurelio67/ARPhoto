@@ -99,6 +99,9 @@ public sealed partial class MainWindowViewModel
       pannello.CommutaCollegamento = CommutaCollegamento;
       pannello.SelezionaCollegati = SelezionaCollegati;
       pannello.CommutaRitaglio = CommutaRitaglio;
+      pannello.CommutaEffetto = CommutaEffetto;
+      pannello.EliminaEffetto = EliminaEffetto;
+      pannello.EspandiEffetti = EspandiEffetti;
       pannello.ImpostaColore = ImpostaColore;
       pannello.Avvisa = testo => Messaggio = testo;
       pannello.ImpostaRigaFiltro = mostra =>
@@ -123,6 +126,12 @@ public sealed partial class MainWindowViewModel
       if (Disposizioni.TryGetValue(funzione.Id, out Disposizione disposizione))
       {
          Disponi(disposizione, funzione);
+         return true;
+      }
+
+      if (VoceStile.Effetto(funzione.Id) is TipoEffetto effetto && funzione.Stato == StatoFunzione.Completata)
+      {
+         _ = MostraStileLivello(effetto);
          return true;
       }
 
@@ -172,6 +181,17 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.layerStyle.opzioniDiFusione":
             _ = MostraStileLivello();
+            return true;
+         case "layer.setEffectsVisible":
+            CommutaEffettiSelezionati();
+            return true;
+         case "layer.setEffectsExpanded":
+            if (!scelti.Any(i => !documento!.Livelli[i].Effetti.Vuoto))
+            {
+               Messaggio = MotivoNoEffetti;
+            }
+
+            EspandiEffetti(scelti);
             return true;
          case "layer.delete":
             _ = EliminaConDomanda(nascosti: false);
@@ -1353,6 +1373,13 @@ public sealed partial class MainWindowViewModel
       {
          voce.Attiva = stato is not null && BlocchiLivelli.Possibile(stato, blocco);
          voce.Spuntata = voce.Attiva && BlocchiLivelli.Comune(stato!, blocco) == true;
+         return;
+      }
+
+      if (VoceStile.Effetto(funzione.Id) is TipoEffetto effetto && funzione.Stato == StatoFunzione.Completata)
+      {
+         voce.Attiva = stato is not null && StileLivello.Possibile(stato);
+         voce.Spuntata = LivelliViewModel.HaEffettoAcceso(stato, effetto);
          return;
       }
 

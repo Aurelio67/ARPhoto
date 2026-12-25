@@ -50,6 +50,13 @@ public sealed class Impostazioni
    /// <summary>Le ultime scelte di Pulizia livelli</summary>
    public OpzioniPulizia PuliziaLivelli { get; set; } = new();
 
+   /// <summary>I valori con cui nasce una Sovrapposizione colore (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriSovrapposizioneColore? SovrapposizioneColore { get; set; }
+
+   /// <summary>Gli ultimi colori scelti per gli effetti, dal più recente (#RRGGBB)</summary>
+   public List<string> ColoriRecenti { get; set; } = [];
+
    /// <summary>Che cosa fare all'avvio se c'è una versione nuova di ARPhoto</summary>
    public ControlloAggiornamenti Aggiornamenti { get; set; } = ControlloAggiornamenti.Scarica;
 
@@ -62,6 +69,18 @@ public sealed class Impostazioni
    /// <summary>Elenco dei recenti delle prime versioni (solo i percorsi): letto una volta e passato in Recenti</summary>
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public List<string>? FileRecenti { get; set; }
+}
+
+/// <summary>I valori di una Sovrapposizione colore, come si salvano nelle impostazioni</summary>
+public sealed class ValoriSovrapposizioneColore
+{
+   public MetodoFusione Metodo { get; set; }
+
+   /// <summary>#RRGGBB</summary>
+   public string Colore { get; set; } = string.Empty;
+
+   /// <summary>Da 0 a 100</summary>
+   public int Opacita { get; set; } = 100;
 }
 
 /// <summary>Un file aperto di recente e quando è stato aperto l'ultima volta</summary>
