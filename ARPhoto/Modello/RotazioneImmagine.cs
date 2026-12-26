@@ -40,6 +40,7 @@ public static class RotazioneImmagine
                {
                   Ombra ombra => ombra with { Angolo = Ruota(ombra.Angolo, tipo) },
                   Finitura finitura => finitura with { Angolo = Ruota(finitura.Angolo, tipo) },
+                  SmussoRilievo smusso => smusso with { Luce = smusso.Luce with { Angolo = Ruota(smusso.Luce.Angolo, tipo) } },
                   SovrapposizionePattern pattern => pattern with { Stesura = pattern.Stesura.Girata(tipo, stato.Larghezza, stato.Altezza) },
                   Traccia { Riempimento: RiempimentoTraccia.Pattern } traccia => traccia with { Disegno = traccia.Disegno.Girata(tipo, stato.Larghezza, stato.Altezza) },
                   _ => e

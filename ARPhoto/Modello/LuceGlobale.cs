@@ -1,8 +1,8 @@
 namespace ARPhoto.Modello;
 
 /// <summary>
-/// La luce che gli effetti di tutto il documento hanno in comune: cambiandola si spostano insieme le ombre che la seguono.
-/// L'altezza serve agli effetti con un rilievo; le ombre guardano solo l'angolo
+/// La luce che gli effetti di tutto il documento hanno in comune: cambiandola si spostano insieme le ombre e i rilievi che la seguono.
+/// L'altezza serve ai rilievi (<see cref="SmussoRilievo"/>); le ombre guardano solo l'angolo
 /// </summary>
 public readonly record struct LuceGlobale(int Angolo, int Altezza)
 {
@@ -33,20 +33,26 @@ public readonly record struct LuceGlobale(int Angolo, int Altezza)
       (Giro((int)Math.Round(Math.Atan2(y, -x) * 180 / Math.PI)), (int)Math.Min(Ombra.DistanzaMassima, Math.Round(Math.Sqrt((x * x) + (y * y)))));
 
    /// <summary>Un effetto che segue questa luce, se la usa</summary>
-   public EffettoLivello Su(EffettoLivello effetto) => effetto is Ombra ombra && ombra.AngoloGlobale != Angolo ? ombra with { AngoloGlobale = Angolo } : effetto;
+   public EffettoLivello Su(EffettoLivello effetto) => effetto switch
+   {
+      Ombra ombra when !Segue(ombra) => ombra with { AngoloGlobale = Angolo },
+      SmussoRilievo smusso when !Segue(smusso) => smusso with { Globale = this },
+      _ => effetto
+   };
+
+   private bool Segue(EffettoLivello effetto) => effetto switch { Ombra ombra => ombra.AngoloGlobale == Angolo, SmussoRilievo smusso => smusso.Globale == this, _ => true };
 
    /// <summary>I livelli con gli effetti che seguono questa luce. Se la seguono già sono gli stessi oggetti</summary>
    public IReadOnlyList<Livello> Su(IReadOnlyList<Livello> livelli)
    {
-      int angolo = Angolo;
+      LuceGlobale luce = this;
       if (!livelli.Any(DaCambiare))
       {
          return livelli;
       }
 
-      LuceGlobale luce = this;
       return [.. livelli.Select(l => DaCambiare(l) ? l with { Effetti = l.Effetti with { Elenco = [.. l.Effetti.Elenco.Select(luce.Su)] } } : l)];
 
-      bool DaCambiare(Livello livello) => livello.Effetti.Elenco.Any(e => e is Ombra ombra && ombra.AngoloGlobale != angolo);
+      bool DaCambiare(Livello livello) => livello.Effetti.Elenco.Any(e => !luce.Segue(e));
    }
 }

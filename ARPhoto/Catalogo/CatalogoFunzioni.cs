@@ -459,7 +459,7 @@ public static partial class CatalogoFunzioni
       F("layer.rename", "Rinomina livello…", 2, "F2", MaterialIconKind.RenameOutline, StatoFunzione.Completata),
       G("Stile livello", MaterialIconKind.AutoFix, [
          F("layer.layerStyle.opzioniDiFusione", "Opzioni di fusione…", 5, icona: MaterialIconKind.AutoFix, stato: StatoFunzione.Completata), S,
-         .. L("layer.layerStyle", 5, "Smusso ed effetto rilievo…"),
+         F("layer.layerStyle.smussoEdEffettoRilievo", "Smusso ed effetto rilievo…", 5, icona: MaterialIconKind.SquareRoundedOutline, stato: StatoFunzione.Completata),
          F("layer.layerStyle.traccia", "Traccia…", 5, icona: MaterialIconKind.BorderOutside, stato: StatoFunzione.Completata),
          F("layer.layerStyle.ombraInterna", "Ombra interna…", 5, icona: MaterialIconKind.BorderInside, stato: StatoFunzione.Completata),
          F("layer.layerStyle.baglioreInterno", "Bagliore interno…", 5, icona: MaterialIconKind.LightbulbOnOutline, stato: StatoFunzione.Completata),

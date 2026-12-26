@@ -233,6 +233,89 @@ public sealed record Finitura : EffettoSfumato
    public override bool Esterno => false;
 }
 
+/// <summary>
+/// Smusso ed effetto rilievo: una luce che viene di lato sulle pendenze di un rilievo lungo il bordo del livello (<see cref="FormaRilievo"/>), con una tinta per le parti in luce e una per quelle in ombra.
+/// <see cref="EffettoLivello.Metodo"/> e <see cref="EffettoLivello.Opacita"/> sono quelli delle luci
+/// </summary>
+public sealed record SmussoRilievo : EffettoLivello
+{
+   public const int DimensioneMassima = 250;
+   public const int ProfonditaMinima = 1;
+   public const int ProfonditaMassima = 1000;
+   public const int AttenuaMassima = 16;
+
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static SmussoRilievo Iniziale { get; } = new() { Metodo = MetodoFusione.Scolora, Opacita = 0.5 };
+
+   public override TipoEffetto Tipo => TipoEffetto.SmussoRilievo;
+
+   public StileSmusso Stile { get; init; } = StileSmusso.Interno;
+
+   public TecnicaSmusso Tecnica { get; init; }
+
+   /// <summary>Quanto sono ripide le pendenze, in percento, da <see cref="ProfonditaMinima"/> a <see cref="ProfonditaMassima"/></summary>
+   public int Profondita { get; init; } = 100;
+
+   /// <summary>Il rilievo scende invece di salire: luci e ombre si scambiano</summary>
+   public bool Giu { get; init; }
+
+   /// <summary>Quanto è largo il rilievo, in pixel, da 0 a <see cref="DimensioneMassima"/></summary>
+   public int Dimensione { get; init; } = 7;
+
+   /// <summary>Quanto si sfumano le luci e le ombre, in pixel, da 0 a <see cref="AttenuaMassima"/></summary>
+   public int Attenua { get; init; }
+
+   /// <summary>Da dove viene la luce, e quanto è alta, quando non segue quella globale. Resta anche mentre la segue</summary>
+   public LuceGlobale Luce { get; init; } = LuceGlobale.Predefinita;
+
+   /// <summary>L'angolo e l'altezza sono quelli della luce globale del documento</summary>
+   public bool UsaLuceGlobale { get; init; } = true;
+
+   /// <summary>La luce globale: la tiene aggiornata <see cref="StatoDocumento"/>, qui non si cambia</summary>
+   public LuceGlobale Globale { get; init; } = LuceGlobale.Predefinita;
+
+   public LuceGlobale LuceVista => UsaLuceGlobale ? Globale : Luce;
+
+   /// <summary>Quanta luce si vede per ogni inclinazione: con una curva diversa dalla retta le superfici sembrano lucide</summary>
+   public Contorno Contorno { get; init; } = Contorno.Lineare;
+
+   /// <summary>Ammorbidisce i salti che un contorno ripido lascia da un pixel all'altro</summary>
+   public bool AntiAlias { get; init; }
+
+   /// <summary>La tinta delle parti in luce</summary>
+   public SKColor ColoreLuci { get; init; } = SKColors.White;
+
+   public MetodoFusione MetodoOmbre { get; init; } = MetodoFusione.Moltiplica;
+
+   /// <summary>La tinta delle parti in ombra</summary>
+   public SKColor ColoreOmbre { get; init; } = SKColors.Black;
+
+   /// <summary>Opacità delle ombre, da 0 a 1</summary>
+   public double OpacitaOmbre { get; init; } = 0.5;
+
+   /// <summary>Si vede sui pixel del livello</summary>
+   public bool Dentro => Stile != StileSmusso.Esterno;
+
+   /// <summary>Si vede fuori dai pixel del livello</summary>
+   public bool Fuori => Stile != StileSmusso.Interno;
+}
+
+/// <summary>Una delle parti con cui si disegna un <see cref="SmussoRilievo"/>: le luci o le ombre, sui pixel del livello o fuori</summary>
+/// <param name="ConForma">La sua forma è già limitata a quella del livello</param>
+internal sealed record ParteSmusso(SmussoRilievo Smusso, bool Ombre, bool Fuori, bool ConForma) : EffettoSfumato
+{
+   public override TipoEffetto Tipo => TipoEffetto.SmussoRilievo;
+
+   public override bool Esterno => Fuori;
+
+   /// <summary>Le parti che si vedono, luci e ombre, da una parte del bordo.</summary>
+   public static IEnumerable<ParteSmusso> Di(SmussoRilievo smusso, bool fuori, bool conForma) => (fuori ? smusso.Fuori : smusso.Dentro) ? new ParteSmusso[]
+   {
+      new(smusso, false, fuori, conForma) { Metodo = smusso.Metodo, Opacita = smusso.Opacita, Colore = smusso.ColoreLuci },
+      new(smusso, true, fuori, conForma) { Metodo = smusso.MetodoOmbre, Opacita = smusso.OpacitaOmbre, Colore = smusso.ColoreOmbre }
+   }.Where(p => p.Opacita > 0) : [];
+}
+
 /// <summary>Gli effetti di un livello, dal più alto al più basso, e l'interruttore che li mostra o li nasconde tutti</summary>
 public sealed record EffettiLivello
 {
@@ -280,5 +363,5 @@ public sealed record EffettiLivello
 
    public override int GetHashCode() => HashCode.Combine(Visibili, Elenco.Count, Elenco.FirstOrDefault());
 
-   private static bool SiVede(EffettoLivello effetto) => effetto is { Acceso: true, Opacita: > 0 };
+   private static bool SiVede(EffettoLivello effetto) => effetto is { Acceso: true, Opacita: > 0 } or SmussoRilievo { Acceso: true, OpacitaOmbre: > 0 };
 }

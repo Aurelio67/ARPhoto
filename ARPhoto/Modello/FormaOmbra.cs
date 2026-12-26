@@ -16,7 +16,7 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
    private const int Limite = 65280;
 
    //Fuori dal livello un contorno che non parte da zero finirebbe con un gradino: dove la sfumatura è sotto il 12% non passa oltre questa rampa
-   private const float Rampa = 25f / 3;
+   internal const float Rampa = 25f / 3;
 
    /// <summary>L'ombra di una forma. Prima si allarga di una parte della dimensione, poi si sfuma con quello che ne resta</summary>
    /// <param name="estensione">La parte che allarga, da 0 a 1</param>
@@ -242,7 +242,7 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
    }
 
    //La media di nove uscite prese fra il punto, quello a destra e quelli sotto, a un terzo di pixel l'una dall'altra
-   private static float Nove(float[] uscite, int l1, int l2, int l3, int l4)
+   internal static float Nove(float[] uscite, int l1, int l2, int l3, int l4)
    {
       float somma = 0;
       for (int i = 0; i < 3; i++)
@@ -350,7 +350,7 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
    private static Copertura Sfuma(Copertura forma, int lato, byte fuori) => Sfuma(forma, lato, fuori, null)!;
 
    //Con "fini" il risultato va lì, con 16 bit per punto
-   private static Copertura? Sfuma(Copertura forma, int lato, byte fuori, ushort[]? fini)
+   internal static Copertura? Sfuma(Copertura forma, int lato, byte fuori, ushort[]? fini)
    {
       int larghezza = forma.Larghezza, altezza = forma.Altezza;
       float area = lato * lato;

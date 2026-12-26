@@ -125,8 +125,8 @@ public sealed partial class StileLivelloViewModel : ObservableObject
       new("window.panel.stili", casella: false),
       new("layer.layerStyle.opzioniDiFusione", casella: false),
       VoceStile.Di(TipoEffetto.SmussoRilievo),
-      new("layer.layerStyle.smussoEdEffettoRilievo", Lingua.Istanza.T("stileLivello.contorno", "Contorno"), rientro: true),
-      new("layer.layerStyle.smussoEdEffettoRilievo", Lingua.Istanza.T("stileLivello.texture", "Texture"), rientro: true),
+      new("layer.layerStyle.bevel.contour", Lingua.Istanza.T("stileLivello.contorno", "Contorno"), rientro: true),
+      new("layer.layerStyle.bevel.texture", Lingua.Istanza.T("stileLivello.texture", "Texture"), rientro: true),
       .. Enum.GetValues<TipoEffetto>().Where(t => t != TipoEffetto.SmussoRilievo).Select(VoceStile.Di)
    ];
 
@@ -170,7 +170,7 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    public bool PaginaBaglioreInterno => PaginaEffetto == TipoEffetto.BaglioreInterno;
 
    //I pulsanti delle copie arrivano dopo l'ultimo effetto
-   public string? SuggerimentoEffetti { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.smussoEdEffettoRilievo");
+   public string? SuggerimentoEffetti { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.replace");
 
    public string? SuggerimentoStili { get; } = OpzioneElenco.NonRealizzata("window.panel.stili");
 

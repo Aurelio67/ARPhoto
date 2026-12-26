@@ -76,7 +76,7 @@ public static partial class Fusione
       return programma.ToColorFilter(valori);
    }
 
-   /// <summary>Gli effetti sopra il livello già mescolato: il pattern, la sfumatura, le tinte, la finitura lucida e il bagliore interno, se non fanno parte dei suoi pixel, e l'ombra interna, che non ne fa mai parte</summary>
+   /// <summary>Gli effetti sopra il livello già mescolato: il pattern, la sfumatura, le tinte, la finitura lucida e il bagliore interno, se non fanno parte dei suoi pixel, e l'ombra interna e il rilievo, che non ne fanno mai parte</summary>
    private static void DisegnaSopra(Foglio foglio, Livello livello, bool ritaglio)
    {
       if (!livello.Avanzata.EffettiInsieme)
@@ -87,6 +87,12 @@ public static partial class Fusione
       if (foglio.Sagome(livello)?.OmbraInterna is SagomaOmbra ombra)
       {
          DisegnaOmbra(foglio, ombra, ritaglio);
+      }
+
+      //Il rilievo che copre anche la traccia arriva alla fine
+      if (!RilievoSopra(livello, fuori: false))
+      {
+         DisegnaOmbre(foglio, foglio.Sagome(livello)?.Rilievo ?? [], ritaglio);
       }
    }
 

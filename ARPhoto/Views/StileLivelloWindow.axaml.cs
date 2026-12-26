@@ -3,8 +3,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using ARPhoto.Enums;
+using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 using ARPhoto.ViewModels;
 
@@ -26,6 +28,7 @@ public partial class StileLivelloWindow : Window
       AddHandler(PointerPressedEvent, (_, e) => _conAlt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel, handledEventsToo: true);
       CampoAngolo.ValueChanged += Angolo_ValueChanged;
       CampoAngoloFinitura.ValueChanged += Angolo_ValueChanged;
+      CampoAngoloSmusso.ValueChanged += Angolo_ValueChanged;
       AddHandler(KeyDownEvent, Campo_KeyDown, RoutingStrategies.Tunnel);
       AddHandler(KeyDownEvent, (_, _) => _conAlt = false, RoutingStrategies.Tunnel, handledEventsToo: true);
    }
@@ -42,6 +45,8 @@ public partial class StileLivelloWindow : Window
       Riempi(MetodoOmbra, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoBagliore, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoFinitura, vm.MetodiEffetto, gruppo: false);
+      Riempi(MetodoLuci, vm.MetodiEffetto, gruppo: false);
+      Riempi(MetodoOmbre, vm.MetodiEffetto, gruppo: false);
 
       DataContext = vm;
       vm.PropertyChanged += ViewModel_PropertyChanged;
@@ -53,8 +58,8 @@ public partial class StileLivelloWindow : Window
          }
       };
       Aggiorna(vm);
-      //Come aprendo il pannello per scriverla: l'opacità è già scelta; per la traccia la dimensione
-      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaSfumatura ? CampoOpacitaSfumatura : vm.PaginaPattern ? CampoOpacitaPattern : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : vm.PaginaFinitura ? CampoOpacitaFinitura : CampoOpacita);
+      //Come aprendo il pannello per scriverla: l'opacità è già scelta; per la traccia la dimensione, per lo smusso la profondità
+      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaSfumatura ? CampoOpacitaSfumatura : vm.PaginaPattern ? CampoOpacitaPattern : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : vm.PaginaFinitura ? CampoOpacitaFinitura : vm.PaginaSmusso ? CampoProfondita : CampoOpacita);
    }
 
    /// <summary>
@@ -98,6 +103,8 @@ public partial class StileLivelloWindow : Window
       MetodoOmbra.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoOmbra);
       MetodoBagliore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoBagliore);
       MetodoFinitura.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoFinitura);
+      MetodoLuci.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoLuci);
+      MetodoOmbre.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoOmbre);
       if (Canale.ItemsSource is not IReadOnlyList<string> prima || !prima.SequenceEqual(vm.CanaliSoglie))
       {
          Canale.ItemsSource = vm.CanaliSoglie;
@@ -168,6 +175,43 @@ public partial class StileLivelloWindow : Window
       if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoFinitura.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
       {
          vm.MetodoFinitura = metodo;
+      }
+   }
+
+   private void MetodoLuci_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+   {
+      if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoLuci.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
+      {
+         vm.MetodoLuci = metodo;
+      }
+   }
+
+   private void MetodoOmbre_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+   {
+      if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoOmbre.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
+      {
+         vm.MetodoOmbre = metodo;
+      }
+   }
+
+   private void TintaLuci_Click(object? sender, RoutedEventArgs e) => ScegliTinta(ombre: false, Lingua.Istanza.T("effetti.smusso.tintaLuci", "Colore delle luci"));
+
+   private void TintaOmbre_Click(object? sender, RoutedEventArgs e) => ScegliTinta(ombre: true, Lingua.Istanza.T("effetti.smusso.tintaOmbre", "Colore delle ombre"));
+
+   //Il colore si prova mentre lo si sceglie; annullando torna quello di prima
+   private async void ScegliTinta(bool ombre, string titolo)
+   {
+      if (ViewModel is not StileLivelloViewModel vm)
+      {
+         return;
+      }
+
+      Color prima = vm.ColoreSmusso(ombre);
+      Color? scelto = await SceltaColoreWindow.Scegli(this, prima, colore => vm.CambiaColoreSmusso(ombre, colore), titolo);
+      vm.CambiaColoreSmusso(ombre, scelto ?? prima);
+      if (scelto is Color nuovo)
+      {
+         vm.Ricorda(nuovo);
       }
    }
 

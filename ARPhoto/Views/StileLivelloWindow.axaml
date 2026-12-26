@@ -53,6 +53,13 @@
          <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
          <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
       </Style>
+      <Style Selector="Button.campione">
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
+      </Style>
       <Style Selector="Button, CheckBox">
          <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
       </Style>
@@ -245,6 +252,84 @@
                <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Text="%" />
             </Grid>
             <v:PatternEffettoView />
+         </StackPanel>
+
+         <!--  Smusso ed effetto rilievo  -->
+         <StackPanel IsVisible="{Binding PaginaSmusso}" Spacing="10">
+            <TextBlock Classes="titolo" Text="{loc:T effetti.smusso}" />
+            <Grid ColumnDefinitions="110,*,Auto,20"
+               ColumnSpacing="8"
+               RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+               RowSpacing="8">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.smusso.stile}" />
+               <ComboBox Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" Classes="opzioni" ItemsSource="{Binding StiliSmusso}" SelectedIndex="{Binding StileSmussoScelto}" ToolTip.Tip="{loc:T effetti.smusso.stile.descrizione}">
+                  <ComboBox.ItemTemplate>
+                     <DataTemplate x:DataType="vm:OpzioneElenco">
+                        <TextBlock Text="{Binding Testo}" />
+                     </DataTemplate>
+                  </ComboBox.ItemTemplate>
+               </ComboBox>
+               <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T effetti.tecnica}" />
+               <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" ItemsSource="{Binding TecnicheSmusso}" SelectedIndex="{Binding TecnicaSmussoScelta}" ToolTip.Tip="{loc:T effetti.smusso.tecnica.descrizione}" />
+
+               <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T effetti.smusso.profondita}" />
+               <Slider Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.smusso.profondita}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="0.5" TickFrequency="0.5" ToolTip.Tip="{loc:T effetti.smusso.profondita.descrizione}" Value="{Binding CursoreProfondita}" />
+               <NumericUpDown x:Name="CampoProfondita" Grid.Row="2" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="1000" Minimum="1" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.smusso.profondita.descrizione}" Value="{Binding ProfonditaSmusso}" />
+               <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{loc:T effetti.smusso.direzione}" />
+               <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="16">
+                  <RadioButton Content="{loc:T effetti.smusso.su}" GroupName="DirezioneSmusso" IsChecked="{Binding SmussoSu}" ToolTip.Tip="{loc:T effetti.smusso.su.descrizione}" />
+                  <RadioButton Content="{loc:T effetti.smusso.giu}" GroupName="DirezioneSmusso" IsChecked="{Binding SmussoGiu}" ToolTip.Tip="{loc:T effetti.smusso.giu.descrizione}" />
+               </StackPanel>
+
+               <TextBlock Grid.Row="4" VerticalAlignment="Center" Text="{loc:T effetti.dimensione}" />
+               <Slider Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.dimensione}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="250" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.smusso.dimensione.descrizione}" Value="{Binding DimensioneSmusso}" />
+               <NumericUpDown Grid.Row="4" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="250" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.smusso.dimensione.descrizione}" Value="{Binding DimensioneSmusso}" />
+               <TextBlock Grid.Row="4" Grid.Column="3" VerticalAlignment="Center" Text="px" />
+
+               <TextBlock Grid.Row="5" VerticalAlignment="Center" Text="{loc:T effetti.smusso.attenua}" />
+               <Slider Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.smusso.attenua}" IsSnapToTickEnabled="True" LargeChange="4" Maximum="16" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.smusso.attenua.descrizione}" Value="{Binding AttenuaSmusso}" />
+               <NumericUpDown Grid.Row="5" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="16" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.smusso.attenua.descrizione}" Value="{Binding AttenuaSmusso}" />
+               <TextBlock Grid.Row="5" Grid.Column="3" VerticalAlignment="Center" Text="px" />
+
+               <!--  Da dove viene la luce e quanto è alta: con il punto nel cerchio si cambiano insieme  -->
+               <Grid Grid.Row="6" ColumnDefinitions="*,Auto">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.smusso.luce}" />
+                  <v:Quadrante Grid.Column="1" Width="60" Height="60" Altezza="{Binding AltezzaSmusso}" Angolo="{Binding AngoloSmusso}" AutomationProperties.Name="{loc:T effetti.smusso.luce}" Bordo="{DynamicResource SemiColorText2}" ConAltezza="True" Segno="{DynamicResource SemiColorPrimary}" ToolTip.Tip="{loc:T luceGlobale.quadrante}" />
+               </Grid>
+               <Grid Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowDefinitions="Auto,Auto" RowSpacing="4">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.angolo}" />
+                  <NumericUpDown x:Name="CampoAngoloSmusso" Grid.Column="1" Width="56" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.angolo}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="360" Minimum="-360" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.smusso.angolo.descrizione}" Value="{Binding AngoloSmusso}" />
+                  <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="°" />
+                  <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{loc:T luceGlobale.altezza}" />
+                  <NumericUpDown Grid.Column="4" Width="50" VerticalAlignment="Center" AutomationProperties.Name="{loc:T luceGlobale.altezza}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="90" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.smusso.altezza.descrizione}" Value="{Binding AltezzaSmusso}" />
+                  <TextBlock Grid.Column="5" VerticalAlignment="Center" Text="°" />
+                  <CheckBox Grid.Row="1" Grid.ColumnSpan="6" VerticalAlignment="Center" Content="{loc:T effetti.luceGlobale}" IsChecked="{Binding LuceSmusso}" ToolTip.Tip="{loc:T effetti.smusso.luceGlobale.descrizione}" />
+               </Grid>
+
+               <v:ContornoEffettoView Grid.Row="7" Grid.ColumnSpan="4" />
+
+               <TextBlock Grid.Row="8" VerticalAlignment="Center" Text="{loc:T effetti.smusso.luci}" />
+               <ComboBox x:Name="MetodoLuci" Grid.Row="8" Grid.Column="1" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoLuci_SelectionChanged" />
+               <Button Grid.Row="8" Grid.Column="2" Grid.ColumnSpan="2" AutomationProperties.Name="{loc:T effetti.smusso.tintaLuci}" Classes="campione" Click="TintaLuci_Click" ToolTip.Tip="{loc:T effetti.smusso.tintaLuci.descrizione}">
+                  <Border Width="74" Height="26" Background="{Binding TintaLuci}" CornerRadius="2" />
+               </Button>
+               <TextBlock Grid.Row="9" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="9" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" Value="{Binding OpacitaLuci}" />
+               <NumericUpDown Grid.Row="9" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaLuci}" />
+               <TextBlock Grid.Row="9" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="10" VerticalAlignment="Center" Text="{loc:T effetti.smusso.ombre}" />
+               <ComboBox x:Name="MetodoOmbre" Grid.Row="10" Grid.Column="1" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoOmbre_SelectionChanged" />
+               <Button Grid.Row="10" Grid.Column="2" Grid.ColumnSpan="2" AutomationProperties.Name="{loc:T effetti.smusso.tintaOmbre}" Classes="campione" Click="TintaOmbre_Click" ToolTip.Tip="{loc:T effetti.smusso.tintaOmbre.descrizione}">
+                  <Border Width="74" Height="26" Background="{Binding TintaOmbre}" CornerRadius="2" />
+               </Button>
+               <TextBlock Grid.Row="11" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="11" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" Value="{Binding OpacitaOmbre}" />
+               <NumericUpDown Grid.Row="11" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaOmbre}" />
+               <TextBlock Grid.Row="11" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+            </Grid>
          </StackPanel>
 
          <!--  Traccia  -->

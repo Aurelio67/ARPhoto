@@ -78,6 +78,10 @@ public sealed class Impostazioni
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public ValoriFinitura? Finitura { get; set; }
 
+   /// <summary>I valori con cui nasce uno Smusso (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriSmusso? Smusso { get; set; }
+
    /// <summary>L'elenco dei contorni, se l'utente l'ha cambiato; null = quelli inclusi</summary>
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public List<Contorno>? Contorni { get; set; }
@@ -298,6 +302,55 @@ public sealed class ValoriFinitura
    public bool AntiAlias { get; set; }
 
    public bool Inverti { get; set; }
+}
+
+/// <summary>I valori di uno smusso con il suo rilievo come si salvano nelle impostazioni</summary>
+public sealed class ValoriSmusso
+{
+   public StileSmusso Stile { get; set; } = StileSmusso.Interno;
+
+   public TecnicaSmusso Tecnica { get; set; }
+
+   /// <summary>In percento, da 1 a 1000</summary>
+   public int Profondita { get; set; } = 100;
+
+   public bool Giu { get; set; }
+
+   /// <summary>In pixel</summary>
+   public int Dimensione { get; set; }
+
+   /// <summary>In pixel</summary>
+   public int Attenua { get; set; }
+
+   /// <summary>In gradi</summary>
+   public int Angolo { get; set; }
+
+   /// <summary>In gradi, da 0 a 90</summary>
+   public int Altezza { get; set; }
+
+   public bool UsaLuceGlobale { get; set; } = true;
+
+   /// <summary>Null = senza cambiamenti</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public Contorno? Contorno { get; set; }
+
+   public bool AntiAlias { get; set; }
+
+   public MetodoFusione MetodoLuci { get; set; }
+
+   /// <summary>#RRGGBB</summary>
+   public string ColoreLuci { get; set; } = string.Empty;
+
+   /// <summary>Da 0 a 100</summary>
+   public int OpacitaLuci { get; set; } = 100;
+
+   public MetodoFusione MetodoOmbre { get; set; }
+
+   /// <summary>#RRGGBB</summary>
+   public string ColoreOmbre { get; set; } = string.Empty;
+
+   /// <summary>Da 0 a 100</summary>
+   public int OpacitaOmbre { get; set; } = 100;
 }
 
 /// <summary>Un file aperto di recente e quando è stato aperto l'ultima volta</summary>

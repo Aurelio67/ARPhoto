@@ -1936,7 +1936,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30), **Finitura lucida** (§ 15.31). L'ultimo, *Smusso ed effetto rilievo*, si vede già nell'elenco a sinistra, grigio.
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30), **Finitura lucida** (§ 15.31), **Smusso ed effetto rilievo** (§ 15.32).
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -2096,7 +2096,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
-> *Smusso ed effetto rilievo*, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
+> Il *Contorno* e la *Texture* dello smusso, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
 
 ### 15.26 La Traccia
 
@@ -2179,7 +2179,7 @@ Con una luce sola tutte le ombre del documento cadono dalla stessa parte. Cambia
   <br><em>Figura 15.52 — La luce globale del documento.</em>
 </p>
 
-Nel cerchio si trascina il segno: la direzione è l'**angolo**, la distanza dal centro l'**altezza** (90° al centro, 0° sul bordo). Le ombre guardano solo l'angolo; l'altezza servirà allo smusso e si salva già. Un documento nuovo ha la luce a 90° e 30°.
+Nel cerchio si trascina il segno: la direzione è l'**angolo**, la distanza dal centro l'**altezza** (90° al centro, 0° sul bordo). Le ombre guardano solo l'angolo; l'altezza serve allo Smusso ed effetto rilievo (§ 15.32). Un documento nuovo ha la luce a 90° e 30°.
 
 **Da sapere**
 
@@ -2223,7 +2223,7 @@ Si mettono come gli altri effetti: *Bagliore esterno…* e *Bagliore interno…*
 
 **I contorni**
 
-Un effetto sfumato di solito svanisce in modo regolare. Il **contorno** cambia questo andamento con una curva: da sinistra, dove l'effetto finisce, a destra, dove è pieno, dice quanto si vede. Con una curva che sale e scende più volte la luce diventa ad anelli. C'è anche nelle pagine delle ombre (§ 15.27) e in quella della Finitura lucida (§ 15.31).
+Un effetto sfumato di solito svanisce in modo regolare. Il **contorno** cambia questo andamento con una curva: da sinistra, dove l'effetto finisce, a destra, dove è pieno, dice quanto si vede. Con una curva che sale e scende più volte la luce diventa ad anelli. C'è anche nelle pagine delle ombre (§ 15.27), in quella della Finitura lucida (§ 15.31) e, con il nome *Lucentezza*, in quella dello Smusso (§ 15.32).
 
 <p align="center">
   <img src="immagini/contorni.png" width="95%" alt="L'elenco dei contorni e la finestra Modifica contorno">
@@ -2438,6 +2438,57 @@ Con la pagina aperta la finitura si **trascina sul quadro**: cambiano insieme an
 - **Ruotando o riflettendo l'immagine** gira anche l'angolo.
 - **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB** funzionano come per gli altri effetti (§ 15.25).
 
+### 15.32 Lo smusso e l'effetto rilievo
+
+**Smusso ed effetto rilievo** dà spessore a un livello: una luce che viene di lato schiarisce le pendenze lungo il bordo da una parte e le scurisce dall'altra. Il livello sembra un bottone, una scritta scolpita o un timbro premuto nella carta. È un effetto (§ 15.25): i pixel non cambiano.
+
+<p align="center">
+  <img src="immagini/rilievo.png" width="95%" alt="La casa con uno smusso interno morbido, con lo scalpello netto e con il rilievo a cuscinetto">
+  <br><em>Figura 15.64 — La casa con uno smusso interno morbido, con lo scalpello netto e con il rilievo a cuscinetto.</em>
+</p>
+
+Si mette come gli altri effetti: *Smusso ed effetto rilievo…* dal pulsante **Stile** in fondo al pannello, dal menu *Livello › Stile livello*, o con un clic sul nome nella finestra Stile livello.
+
+<p align="center">
+  <img src="immagini/stile-livello-smusso.png" width="80%" alt="La pagina Smusso ed effetto rilievo della finestra Stile livello">
+  <br><em>Figura 15.65 — La pagina Smusso ed effetto rilievo.</em>
+</p>
+
+**Il rilievo**
+
+| Comando | Effetto |
+|---|---|
+| **Stile** | *Smusso esterno*: il rilievo sta attorno al livello. *Smusso interno*: sui suoi pixel. *Rilievo*: metà per parte, e il livello sembra staccarsi dal fondo. *Rilievo a cuscinetto*: metà per parte, con il bordo che sembra premuto dentro il fondo |
+| **Tecnica** | *Morbida*: spigoli arrotondati. *Scalpello netto*: spigoli vivi, per scritte e forme nette. *Scalpello morbido*: come il netto, ma segue meglio i bordi sfumati |
+| **Profondità** | Quanto sono ripide le pendenze, dall'1 al 1000%: più sono ripide, più luci e ombre sono forti |
+| **Direzione** | *Su*: il livello sporge. *Giù*: è scavato, e luci e ombre si scambiano |
+| **Dimensione** | Quanto è largo il rilievo, da 0 a 250 pixel |
+| **Attenua** | Quanto si sfumano luci e ombre, da 0 a 16 pixel. Toglie i segni troppo netti dello scalpello |
+
+**La luce**
+
+| Comando | Effetto |
+|---|---|
+| **Luce** | Nel cerchio si trascina il segno: la direzione è l'**Angolo**, la distanza dal centro l'**Altezza**. Una luce bassa è radente, una a 90° viene da sopra e lascia vedere solo le ombre |
+| **Usa luce globale** | Angolo e altezza sono quelli di tutto il documento (§ 15.27): cambiandoli qui si muovono anche le ombre che li seguono. Spenta, lo smusso ha una luce sua |
+| **Lucentezza**, **Anti-alias** | Il contorno (§ 15.28) che dice quanta luce si vede per ogni inclinazione. Con una curva a onde la superficie sembra di metallo |
+| **Luci**, **Ombre** | Metodo di fusione, colore e opacità delle parti in luce e di quelle in ombra |
+| **Imposta come predefinito**, **Ripristina predefinito** | Come negli altri effetti. I valori originali, con <kbd>Alt</kbd>+clic, sono uno smusso interno morbido, profondità 100%, dimensione 7, luci bianche in *Scolora* e ombre nere in *Moltiplica*, tutte e due al 50% |
+
+> [!TIP]
+> Per una scritta scolpita: *Smusso interno*, *Scalpello netto* e una **Dimensione** abbastanza grande da far incontrare le pendenze al centro delle lettere. Se resta solo l'effetto che ti serve, porta a 0 il **Riempimento** del livello (§ 15.18).
+
+**Da sapere**
+
+- L'**opacità** del livello attenua anche il rilievo, il **riempimento** no.
+- Il rilievo sta sopra tutti gli altri effetti, anche sopra la **Traccia**.
+- Quello che esce dal bordo segue la sagoma del livello e della sua maschera. Con **La maschera di livello nasconde gli effetti** (§ 15.24) si ferma alla maschera.
+- **Ruotando o riflettendo l'immagine** gira anche la luce.
+- **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB** funzionano come per gli altri effetti (§ 15.25).
+
+> [!NOTE]
+> Lo stile *Rilievo traccia* e le due voci *Contorno* e *Texture*, sotto il nome dell'effetto, si vedono già, grigi: arriveranno con le prossime versioni.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -2543,6 +2594,7 @@ Con la pagina aperta la finitura si **trascina sul quadro**: cambiano insieme an
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
 | Trascinare sul quadro, con la pagina di un'ombra aperta | Sposta l'ombra |
 | Trascinare sul quadro, con la pagina *Finitura lucida* aperta | Cambia angolo e distanza della finitura |
+| Trascinare il segno nel cerchio della luce, nella pagina *Smusso ed effetto rilievo* | Cambia angolo e altezza della luce |
 | <kbd>Alt</kbd>+clic sulla freccia degli effetti | Apre o chiude quelli di tutti i livelli |
 | <kbd>Alt</kbd>+clic su *Ripristina predefinito* | I valori originali dell'effetto |
 | <kbd>Alt</kbd>+trascinare un cursore di *Fondi se* / doppio clic | Lo divide in due / lo riunisce e lo riporta in fondo |
@@ -2650,8 +2702,9 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
-| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27), un bagliore (§ 15.28) o la Finitura lucida (§ 15.31). |
+| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27), un bagliore (§ 15.28), la Finitura lucida (§ 15.31) o uno smusso (§ 15.32). |
 | **Contorno** | La curva con cui un'ombra o un bagliore svaniscono, o quella delle pieghe di una finitura (§ 15.28). |
+| **Smusso ed effetto rilievo** | Luci e ombre lungo il bordo di un livello, che lo fanno sembrare in rilievo, scavato o premuto nel fondo (§ 15.32). |
 | **Finitura lucida** | Pieghe di luce e d'ombra che seguono la forma di un livello, come su una stoffa lucida (§ 15.31). |
 | **Sfumatura (di colori)** | Un passaggio graduale fra due o più colori, per coprire un livello o riempire una traccia o un bagliore (§ 15.29). |
 | **Pattern** | Un disegno che si ripete in tutte le direzioni, per coprire un livello o riempire una traccia (§ 15.30). |
@@ -2682,6 +2735,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentatreesima edizione: Smusso ed effetto rilievo (§ 15.32, figure 15.64 e 15.65); §§ 15.24, 15.25, 15.27 e 15.28, gesti del mouse e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54, 15.57, 15.60 e 15.63 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentaduesima edizione: Finitura lucida (§ 15.31, figure 15.62 e 15.63); §§ 15.24, 15.25 e 15.28, gesti del mouse e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54, 15.57 e 15.60 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentunesima edizione: Sovrapposizione pattern e pattern (§ 15.30, figure 15.59–15.61), riempimento Pattern della Traccia; §§ 15.24, 15.26 e 15.29, appendici C e D e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54 e 15.57 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentesima edizione: Sovrapposizione sfumatura e sfumature (§ 15.29, figure 15.56–15.58), riempimento Sfumatura di Traccia e bagliori; §§ 15.24, 15.26 e 15.28 e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51 e 15.54 rifatte. |

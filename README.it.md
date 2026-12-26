@@ -46,6 +46,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Aggiungere un'**Ombra esterna** o un'**Ombra interna**: si trascina direttamente sul quadro, o si regolano angolo, distanza, estensione, dimensione e disturbo. Con la **Luce globale** tutte le ombre di un documento cadono dalla stessa parte.
 - Accendere un **Bagliore esterno** o un **Bagliore interno**, morbido o preciso, dal bordo o dal centro. Il **contorno** di ombre e bagliori è una curva che si sceglie da un elenco o si disegna, e si scambia con i file `.shc`.
 - Dare a un livello la lucentezza di una stoffa con la **Finitura lucida**: pieghe di luce e d'ombra che seguono la sua forma, da trascinare direttamente sul quadro.
+- Dare spessore a un livello con **Smusso ed effetto rilievo**: sporgente, scavato o premuto nel fondo, morbido o scolpito, con la luce da trascinare in un cerchio.
 - Coprire un livello con una **sfumatura** (**Sovrapposizione sfumatura**), o usarla per riempire una traccia o un bagliore: lineare, radiale, ad angolo, riflessa o a rombo, da trascinare direttamente sul quadro. Ce ne sono 46 fra cui scegliere, se ne fanno di nuove con colori, opacità o disturbo, e si scambiano con i file `.grd`.
 - Coprire un livello con un **pattern** (**Sovrapposizione pattern**), o usarlo per riempire una traccia: girato, ingrandito e trascinato direttamente sul quadro. Ce ne sono 39 fra cui scegliere (stoffe, mattoni, legno, puntini), se ne fanno di nuovi dalle proprie immagini, e si scambiano con i file `.pat`.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
@@ -129,7 +130,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 184. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1337 funzioni, e a dicembre 2026 ne sono pronte 185. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|

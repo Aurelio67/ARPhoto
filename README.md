@@ -48,6 +48,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - Add a **Drop Shadow** or an **Inner Shadow**: drag it right on the canvas, or set angle, distance, spread, size and noise. With the **Global Light**, all the shadows of a document fall the same way.
 - Light up an **Outer Glow** or an **Inner Glow**, softer or precise, from the edge or from the center. The **contour** of shadows and glows is a curve you pick from a list or draw yourself, and exchange through `.shc` files.
 - Give a layer the sheen of glossy fabric with **Satin**: folds of light and shade that follow its shape, dragged right on the canvas.
+- Give a layer real depth with **Bevel & Emboss**: raised, carved or pressed into the background, soft or chiseled, with the light set by dragging it around a dial.
 - Cover a layer with a **gradient** (**Gradient Overlay**), or use one to fill a stroke or a glow: linear, radial, angle, reflected or diamond, dragged right on the canvas. Pick from 46 gradients, make your own with color, opacity or noise, and exchange them through `.grd` files.
 - Cover a layer with a **pattern** (**Pattern Overlay**), or use one to fill a stroke: rotated, scaled and dragged right on the canvas. Pick from 39 patterns – fabrics, bricks, wood, dots – make new ones from your own images, and exchange them through `.pat` files.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
@@ -131,7 +132,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1334 features, and as of December 2026, 184 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1337 features, and as of December 2026, 185 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|

@@ -197,6 +197,10 @@ public sealed partial class StileLivelloViewModel
             Variazione = Bagliore.Variazione, ConSfumatura = Bagliore.ConSfumatura, Gradiente = Bagliore.Gradiente, MetodoColori = Bagliore.MetodoColori
          });
       }
+      else if (PaginaSmusso)
+      {
+         _impostazioni.Smusso = SmussoDaRicordare();
+      }
       else if (PaginaFinitura)
       {
          _impostazioni.Finitura = new ValoriFinitura
@@ -239,7 +243,7 @@ public sealed partial class StileLivelloViewModel
          return;
       }
 
-      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaFinitura ? _impostazioni.Finitura is not null : PaginaTraccia ? _impostazioni.Traccia is not null : PaginaSfumatura ? _impostazioni.SovrapposizioneSfumatura is not null : PaginaPattern ? _impostazioni.SovrapposizionePattern is not null : _impostazioni.SovrapposizioneColore is not null);
+      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaSmusso ? _impostazioni.Smusso is not null : PaginaFinitura ? _impostazioni.Finitura is not null : PaginaTraccia ? _impostazioni.Traccia is not null : PaginaSfumatura ? _impostazioni.SovrapposizioneSfumatura is not null : PaginaPattern ? _impostazioni.SovrapposizionePattern is not null : _impostazioni.SovrapposizioneColore is not null);
       if (personale)
       {
          if (PaginaOmbra)
@@ -249,6 +253,10 @@ public sealed partial class StileLivelloViewModel
          else if (PaginaBagliore)
          {
             ImpostaBagliore(null);
+         }
+         else if (PaginaSmusso)
+         {
+            _impostazioni.Smusso = null;
          }
          else if (PaginaFinitura)
          {
@@ -296,6 +304,7 @@ public sealed partial class StileLivelloViewModel
       TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna => OmbraPredefinita(tipo),
       TipoEffetto.BaglioreEsterno or TipoEffetto.BaglioreInterno => BagliorePredefinito(tipo),
       TipoEffetto.Finitura => FinituraPredefinita(_impostazioni.Finitura),
+      TipoEffetto.SmussoRilievo => SmussoPredefinito(_impostazioni.Smusso),
       _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, null)
    };
 
@@ -313,7 +322,7 @@ public sealed partial class StileLivelloViewModel
    {
       if (effetto.Tipo == PaginaEffetto)
       {
-         Opzioni = _opzioni with { Effetti = _opzioni.Effetti.Con(effetto) };
+         Opzioni = _opzioni with { Effetti = _opzioni.Effetti.Con(_opzioni.Luce.Su(effetto)) };
       }
    }
 

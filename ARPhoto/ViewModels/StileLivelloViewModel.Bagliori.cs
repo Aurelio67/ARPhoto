@@ -132,30 +132,40 @@ public sealed partial class StileLivelloViewModel
    /// <summary>Il contorno dell'effetto della pagina</summary>
    public Contorno Contorno
    {
-      get => Sfumato?.Contorno ?? Contorno.Lineare;
+      get => PaginaSmusso ? Smusso.Contorno : Sfumato?.Contorno ?? Contorno.Lineare;
       set
       {
-         if (Sfumato is EffettoSfumato effetto)
+         if ((PaginaSmusso ? Smusso with { Contorno = value } : (EffettoLivello?)(Sfumato is EffettoSfumato effetto ? effetto with { Contorno = value } : null)) is EffettoLivello nuovo)
          {
-            Cambia(effetto with { Contorno = value });
+            Cambia(nuovo);
             if (Contorno.Nome != value.Nome)
             {
                //La stessa curva con un altro nome: il quadro non cambia, il nome sì
-               _opzioni = _opzioni with { Effetti = _opzioni.Effetti.Con(effetto with { Contorno = value }) };
+               _opzioni = _opzioni with { Effetti = _opzioni.Effetti.Con(nuovo) };
                OnPropertyChanged(nameof(NomeContorno));
             }
          }
       }
    }
 
+   public string EtichettaContorno => PaginaSmusso ? Lingua.Istanza.T("effetti.smusso.lucentezza", "Lucentezza:") : Lingua.Istanza.T("effetti.contorno", "Contorno:");
+
+   public string SuggerimentoContorno => PaginaSmusso
+      ? Lingua.Istanza.T("effetti.smusso.lucentezza.descrizione", "Il contorno della lucentezza: quanta luce si vede per ogni inclinazione del rilievo. Con una curva a onde la superficie sembra di metallo · Clic: modifica la curva, vedendo subito il risultato sul quadro")
+      : Lingua.Istanza.T("effetti.contorno.descrizione", "Dice quanto si vede in ogni punto della sfumatura, da dove finisce a dove è piena · Clic: modifica la curva, vedendo subito il risultato sul quadro");
+
    public string NomeContorno => Contorni.Trova(Contorno)?.Nome ?? VoceContorno.NomeDi(Contorno);
 
    public bool AntiAlias
    {
-      get => Sfumato is { AntiAlias: true };
+      get => PaginaSmusso ? Smusso.AntiAlias : Sfumato is { AntiAlias: true };
       set
       {
-         if (Sfumato is EffettoSfumato effetto)
+         if (PaginaSmusso)
+         {
+            Smusso = Smusso with { AntiAlias = value };
+         }
+         else if (Sfumato is EffettoSfumato effetto)
          {
             Cambia(effetto with { AntiAlias = value });
          }

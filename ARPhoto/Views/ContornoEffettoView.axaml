@@ -7,14 +7,14 @@
    xmlns:vm="using:ARPhoto.ViewModels"
    x:DataType="vm:StileLivelloViewModel">
    <Grid ColumnDefinitions="110,Auto,Auto,*,Auto" ColumnSpacing="8">
-      <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.contorno}" />
+      <TextBlock VerticalAlignment="Center" Text="{Binding EtichettaContorno}" />
       <Button Grid.Column="1"
          MinWidth="0"
          MinHeight="0"
          Padding="0"
          AutomationProperties.Name="{loc:T contorno.modifica.titolo}"
          Click="Modifica_Click"
-         ToolTip.Tip="{loc:T effetti.contorno.descrizione}">
+         ToolTip.Tip="{Binding SuggerimentoContorno}">
          <v:MiniaturaContorno Width="34"
             Height="34"
             Bordo="{DynamicResource SemiColorBorder}"

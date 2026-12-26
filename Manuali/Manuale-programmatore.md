@@ -549,7 +549,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
-   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.38)
+   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.39)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1838,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.38): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.39): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1943,7 +1943,7 @@ Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLi
 
 **Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
 
-**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.38 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
+**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.39 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
 
 > [!NOTE]
 > Verificato su 220 documenti PSD e 64 PSB. Nei casi confrontabili punto per punto lo scarto è entro 3 su 255, tranne cinque con un massimo fra 4 e 7: un gruppo che attraversa con effetto, e *Fondi se* con gli effetti uniti ai pixel. Quattordici casi con *Dissolvi*, che è casuale, sono confrontati solo per colore medio. 1200 composizioni senza effetti sono identiche a prima, byte per byte.
@@ -2115,7 +2115,7 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 - Con l'anti-alias `v` è la media di nove letture fra il punto e i suoi vicini a destra e in basso: si interpola `m`, e la curva si applica a ogni lettura. Con la curva lineare e l'intervallo a 100 non c'è niente da ammorbidire e il calcolo si salta.
 - Un'ombra ha sempre l'intervallo a 100.
 
-**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione pattern, Sovrapposizione sfumatura, Sovrapposizione colore, Finitura lucida (§ 9.38), Bagliore interno, Ombra interna, Traccia.
+**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione pattern, Sovrapposizione sfumatura, Sovrapposizione colore, Finitura lucida (§ 9.38), Bagliore interno, Ombra interna, Traccia. Lo smusso (§ 9.39) sta sopra gli altri effetti dalla sua parte del bordo, e anche sopra la Traccia.
 
 - Il Bagliore esterno è sempre forato dal livello; quello interno si vede solo dentro.
 - *Fondi effetti interni come gruppo* comprende il Bagliore interno.
@@ -2123,7 +2123,7 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 
 **L'elenco dei contorni** è uno per tutto il programma, nelle impostazioni: `Contorni` (`null` finché è quello incluso) e `VistaContorni`. I valori predefiniti sono `BaglioreEsterno` e `BaglioreInterno`.
 
-**Un altro effetto con un contorno** deriva da `EffettoSfumato`: la riga *Contorno* della pagina è `<v:ContornoEffettoView />`, e nel PSD basta `d.Contorno("TrnS", …)` (la Finitura lucida usa `MpgS`).
+**Un altro effetto con un contorno** deriva da `EffettoSfumato`: la riga *Contorno* della pagina è `<v:ContornoEffettoView />`, e nel PSD basta `d.Contorno("TrnS", …)` (la Finitura lucida usa `MpgS`). Lo smusso ha un contorno senza essere un `EffettoSfumato`: `ContornoEffettoView` cambia solo il nome della riga.
 
 **Un menu dentro una tendina** è un `MenuComparsa`, non un `MenuFlyout`: con quello normale <kbd>Esc</kbd> arriva fino al pulsante Annulla della finestra (chiudendosi, `MenuComparsa` ridà i tasti a chi l'ha aperto, così anche un secondo <kbd>Esc</kbd> chiude solo la tendina), e per l'arrotondamento dell'altezza possono comparire le frecce per scorrere.
 
@@ -2288,6 +2288,72 @@ v = 255 − v                                      con Inverti; poi si tronca al
 > 1043 casi confrontati, in PSD e in PSB (gli stessi pixel), con un programma esterno: metodi, opacità, angoli, distanze, dimensioni, tutti i contorni inclusi con e senza anti-alias, *Inverti*, riempimento, soglie, forature, maschere, ritagli, gruppi, insieme agli altri effetti. 1019 punto per punto: tutti entro 6 livelli su 255, tranne due casi con *Fondi se* (9), 0,1% dei punti con *Colore più scuro* e *più chiaro* (due colori con la stessa luminosità) e uno con *Miscela dura*, che ha solo due uscite per canale e su una soglia può scegliere l'altra (5% dei punti). *Dissolvi*, che è casuale, è confrontato per colore medio (24 casi). 3000 casi senza finitura, immagine e file PSD e PSB, sono identici a prima, byte per byte.
 >
 > Tempi a 21 megapixel, pila intera: con i valori originali 93–106 ms, in *Normale* 36–53, su un livello in *Moltiplica* 626–638; cambiando angolo, distanza, dimensione, contorno o *Inverti* 88–109, cambiando solo l'opacità 86–89. Bagliore interno 90–102, sovrapposizione colore 12, senza effetti 11.
+
+### 9.39 Lo Smusso ed effetto rilievo (fase 5)
+
+**ID:** `layer.layerStyle.smussoEdEffettoRilievo` (menu, pulsante Stile, finestra, filtro). Non ancora pronti: `layer.layerStyle.bevel.contour` (sottovoce Contorno), `.stroke` (stile Rilievo traccia) e `.texture` (sottovoce Texture).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/EffettiLivello.cs` | `SmussoRilievo`; `ParteSmusso`, le luci o le ombre da una parte del bordo |
+| `Enums/StileSmusso.cs`, `Enums/TecnicaSmusso.cs` | Le scelte |
+| `Modello/FormaRilievo.cs` | `Altezze`, il rilievo, e `Illumina`, quanta luce prende |
+| `Modello/Fusione.Rilievi.cs` | Le parti da disegnare, ciò che si tiene in memoria, il rilievo sopra la Traccia |
+| `Modello/LuceGlobale.cs` | `Su` tiene aggiornata anche la copia dello smusso, angolo e altezza |
+| `ViewModels/StileLivelloViewModel.Smusso.cs` | La pagina e il predefinito |
+| `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | L'oggetto `ebbl` |
+
+```csharp
+SmussoRilievo scolpito = SmussoRilievo.Iniziale with { Tecnica = TecnicaSmusso.ScalpelloNetto, Dimensione = 40, Profondita = 200 };
+Modifica(documento, nome, "layer.layerStyle.smussoEdEffettoRilievo", s => StileLivello.ImpostaEffetti(s, indice, s.Livelli[indice].Effetti.Con(scolpito)));
+```
+
+`Metodo` e `Opacita` di `SmussoRilievo` sono quelli delle luci; le ombre hanno `MetodoOmbre` e `OpacitaOmbre`. Un effetto si vede anche con le sole ombre: lo dice `EffettiLivello`, non la sola `Opacita`.
+
+**Le altezze** `H`, da 0 a 65535, dipendono solo dalla forma, dalla larghezza `r` e dalla tecnica. `r` è la dimensione; con *Rilievo* e *Rilievo a cuscinetto* la sua metà arrotondata.
+
+| Tecnica | `H` |
+|---|---|
+| *Morbida* | La trasparenza sfumata due volte, con peso triangolare largo `r` (almeno 2): `FormaOmbra.Sfuma` |
+| *Scalpello netto* | La distanza dal bordo in linea retta, da `r` pixel fuori a `r` dentro: `FormaTraccia.Distanze`, un pixel semitrasparente conta come una frazione |
+| *Scalpello morbido* | Come il netto, ma un pixel semitrasparente è già in parte salito, o sceso |
+
+**La luce.** `L` è la direzione della luce, `k` la pendenza:
+
+```text
+k = max(1, r · profondità / 100)                 negativa con Giù
+g = k · pendenza di H sui nove punti intorno     (tre righe e tre colonne, diviso 6)
+v = (Lz − gx·Lx − gy·Ly) / √(1 + gx² + gy²)      fra 0 e 1; in piano vale Lz
+v = contorno(v)                                  256 passi, valori interi; con l'anti-alias la media di nove letture
+v = v sfumata su «Attenua» pixel
+luci  = 255 · (v − Lz) · 255 / ⌊255 · (1 − Lz)⌋
+ombre = 255 · (Lz − v) / Lz
+```
+
+- Con *Rilievo a cuscinetto*, fuori dal livello `k` cambia segno.
+- Fuori dal livello, con un contorno o con un'altezza diversa da 30°, luci e ombre non superano `H · 25 / 3`: dove il rilievo finisce un contorno che non parte da zero lascerebbe un gradino.
+- Le altezze continuano fuori dal quadro per 18 punti: servono alla pendenza e ad *Attenua*.
+
+**In memoria** (`MemoriaRilievo`, accanto alla bitmap) restano le altezze e l'ultimo rilievo illuminato: cambiando luce, profondità, contorno o *Attenua* si rifà solo il secondo; cambiando colori, metodi e opacità niente.
+
+**La composizione.** Lo smusso si disegna come quattro ombre: luci e ombre, dentro e fuori. Quelle dentro stanno sopra gli altri effetti interni, quelle fuori sopra Ombra esterna e Bagliore esterno.
+
+- Con una **Traccia** il rilievo copre anche lei. `ApplicaConRilievo` prepara a parte quello che si vede dove c'è il livello e quello che si vede fuori, mette su ognuno il suo rilievo e solo dopo li mescola secondo la forma del livello.
+- In quale delle due parti sta la traccia dipende dalla posizione: *Esterna* solo fuori, *Interna* solo dentro, *Centrata* in tutte e due, che partono dal livello già unito al fondo. Lo dice `RilievoSopra(livello, fuori)`.
+- Lo stile *Rilievo* segue la strada della traccia centrata anche senza traccia. Con *Normale*, *Moltiplica*, *Scolora*, *Luce intensa* ed *Esclusione* il risultato non cambia, e si usa quella più veloce.
+- Un'ombra che il livello non fora, insieme a un effetto che invece fora, si vede due volte (`ConOmbraDoppia`). Le parti esterne dello smusso contano fra quelli che forano, tranne con lo stile *Rilievo*.
+- La luce propria gira con il documento (`RotazioneImmagine`); l'altezza resta.
+
+**Nelle impostazioni:** `Smusso`, i valori predefiniti (`null` se sono quelli originali).
+
+**Nel PSD** `ebbl` ha 22 voci: i tre valori di luci e ombre (`hglM`, `hglC`, `hglO`, `sdwM`, `sdwC`, `sdwO`), `bvlT` (tecnica), `bvlS` (stile), `uglg`, `lagl`, `Lald`, `srgR` (profondità), `blur`, `bvlD` (direzione), `TrnS`, `antialiasGloss`, `Sftn`, e `useShape` e `useTexture`, sempre spenti finché le due sottovoci non arrivano.
+
+> [!NOTE]
+> 2327 casi confrontati, in PSD e in PSB (gli stessi pixel), di cui 2280 punto per punto: 2198 entro 6 su 255. Gli altri: contorni ripidi (fino a 22, quasi sempre su meno dell'1% dei punti, al massimo sul 10% con scarti fino a 9), *Colore più scuro* e *Colore più chiaro* (soglia, fino a 74 sullo 0,5% dei punti), altezze sopra 70° (10), Traccia centrata con *Sovrastampa* (8). Con *Dissolvi* si confronta il colore medio. Un livello senza smusso dà gli stessi byte di prima.
+>
+> A 21 megapixel: circa 145 ms con i valori iniziali e trascinando un cursore, 270 con *Rilievo* e *Rilievo a cuscinetto*, 570 con il livello in *Moltiplica* (520 con la sola Ombra interna). La strada più lunga è una Traccia esterna o centrata con un rilievo che esce dal livello: poco più di un secondo. `SenzaTraccia` è l'ultimo passo di chi non ha una traccia: ripete gli stessi arrotondamenti di `ConTraccia` con meno calcoli.
 
 <div style="page-break-after: always;"></div>
 
@@ -2512,10 +2578,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `PosizioneTraccia` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs` e `Fusione.Ombre.cs`), `FormaTraccia`, `FormaOmbra`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs` e `Fusione.Rilievi.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2535,7 +2601,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.38) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.39) |
 | `ARPhoto/ViewModels/ElencoContorniViewModel.cs`, `ModificaContornoViewModel.cs` | L'elenco dei contorni e la finestra che ne disegna uno (§ 9.35) |
 | `ARPhoto/ViewModels/LuceGlobaleViewModel.cs` | Finestra Luce globale (§ 9.34) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
@@ -2627,6 +2693,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Smusso ed effetto rilievo: § 9.39, `FormaRilievo`, `Fusione.Rilievi`, `StileSmusso` e `TecnicaSmusso`, §§ 9.31, 9.32 e 9.35 aggiornati. |
 | Dicembre 2026 | Finitura lucida: § 9.38, `FormaOmbra.Passata` e `Lucida`, §§ 9.31, 9.32 e 9.35 aggiornati. |
 | Dicembre 2026 | Sovrapposizione pattern e pattern: § 9.37, elenco a gruppi in comune con le sfumature, riempimento Pattern della Traccia, §§ 9.31, 9.35 e 9.36 aggiornati, mappa dei file, prefissi `patternIncluso.` e `patterns.`, due insidie nuove. |
 | Dicembre 2026 | Sovrapposizione sfumatura e sfumature: § 9.36, riempimento Sfumatura di Traccia e bagliori, § 9.35 aggiornato, mappa dei file, prefissi `sfumatura.` e `sfumature.`. |

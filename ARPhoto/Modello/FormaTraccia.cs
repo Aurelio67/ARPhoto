@@ -156,14 +156,15 @@ public sealed record FormaTraccia(Copertura Forma, Copertura Unione, Copertura R
    /// Per ogni punto, il valore che la tabella dà alla sua distanza dalla forma o, con <paramref name="dentro"/>, dal vuoto intorno. Un pixel vale 65280 / (dimensione + 1),
    /// e da 65280 in poi la distanza non è più quella vera
    /// </summary>
-   internal static void Distanze<T>(Copertura forma, double dimensione, bool dentro, byte intorno, T[] valori, T[] risultato) where T : struct
+   /// <param name="partenze">Da che distanza parte un punto, per ognuno dei 256 valori della forma; null = secondo quanto è coperto</param>
+   internal static void Distanze<T>(Copertura forma, double dimensione, bool dentro, byte intorno, T[] valori, T[] risultato, ushort[]? partenze = null) where T : struct
    {
       int larghezza = forma.Larghezza, altezza = forma.Altezza, margine = (int)Math.Ceiling(dimensione) + 2;
       double unita = Limite / (dimensione + 1);
       int uno = (int)unita;
       ushort dritto = (ushort)uno, diagonale = Peso(unita * Math.Sqrt(2)), lungo = Peso(unita * Math.Sqrt(5));
-      ushort[] partenza = new ushort[256];
-      for (int v = 0; v < 256; v++)
+      ushort[] partenza = partenze ?? new ushort[256];
+      for (int v = 0; v < 256 && partenze is null; v++)
       {
          int alfa = dentro ? 255 - v : v;
          partenza[v] = alfa == 0 ? ushort.MaxValue : (ushort)Math.Round((255 - alfa) * uno / 255.0);
