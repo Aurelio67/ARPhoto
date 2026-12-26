@@ -5,11 +5,15 @@ namespace ARPhoto.Modello;
 /// <summary>Quello che si sceglie nella finestra Stile livello: le opzioni di fusione e gli effetti</summary>
 public sealed record OpzioniFusione(string Nome, MetodoFusione Metodo, double Opacita, double Riempimento, FusioneAvanzata Avanzata, EffettiLivello Effetti)
 {
-   public static OpzioniFusione Di(Livello livello) => new(livello.Nome, livello.Metodo, livello.Opacita, livello.Riempimento, livello.Avanzata, livello.Effetti);
+   /// <summary>La luce di tutto il documento: la cambia l'angolo di un'ombra che la segue</summary>
+   public LuceGlobale Luce { get; init; } = LuceGlobale.Predefinita;
+
+   public static OpzioniFusione Di(Livello livello, LuceGlobale luce) =>
+      new(livello.Nome, livello.Metodo, livello.Opacita, livello.Riempimento, livello.Avanzata, livello.Effetti) { Luce = luce };
 
    /// <summary>Le stesse scelte con le opzioni di fusione di un livello nuovo; il nome e gli effetti restano. Un gruppo parte da Attraversa</summary>
    public OpzioniFusione Predefinite(bool gruppo) =>
-      new(Nome, gruppo ? MetodoFusione.Attraversa : MetodoFusione.Normale, 1, 1, FusioneAvanzata.Predefinita, Effetti);
+      new(Nome, gruppo ? MetodoFusione.Attraversa : MetodoFusione.Normale, 1, 1, FusioneAvanzata.Predefinita, Effetti) { Luce = Luce };
 }
 
 /// <summary>Lo stile di un livello: le opzioni di fusione e gli effetti. Vale per un livello, o un gruppo, alla volta</summary>
@@ -19,12 +23,12 @@ public static class StileLivello
    public static bool Possibile(StatoDocumento stato) =>
       stato.Selezionati is [int indice] && !stato.Livelli[indice].Sfondo && !BlocchiLivelli.Vale(stato, indice, BlocchiLivello.Tutto);
 
-   /// <summary>Il livello al posto indicato con le opzioni scelte; un nome vuoto lascia il suo. Se non cambia niente lo stato resta lo stesso</summary>
+   /// <summary>Il livello al posto indicato con le opzioni scelte, e la luce del documento; un nome vuoto lascia il suo. Se non cambia niente lo stato resta lo stesso</summary>
    public static StatoDocumento Imposta(StatoDocumento stato, int indice, OpzioniFusione opzioni)
    {
       Livello prima = stato.Livelli[indice];
-      StatoDocumento conNome = RinominaLivelli.Rinomina(stato, indice, opzioni.Nome);
-      return OpzioniFusione.Di(prima) with { Nome = opzioni.Nome } == opzioni
+      StatoDocumento conNome = RinominaLivelli.Rinomina(stato, indice, opzioni.Nome).ConLuce(opzioni.Luce);
+      return OpzioniFusione.Di(prima, opzioni.Luce) with { Nome = opzioni.Nome } == opzioni
          ? conNome
          : conNome.ConLivelli([.. conNome.Livelli.Select((l, i) => i != indice ? l : l with
          {

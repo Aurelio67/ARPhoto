@@ -11,7 +11,7 @@ namespace ARPhoto.Modello;
 /// </summary>
 public static partial class Fusione
 {
-   private static readonly ConcurrentDictionary<(MetodoFusione Metodo, bool ConRiempimento, bool Ritaglio), SKRuntimeEffect> _tracce = new();
+   private static readonly ConcurrentDictionary<(MetodoFusione Metodo, bool ConRiempimento, bool Ritaglio, bool ConOmbra), SKRuntimeEffect> _tracce = new();
    private static readonly ConditionalWeakTable<SKBitmap, List<Contenuto>> _contenuti = [];
 
    private const int MemoriePerBitmap = 3;
@@ -50,6 +50,28 @@ public static partial class Fusione
       }
       """;
 
+   //Lo stesso con un'ombra esterna: fuori dalla forma si vede "ombrato", e l'opacità vale anche per lei. "base" è quello con cui si mescola il livello
+   private const string ConTracciaEOmbra = """
+      uniform shader ombrato;
+      uniform shader base;
+      half4 main(float2 p) {
+         float4 d = float4(sotto.eval(p)), r = float4(sopra.eval(p)), k = float4(fondo.eval(p)), o = float4(ombrato.eval(p));
+         float f = float(forma.eval(p).a), u = float(unione.eval(p).a), e = min(float(resto.eval(p).a), u), t = u - e;
+         if (totale > 0.0) { r = mix(k, r, velo * visibile(float4(pixel.eval(p)), d, false)); }
+         float w = sovrastampa > 0.0 && t > 0.0 ? clamp((f - e) / t, 0.0, 1.0) : 0.0;
+         //Con la sovrastampa la traccia si mescola con quello che copre davvero, ombra compresa
+         float4 dietro = sovrastampa > 0.0 ? mix(o, r, w) : float4(base.eval(p));
+         float maschera = float(velina.eval(p).a), tutto = maschera * (coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0);
+         float forza = sovrastampa > 0.0 ? maschera * (coperto > 0.0 ? mix(dietroVisibile(d, coperto > 1.0), dietroVisibile(r, coperto > 1.0), w) : 1.0) : 1.0;
+         float4 colpo = float4(tinta, 1.0) * forza;
+         if (tracciaPuntini > 0.0) { colpo = pieno * forza > caso(p) ? float4(tinta, 1.0) / max(pieno, 0.00001) : float4(0.0); }
+         float4 x = u > 0.0 ? mix(o, (r * e + mescola(colpo, dietro) * t) / u, u) : o;
+         float quanto = opacita * tutto;
+         if (puntini > 0.0) { quanto = quanto > caso(p) ? 1.0 : 0.0; }
+         return half4(finale(d, mix(d, x, quanto)));
+      }
+      """;
+
    /// <summary>I pixel e la forma di un livello, di un gruppo o di un insieme con i ritagliati, e l'ultima traccia: cambiando solo il colore o l'opacità non si rifà niente</summary>
    private sealed class Contenuto(IReadOnlyList<Livello> livelli)
    {
@@ -63,36 +85,38 @@ public static partial class Fusione
       public Copertura? Piena { get; set; }
 
       public (Copertura Forma, double Dimensione, byte Intorno, PosizioneTraccia Posizione, FormaTraccia Traccia)? Traccia { get; set; }
+
+      /// <summary>L'ultima ombra esterna e l'ultima interna: spostandole non si rifanno</summary>
+      public (Copertura Forma, double Dimensione, double Estensione, byte Intorno, FormaOmbra Ombra)?[] Ombre { get; } = new (Copertura, double, double, byte, FormaOmbra)?[2];
    }
 
-   /// <summary>La pila pronta da comporre, le forme delle tracce che si uniscono dopo e le bitmap da liberare alla fine</summary>
+   /// <summary>La pila pronta da comporre, le forme delle tracce e delle ombre che si uniscono dopo e le bitmap da liberare alla fine</summary>
    private sealed class Pronti(IReadOnlyList<Livello> livelli) : IDisposable
    {
       public IReadOnlyList<Livello> Livelli { get; set; } = livelli;
 
-      public Dictionary<Livello, FormaTraccia> Tracce { get; } = new(ReferenceEqualityComparer.Instance);
+      public Dictionary<Livello, Sagome> Sagome { get; } = new(ReferenceEqualityComparer.Instance);
 
       public List<SKBitmap> Provvisorie { get; } = [];
 
       public void Dispose() => Provvisorie.ForEach(b => b.Dispose());
    }
 
-   private static Traccia? TracciaDi(Livello livello) => livello.Effetti.Vuoto ? null : livello.Effetti.DaDisegnare.OfType<Traccia>().LastOrDefault();
-
    /// <summary>
-   /// La stessa pila pronta da comporre: chi si mescola in Normale è già un livello solo con la sua traccia, per gli altri c'è la forma.
+   /// La stessa pila pronta da comporre: chi si mescola in Normale è già un livello solo con la sua traccia e la sua ombra interna, per gli altri c'è la forma.
    /// Con <paramref name="inPiccolo"/> si lavora già nella <paramref name="grandezza"/> della miniatura
    /// </summary>
    private static Pronti Prepara(IReadOnlyList<Livello> livelli, SKSizeI grandezza, bool inPiccolo)
    {
       Pronti pronti = new(livelli);
-      if (!livelli.Any(l => l is { Visibile: true, Opacita: > 0 } && TracciaDi(l) is not null))
+      if (!livelli.Any(l => l is { Visibile: true, Opacita: > 0 } && ConSagome(l)))
       {
          return pronti;
       }
 
       //Dall'alto: un gruppo che diventa un livello solo, o che non si vede, comprende il suo contenuto. Un fondo comprende i suoi ritagliati, e vince su di loro
       Dictionary<int, (int Posto, int Fine)> uniti = [];
+      HashSet<int> prima = [];
       bool[] compreso = new bool[livelli.Count];
       for (int i = livelli.Count - 1; i >= 0; i--)
       {
@@ -109,7 +133,7 @@ public static partial class Fusione
             continue;
          }
 
-         if (TracciaDi(livello) is null)
+         if (!ConSagome(livello))
          {
             continue;
          }
@@ -120,7 +144,11 @@ public static partial class Fusione
             fine++;
          }
 
-         if (InUno(livelli, inizio, i, fine))
+         if (OmbraPrima(livelli, inizio, i, fine))
+         {
+            _ = prima.Add(i);
+         }
+         else if (InUno(livelli, inizio, i, fine))
          {
             Array.Fill(compreso, true, inizio, fine - inizio);
             uniti[inizio] = (i, fine);
@@ -132,17 +160,22 @@ public static partial class Fusione
       {
          if (uniti.TryGetValue(i, out (int Posto, int Fine) insieme))
          {
-            Livello unito = Unito(livelli, i, insieme.Posto, insieme.Fine, grandezza, inPiccolo);
+            Livello unito = Unito(livelli, i, insieme.Posto, insieme.Fine, grandezza, inPiccolo, out SagomaOmbra? ombra);
             pronti.Provvisorie.Add(unito.Pixel);
+            if (ombra is not null)
+            {
+               pronti.Sagome[unito] = new(null, ombra, null);
+            }
+
             pila.Add(unito);
             i = insieme.Fine - 1;
             continue;
          }
 
          pila.Add(livelli[i]);
-         if (!compreso[i] && TracciaDi(livelli[i]) is Traccia traccia)
+         if (!compreso[i] && livelli[i] is { Visibile: true, Opacita: > 0 } && ConSagome(livelli[i]))
          {
-            pronti.Tracce[livelli[i]] = Forma(livelli, GruppiLivelli.Inizio(livelli, i), i, traccia, grandezza, inPiccolo);
+            pronti.Sagome[livelli[i]] = Forme(livelli, GruppiLivelli.Inizio(livelli, i), i, prima.Contains(i), grandezza, inPiccolo);
          }
       }
 
@@ -155,20 +188,26 @@ public static partial class Fusione
    {
       Livello livello = livelli[posto];
       List<Livello> ritagliati = [.. livelli.Skip(posto + 1).Take(fine - posto - 1).Where(l => Presente(l, conRitagliati: false))];
-      return InNormale(livello) && (livello.Avanzata.RitagliatiInsieme || ritagliati.Count == 0) && ritagliati.TrueForAll(l => l.Avanzata.Foratura == Foratura.Nessuna)
-         && (livello.Metodo != MetodoFusione.Attraversa || livelli.Skip(inizio).Take(posto - inizio).Concat(ritagliati).Where(l => l.Visibile).All(Normale));
-
-      static bool Normale(Livello l) => l.Avanzata.RitagliatiInsieme && (l.Metodo == MetodoFusione.Normale || l is { Gruppo: true, Metodo: MetodoFusione.Attraversa })
-         && (Semplice(l) || (TracciaDi(l) is not null && l.Avanzata.Canali == CanaliFusione.Tutti && InNormale(l)));
+      //L'ombra di un ritagliato si vede solo dentro il suo fondo: non si può disegnare prima di lui
+      return InNormale(livello) && !(livello.Ritaglio && EffettoDi<OmbraEsterna>(livello) is not null) && (livello.Avanzata.RitagliatiInsieme || ritagliati.Count == 0) && ritagliati.TrueForAll(l => l.Avanzata.Foratura == Foratura.Nessuna)
+         && (livello.Metodo != MetodoFusione.Attraversa || livelli.Skip(inizio).Take(posto - inizio).Concat(ritagliati).Where(l => l.Visibile).All(SiUnisce));
    }
+
+   private static bool SiUnisce(Livello l) => l.Avanzata.RitagliatiInsieme && (l.Metodo == MetodoFusione.Normale || l is { Gruppo: true, Metodo: MetodoFusione.Attraversa })
+         && (Semplice(l) || (ConSagome(l) && EffettoDi<OmbraEsterna>(l) is null && l.Avanzata.Canali == CanaliFusione.Tutti && InNormale(l)));
 
    private static bool InNormale(Livello livello)
    {
       FusioneAvanzata avanzata = livello.Avanzata;
       List<SovrapposizioneColore> tinte = [.. livello.Effetti.DaDisegnare.OfType<SovrapposizioneColore>()];
-      return TracciaDi(livello) is { Metodo: MetodoFusione.Normale } traccia && !(traccia.Sovrastampa && MascheraSopra(livello)) && livello.Metodo is MetodoFusione.Normale or MetodoFusione.Attraversa
+      Traccia? traccia = EffettoDi<Traccia>(livello);
+      OmbraInterna? interna = EffettoDi<OmbraInterna>(livello);
+      return (traccia is not null || interna is not null) && (traccia is null || (traccia.Metodo == MetodoFusione.Normale && !(traccia.Sovrastampa && MascheraSopra(livello)))) && livello.Metodo is MetodoFusione.Normale or MetodoFusione.Attraversa
          && avanzata is { Foratura: Foratura.Nessuna, TrasparenzaForma: true } && !avanzata.ConSoglie
-         && (avanzata.EffettiInsieme || livello.Riempimento >= 1 ? tinte.TrueForAll(t => t.Metodo != MetodoFusione.Dissolvi) : tinte is [] or [{ Metodo: MetodoFusione.Normale }]);
+         && (avanzata.EffettiInsieme || livello.Riempimento >= 1 ? tinte.TrueForAll(t => t.Metodo != MetodoFusione.Dissolvi) : tinte is [] or [{ Metodo: MetodoFusione.Normale }])
+         && (interna is null || (livello.Riempimento >= 1 && interna.Metodo != MetodoFusione.Dissolvi))
+         //L'ombra esterna si disegna prima: chi la fora deve coprirla del tutto; chi non la fora, se si vede attraverso e ha una traccia, la mostra doppia
+         && (EffettoDi<OmbraEsterna>(livello) is not OmbraEsterna esterna || (OmbraLibera(livello) && (esterna.Fora ? livello.Riempimento >= 1 && traccia is null or { Opacita: >= 1 } or { Sovrastampa: true } : livello.Riempimento >= 1 || traccia is null)));
    }
 
    //La maschera nasconde anche gli effetti: la forma è quella del livello intero, e la maschera vale alla fine per tutto
@@ -261,7 +300,7 @@ public static partial class Fusione
       }
    }
 
-   private static FormaTraccia Forma(IReadOnlyList<Livello> livelli, int inizio, int posto, Traccia traccia, SKSizeI grandezza, bool inPiccolo)
+   private static Sagome Forme(IReadOnlyList<Livello> livelli, int inizio, int posto, bool ombraPrima, SKSizeI grandezza, bool inPiccolo)
    {
       Contenuto contenuto = ContenutoDi(livelli, inizio, posto, posto + 1, conPixel: false, grandezza, inPiccolo);
       Copertura forma = contenuto.Forma!;
@@ -277,7 +316,12 @@ public static partial class Fusione
          }
       }
 
-      return Bordo(contenuto, forma, traccia, Scala(livelli, grandezza, inPiccolo), intorno);
+      double scala = Scala(livelli, grandezza, inPiccolo);
+      Livello livello = livelli[posto];
+      SagomaOmbra? esterna = Sagoma(contenuto, forma, EffettoDi<OmbraEsterna>(livello), scala, intorno);
+      //Senza traccia il livello tiene la sua forma
+      return ombraPrima ? new(null, esterna, null) : new(EffettoDi<Traccia>(livello) is Traccia traccia ? Bordo(contenuto, forma, traccia, scala, intorno) : new FormaTraccia(forma, forma, forma),
+         esterna, Sagoma(contenuto, forma, EffettoDi<OmbraInterna>(livello), scala, intorno));
    }
 
    private static Copertura Piena(int larghezza, int altezza, MascheraLivello? maschera, bool inPiccolo)
@@ -296,12 +340,15 @@ public static partial class Fusione
    }
 
    //Il livello con la sua traccia come un livello solo: ogni punto è la somma dei colori, ognuno con il suo peso
-   private static Livello Unito(IReadOnlyList<Livello> livelli, int inizio, int posto, int fine, SKSizeI grandezza, bool inPiccolo)
+   private static Livello Unito(IReadOnlyList<Livello> livelli, int inizio, int posto, int fine, SKSizeI grandezza, bool inPiccolo, out SagomaOmbra? esterna)
    {
       Livello livello = livelli[posto];
-      Traccia traccia = TracciaDi(livello)!;
+      Traccia? traccia = EffettoDi<Traccia>(livello);
       Contenuto contenuto = ContenutoDi(livelli, inizio, posto, fine, conPixel: true, grandezza, inPiccolo);
-      FormaTraccia forma = Bordo(contenuto, contenuto.Forma!, traccia, Scala(livelli, grandezza, inPiccolo));
+      double scala = Scala(livelli, grandezza, inPiccolo);
+      FormaTraccia forma = traccia is null ? new(contenuto.Forma!, contenuto.Forma!, contenuto.Forma!) : Bordo(contenuto, contenuto.Forma!, traccia, scala);
+      SagomaOmbra? interna = Sagoma(contenuto, contenuto.Forma!, EffettoDi<OmbraInterna>(livello), scala, 0);
+      esterna = Sagoma(contenuto, contenuto.Forma!, EffettoDi<OmbraEsterna>(livello), scala, 0);
       SKBitmap pixel = contenuto.Pixel!, risultato = StatoDocumento.NuovaBitmap(pixel.Width, pixel.Height);
       SovrapposizioneColore? velo = null;
       SKBitmap? tinti = null;
@@ -309,20 +356,21 @@ public static partial class Fusione
       {
          velo = livello.Effetti.DaDisegnare.OfType<SovrapposizioneColore>().FirstOrDefault();
       }
-      else if (Tinta(livello) is SKColorFilter filtro)
+      else
       {
-         using (filtro)
+         using SKColorFilter? filtro = Tinta(livello);
+         if (filtro is not null || interna is not null)
          {
             tinti = StatoDocumento.NuovaBitmap(pixel.Width, pixel.Height);
-            Tingi(pixel, tinti, filtro);
+            Tingi(pixel, tinti, filtro, interna);
             pixel = tinti;
          }
       }
 
       //Il livello è velato dal riempimento, e sopra ha la sua tinta; la traccia con la sovrastampa segue anche l'opacità del livello
       float quantoVelo = (float)(velo?.Opacita ?? 0), pieno = (float)livello.Riempimento * (1 - quantoVelo);
-      float forza = (float)(traccia.Opacita * (traccia.Sovrastampa ? livello.Opacita : 1)), resta = traccia.Sovrastampa ? 1 - forza : 0;
-      SKColor sopra = velo?.Colore ?? SKColors.Black, colore = traccia.Colore;
+      float forza = (float)((traccia?.Opacita ?? 0) * (traccia is { Sovrastampa: true } ? livello.Opacita : 1)), resta = traccia is { Sovrastampa: true } ? 1 - forza : 0;
+      SKColor sopra = velo?.Colore ?? SKColors.Black, colore = traccia?.Colore ?? SKColors.Black;
       _ = Parallel.For(0, pixel.Height, y =>
       {
          ReadOnlySpan<byte> da = pixel.GetPixelSpan().Slice(y * pixel.RowBytes, pixel.Width * 4), f = forma.Forma.Riga(y), u = forma.Unione.Riga(y), e = forma.Resto.Riga(y);
@@ -348,14 +396,15 @@ public static partial class Fusione
       tinti?.Dispose();
       return livello with
       {
-         Pixel = risultato, Gruppo = false, Maschera = MascheraSopra(livello) ? livello.Maschera : null, Riempimento = 1, Metodo = MetodoFusione.Normale, Effetti = EffettiLivello.Nessuno,
+         Pixel = risultato, Gruppo = false, Maschera = MascheraSopra(livello) ? livello.Maschera : null, Riempimento = 1, Metodo = MetodoFusione.Normale,
+         Effetti = esterna is null ? EffettiLivello.Nessuno : new EffettiLivello { Elenco = [esterna.Effetto] },
          Avanzata = livello.Avanzata with { EffettiInsieme = false }
       };
 
       static byte Byte(float valore) => (byte)Math.Min(255, valore + 0.5f);
    }
 
-   private static void Tingi(SKBitmap pixel, SKBitmap risultato, SKColorFilter filtro)
+   private static void Tingi(SKBitmap pixel, SKBitmap risultato, SKColorFilter? filtro, SagomaOmbra? ombra)
    {
       int passo = risultato.RowBytes;
       _ = Parallel.For(0, (pixel.Height + RigheStriscia - 1) / RigheStriscia, n =>
@@ -366,6 +415,11 @@ public static partial class Fusione
          using SKImage immagine = SKImage.FromPixels(mappa);
          using SKPaint pennello = new() { ColorFilter = filtro, BlendMode = SKBlendMode.Src };
          striscia.Canvas.DrawImage(immagine, 0, -alto, pennello);
+         if (ombra is not null)
+         {
+            striscia.Canvas.Translate(0, -alto);
+            DisegnaOmbra(new Foglio(striscia, false, []), ombra, ritaglio: true);
+         }
       });
    }
 
@@ -373,14 +427,15 @@ public static partial class Fusione
    /// L'ultimo passo di un livello con la traccia: <paramref name="sopra"/> è lui con gli altri effetti, mescolato con <paramref name="scoperto"/> (quello che c'è sotto,
    /// o quello che si scopre con la foratura) come se non avesse bordi
    /// </summary>
-   private static void ApplicaTraccia(Foglio foglio, Livello livello, FormaTraccia bordo, SKImage sotto, SKImage sopra, SKImage? scoperto, SKRect? destinazione, bool ritaglio, SKImage? pixel, bool dissolvi, bool totale, int coperto)
+   private static void ApplicaTraccia(Foglio foglio, Livello livello, FormaTraccia bordo, SKImage sotto, SKImage sopra, SKImage? scoperto, SKRect? destinazione, bool ritaglio, SKImage? pixel, bool dissolvi, bool totale, int coperto, SKImage? ombrato)
    {
-      Traccia traccia = TracciaDi(livello)!;
+      //Con le sole ombre la traccia non c'è: livello allargato e ristretto sono uguali
+      Traccia traccia = EffettoDi<Traccia>(livello) ?? Traccia.Iniziale;
       bool puntini = traccia.Metodo == MetodoFusione.Dissolvi;
       MetodoFusione metodo = puntini ? MetodoFusione.Normale : traccia.Metodo;
       double forza = traccia.Opacita * (traccia.Sovrastampa ? livello.Opacita : 1);
-      SKRuntimeEffect effetto = _tracce.GetOrAdd((metodo, forza < 1 && _conRiempimento.Contains(metodo), ritaglio),
-         c => CompilaAvanzato(InizioTraccia + Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio) + ConTraccia));
+      SKRuntimeEffect effetto = _tracce.GetOrAdd((metodo, forza < 1 && _conRiempimento.Contains(metodo), ritaglio, ombrato is not null),
+         c => CompilaAvanzato(InizioTraccia + Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio) + (c.ConOmbra ? ConTracciaEOmbra : ConTraccia)));
       SKMatrix matrice = foglio.Tela.TotalMatrix;
       using SKImage livelloIntero = bordo.Forma.Immagine(), allargato = bordo.Unione.Immagine(), ristretto = bordo.Resto.Immagine();
       using SKShader forma = Posto(livelloIntero), unione = Posto(allargato), resto = Posto(ristretto),
@@ -392,6 +447,13 @@ public static partial class Fusione
       valori["sovrastampa"] = traccia.Sovrastampa ? 1f : 0f;
       valori["tracciaPuntini"] = puntini ? 1f : 0f;
       using SKRuntimeEffectChildren figli = new(effetto) { ["forma"] = forma, ["unione"] = unione, ["resto"] = resto, ["velina"] = velina };
+      using SKShader? conOmbra = ombrato?.ToShader(), base_ = ombrato is null ? null : Dietro(livello, sotto, ombrato).ToShader();
+      if (ombrato is not null)
+      {
+         figli["ombrato"] = conOmbra;
+         figli["base"] = base_;
+      }
+
       Esegui(foglio, effetto, valori, figli, sotto, sopra, scoperto, pixel);
       GC.KeepAlive(bordo);
 

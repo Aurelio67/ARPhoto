@@ -13,8 +13,8 @@ namespace ARPhoto.ViewModels;
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
-   /// <summary>La finestra mostra Stile livello: vero se si conferma</summary>
-   public event Func<StileLivelloViewModel, Task<bool>>? RichiestaStileLivello;
+   /// <summary>La finestra mostra Stile livello per un documento: vero se si conferma</summary>
+   public event Func<StileLivelloViewModel, DocumentoViewModel, Task<bool>>? RichiestaStileLivello;
 
    /// <summary>Apre la finestra per il livello attivo, sulla pagina di un effetto (che si accende) o sulle opzioni di fusione</summary>
    private async Task MostraStileLivello(TipoEffetto? pagina = null)
@@ -32,12 +32,11 @@ public sealed partial class MainWindowViewModel
       }
 
       int indice = stato.IndiceAttivo;
-      bool inAttesa = false, finita = false;
-      OpzioniFusione? ultima = null;
+      bool finita = false;
       try
       {
-         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, Prova);
-         if (await RichiestaStileLivello(finestra))
+         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce);
+         if (await RichiestaStileLivello(finestra, documento))
          {
             OpzioniFusione scelte = finestra.Conferma();
             Modifica(documento, Lingua.Istanza.T("stileLivello.titolo", "Stile livello"), IdPagina(finestra.PaginaEffetto), s =>
@@ -53,26 +52,69 @@ public sealed partial class MainWindowViewModel
          _factory.Livelli.ProvaEffetti(indice, null);
       }
 
-      void Prova(OpzioniFusione? prova)
+      void Componi(OpzioniFusione? ultima)
       {
-         //Prima i movimenti del mouse già arrivati: su un'immagine grande si compone solo l'ultima scelta, e il cursore non resta indietro
-         ultima = prova;
-         if (!inAttesa)
-         {
-            inAttesa = true;
-            Dispatcher.UIThread.Post(Componi, DispatcherPriority.Background);
-         }
-      }
-
-      void Componi()
-      {
-         inAttesa = false;
          if (!finita)
          {
             documento.MostraAnteprima(ultima is null ? null : StileLivello.Imposta(stato, indice, ultima));
             _factory.Livelli.ProvaEffetti(indice, ultima?.Effetti);
          }
       }
+   }
+
+   /// <summary>La finestra mostra Luce globale: vero se si conferma</summary>
+   public event Func<LuceGlobaleViewModel, Task<bool>>? RichiestaLuceGlobale;
+
+   /// <summary>Cambia la luce di tutti gli effetti del documento che la seguono, con qualunque livello selezionato</summary>
+   private async Task MostraLuceGlobale()
+   {
+      if (DocumentoPerCronologia is not DocumentoViewModel documento || RichiestaLuceGlobale is null)
+      {
+         return;
+      }
+
+      StatoDocumento stato = documento.Documento.Stato;
+      bool finita = false;
+      Action<StatoDocumento?> mostra = SoloUltima<StatoDocumento>(prova =>
+      {
+         if (!finita)
+         {
+            documento.MostraAnteprima(prova);
+         }
+      });
+      try
+      {
+         LuceGlobaleViewModel finestra = new(stato.Luce, luce => mostra(luce is LuceGlobale l ? stato.ConLuce(l) : null));
+         if (await RichiestaLuceGlobale(finestra))
+         {
+            Modifica(documento, Lingua.Istanza.T("luceGlobale.titolo", "Luce globale"), "layer.layerStyle.globalLight", s => s.ConLuce(finestra.Luce));
+         }
+      }
+      finally
+      {
+         finita = true;
+         documento.MostraAnteprima(null);
+      }
+   }
+
+   //Prima i movimenti del mouse già arrivati: su un'immagine grande si compone solo l'ultima scelta, e il cursore non resta indietro
+   private static Action<T?> SoloUltima<T>(Action<T?> componi) where T : class
+   {
+      bool inAttesa = false;
+      T? ultima = null;
+      return prova =>
+      {
+         ultima = prova;
+         if (!inAttesa)
+         {
+            inAttesa = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+               inAttesa = false;
+               componi(ultima);
+            }, DispatcherPriority.Background);
+         }
+      };
    }
 
    private static StatoDocumento ConRigheChiuse(StatoDocumento stato, int indice, bool chiuse) =>

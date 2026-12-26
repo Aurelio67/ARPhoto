@@ -48,6 +48,26 @@ internal static partial class FormatoPsd
                d.Colore("Clr ", traccia.Colore);
                d.Vero("overprint", traccia.Sovrastampa);
                break;
+            case Ombra ombra:
+               bool esterna = ombra is OmbraEsterna;
+               Comune(esterna ? "DrSh" : "IrSh", esterna ? 15 : 14);
+               d.Scelta("Md  ", "BlnM", NomeMetodo(ombra.Metodo));
+               d.Colore("Clr ", ombra.Colore);
+               d.Percento("Opct", ombra.Opacita * 100);
+               d.Vero("uglg", ombra.UsaLuceGlobale);
+               d.Gradi("lagl", ombra.Angolo);
+               d.Pixel("Dstn", ombra.Distanza);
+               d.Pixel("Ckmt", ombra.Estensione);
+               d.Pixel("blur", ombra.Dimensione);
+               d.Percento("Nose", ombra.Disturbo);
+               d.Vero("AntA", false);
+               d.ContornoLineare("TrnS");
+               if (ombra is OmbraEsterna { Fora: bool fora })
+               {
+                  d.Vero("layerConceals", fora);
+               }
+
+               break;
          }
 
          void Comune(string chiave, int voci)
@@ -102,6 +122,28 @@ internal static partial class FormatoPsd
       public void Percento(string chiave, double valore) => ConUnita(chiave, "#Prc"u8, valore);
 
       public void Pixel(string chiave, double valore) => ConUnita(chiave, "#Pxl"u8, valore);
+
+      public void Gradi(string chiave, double valore) => ConUnita(chiave, "#Ang"u8, valore);
+
+      /// <summary>Il contorno di un'ombra senza cambiamenti: una curva con due soli punti</summary>
+      public void ContornoLineare(string chiave)
+      {
+         Oggetto(chiave, "ShpC", 2);
+         Voce("Nm  ", "TEXT"u8);
+         s.Unicode("Linear\0");
+         Voce("Crv ", "VlLs"u8);
+         s.U32(2);
+         foreach (double punto in new[] { 0.0, 255.0 })
+         {
+            s.Byte("Objc"u8);
+            Inizio("CrPt", 2);
+            foreach (string asse in new[] { "Hrzn", "Vrtc" })
+            {
+               Voce(asse, "doub"u8);
+               Virgola(punto);
+            }
+         }
+      }
 
       private void ConUnita(string chiave, ReadOnlySpan<byte> unita, double valore)
       {

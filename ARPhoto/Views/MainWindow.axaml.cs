@@ -39,6 +39,9 @@ public partial class MainWindow : Window
    //Le domande sulle modifiche non salvate hanno già avuto risposta: la finestra si chiude
    private bool _chiusuraConfermata;
 
+   //La finestra Stile livello è aperta: di questa risponde solo il quadro
+   private SoloQuadro? _soloQuadro;
+
    public MainWindow()
    {
       InitializeComponent();
@@ -95,6 +98,16 @@ public partial class MainWindow : Window
    /// <summary>Scorciatoie, tasti della vista, strumenti, numeri dell'opacità e del riempimento e metodi di fusione valgono nella finestra principale e in quelle dei pannelli staccati</summary>
    public void AscoltaTasti(Window finestra)
    {
+      //Con la finestra Stile livello aperta i tasti sono suoi
+      finestra.AddHandler(KeyDownEvent, (_, e) =>
+      {
+         if (_soloQuadro is not null)
+         {
+            e.Handled = true;
+            _soloQuadro.TornaAlloStile();
+         }
+      }, RoutingStrategies.Tunnel);
+
       //Prima dei controlli: altrimenti Tab sposterebbe il fuoco al controllo successivo
       finestra.AddHandler(KeyDownEvent, Finestra_KeyDownTastiVista, RoutingStrategies.Tunnel);
 
@@ -170,6 +183,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaDomanda -= ChiediDomanda;
          _viewModel.RichiestaOpzioniMaschera -= MostraOpzioniMaschera;
          _viewModel.RichiestaStileLivello -= MostraStileLivello;
+         _viewModel.RichiestaLuceGlobale -= MostraLuceGlobale;
          _viewModel.RichiestaOpzioniLivelli -= MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi -= ChiediBlocchi;
          _viewModel.RichiestaPulizia -= ChiediPulizia;
@@ -200,6 +214,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaDomanda += ChiediDomanda;
          _viewModel.RichiestaOpzioniMaschera += MostraOpzioniMaschera;
          _viewModel.RichiestaStileLivello += MostraStileLivello;
+         _viewModel.RichiestaLuceGlobale += MostraLuceGlobale;
          _viewModel.RichiestaOpzioniLivelli += MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi += ChiediBlocchi;
          _viewModel.RichiestaPulizia += ChiediPulizia;
@@ -340,7 +355,23 @@ public partial class MainWindow : Window
 
    private Task<SKColor?> MostraOpzioniMaschera(SKColor attuale, Action<SKColor> prova) => OpzioniMascheraWindow.Mostra(this, attuale, prova);
 
-   private Task<bool> MostraStileLivello(StileLivelloViewModel stile) => StileLivelloWindow.Mostra(this, stile);
+   private async Task<bool> MostraStileLivello(StileLivelloViewModel stile, DocumentoViewModel documento)
+   {
+      StileLivelloWindow finestra = new(stile);
+      using (_soloQuadro = new SoloQuadro(this, finestra, stile, documento))
+      {
+         try
+         {
+            return await finestra.Mostra(this);
+         }
+         finally
+         {
+            _soloQuadro = null;
+         }
+      }
+   }
+
+   private Task<bool> MostraLuceGlobale(LuceGlobaleViewModel luce) => LuceGlobaleWindow.Mostra(this, luce);
 
    private Task<RispostaChiusura> ConfermaChiusura(DocumentoViewModel documento, bool altri) => DomandaChiusuraWindow.Chiedi(this, documento.Nome, altri);
 
@@ -351,6 +382,13 @@ public partial class MainWindow : Window
    protected override void OnClosing(WindowClosingEventArgs e)
    {
       base.OnClosing(e);
+      if (_soloQuadro is not null && e.CloseReason != WindowCloseReason.OSShutdown)
+      {
+         e.Cancel = true;
+         _soloQuadro.TornaAlloStile();
+         return;
+      }
+
       if (_chiusuraConfermata || _viewModel is not { CiSonoModifiche: true } || e.Cancel)
       {
          return;
@@ -370,13 +408,13 @@ public partial class MainWindow : Window
    }
 
    private void Finestra_DragOver(object? sender, DragEventArgs e) =>
-      e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+      e.DragEffects = _soloQuadro is null && e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
 
    private void Finestra_Drop(object? sender, DragEventArgs e)
    {
       //Solo i file: le cartelle trascinate si ignorano
       string[] file = [.. (e.DataTransfer.TryGetFiles() ?? []).OfType<IStorageFile>().Select(f => f.TryGetLocalPath()).OfType<string>()];
-      if (_viewModel is not null && file.Length > 0)
+      if (_soloQuadro is null && _viewModel is not null && file.Length > 0)
       {
          e.Handled = true;
          _ = _viewModel.ApriFile(file);

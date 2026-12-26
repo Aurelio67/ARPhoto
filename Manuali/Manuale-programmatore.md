@@ -549,7 +549,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
-   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32 e 9.33)
+   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.34)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1838,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32 e 9.33): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.34): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1943,7 +1943,7 @@ Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLi
 
 **Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
 
-**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come al § 9.33 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
+**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33 e 9.34 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
 
 > [!NOTE]
 > Verificato su 220 documenti PSD e 64 PSB. Nei casi confrontabili punto per punto lo scarto è entro 3 su 255, tranne cinque con un massimo fra 4 e 7: un gruppo che attraversa con effetto, e *Fondi se* con gli effetti uniti ai pixel. Quattordici casi con *Dissolvi*, che è casuale, sono confrontati solo per colore medio. 1200 composizioni senza effetti sono identiche a prima, byte per byte.
@@ -2002,7 +2002,7 @@ q = d senza Sovrastampa, fra d e P con Sovrastampa
 > [!WARNING]
 > `DocumentoViewModel.AggiornaImmagine` compone con l'immagine bloccata. Un'attesa sul thread dell'interfaccia (per esempio `Parallel.For`) lascia passare i ridisegni della finestra, che a loro volta aspettano l'immagine: il programma si blocca. Per questo la composizione sta dentro `Dispatcher.UIThread.DisableProcessing()`.
 
-**Un altro effetto che esce dal bordo** (ombre, bagliori) segue la stessa strada: la sua forma si calcola in `Prepara`, da `ContenutoDi`, e si disegna accanto ad `ApplicaTraccia`; non può passare da `SoloTinta`. La pagina usa `ColoreEffettoView` e i pulsanti dei predefiniti in fondo, che ci sono già.
+**Un altro effetto che esce dal bordo** (le ombre del § 9.34, i bagliori) segue la stessa strada: la sua forma si calcola in `Prepara`, da `ContenutoDi`, e si disegna accanto ad `ApplicaTraccia`; non può passare da `SoloTinta`. La pagina usa `ColoreEffettoView` e i pulsanti dei predefiniti in fondo, che ci sono già.
 
 **Nelle impostazioni:** `Traccia` (i valori predefiniti, `null` se sono quelli originali).
 
@@ -2012,6 +2012,62 @@ q = d senza Sovrastampa, fra d e P con Sovrastampa
 > Verificato su circa 305 documenti PSD e 23 PSB: scarto entro 3 su 255, tranne pochi punti con *Colore più scuro*, *Colore più chiaro* e *Saturazione* (al massimo lo 0,3%), i pixel semitrasparenti con *Fondi se* (fino a 5, e fino a 8 con *Sovrastampa*) e la sfumatura del bordo di una *Centrata* larga 60 (4). *Dissolvi* è confrontato per colore medio. 1000 composizioni senza effetti o con la sola Sovrapposizione colore sono identiche a prima, byte per byte.
 >
 > Tempi su 21 megapixel: cambiando la dimensione da 45 a 62 ms, anche a 250 pixel; con la forma già pronta 30 ms; con una traccia in *Moltiplica* al 60% 584 ms.
+
+### 9.34 Le ombre e la luce globale (fase 5)
+
+**ID:** `layer.layerStyle.ombraEsterna`, `layer.layerStyle.ombraInterna` (menu, pulsante Stile, finestra, filtro), `layer.layerStyle.globalLight` (Livello › Stile livello, tasto destro sugli effetti).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/EffettiLivello.cs` | `Ombra`, con `OmbraEsterna` (ha anche `Fora`) e `OmbraInterna` |
+| `Modello/LuceGlobale.cs` | Angolo e altezza del documento, conversione fra angolo e spostamento |
+| `Modello/FormaOmbra.cs` | La forma sfumata, non ancora spostata |
+| `Modello/Fusione.Ombre.cs` | Come si disegnano |
+| `ViewModels/StileLivelloViewModel.Ombre.cs` | La pagina, una per tutte e due, e il trascinamento sul quadro |
+| `ViewModels/LuceGlobaleViewModel.cs`, `Views/LuceGlobaleWindow` | La finestra Luce globale |
+| `Views/Quadrante.cs` | Il cerchio dell'angolo, con l'altezza se serve |
+| `Views/SoloQuadro.cs` | Con la finestra dello stile aperta risponde solo il quadro |
+| `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | Gli oggetti `DrSh` e `IrSh` |
+
+```csharp
+OmbraEsterna ombra = OmbraEsterna.Iniziale with { Distanza = 40, Dimensione = 30 };
+Modifica(documento, nome, "layer.layerStyle.ombraEsterna", s => StileLivello.ImpostaEffetti(s, indice, s.Livelli[indice].Effetti.Con(ombra)));
+Modifica(documento, nome, "layer.layerStyle.globalLight", s => s.ConLuce(new LuceGlobale(130, 30)));
+```
+
+**La luce** è `StatoDocumento.Luce`, quindi Annulla e le istantanee la seguono. Ogni ombra ha il suo `Angolo` e una copia di quello comune, `AngoloGlobale`: il costruttore di `StatoDocumento` la tiene uguale alla luce. Così chi compone riceve solo i livelli e non deve conoscere il documento, e un livello copiato altrove prende da solo la luce d'arrivo. La luce si cambia con `ConLuce`. `RotazioneImmagine` gira sia gli angoli propri sia la luce.
+
+**La forma.** `FormaOmbra.Crea` allarga la trasparenza del livello di `arrotonda(dimensione · estensione)` pixel con le distanze del § 9.33, poi la sfuma con due medie quadrate di seguito, larghe il resto. L'ombra interna fa lo stesso con il contrario della forma, e si vede solo dentro il livello. Lo spostamento è di pixel interi e si applica disegnando: cambiando angolo o distanza la forma non si rifà. È più grande del quadro di `Margine` punti per lato.
+
+**La composizione**
+
+| Quando | Come |
+|---|---|
+| Ombra esterna sotto un livello che la copre del tutto, o che non la fora | Si disegna prima del livello, che poi si compone come sempre |
+| Ombra esterna sotto un livello semitrasparente che la fora | Il livello si mescola con ciò che c'è senza l'ombra, che si vede solo fuori dalla sua forma |
+| Ombra interna in un livello in *Normale* senza opzioni che li distinguano | Entra nei pixel insieme alle altre tinte |
+| Con una traccia, o con le opzioni avanzate | Insieme al bordo, in `ApplicaTraccia` e in `Avanzato` |
+
+- Il riempimento non tocca le ombre, l'opacità del livello sì.
+- *Fondi effetti interni come gruppo* non comprende l'Ombra interna.
+- Un ritagliato con un'ombra esterna non diventa un livello solo (`InUno`): la sua ombra si vede solo dentro il fondo, e non si può disegnare prima di lui.
+- La grana del disturbo sta ferma rispetto al quadro: spostando l'ombra non si muove.
+- Se un livello ha più ombre dello stesso tipo se ne disegna una sola.
+
+**La finestra non è modale.** Per trascinare l'ombra il quadro deve ricevere il mouse, quindi `StileLivelloWindow` si apre con `Mostra(proprietaria)`, che si può attendere come `ShowDialog`. `SoloQuadro` mette un velo trasparente sopra la finestra principale e i pannelli staccati: lascia passare trascinamento e rotellina sul quadro, il resto riporta davanti lo stile. Scorciatoie, chiusura e file trascinati li ferma `MainWindow` finché c'è `_soloQuadro`. Un altro effetto che si sposta con il mouse passa da `InizioTrascinamento` e `Trascina` del ViewModel.
+
+**Un angolo in un campo.** `Angolo_ValueChanged` riporta il numero scritto fra −179 e 180: 360 diventa 0. Lo cambia nel campo, dopo l'evento, perché un binding non rilegge un valore che nel ViewModel è rimasto uguale.
+
+**Nelle impostazioni:** `OmbraEsterna` e `OmbraInterna` (i valori predefiniti, `null` se sono quelli originali).
+
+**Nel PSD** gli oggetti `DrSh` e `IrSh` hanno `enab`, `Md  `, `Clr `, `Opct`, `uglg`, `lagl`, `Dstn`, `Ckmt`, `blur`, `Nose`, `AntA` e `TrnS`; `layerConceals` c'è solo nel primo. La luce del documento sta nelle risorse `0x040D` (angolo) e `0x0419` (altezza).
+
+> [!NOTE]
+> Verificato su 758 documenti PSD e 16 PSB: scarto entro 3 su 255 tranne in 30 PSD e in un PSB. Sono singoli punti con *Colore più scuro* e *Colore più chiaro* (fino a 32), *Fondi se* del livello (4–6), gruppi che attraversano con contenuto semitrasparente in metodi diversi da *Normale* (4–8) e pochi casi a 4. *Dissolvi* è confrontato per colore medio. 1800 composizioni senza effetti, con la Sovrapposizione colore o con la Traccia sono identiche a prima, byte per byte.
+>
+> Tempi su 21 megapixel: cambiando la dimensione di un'ombra esterna da 29 a 65 ms, anche a 250 pixel; trascinandola 17 ms; ombra interna da 45 a 101 ms; due ombre e una traccia 153 ms; su un livello in *Moltiplica* 686 ms.
 
 <div style="page-break-after: always;"></div>
 
@@ -2239,7 +2295,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `PosizioneTraccia` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs` e `Fusione.Tracce.cs`), `FormaTraccia`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs` e `Fusione.Ombre.cs`), `FormaTraccia`, `FormaOmbra`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2259,7 +2315,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.33) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.34) |
+| `ARPhoto/ViewModels/LuceGlobaleViewModel.cs` | Finestra Luce globale (§ 9.34) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
 | `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
 | `ARPhoto/ViewModels/Dock/ARPhotoDockFactory.cs` | Area di lavoro, pannelli, documenti |
@@ -2267,10 +2324,12 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Pannelli/` | `PannelloViewModel`, `RoadmapViewModel`, `CronologiaViewModel`, `LivelliViewModel` (il filtro in `LivelliViewModel.Filtro.cs`, il metodo in `LivelliViewModel.Metodo.cs`, le maschere in `LivelliViewModel.Maschera.cs`), `ProprietaViewModel`, `CampoNumerico`, `CampoPercento`, `CampoMaschera`, `VoceFiltro`, `OpzioniPannelloLivelli` |
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
 | `ARPhoto/Views/ColoreEffettoView.axaml` | La riga del colore nelle pagine degli effetti (§ 9.33) |
+| `ARPhoto/Views/Quadrante.cs` | Il cerchio da cui si sceglie un angolo (§ 9.34) |
+| `ARPhoto/Views/SoloQuadro.cs` | Con la finestra Stile livello aperta risponde solo il quadro (§ 9.34) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
-| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `StileLivelloWindow`, `Documenti/`, `Pannelli/`) |
+| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `StileLivelloWindow`, `LuceGlobaleWindow`, `Documenti/`, `Pannelli/`) |
 | `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
 | `README.md`, `README.it.md` | Presentazione del progetto, in inglese (la pagina iniziale su GitHub) e in italiano: si aggiornano insieme |
 | `LICENSE` | Licenza: MIT con Commons Clause |
@@ -2303,7 +2362,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
 | `livelli.ritaglio.<chiave>` | Maschera di ritaglio: motivi per cui non si può e suggerimenti delle righe |
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
-| `effetti.<chiave>` | Effetti di livello: pagina, righe del pannello, menu |
+| `effetti.<chiave>`, `luceGlobale.<chiave>` | Effetti di livello: pagina, righe del pannello, menu; finestra Luce globale |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
@@ -2333,6 +2392,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Ombre e luce globale: § 9.34, `StatoDocumento.Luce`, finestra Stile livello non modale (`SoloQuadro`), §§ 9.31–9.33 aggiornati, mappa dei file, prefisso `luceGlobale.`. |
 | Dicembre 2026 | README in inglese e in italiano: mappa dei file. |
 | Dicembre 2026 | Traccia: § 9.33, composizione con l'immagine bloccata, § 9.32 aggiornato, mappa dei file. |
 | Dicembre 2026 | Effetti di livello e Sovrapposizione colore: § 9.32, `Livello.Effetti`, `SceltaColoreWindow` con la prova, § 9.31 aggiornato, mappa dei file, prefisso `effetti.`. |

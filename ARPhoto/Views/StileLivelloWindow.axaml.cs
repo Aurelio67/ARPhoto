@@ -18,30 +18,25 @@ public partial class StileLivelloWindow : Window
 {
    private bool _aggiorna;
    private bool _conAlt;
+   private bool _confermata;
 
    public StileLivelloWindow()
    {
       InitializeComponent();
       AddHandler(PointerPressedEvent, (_, e) => _conAlt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel, handledEventsToo: true);
+      CampoAngolo.ValueChanged += Angolo_ValueChanged;
       AddHandler(KeyDownEvent, Campo_KeyDown, RoutingStrategies.Tunnel);
       AddHandler(KeyDownEvent, (_, _) => _conAlt = false, RoutingStrategies.Tunnel, handledEventsToo: true);
    }
 
    private StileLivelloViewModel? ViewModel => DataContext as StileLivelloViewModel;
 
-   /// <summary>Vero se si preme OK: le scelte sono in <paramref name="stile"/></summary>
-   public static Task<bool> Mostra(Window proprietaria, StileLivelloViewModel stile)
-   {
-      StileLivelloWindow finestra = new();
-      finestra.Prepara(stile);
-      return finestra.ShowDialog<bool>(proprietaria);
-   }
-
-   private void Prepara(StileLivelloViewModel vm)
+   public StileLivelloWindow(StileLivelloViewModel vm) : this()
    {
       Riempi(Metodo, vm.Metodi, vm.PerGruppo);
       Riempi(MetodoColore, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoTraccia, vm.MetodiEffetto, gruppo: false);
+      Riempi(MetodoOmbra, vm.MetodiEffetto, gruppo: false);
 
       DataContext = vm;
       vm.PropertyChanged += ViewModel_PropertyChanged;
@@ -54,7 +49,18 @@ public partial class StileLivelloWindow : Window
       };
       Aggiorna(vm);
       //Come aprendo il pannello per scriverla: l'opacità è già scelta; per la traccia la dimensione
-      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : CampoOpacita);
+      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaOmbra ? CampoOpacitaOmbra : CampoOpacita);
+   }
+
+   /// <summary>
+   /// Vero se si preme OK: le scelte sono nel ViewModel. Non blocca da sola la finestra che la apre: lo fa <see cref="SoloQuadro"/>, che lascia lavorare sul quadro
+   /// </summary>
+   public Task<bool> Mostra(Window proprietaria)
+   {
+      TaskCompletionSource<bool> esito = new();
+      Closed += (_, _) => esito.TrySetResult(_confermata);
+      Show(proprietaria);
+      return esito.Task;
    }
 
    private static void Riempi(ComboBox elenco, IReadOnlyList<MetodoFusione> metodi, bool gruppo)
@@ -82,6 +88,7 @@ public partial class StileLivelloWindow : Window
       Metodo.SelectedIndex = vm.Metodi.ToList().IndexOf(vm.Metodo);
       MetodoColore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoColore);
       MetodoTraccia.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoTraccia);
+      MetodoOmbra.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoOmbra);
       if (Canale.ItemsSource is not IReadOnlyList<string> prima || !prima.SequenceEqual(vm.CanaliSoglie))
       {
          Canale.ItemsSource = vm.CanaliSoglie;
@@ -115,10 +122,18 @@ public partial class StileLivelloWindow : Window
       }
    }
 
+   private void MetodoOmbra_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+   {
+      if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoOmbra.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
+      {
+         vm.MetodoOmbra = metodo;
+      }
+   }
+
    private void RipristinaPredefinito_Click(object? sender, RoutedEventArgs e) => ViewModel?.RipristinaPredefinito(originali: _conAlt);
 
    //Nei campi una freccia cambia di uno, con Shift di dieci (da solo il campo ignora la prima freccia dopo l'apertura)
-   private void Campo_KeyDown(object? sender, KeyEventArgs e)
+   internal static void Campo_KeyDown(object? sender, KeyEventArgs e)
    {
       if (e is { Key: Key.Up or Key.Down, KeyModifiers: KeyModifiers.None or KeyModifiers.Shift } && (e.Source as Visual)?.FindAncestorOfType<NumericUpDown>(includeSelf: true) is NumericUpDown campo)
       {
@@ -128,7 +143,16 @@ public partial class StileLivelloWindow : Window
       }
    }
 
-   private static void VaiAlCampo(NumericUpDown campo)
+   //360 e 0 sono lo stesso angolo: finito di scrivere, il campo mostra quello fra -179 e 180
+   internal static void Angolo_ValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+   {
+      if (sender is NumericUpDown campo && e.NewValue is decimal valore && LuceGlobale.Giro((int)valore) is int angolo && angolo != valore)
+      {
+         Avalonia.Threading.Dispatcher.UIThread.Post(() => campo.SetCurrentValue(NumericUpDown.ValueProperty, angolo));
+      }
+   }
+
+   internal static void VaiAlCampo(NumericUpDown campo)
    {
       if (campo.GetVisualDescendants().OfType<TextBox>().FirstOrDefault() is TextBox testo)
       {
@@ -137,7 +161,11 @@ public partial class StileLivelloWindow : Window
       }
    }
 
-   private void Ok_Click(object? sender, RoutedEventArgs e) => Close(true);
+   private void Ok_Click(object? sender, RoutedEventArgs e)
+   {
+      _confermata = true;
+      Close();
+   }
 
    private void Annulla_Click(object? sender, RoutedEventArgs e)
    {
@@ -147,7 +175,7 @@ public partial class StileLivelloWindow : Window
       }
       else
       {
-         Close(false);
+         Close();
       }
    }
 }

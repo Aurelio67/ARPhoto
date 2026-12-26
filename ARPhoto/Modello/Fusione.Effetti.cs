@@ -76,8 +76,22 @@ public static partial class Fusione
       return programma.ToColorFilter(valori);
    }
 
-   /// <summary>Gli effetti su tutta la superficie, dal più basso: la forma del livello si applica dopo. Con <paramref name="ritaglio"/> la trasparenza di quello che c'è resta com'è</summary>
-   private static void DisegnaEffetti(Foglio foglio, Livello livello, bool ritaglio)
+   /// <summary>Gli effetti sopra il livello già mescolato: le tinte, se non fanno parte dei suoi pixel, e l'ombra interna, che non ne fa mai parte</summary>
+   private static void DisegnaSopra(Foglio foglio, Livello livello, bool ritaglio)
+   {
+      if (!livello.Avanzata.EffettiInsieme)
+      {
+         DisegnaTinte(foglio, livello, ritaglio);
+      }
+
+      if (foglio.Sagome(livello)?.Interna is SagomaOmbra ombra)
+      {
+         DisegnaOmbra(foglio, ombra, ritaglio);
+      }
+   }
+
+   /// <summary>Le tinte su tutta la superficie, dalla più bassa: la forma del livello si applica dopo. Con <paramref name="ritaglio"/> la trasparenza di quello che c'è resta com'è</summary>
+   private static void DisegnaTinte(Foglio foglio, Livello livello, bool ritaglio)
    {
       foreach (SovrapposizioneColore effetto in livello.Effetti.DaDisegnare.OfType<SovrapposizioneColore>())
       {

@@ -917,7 +917,7 @@ Se un'operazione non trova memoria, il documento resta com'era e un avviso sugge
 | **Rifletti quadro verticale** | Specchio alto-basso. | *Rifletti quadro verticale* |
 | **Arbitraria…** | Rotazione di un angolo qualsiasi: arriva con la Fase 3. | — |
 
-I pixel si spostano senza ricalcoli: l'immagine ruotata è identica a quella di partenza, pixel per pixel, e quattro rotazioni di 90° la riportano esattamente com'era. Lo zoom resta lo stesso e il documento torna al centro del tavolo.
+I pixel si spostano senza ricalcoli: l'immagine ruotata è identica a quella di partenza, pixel per pixel, e quattro rotazioni di 90° la riportano esattamente com'era. Lo zoom resta lo stesso e il documento torna al centro del tavolo. Le ombre girano con il disegno (§ 15.27).
 
 ## 15. I livelli
 
@@ -1936,7 +1936,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25) e **Traccia** (§ 15.26). Gli altri effetti (ombre, bagliori, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27). Gli altri effetti (bagliori, sfumature, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -2090,7 +2090,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - L'**opacità** del livello attenua anche l'effetto, il **riempimento** no: con il riempimento a 0 resta solo l'effetto.
 - L'effetto prende la forma del livello e della sua maschera. Su un **gruppo** copre tutto il contenuto.
 - **Fondi effetti interni come gruppo** (§ 15.24): spenta, la tinta copre il risultato del livello già mescolato; accesa, si unisce prima ai suoi pixel e ne segue metodo e riempimento.
-- **La maschera di livello nasconde gli effetti**: per questo effetto l'immagine di solito non cambia, perché resta comunque dentro la maschera; conta con la Traccia (§ 15.26), che esce dal bordo.
+- **La maschera di livello nasconde gli effetti**: per questo effetto l'immagine di solito non cambia, perché resta comunque dentro la maschera; conta con la Traccia (§ 15.26) e con l'Ombra esterna (§ 15.27), che escono dal bordo.
 - Duplicando, raggruppando, ruotando o ritagliando un livello gli effetti restano. Il blocco *Tutto* li protegge.
 - **Unisci sotto**: chi riceve tiene i suoi effetti e il suo riempimento, e gli effetti coprono anche ciò che arriva; quelli dell'altro entrano nei pixel. Con gli altri modi di unire, e con lo *Sfondo da livello*, entrano nei pixel. **Separa** toglie il gruppo e i suoi effetti.
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
@@ -2135,6 +2135,61 @@ Si mette come la Sovrapposizione colore: *Traccia…* dal pulsante **Stile** in 
 - Con una **maschera** il bordo segue anche il taglio della maschera. Accendendo *La maschera di livello nasconde gli effetti* (§ 15.24) segue solo il contenuto, e la maschera lo nasconde come il resto.
 - Con *La trasparenza dà forma al livello* spenta il bordo segue la maschera o, se non c'è, il margine del quadro.
 - **Unisci sotto**: se chi riceve ha una traccia, il bordo segue la forma nuova; la traccia di chi arriva entra nei pixel. Per il resto vale ciò che si è detto per la Sovrapposizione colore: righe nel pannello, occhio, cestino, filtro, salvataggio in **PSD** e **PSB**.
+
+### 15.27 Le ombre e la luce globale
+
+L'**Ombra esterna** cade dal livello su ciò che ha sotto e lo stacca dal fondo; l'**Ombra interna** cade dentro il contenuto, come se fosse ritagliato nella carta. Sono effetti (§ 15.25): i pixel non cambiano, e l'ombra segue la forma del livello.
+
+<p align="center">
+  <img src="immagini/ombre.png" width="95%" alt="La casa con un'ombra esterna vicina, una lontana e sfumata, e un'ombra interna">
+  <br><em>Figura 15.50 — La casa con un'ombra esterna vicina, una più lontana e sfumata, e un'ombra interna.</em>
+</p>
+
+Si mettono come la Traccia: *Ombra esterna…* e *Ombra interna…* dal pulsante **Stile** in fondo al pannello, dal menu *Livello › Stile livello*, o con un clic sul nome nella finestra Stile livello.
+
+<p align="center">
+  <img src="immagini/stile-livello-ombra.png" width="80%" alt="La pagina Ombra esterna della finestra Stile livello">
+  <br><em>Figura 15.51 — La pagina Ombra esterna.</em>
+</p>
+
+**Trascinarla sul quadro.** Con la pagina di un'ombra aperta basta trascinare sul quadro: l'ombra segue il mouse, e *Angolo* e *Distanza* si aggiornano da soli. Se la finestra copre il disegno, si sposta dalla barra del titolo. Intanto la rotellina muove la vista come sempre; il resto del programma aspetta che la finestra sia chiusa.
+
+| Comando | Effetto |
+|---|---|
+| **Metodo**, **Colore**, **Recenti** | Come nella Sovrapposizione colore. Per un'ombra di solito va bene *Moltiplica* |
+| **Opacità** | Quella dell'ombra, dallo 0 al 100%. All'apertura il campo è già selezionato |
+| **Angolo** | Da dove viene la luce: 0° da destra, 90° dall'alto. L'ombra cade dalla parte opposta. Si trascina la linea del cerchio (con <kbd>Shift</kbd> di 15° in 15°) o si scrive un numero da −360 a 360 |
+| **Usa luce globale** | Accesa, l'angolo è quello di tutto il documento. Spenta, l'ombra ha il suo |
+| **Distanza** | Di quanti pixel si sposta l'ombra, da 0 a 30000. Il cursore arriva a 300; per di più si scrive o si trascina |
+| **Estensione** (esterna), **Riduzione** (interna) | Quanta parte della dimensione resta piena invece di sfumare: 0% bordo tutto morbido, 100% bordo netto |
+| **Dimensione** | Quanto è larga la sfumatura, da 0 a 250 pixel |
+| **Disturbo** | Una grana sull'ombra, dallo 0 al 100% |
+| **Contorno**, **Anti-alias** | Grigi: arrivano con i contorni |
+| **Il livello fora l'ombra esterna** | Accesa, l'ombra non si vede attraverso il livello. Spenta, si vede: conta se il livello è semitrasparente o ha il riempimento basso |
+| **Imposta come predefinito**, **Ripristina predefinito** | Come negli altri effetti. I valori originali, con <kbd>Alt</kbd>+clic, sono nero in *Moltiplica* al 50%, con distanza 6 e dimensione 8 per l'esterna, 4 e 6 per l'interna |
+
+Un numero fuori dai limiti vale come il limite più vicino. Nei campi <kbd>↑</kbd> e <kbd>↓</kbd> cambiano di 1, con <kbd>Shift</kbd> di 10.
+
+**La luce globale**
+
+Con una luce sola tutte le ombre del documento cadono dalla stessa parte. Cambiando l'angolo di un'ombra che la usa, anche sul quadro, si spostano insieme tutte le altre che la usano. Per cambiarla senza aprire un effetto c'è *Livello › Stile livello › Luce globale…*, anche con il tasto destro sulle righe degli effetti.
+
+<p align="center">
+  <img src="immagini/luce-globale.png" width="48%" alt="La finestra Luce globale">
+  <br><em>Figura 15.52 — La luce globale del documento.</em>
+</p>
+
+Nel cerchio si trascina il segno: la direzione è l'**angolo**, la distanza dal centro l'**altezza** (90° al centro, 0° sul bordo). Le ombre guardano solo l'angolo; l'altezza servirà allo smusso e si salva già. Un documento nuovo ha la luce a 90° e 30°.
+
+**Da sapere**
+
+- L'**opacità** del livello attenua anche le ombre, il **riempimento** no: con il riempimento a 0 resta la sola ombra.
+- L'ombra esterna prende la forma del contenuto e della maschera, non della Traccia. Su un **gruppo** segue la sagoma di tutto il contenuto.
+- L'ombra interna sta sotto la Traccia e sopra la Sovrapposizione colore.
+- **Annulla** rimette anche la luce globale di prima.
+- Copiando un livello in un altro documento, le sue ombre con la luce globale seguono quella del documento d'arrivo.
+- Ruotando o riflettendo l'immagine (capitolo 14) girano anche gli angoli: le ombre restano dalla stessa parte del disegno.
+- **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB**, compresa la luce globale, funzionano come per gli altri effetti (§ 15.25).
 
 <div style="page-break-after: always;"></div>
 
@@ -2239,6 +2294,7 @@ Si mette come la Sovrapposizione colore: *Traccia…* dal pulsante **Stile** in 
 | Doppio clic sul nome di un livello | Rinomina |
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
+| Trascinare sul quadro, con la pagina di un'ombra aperta | Sposta l'ombra |
 | <kbd>Alt</kbd>+clic sulla freccia degli effetti | Apre o chiude quelli di tutti i livelli |
 | <kbd>Alt</kbd>+clic su *Ripristina predefinito* | I valori originali dell'effetto |
 | <kbd>Alt</kbd>+trascinare un cursore di *Fondi se* / doppio clic | Lo divide in due / lo riunisce e lo riporta in fondo |
@@ -2344,7 +2400,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
-| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25) o la Traccia (§ 15.26). |
+| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26) o un'ombra (§ 15.27). |
+| **Luce globale** | L'angolo della luce che gli effetti di un documento hanno in comune (§ 15.27). |
 | **Foratura** | Un livello che buca quelli sotto e lascia vedere più giù (§ 15.24). |
 | **Fondi se** | Le soglie di colore che dicono dove si vede un livello (§ 15.24). |
 | **Blocco** | Una protezione del livello: trasparenza, immagine, posizione, annidamento o tutto (§ 15.12). |
@@ -2371,6 +2428,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Ventottesima edizione: Ombra esterna, Ombra interna e Luce globale (§ 15.27, figure 15.50–15.52); capitolo 14, §§ 15.24 e 15.25, gesti del mouse e glossario aggiornati; figure 15.41, 15.43, 15.45 e 15.49 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventisettesima edizione: la Traccia (§ 15.26, figure 15.48 e 15.49); §§ 15.24 e 15.25 e glossario aggiornati; figure 15.41, 15.43 e 15.45 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventiseiesima edizione: gli effetti e la Sovrapposizione colore (§ 15.25, figure 15.44–15.47); §§ 15.1, 15.4, 15.13, 15.15, 15.18 e 15.24, gesti del mouse e glossario aggiornati; figure 15.1, 15.4, 15.23, 15.24, 15.41 e 15.43 rifatte. |
 | Dicembre 2026 | 0.3.0 | Venticinquesima edizione: la finestra Stile livello con le opzioni di fusione (§ 15.24, figure 15.41–15.43); §§ 15.1, 15.15 e 15.18, gesti del mouse e glossario aggiornati; figure 15.24, 15.28, 15.29 e quella dell'opacità (§ 15.11) rifatte. |

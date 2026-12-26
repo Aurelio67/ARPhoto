@@ -127,20 +127,22 @@ public sealed partial class StileLivelloViewModel
       set
       {
          SKColor colore = new(value.R, value.G, value.B);
-         Cambia(PaginaTraccia ? Traccia with { Colore = colore } : Colore with { Colore = colore });
+         Cambia(PaginaOmbra ? Ombra with { Colore = colore } : PaginaTraccia ? Traccia with { Colore = colore } : Colore with { Colore = colore });
       }
    }
 
    public string CodiceTinta => Codice(ColoreEffetto);
 
    /// <summary>Il titolo della finestra dove si sceglie</summary>
-   public string TitoloTinta => PaginaTraccia ? Lingua.Istanza.T("effetti.tinta.traccia", "Colore della traccia") : Lingua.Istanza.T("effetti.tinta.titolo", "Colore della sovrapposizione");
+   public string TitoloTinta => PaginaOmbra ? Lingua.Istanza.T("effetti.tinta.ombra", "Colore dell'ombra") : PaginaTraccia ? Lingua.Istanza.T("effetti.tinta.traccia", "Colore della traccia") : Lingua.Istanza.T("effetti.tinta.titolo", "Colore della sovrapposizione");
 
-   public string SuggerimentoTinta => PaginaTraccia
+   public string SuggerimentoTinta => PaginaOmbra
+      ? Lingua.Istanza.T("effetti.tinta.ombra.descrizione", "Il colore dell'ombra · Clic: scegline un altro, vedendolo subito sul quadro")
+      : PaginaTraccia
       ? Lingua.Istanza.T("effetti.tinta.traccia.descrizione", "Il colore del bordo · Clic: scegline un altro, vedendolo subito sul quadro")
       : Lingua.Istanza.T("effetti.tinta.descrizione", "Il colore che copre il livello · Clic: scegline un altro, vedendolo subito sul quadro");
 
-   private SKColor ColoreEffetto => PaginaTraccia ? Traccia.Colore : Colore.Colore;
+   private SKColor ColoreEffetto => PaginaOmbra ? Ombra.Colore : PaginaTraccia ? Traccia.Colore : Colore.Colore;
 
    /// <summary>Gli ultimi colori scelti per un effetto</summary>
    public IReadOnlyList<ColoreRecente> Recenti => [.. _impostazioni.ColoriRecenti.Where(c => Color.TryParse(c, out _)).Select(c => new ColoreRecente(c, Color.Parse(c)))];
@@ -172,7 +174,15 @@ public sealed partial class StileLivelloViewModel
    [RelayCommand]
    private void ImpostaPredefinito()
    {
-      if (PaginaTraccia)
+      if (PaginaOmbra)
+      {
+         ImpostaOmbra(new ValoriOmbra
+         {
+            Metodo = Ombra.Metodo, Colore = Codice(Ombra.Colore), Opacita = (int)OpacitaOmbra, Angolo = Ombra.Angolo, UsaLuceGlobale = Ombra.UsaLuceGlobale,
+            Distanza = Ombra.Distanza, Estensione = Ombra.Estensione, Dimensione = Ombra.Dimensione, Disturbo = Ombra.Disturbo, Fora = ForaOmbra
+         });
+      }
+      else if (PaginaTraccia)
       {
          _impostazioni.Traccia = new ValoriTraccia
          {
@@ -197,10 +207,14 @@ public sealed partial class StileLivelloViewModel
          return;
       }
 
-      bool personale = originali && (PaginaTraccia ? _impostazioni.Traccia is not null : _impostazioni.SovrapposizioneColore is not null);
+      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaTraccia ? _impostazioni.Traccia is not null : _impostazioni.SovrapposizioneColore is not null);
       if (personale)
       {
-         if (PaginaTraccia)
+         if (PaginaOmbra)
+         {
+            ImpostaOmbra(null);
+         }
+         else if (PaginaTraccia)
          {
             _impostazioni.Traccia = null;
          }
@@ -228,6 +242,7 @@ public sealed partial class StileLivelloViewModel
       TipoEffetto.SovrapposizioneColore => _impostazioni.SovrapposizioneColore is { } v && SKColor.TryParse(v.Colore, out SKColor colore)
          ? new SovrapposizioneColore { Metodo = v.Metodo, Colore = colore.WithAlpha(255), Opacita = Frazione(v.Opacita) }
          : SovrapposizioneColore.Iniziale,
+      TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna => OmbraPredefinita(tipo),
       _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, null)
    };
 
@@ -238,7 +253,7 @@ public sealed partial class StileLivelloViewModel
    #endregion
 
    //L'effetto del livello, o i valori che avrebbe accendendolo
-   private EffettoLivello Valori(TipoEffetto tipo) => _opzioni.Effetti.Di(tipo) ?? _ultimi.GetValueOrDefault(tipo) ?? Predefinito(tipo);
+   private EffettoLivello Valori(TipoEffetto tipo) => _opzioni.Luce.Su(_opzioni.Effetti.Di(tipo) ?? _ultimi.GetValueOrDefault(tipo) ?? Predefinito(tipo));
 
    //Solo l'effetto della pagina che si vede: i campi delle altre non ne accendono uno per conto loro
    private void Cambia(EffettoLivello effetto)

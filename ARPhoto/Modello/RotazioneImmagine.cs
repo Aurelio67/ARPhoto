@@ -13,7 +13,7 @@ public enum TipoRotazione
 }
 
 /// <summary>
-/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere. Con 90° larghezza e altezza si scambiano.
+/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere e le ombre, che restano dalla stessa parte del disegno. Con 90° larghezza e altezza si scambiano.
 /// I pixel si spostano senza ricampionare: l'immagine ruotata è identica, pixel per pixel.
 /// </summary>
 public static class RotazioneImmagine
@@ -33,11 +33,23 @@ public static class RotazioneImmagine
          {
             Pixel = livello.Gruppo ? livello.Pixel : Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
             Maschera = livello.Maschera is not MascheraLivello maschera ? null
-               : maschera.ConPixel(Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo), maschera.Fuori)
+               : maschera.ConPixel(Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo), maschera.Fuori),
+            Effetti = livello.Effetti.Vuoto ? livello.Effetti
+               : livello.Effetti with { Elenco = [.. livello.Effetti.Elenco.Select(e => e is Ombra ombra ? ombra with { Angolo = Ruota(ombra.Angolo, tipo) } : e)] }
          };
       });
-      return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati);
+      return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati, stato.Luce with { Angolo = Ruota(stato.Luce.Angolo, tipo) });
    }
+
+   //Anche la luce gira con il quadro
+   private static int Ruota(int angolo, TipoRotazione tipo) => LuceGlobale.Giro(tipo switch
+   {
+      TipoRotazione.Ruota180 => angolo + 180,
+      TipoRotazione.Orario90 => angolo - 90,
+      TipoRotazione.Antiorario90 => angolo + 90,
+      TipoRotazione.RiflettiOrizzontale => 180 - angolo,
+      _ => -angolo
+   });
 
    private static SKBitmap Ruota(SKBitmap sorgente, SKBitmap ruotata, TipoRotazione tipo)
    {

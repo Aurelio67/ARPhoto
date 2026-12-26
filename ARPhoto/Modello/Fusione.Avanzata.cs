@@ -167,15 +167,15 @@ public static partial class Fusione
    }
 
    //Il livello o il gruppo al posto indicato, con i suoi ritagliati
-   private static void Avanzato(Foglio foglio, IReadOnlyList<Livello> livelli, int da, int posto, List<Livello> ritagliati, SKRect? destinazione, Fori fori)
+   private static void Avanzato(Foglio foglio, IReadOnlyList<Livello> livelli, Livello fondo, int da, int posto, List<Livello> ritagliati, SKRect? destinazione, Fori fori)
    {
-      Livello fondo = livelli[posto];
       MascheraLivello? maschera = MascheraLivelli.Attiva(fondo);
       bool attraversa = fondo is { Gruppo: true, Metodo: MetodoFusione.Attraversa }, insieme = fondo.Avanzata.RitagliatiInsieme || ritagliati.Count == 0;
       SKImage? scoperto = fondo.Avanzata.Foratura == Foratura.Nessuna ? null : fori.Di(fondo.Avanzata.Foratura);
-      bool effettiSopra = fondo.Effetti.SiVedono && !fondo.Avanzata.EffettiInsieme;
+      Sagome? sagome = foglio.Sagome(fondo);
+      bool effettiSopra = fondo.Effetti.SiVedono && (!fondo.Avanzata.EffettiInsieme || sagome?.Interna is not null);
       //La trasparenza che non dà la forma conta solo per la foratura, per gli effetti e per i ritagliati che si mescolano da soli
-      bool daiPixel = fondo.Avanzata.TrasparenzaForma || (insieme && fondo.Avanzata.Foratura == Foratura.Nessuna && !effettiSopra && foglio.Traccia(fondo) is null);
+      bool daiPixel = fondo.Avanzata.TrasparenzaForma || (insieme && fondo.Avanzata.Foratura == Foratura.Nessuna && !effettiSopra && sagome is null);
       int coperto = effettiSopra ? 1 : 0;
       SKImage? partenzaInsieme = null;
       using SKImage prima = foglio.Adesso(), solo = foglio.AParte(null, t =>
@@ -199,22 +199,29 @@ public static partial class Fusione
       }
 
       //L'insieme si mescola direttamente con quello che c'è sotto, o con quello che si scopre; opacità e canali del fondo valgono poi per tutto, riempimento e soglie solo per lui
-      using SKImage formaInsieme = Forma(), partenza = fondo.Avanzata.Foratura == Foratura.Nessuna ? prima : foglio.AParte(scoperto, _ => { });
+      using SKImage? ombrato = ConOmbra(foglio, fondo, prima, ritaglio: false);
+      using SKImage? doppia = ombrato is null ? null : ConOmbraDoppia(foglio, fondo, ombrato, ritaglio: false);
+      SKImage dietro = doppia ?? Dietro(fondo, prima, ombrato);
+      using SKImage formaInsieme = Forma(), partenza = fondo.Avanzata.Foratura == Foratura.Nessuna ? dietro : foglio.AParte(scoperto, t => OmbraNelBuco(t, fondo, ritaglio: false));
       partenzaInsieme = partenza;
       using SKImage pieno = foglio.AParte(null, Pieno);
       using SKImage dopo = foglio.AParte(pieno, t =>
       {
          Ritagliati(t);
          //Un gruppo che attraversa non ha pixel suoi: se gli effetti ne fanno parte, coprono il suo contenuto già mescolato
-         if (attraversa ? insieme && !effettiSopra : effettiSopra)
+         if (attraversa && insieme && fondo.Avanzata.EffettiInsieme)
          {
-            DisegnaEffetti(t, fondo, ritaglio: false);
+            DisegnaTinte(t, fondo, ritaglio: false);
+         }
+         else if (!attraversa && effettiSopra)
+         {
+            DisegnaSopra(t, fondo, ritaglio: false);
          }
       });
       using SKImage? unitoSopra = attraversa && insieme ? foglio.AParte(solo, Ritagliati) : null;
       if (!attraversa || !effettiSopra)
       {
-         Conclude(foglio, fondo, prima, dopo, partenza, formaInsieme, destinazione, unitoSopra, totale: attraversa && insieme, coperto: coperto);
+         Conclude(foglio, fondo, prima, dopo, partenza, formaInsieme, destinazione, unitoSopra, totale: attraversa && insieme, coperto: coperto, ombrato: ombrato);
          return;
       }
 
@@ -222,16 +229,16 @@ public static partial class Fusione
       using SKImage velato = foglio.AParte(null, t =>
       {
          Vela(t, dopo, unitoSopra, insieme);
-         DisegnaEffetti(t, fondo, ritaglio: false);
+         DisegnaSopra(t, fondo, ritaglio: false);
       });
-      Conclude(foglio, fondo, prima, velato, partenza, formaInsieme, destinazione, coperto: insieme ? 0 : coperto);
+      Conclude(foglio, fondo, prima, velato, partenza, formaInsieme, destinazione, coperto: insieme ? 0 : coperto, ombrato: ombrato);
 
       void Pieno(Foglio dove)
       {
          if (attraversa)
          {
             using SKImage contenuto = foglio.AParte(prima, t => DisegnaGruppo(t, livelli, da, posto, destinazione, fori));
-            //I bordi da togliere sono quelli del contenuto: la maschera del gruppo arriva dopo
+            //I suoi livelli si mescolano con quello che c'era prima dell'ombra del gruppo. I bordi da togliere sono quelli del contenuto: la maschera del gruppo arriva dopo
             using SKImage bordi = foglio.AParte(null, t => DisegnaGruppo(t, livelli, da, posto, destinazione, null));
             bool dentro = !insieme && fondo.Avanzata.EffettiInsieme && fondo.Effetti.SiVedono;
             if (!dentro)
@@ -244,7 +251,7 @@ public static partial class Fusione
             using SKImage tinto = foglio.AParte(null, t =>
             {
                Contenuto(t, true);
-               DisegnaEffetti(t, fondo, ritaglio: false);
+               DisegnaTinte(t, fondo, ritaglio: false);
             });
             Vela(dove, tinto, solo, totale: true);
             return;
@@ -256,14 +263,14 @@ public static partial class Fusione
          MetodoFusione metodo = fondo.Metodo == MetodoFusione.Dissolvi ? MetodoFusione.Normale : fondo.Metodo;
          SKRuntimeEffect effetto = _pieni.GetOrAdd((metodo, fondo.Riempimento < 1 && _conRiempimento.Contains(metodo), false),
             c => CompilaAvanzato(Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio) + LivelloPieno));
-         Applica(dove, effetto, fondo, prima, solo, partenza, formaInsieme, coperto: coperto);
+         Applica(dove, effetto, fondo, dietro, solo, partenza, formaInsieme, coperto: coperto);
       }
 
       //Riempimento e soglie del fondo su tutto il quadro, senza la sua forma e la sua opacità
       void Vela(Foglio dove, SKImage immagine, SKImage? pixel, bool totale)
       {
          using SKImage tutto = foglio.AParte(null, t => t.Tela.Clear(SKColors.Black));
-         Applica(dove, _conForma.Value, fondo with { Opacita = 1, Avanzata = fondo.Avanzata with { Canali = CanaliFusione.Tutti } }, prima, immagine, partenzaInsieme, tutto, pixel, totale: totale);
+         Applica(dove, _conForma.Value, fondo with { Opacita = 1, Avanzata = fondo.Avanzata with { Canali = CanaliFusione.Tutti } }, dietro, immagine, partenzaInsieme, tutto, pixel, totale: totale);
       }
 
       //I pixel del fondo da solo, senza metodo, opacità ed effetti
@@ -283,7 +290,7 @@ public static partial class Fusione
       {
          if (fondo.Avanzata.EffettiInsieme && !attraversa)
          {
-            DisegnaEffetti(dove, fondo, ritaglio: true);
+            DisegnaTinte(dove, fondo, ritaglio: true);
          }
       }
 
@@ -308,11 +315,11 @@ public static partial class Fusione
                Livello(t.Tela, livello, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false);
                if (livello.Avanzata.EffettiInsieme)
                {
-                  DisegnaEffetti(t, livello, ritaglio: true);
+                  DisegnaTinte(t, livello, ritaglio: true);
                }
             });
             SKImage? buco = livello.Avanzata.Foratura == Foratura.Nessuna ? null : insieme ? base_ : livello.Avanzata.Foratura == Foratura.Profonda ? fori.Profondo : partenzaInsieme;
-            using SKImage? tutta = livello.Avanzata.TrasparenzaForma || ((livello.Avanzata.EffettiInsieme || !livello.Effetti.SiVedono) && foglio.Traccia(livello) is null) ? null : TuttaLaForma(MascheraLivelli.Attiva(livello));
+            using SKImage? tutta = livello.Avanzata.TrasparenzaForma || ((livello.Avanzata.EffettiInsieme || !livello.Effetti.SiVedono) && foglio.Sagome(livello) is null) ? null : TuttaLaForma(MascheraLivelli.Attiva(livello));
             Unisci(dove, livello, sotto, pixel, buco, tutta ?? pixel, destinazione, ritaglio: insieme);
          }
       }
@@ -322,22 +329,22 @@ public static partial class Fusione
    {
       bool dissolvi = livello.Metodo == MetodoFusione.Dissolvi;
       MetodoFusione metodo = livello.Metodo is MetodoFusione.Dissolvi or MetodoFusione.Attraversa ? MetodoFusione.Normale : livello.Metodo;
-      if (livello.Effetti.SiVedono && (!livello.Avanzata.EffettiInsieme || foglio.Traccia(livello) is not null))
+      if (livello.Effetti.SiVedono && (!livello.Avanzata.EffettiInsieme || foglio.Sagome(livello) is not null))
       {
          //Gli effetti coprono il livello già mescolato con quello che c'è sotto, come se non avesse bordi: la forma e l'opacità valgono alla fine per tutto
          SKRuntimeEffect mescola = _pieni.GetOrAdd((metodo, livello.Riempimento < 1 && _conRiempimento.Contains(metodo), ritaglio),
             c => CompilaAvanzato(Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio) + LivelloPieno));
-         SKImage? partenza = livello.Avanzata.Foratura == Foratura.Nessuna ? sotto : scoperto;
+         using SKImage? ombrato = ConOmbra(foglio, livello, sotto, ritaglio);
+         using SKImage? buco = livello.Avanzata.Foratura != Foratura.Nessuna && ombrato is not null ? foglio.AParte(scoperto, t => OmbraNelBuco(t, livello, ritaglio)) : null;
+         using SKImage? doppia = ombrato is null || buco is not null ? null : ConOmbraDoppia(foglio, livello, ombrato, ritaglio);
+         SKImage? partenza = livello.Avanzata.Foratura == Foratura.Nessuna ? doppia ?? Dietro(livello, sotto, ombrato) : buco ?? scoperto;
          int coperto = ritaglio ? 2 : 1;
          using SKImage pieno = foglio.AParte(null, t =>
          {
             Applica(t, mescola, livello, sotto, sopra, partenza, forma, dissolvi: dissolvi, coperto: coperto);
-            if (!livello.Avanzata.EffettiInsieme)
-            {
-               DisegnaEffetti(t, livello, ritaglio);
-            }
+            DisegnaSopra(t, livello, ritaglio);
          });
-         Conclude(foglio, livello, sotto, pieno, partenza, forma, destinazione, ritaglio: ritaglio, dissolvi: dissolvi, coperto: coperto);
+         Conclude(foglio, livello, sotto, pieno, partenza, forma, destinazione, ritaglio: ritaglio, dissolvi: dissolvi, coperto: coperto, ombrato: ombrato);
          return;
       }
 
@@ -346,12 +353,12 @@ public static partial class Fusione
       Applica(foglio, effetto, livello, sotto, sopra, scoperto, forma, dissolvi: dissolvi);
    }
 
-   //L'ultimo passo: l'insieme, mescolato come se non avesse bordi, prende la sua forma, con la traccia se ne ha una
-   private static void Conclude(Foglio foglio, Livello livello, SKImage sotto, SKImage sopra, SKImage? scoperto, SKImage forma, SKRect? destinazione, SKImage? pixel = null, bool ritaglio = false, bool dissolvi = false, bool totale = false, int coperto = 0)
+   //L'ultimo passo: l'insieme, mescolato come se non avesse bordi, prende la sua forma, con la traccia se ne ha una. Fuori da lei si vede "ombrato", quello che c'era con l'ombra esterna
+   private static void Conclude(Foglio foglio, Livello livello, SKImage sotto, SKImage sopra, SKImage? scoperto, SKImage forma, SKRect? destinazione, SKImage? pixel = null, bool ritaglio = false, bool dissolvi = false, bool totale = false, int coperto = 0, SKImage? ombrato = null)
    {
-      if (foglio.Traccia(livello) is FormaTraccia bordo)
+      if (foglio.Sagome(livello)?.Bordo is FormaTraccia bordo)
       {
-         ApplicaTraccia(foglio, livello, bordo, sotto, sopra, scoperto, destinazione, ritaglio, pixel, dissolvi, totale, coperto);
+         ApplicaTraccia(foglio, livello, bordo, sotto, sopra, scoperto, destinazione, ritaglio, pixel, dissolvi, totale, coperto, ombrato);
       }
       else
       {

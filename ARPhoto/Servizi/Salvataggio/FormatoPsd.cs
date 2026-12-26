@@ -68,6 +68,14 @@ internal static partial class FormatoPsd
       BinaryPrimitives.WriteUInt16BigEndian(risoluzione.AsSpan(14), 1);
       Risorsa(r, 0x03ED, risoluzione);
       Collegamenti(r, documento.Livelli);
+      //La luce globale: angolo e altezza
+      foreach ((ushort id, int gradi) in new[] { ((ushort)0x040D, documento.Stato.Luce.Angolo), ((ushort)0x0419, documento.Stato.Luce.Altezza) })
+      {
+         byte[] valore = new byte[4];
+         BinaryPrimitives.WriteInt32BigEndian(valore, gradi);
+         Risorsa(r, id, valore);
+      }
+
       using (MemoryStream versione = new())
       {
          Scrittore v = new(versione);

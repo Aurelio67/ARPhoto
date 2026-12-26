@@ -55,6 +55,60 @@ public sealed record Traccia : EffettoLivello
    public SKColor Colore { get; init; } = SKColors.Black;
 }
 
+/// <summary>Quello che hanno in comune l'ombra esterna e quella interna (<see cref="FormaOmbra"/>)</summary>
+public abstract record Ombra : EffettoLivello
+{
+   public const int DistanzaMassima = 30000;
+   public const int DimensioneMassima = 250;
+
+   /// <summary>La tinta, senza trasparenza: quella è l'opacità dell'effetto</summary>
+   public SKColor Colore { get; init; } = SKColors.Black;
+
+   /// <summary>Da dove viene la luce, in gradi, quando l'ombra non segue quella globale: 0 = da destra, 90 = dall'alto. Resta anche mentre la segue</summary>
+   public int Angolo { get; init; } = LuceGlobale.Predefinita.Angolo;
+
+   /// <summary>L'angolo è quello della luce globale del documento</summary>
+   public bool UsaLuceGlobale { get; init; } = true;
+
+   /// <summary>L'angolo della luce globale: lo tiene aggiornato <see cref="StatoDocumento"/>, qui non si cambia</summary>
+   public int AngoloGlobale { get; init; } = LuceGlobale.Predefinita.Angolo;
+
+   public int AngoloVisto => UsaLuceGlobale ? AngoloGlobale : Angolo;
+
+   /// <summary>Quanto l'ombra si allontana dal livello, in pixel</summary>
+   public int Distanza { get; init; }
+
+   /// <summary>Da 0 a 100: la parte della dimensione che allarga la forma, invece di sfumarla. Per l'ombra interna è la riduzione</summary>
+   public int Estensione { get; init; }
+
+   /// <summary>Quanto è larga la sfumatura, in pixel, da 0 a <see cref="DimensioneMassima"/></summary>
+   public int Dimensione { get; init; }
+
+   /// <summary>Grana, da 0 a 100</summary>
+   public int Disturbo { get; init; }
+}
+
+/// <summary>Ombra esterna: la forma del livello spostata e sfumata, dietro di lui</summary>
+public sealed record OmbraEsterna : Ombra
+{
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static OmbraEsterna Iniziale { get; } = new() { Metodo = MetodoFusione.Moltiplica, Opacita = 0.5, Distanza = 6, Dimensione = 8 };
+
+   public override TipoEffetto Tipo => TipoEffetto.OmbraEsterna;
+
+   /// <summary>L'ombra non si vede attraverso il livello, quando il riempimento o il metodo lo rendono trasparente</summary>
+   public bool Fora { get; init; } = true;
+}
+
+/// <summary>Ombra interna: quella che i bordi gettano sui pixel del livello, come se fosse incavato</summary>
+public sealed record OmbraInterna : Ombra
+{
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static OmbraInterna Iniziale { get; } = new() { Metodo = MetodoFusione.Moltiplica, Opacita = 0.5, Distanza = 4, Dimensione = 6 };
+
+   public override TipoEffetto Tipo => TipoEffetto.OmbraInterna;
+}
+
 /// <summary>Gli effetti di un livello, dal più alto al più basso, e l'interruttore che li mostra o li nasconde tutti</summary>
 public sealed record EffettiLivello
 {

@@ -182,6 +182,9 @@ public sealed partial class MainWindowViewModel
          case "layer.layerStyle.opzioniDiFusione":
             _ = MostraStileLivello();
             return true;
+         case "layer.layerStyle.globalLight":
+            _ = MostraLuceGlobale();
+            return true;
          case "layer.setEffectsVisible":
             CommutaEffettiSelezionati();
             return true;
@@ -1449,6 +1452,9 @@ public sealed partial class MainWindowViewModel
          case "layer.rename":
             voce.Attiva = stato is not null && RinominaLivelli.Possibile(stato, stato.IndiceAttivo);
             voce.Titolo = LivelliViewModel.TitoloRinomina(stato);
+            break;
+         case "layer.layerStyle.globalLight":
+            voce.Attiva = stato is not null;
             break;
          case "layer.layerStyle.opzioniDiFusione":
             voce.Attiva = stato is not null && StileLivello.Possibile(stato);

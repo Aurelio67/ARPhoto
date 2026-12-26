@@ -58,6 +58,14 @@ public sealed class Impostazioni
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public ValoriTraccia? Traccia { get; set; }
 
+   /// <summary>I valori con cui nasce un'Ombra esterna (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriOmbra? OmbraEsterna { get; set; }
+
+   /// <summary>I valori con cui nasce un'Ombra interna (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriOmbra? OmbraInterna { get; set; }
+
    /// <summary>Gli ultimi colori scelti per gli effetti, dal più recente (#RRGGBB)</summary>
    public List<string> ColoriRecenti { get; set; } = [];
 
@@ -104,6 +112,38 @@ public sealed class ValoriTraccia
 
    /// <summary>Da 0 a 100</summary>
    public int Opacita { get; set; } = 100;
+}
+
+/// <summary>I valori di un'ombra, esterna o interna, come si salvano nelle impostazioni</summary>
+public sealed class ValoriOmbra
+{
+   public MetodoFusione Metodo { get; set; }
+
+   /// <summary>#RRGGBB</summary>
+   public string Colore { get; set; } = string.Empty;
+
+   /// <summary>Da 0 a 100</summary>
+   public int Opacita { get; set; } = 100;
+
+   /// <summary>In gradi; conta senza la luce globale</summary>
+   public int Angolo { get; set; }
+
+   public bool UsaLuceGlobale { get; set; } = true;
+
+   /// <summary>In pixel</summary>
+   public int Distanza { get; set; }
+
+   /// <summary>Estensione o, per l'ombra interna, riduzione, da 0 a 100</summary>
+   public int Estensione { get; set; }
+
+   /// <summary>In pixel</summary>
+   public int Dimensione { get; set; }
+
+   /// <summary>Da 0 a 100</summary>
+   public int Disturbo { get; set; }
+
+   /// <summary>Solo per l'ombra esterna: il livello la fora</summary>
+   public bool Fora { get; set; } = true;
 }
 
 /// <summary>Un file aperto di recente e quando è stato aperto l'ultima volta</summary>

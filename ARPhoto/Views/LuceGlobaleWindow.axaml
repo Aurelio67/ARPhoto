@@ -1,0 +1,50 @@
+<Window x:Class="ARPhoto.Views.LuceGlobaleWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Title="{loc:T luceGlobale.titolo}"
+   x:DataType="vm:LuceGlobaleViewModel"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Grid Margin="20" ColumnDefinitions="Auto,Auto" ColumnSpacing="24">
+      <StackPanel Width="290" Spacing="14">
+         <Grid ColumnDefinitions="Auto,Auto,Auto,*"
+            ColumnSpacing="8"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="10">
+            <v:Quadrante Grid.RowSpan="2"
+               Width="84"
+               Height="84"
+               Margin="0,0,12,0"
+               Altezza="{Binding Altezza}"
+               Angolo="{Binding Angolo}"
+               AutomationProperties.Name="{loc:T luceGlobale.titolo}"
+               Bordo="{DynamicResource SemiColorText2}"
+               ConAltezza="True"
+               Segno="{DynamicResource SemiColorPrimary}"
+               ToolTip.Tip="{loc:T luceGlobale.quadrante}" />
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{loc:T effetti.angolo}" />
+            <NumericUpDown x:Name="CampoAngolo" Grid.Column="2" Width="64" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.angolo}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="360" Minimum="-360" ShowButtonSpinner="False" Value="{Binding Angolo}" />
+            <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="°" />
+            <TextBlock Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Text="{loc:T luceGlobale.altezza}" />
+            <NumericUpDown Grid.Row="1" Grid.Column="2" Width="64" VerticalAlignment="Center" AutomationProperties.Name="{loc:T luceGlobale.altezza}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="90" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T luceGlobale.altezza.descrizione}" Value="{Binding Altezza}" />
+            <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Text="°" />
+         </Grid>
+         <TextBlock Classes="secondario"
+            FontSize="12"
+            Text="{loc:T luceGlobale.nota}"
+            TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="8">
+         <Button MinWidth="90" Click="Ok_Click" Content="{loc:T colore.ok}" IsDefault="True" Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90" Click="Annulla_Click" Content="{loc:T colore.annulla}" IsCancel="True" />
+         <CheckBox Margin="0,8,0,0" Content="{loc:T stileLivello.anteprima}" IsChecked="{Binding Anteprima}" ToolTip.Tip="{loc:T stileLivello.anteprima.descrizione}" />
+      </StackPanel>
+   </Grid>
+</Window>

@@ -251,6 +251,64 @@
             </Grid>
          </StackPanel>
 
+         <!--  Ombra esterna e Ombra interna: le stesse voci  -->
+         <StackPanel IsVisible="{Binding PaginaOmbra}" Spacing="12">
+            <TextBlock Classes="titolo" Text="{Binding TitoloOmbra}" />
+            <Grid ColumnDefinitions="110,*,Auto,20"
+               ColumnSpacing="8"
+               RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+               RowSpacing="10">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
+               <ComboBox x:Name="MetodoOmbra" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoOmbra_SelectionChanged" />
+
+               <v:ColoreEffettoView Grid.Row="1" Grid.ColumnSpan="4" />
+
+               <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsSnapToTickEnabled="True" Maximum="100" Minimum="0" TickFrequency="1" Value="{Binding OpacitaOmbra}" />
+               <NumericUpDown x:Name="CampoOpacitaOmbra" Grid.Row="2" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaOmbra}" />
+               <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{loc:T effetti.angolo}" />
+               <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
+                  <v:Quadrante Width="44" Height="44" Angolo="{Binding AngoloOmbra}" AutomationProperties.Name="{loc:T effetti.angolo}" Bordo="{DynamicResource SemiColorText2}" Segno="{DynamicResource SemiColorPrimary}" ToolTip.Tip="{loc:T effetti.angolo.descrizione}" />
+                  <NumericUpDown x:Name="CampoAngolo" Width="76" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.angolo}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="360" Minimum="-360" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.angolo.descrizione}" Value="{Binding AngoloOmbra}" />
+                  <TextBlock VerticalAlignment="Center" Text="°" />
+                  <CheckBox Margin="8,0,0,0" VerticalAlignment="Center" Content="{loc:T effetti.luceGlobale}" IsChecked="{Binding LuceOmbra}" ToolTip.Tip="{loc:T effetti.luceGlobale.descrizione}" />
+               </StackPanel>
+
+               <TextBlock Grid.Row="4" VerticalAlignment="Center" Text="{loc:T effetti.distanza}" />
+               <Slider Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.distanza}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="{Binding CorsaDistanza}" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.distanza.descrizione}" Value="{Binding CursoreDistanza}" />
+               <NumericUpDown Grid.Row="4" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="30000" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.distanza.descrizione}" Value="{Binding DistanzaOmbra}" />
+               <TextBlock Grid.Row="4" Grid.Column="3" VerticalAlignment="Center" Text="px" />
+
+               <TextBlock Grid.Row="5" VerticalAlignment="Center" Text="{Binding EtichettaEstensione}" />
+               <Slider Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{Binding EtichettaEstensione}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{Binding SuggerimentoEstensione}" Value="{Binding EstensioneOmbra}" />
+               <NumericUpDown Grid.Row="5" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{Binding SuggerimentoEstensione}" Value="{Binding EstensioneOmbra}" />
+               <TextBlock Grid.Row="5" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="6" VerticalAlignment="Center" Text="{loc:T effetti.dimensione}" />
+               <Slider Grid.Row="6" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.dimensione}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="250" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.sfumatura.descrizione}" Value="{Binding DimensioneOmbra}" />
+               <NumericUpDown Grid.Row="6" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="250" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.sfumatura.descrizione}" Value="{Binding DimensioneOmbra}" />
+               <TextBlock Grid.Row="6" Grid.Column="3" VerticalAlignment="Center" Text="px" />
+
+               <TextBlock Grid.Row="7" VerticalAlignment="Center" Text="{loc:T effetti.disturbo}" />
+               <Slider Grid.Row="7" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.disturbo}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.disturbo.descrizione}" Value="{Binding DisturboOmbra}" />
+               <NumericUpDown Grid.Row="7" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.disturbo.descrizione}" Value="{Binding DisturboOmbra}" />
+               <TextBlock Grid.Row="7" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+            </Grid>
+            <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.contorno}" />
+               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+                  <ComboBox Width="120" IsEnabled="False" SelectedIndex="0" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoContorno}">
+                     <ComboBoxItem Content="{loc:T effetti.contorno.lineare}" />
+                  </ComboBox>
+                  <CheckBox VerticalAlignment="Center" Content="{loc:T effetti.antialias}" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoContorno}" />
+               </StackPanel>
+            </Grid>
+            <CheckBox Content="{loc:T effetti.fora}" IsChecked="{Binding ForaOmbra}" IsVisible="{Binding PaginaOmbraEsterna}" ToolTip.Tip="{loc:T effetti.fora.descrizione}" />
+            <TextBlock Classes="secondario" FontSize="12" Text="{loc:T effetti.trascina}" />
+         </StackPanel>
+
          <StackPanel Margin="0,4,0,0" Orientation="Horizontal" Spacing="8">
             <Button Command="{Binding ImpostaPredefinitoCommand}" Content="{loc:T effetti.impostaPredefinito}" ToolTip.Tip="{loc:T effetti.impostaPredefinito.descrizione}" />
             <Button Click="RipristinaPredefinito_Click" Content="{loc:T effetti.ripristinaPredefinito}" ToolTip.Tip="{loc:T effetti.ripristinaPredefinito.descrizione}" />

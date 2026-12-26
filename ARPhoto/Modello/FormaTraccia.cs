@@ -82,10 +82,10 @@ public sealed record FormaTraccia(Copertura Forma, Copertura Unione, Copertura R
       return new(forma, unione, resto);
    }
 
-   //La forma allargata o, con "dentro", quello che ne resta allargando il vuoto intorno.
+   //(Lo usa anche FormaOmbra.) La forma allargata o, con "dentro", quello che ne resta allargando il vuoto intorno.
    //La distanza si misura a passi di 1, √2 e √5 pixel, in due passate; un punto semitrasparente vale una frazione di pixel, così i bordi restano morbidi.
    //Ogni striscia comprende le righe intorno che possono arrivare fino a lei: si calcolano insieme
-   private static Copertura Allarga(Copertura forma, double dimensione, bool dentro, byte intorno)
+   internal static Copertura Allarga(Copertura forma, double dimensione, bool dentro, byte intorno)
    {
       int larghezza = forma.Larghezza, altezza = forma.Altezza, margine = (int)Math.Ceiling(dimensione) + 2;
       Copertura risultato = new(larghezza, altezza);

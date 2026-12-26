@@ -87,7 +87,7 @@ public sealed class Documento : IDisposable
          Pixel = l.Gruppo ? l.Pixel : l.Pixel.Copy(),
          Maschera = l.Maschera?.Copia()
       })];
-      documento.Stato = new StatoDocumento(stato.Larghezza, stato.Altezza, stato.Risoluzione, livelli, stato.Selezionati);
+      documento.Stato = new StatoDocumento(stato.Larghezza, stato.Altezza, stato.Risoluzione, livelli, stato.Selezionati, stato.Luce);
       return documento;
    }
 

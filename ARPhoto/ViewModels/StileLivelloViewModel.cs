@@ -85,11 +85,12 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    /// <param name="impostazioni">I valori predefiniti degli effetti e i colori recenti</param>
    /// <param name="salva">Salva le impostazioni</param>
    /// <param name="prova">Mostra le scelte sul quadro; con null torna com'era</param>
-   public StileLivelloViewModel(Livello livello, TipoEffetto? pagina = null, Impostazioni? impostazioni = null, Action? salva = null, Action<OpzioniFusione?>? prova = null)
+   /// <param name="luce">La luce globale del documento</param>
+   public StileLivelloViewModel(Livello livello, TipoEffetto? pagina = null, Impostazioni? impostazioni = null, Action? salva = null, Action<OpzioniFusione?>? prova = null, LuceGlobale? luce = null)
    {
       _impostazioni = impostazioni ?? new Impostazioni();
       _salva = salva;
-      _iniziali = _opzioni = OpzioniFusione.Di(livello);
+      _iniziali = _opzioni = OpzioniFusione.Di(livello, luce ?? LuceGlobale.Predefinita);
       _gruppo = livello.Gruppo;
       _prova = prova;
       Metodi = _gruppo ? AspettoLivelli.MetodiGruppo : AspettoLivelli.Metodi;
@@ -155,7 +156,12 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
    public bool PaginaColore => PaginaEffetto == TipoEffetto.SovrapposizioneColore;
 
-   public string? SuggerimentoEffetti { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.ombraEsterna");
+   public bool PaginaOmbraEsterna => PaginaEffetto == TipoEffetto.OmbraEsterna;
+
+   public bool PaginaOmbra => PaginaEffetto is TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna;
+
+   //I pulsanti delle copie arrivano dopo l'ultimo effetto
+   public string? SuggerimentoEffetti { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.smussoEdEffettoRilievo");
 
    public string? SuggerimentoStili { get; } = OpzioneElenco.NonRealizzata("window.panel.stili");
 

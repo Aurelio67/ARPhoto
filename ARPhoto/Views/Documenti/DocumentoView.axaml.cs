@@ -154,6 +154,9 @@ public partial class DocumentoView : UserControl
 
    #region Rotellina
 
+   /// <summary>La rotellina arrivata a chi sta sopra il quadro</summary>
+   internal void Rotellina(PointerWheelEventArgs e) => Tavolo_PointerWheelChanged(Tavolo, e);
+
    private void Tavolo_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
    {
       if (_documento is null)
