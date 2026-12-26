@@ -59,7 +59,7 @@ public partial class StileLivelloWindow : Window
       };
       Aggiorna(vm);
       //Come aprendo il pannello per scriverla: l'opacità è già scelta; per la traccia la dimensione, per lo smusso la profondità
-      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaSfumatura ? CampoOpacitaSfumatura : vm.PaginaPattern ? CampoOpacitaPattern : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : vm.PaginaFinitura ? CampoOpacitaFinitura : vm.PaginaSmusso ? CampoProfondita : vm.PaginaProfilo ? CampoIntervallo : CampoOpacita);
+      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaSfumatura ? CampoOpacitaSfumatura : vm.PaginaPattern ? CampoOpacitaPattern : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : vm.PaginaFinitura ? CampoOpacitaFinitura : vm.PaginaSmusso ? CampoProfondita : vm.PaginaProfilo ? CampoIntervallo : vm.PaginaTrama ? CampoTrama : CampoOpacita);
    }
 
    /// <summary>

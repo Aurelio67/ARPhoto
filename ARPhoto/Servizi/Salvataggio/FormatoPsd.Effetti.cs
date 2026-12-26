@@ -99,7 +99,7 @@ internal static partial class FormatoPsd
 
                break;
             case SmussoRilievo smusso:
-               Comune("ebbl", smusso.Profilo.Acceso ? 25 : 22);
+               Comune("ebbl", 22 + (smusso.Profilo.Acceso ? 3 : 0) + (smusso.Trama.Accesa ? 6 : 0));
                d.Scelta("hglM", "BlnM", NomeMetodo(smusso.Metodo));
                d.Colore("hglC", smusso.ColoreLuci);
                d.Percento("hglO", smusso.Opacita * 100);
@@ -125,8 +125,18 @@ internal static partial class FormatoPsd
                   d.Percento("Inpr", smusso.Profilo.Intervallo);
                }
 
-               //La texture arriva con la sua funzione
-               d.Vero("useTexture", false);
+               d.Vero("useTexture", smusso.Trama.Accesa);
+               if (smusso.Trama.Accesa)
+               {
+                  StesuraPattern trama = smusso.Trama.Stesura;
+                  d.Vero("invertTexture", smusso.Trama.Inverti);
+                  d.Vero("Algn", trama.Collegato);
+                  d.Percento("Scl ", trama.Scala);
+                  d.Percento("textureDepth", smusso.Trama.Profondita);
+                  d.Pattern(trama.Pattern);
+                  d.Punto("phase", trama.InizioX, trama.InizioY, percento: false);
+               }
+
                break;
             case Finitura finitura:
                Comune("ChFX", 12);
@@ -198,7 +208,7 @@ internal static partial class FormatoPsd
    private static byte[] Pattern(IReadOnlyList<Livello> livelli)
    {
       List<Pattern> usati = [.. livelli.SelectMany(l => l.Effetti.Elenco)
-         .Select(e => e switch { SovrapposizionePattern p => p.Stesura.Pattern, Traccia { Riempimento: RiempimentoTraccia.Pattern } t => t.Disegno.Pattern, _ => null }).OfType<Pattern>().Distinct()];
+         .Select(e => e switch { SovrapposizionePattern p => p.Stesura.Pattern, Traccia { Riempimento: RiempimentoTraccia.Pattern } t => t.Disegno.Pattern, SmussoRilievo { Trama.Accesa: true } r => r.Trama.Stesura.Pattern, _ => null }).OfType<Pattern>().Distinct()];
       if (usati.Count == 0)
       {
          return [];

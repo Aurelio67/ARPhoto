@@ -252,6 +252,7 @@ public sealed partial class StileLivelloViewModel
       SovrapposizioneSfumatura s => s with { Stesura = s.Stesura.AlCentro() },
       SovrapposizionePattern p => p with { Stesura = p.Stesura.DaCapo() },
       Traccia t => t with { Stesura = t.Stesura.AlCentro(), Disegno = t.Disegno.DaCapo() },
+      SmussoRilievo r => r with { Trama = r.Trama with { Stesura = r.Trama.Stesura.DaCapo() } },
       _ => effetto
    };
 

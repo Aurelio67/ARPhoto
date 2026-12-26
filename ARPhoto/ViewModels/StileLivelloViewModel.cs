@@ -123,6 +123,13 @@ public sealed partial class StileLivelloViewModel : ObservableObject
             AccendiProfilo(VoceProfilo.Accesa);
          }
       };
+      VoceTrama.PropertyChanged += (_, e) =>
+      {
+         if (e.PropertyName == nameof(VoceStile.Accesa) && !_aggiornaCaselle)
+         {
+            AccendiTrama(VoceTrama.Accesa);
+         }
+      };
 
       AggiornaEsempio();
       if (pagina is TipoEffetto tipo)
@@ -138,7 +145,7 @@ public sealed partial class StileLivelloViewModel : ObservableObject
       new("layer.layerStyle.opzioniDiFusione", casella: false),
       VoceStile.Di(TipoEffetto.SmussoRilievo),
       new("layer.layerStyle.bevel.contour", Lingua.Istanza.T("stileLivello.contorno", "Contorno"), rientro: true, diChi: TipoEffetto.SmussoRilievo),
-      new("layer.layerStyle.bevel.texture", Lingua.Istanza.T("stileLivello.texture", "Texture"), rientro: true),
+      new("layer.layerStyle.bevel.texture", Lingua.Istanza.T("stileLivello.texture", "Texture"), rientro: true, diChi: TipoEffetto.SmussoRilievo),
       .. Enum.GetValues<TipoEffetto>().Where(t => t != TipoEffetto.SmussoRilievo).Select(VoceStile.Di)
    ];
 
@@ -163,6 +170,10 @@ public sealed partial class StileLivelloViewModel : ObservableObject
          else if (PaginaProfilo)
          {
             AccendiProfilo(true);
+         }
+         else if (PaginaTrama)
+         {
+            AccendiTrama(true);
          }
       }
    }

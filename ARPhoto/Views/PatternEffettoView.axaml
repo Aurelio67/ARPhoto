@@ -38,8 +38,8 @@
 
       <!--  Come si stende  -->
       <Grid ColumnDefinitions="110,*,Auto,20" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
-         <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.angolo}" />
-         <StackPanel Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
+         <TextBlock VerticalAlignment="Center" IsVisible="{Binding ConAngoloPattern}" Text="{loc:T effetti.angolo}" />
+         <StackPanel Grid.Column="1" Grid.ColumnSpan="3" IsVisible="{Binding ConAngoloPattern}" Orientation="Horizontal" Spacing="8">
             <v:Quadrante Width="44" Height="44" Angolo="{Binding AngoloPattern}" AutomationProperties.Name="{loc:T effetti.angolo}" Bordo="{DynamicResource SemiColorText2}" Segno="{DynamicResource SemiColorPrimary}" ToolTip.Tip="{loc:T effetti.angolo.pattern}" />
             <NumericUpDown x:Name="CampoAngolo" Width="76" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.angolo}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="360" Minimum="-360" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.angolo.pattern}" Value="{Binding AngoloPattern}" />
             <TextBlock VerticalAlignment="Center" Text="°" />

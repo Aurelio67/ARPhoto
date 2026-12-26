@@ -17,8 +17,8 @@ public sealed partial class StileLivelloViewModel
    /// <summary>Con lo smusso o il contorno spenti le scelte della pagina non si vedrebbero</summary>
    public bool ProfiloAcceso => Smusso is { Acceso: true, Profilo.Acceso: true } && _opzioni.Effetti.Visibili;
 
-   /// <summary>I pulsanti dei valori predefiniti: il contorno del rilievo si ricorda insieme allo smusso, dalla sua pagina</summary>
-   public bool ConPredefiniti => !PaginaProfilo;
+   /// <summary>I pulsanti dei valori predefiniti: il contorno e la texture del rilievo si ricordano insieme allo smusso, dalla sua pagina</summary>
+   public bool ConPredefiniti => !PaginaProfilo && !PaginaTrama;
 
    private ProfiloRilievo Profilo
    {

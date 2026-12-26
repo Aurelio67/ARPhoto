@@ -340,6 +340,10 @@ public sealed class ValoriSmusso
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public ProfiloRilievo? Profilo { get; set; }
 
+   /// <summary>La texture del rilievo; null = quella di partenza, spenta</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public TramaRilievo? Trama { get; set; }
+
    public MetodoFusione MetodoLuci { get; set; }
 
    /// <summary>#RRGGBB</summary>

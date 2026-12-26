@@ -18,6 +18,11 @@ public static partial class Fusione
       /// <summary>Le stesse altezze passate dal contorno del rilievo</summary>
       public (StileSmusso Stile, ProfiloRilievo Profilo, FormaRilievo.Contornate Valori)? Contornate { get; set; }
 
+      /// <summary>Quanto è chiaro il pattern della texture, e le altezze con lei sopra</summary>
+      public (StesuraPattern Stesura, double Scala, byte[] Valori)? Chiari { get; set; }
+
+      public (byte[] Chiari, FormaRilievo.Contornate? Sotto, double Forza, FormaRilievo.Contornate Valori)? ConTrama { get; set; }
+
       public (FormaRilievo.Luce Luce, FormaRilievo.Contornate? Contornate, FormaRilievo Forma)? Rilievo { get; set; }
    }
 
@@ -49,6 +54,7 @@ public static partial class Fusione
          {
             memoria.Altezze = altezze = (forma, raggio, smusso.Tecnica, intorno, conProfilo, FormaRilievo.Altezze(forma, raggio, smusso.Tecnica, intorno, conProfilo));
             memoria.Contornate = null;
+            memoria.ConTrama = null;
             memoria.Rilievo = null;
          }
 
@@ -61,6 +67,25 @@ public static partial class Fusione
             }
 
             contornate = ultime.Valori;
+         }
+
+         if (smusso.Trama is { Accesa: true } trama)
+         {
+            if (memoria.Chiari is not { } chiari || chiari.Stesura != trama.Stesura || chiari.Scala != scala || chiari.Valori.Length != altezze.Valori.Valori.Length)
+            {
+               memoria.Chiari = chiari = (trama.Stesura, scala, FormaRilievo.Chiari(altezze.Valori, trama.Stesura, scala));
+            }
+
+            if (memoria.ConTrama is not { } sopra || sopra.Chiari != chiari.Valori || sopra.Sotto != contornate || sopra.Forza != trama.Forza)
+            {
+               memoria.ConTrama = sopra = (chiari.Valori, contornate, trama.Forza, FormaRilievo.ConTrama(altezze.Valori, contornate, chiari.Valori, trama.Forza));
+            }
+
+            contornate = sopra.Valori;
+         }
+         else
+         {
+            (memoria.Chiari, memoria.ConTrama) = (null, null);
          }
 
          if (memoria.Rilievo is not { } rilievo || rilievo.Luce != luce || rilievo.Contornate != contornate)

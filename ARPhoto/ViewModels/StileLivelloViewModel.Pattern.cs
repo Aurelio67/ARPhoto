@@ -5,7 +5,7 @@ using SkiaSharp;
 
 namespace ARPhoto.ViewModels;
 
-/// <summary>La pagina della Sovrapposizione pattern, e le voci che ha in comune con una traccia riempita con un pattern: valgono per l'effetto che si vede</summary>
+/// <summary>La pagina della Sovrapposizione pattern, e le voci che ha in comune con una traccia riempita con un pattern e con la texture del rilievo: valgono per l'effetto che si vede</summary>
 public sealed partial class StileLivelloViewModel
 {
    //Il cursore della scala: la prima metà va fino al 100%, la seconda fino al massimo
@@ -108,11 +108,14 @@ public sealed partial class StileLivelloViewModel
    /// <summary>Il disegno non comincia dalla sua origine</summary>
    public bool PatternSpostato => (Disposto.InizioX, Disposto.InizioY) != (Origine.X, Origine.Y);
 
-   public bool PatternTrascinabile => PaginaPattern || (PaginaTraccia && TracciaConPattern);
+   public bool PatternTrascinabile => PaginaPattern || PaginaTrama || (PaginaTraccia && TracciaConPattern);
+
+   /// <summary>La texture di un rilievo non si gira</summary>
+   public bool ConAngoloPattern => !PaginaTrama;
 
    private StesuraPattern Disposto
    {
-      get => PaginaTraccia ? Traccia.Disegno : Ripetuta.Stesura;
+      get => PaginaTrama ? Trama.Stesura : PaginaTraccia ? Traccia.Disegno : Ripetuta.Stesura;
       set => Cambia(Con(value));
    }
 
@@ -123,7 +126,9 @@ public sealed partial class StileLivelloViewModel
    [RelayCommand]
    private void AllineaPattern() => Disposto = Disposto with { InizioX = Origine.X, InizioY = Origine.Y };
 
-   private EffettoLivello Con(StesuraPattern stesura) => PaginaTraccia ? Traccia with { Disegno = stesura } : Ripetuta with { Stesura = stesura };
+   private EffettoLivello Con(StesuraPattern stesura) => PaginaTrama ? Smusso with { Trama = Trama with { Stesura = stesura } }
+      : PaginaTraccia ? Traccia with { Disegno = stesura }
+      : Ripetuta with { Stesura = stesura };
 
    //Il disegno segue il puntatore, un pixel per volta
    private void TrascinaPattern(double x, double y) => Disposto = Disposto with { InizioX = Math.Round(_daX + x), InizioY = Math.Round(_daY + y) };

@@ -230,7 +230,7 @@ public static partial class CatalogoFunzioni
          S,
          F("layer.layerStyle.bevel.contour", "Contorno del rilievo", 5, icona: MaterialIconKind.ChartBellCurveCumulative, stato: StatoFunzione.Completata),
          F("layer.layerStyle.bevel.stroke", "Rilievo traccia", 5, icona: MaterialIconKind.BorderOutside, stato: StatoFunzione.Completata),
-         F("layer.layerStyle.bevel.texture", "Texture del rilievo", 5)),
+         F("layer.layerStyle.bevel.texture", "Texture del rilievo", 5, icona: MaterialIconKind.Texture, stato: StatoFunzione.Completata)),
       G("Pannello Forme",
          F("shape.presets.place", "Inserisci forma personale", 8),
          F("shape.presets.new", "Nuovo predefinito forma…", 8),

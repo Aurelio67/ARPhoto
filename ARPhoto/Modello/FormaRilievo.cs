@@ -83,15 +83,65 @@ internal sealed record FormaRilievo(FormaOmbra LuciDentro, FormaOmbra OmbreDentr
       return new(nuove, valori, contorno.Tabella[0] > 0);
    }
 
+   /// <summary>Quanto è chiaro in ogni punto il pattern di una texture, da 0 a 255: tanti punti quante le altezze</summary>
+   internal static byte[] Chiari(FormaOmbra.Fine altezze, StesuraPattern stesura, double scala)
+   {
+      StesaPattern stesa = new(stesura with { Pattern = stesura.Pattern.Grigio }, scala, aPassi: true);
+      byte[] chiari = GC.AllocateUninitializedArray<byte>(altezze.Valori.Length);
+      _ = Parallel.For(0, altezze.Altezza, () => new uint[altezze.Larghezza], (y, _, riga) =>
+      {
+         stesa.Riga(-Margine, y - Margine, riga);
+         Span<byte> a = chiari.AsSpan(y * riga.Length, riga.Length);
+         for (int x = 0; x < a.Length; x++)
+         {
+            a[x] = (byte)riga[x];
+         }
+
+         return riga;
+      }, _ => { });
+      return chiari;
+   }
+
+   /// <summary>Le altezze, già passate dal contorno se c'è, con una texture sopra</summary>
+   /// <param name="forza">Di quanto si moltiplica il chiaro del pattern, che qui va da 0 a 1</param>
+   internal static Contornate ConTrama(FormaOmbra.Fine altezze, Contornate? contornate, byte[] chiari, double forza)
+   {
+      float volte = (float)(forza * Uno / 255);
+      if (contornate is { Valori: null })
+      {
+         return contornate with { Trama = (chiari, volte), NonDaZero = true };
+      }
+
+      float[] valori = GC.AllocateUninitializedArray<float>(altezze.Valori.Length);
+      int larghezza = altezze.Larghezza;
+      _ = Parallel.For(0, altezze.Altezza, y =>
+      {
+         ReadOnlySpan<ushort> interi = altezze.Riga(y);
+         ReadOnlySpan<float> curve = contornate is null ? default : contornate.Valori.AsSpan(y * larghezza, larghezza);
+         ReadOnlySpan<byte> t = chiari.AsSpan(y * larghezza, larghezza);
+         Span<float> a = valori.AsSpan(y * larghezza, larghezza);
+         for (int x = 0; x < a.Length; x++)
+         {
+            a[x] = (curve.IsEmpty ? interi[x] : curve[x]) + (t[x] * volte);
+         }
+      });
+      return new(contornate?.Uscite ?? [], valori, true);
+   }
+
    /// <summary>Le altezze passate dal contorno del rilievo</summary>
    /// <param name="Uscite">Quella che prende ognuna delle 65536 di prima</param>
    /// <param name="Valori">Tutte, una per punto; null con l'anti-alias, che ne guarda nove per punto (<see cref="Media"/>)</param>
-   /// <param name="NonDaZero">Dove il rilievo comincia il contorno è già alto</param>
-   internal sealed record Contornate(float[] Uscite, float[]? Valori, bool NonDaZero);
+   /// <param name="NonDaZero">Dove il rilievo comincia il contorno è già alto, o c'è una texture</param>
+   internal sealed record Contornate(float[] Uscite, float[]? Valori, bool NonDaZero)
+   {
+      /// <summary>La texture da aggiungere, quando <see cref="Valori"/> non c'è: quanto è chiara, e di quanto si moltiplica</summary>
+      public (byte[] Chiari, float Volte)? Trama { get; init; }
+   }
 
    //Con l'anti-alias la luce di un punto è la media di nove, prese fra lui e i vicini a destra e sotto: ognuna con le pendenze che il contorno ha lì
-   private static float[] Media(FormaOmbra.Fine altezze, float[] uscite, Vector3 verso, float pendenza)
+   private static float[] Media(FormaOmbra.Fine altezze, Contornate contornate, Vector3 verso, float pendenza)
    {
+      float[] uscite = contornate.Uscite;
       const int Alte = 32;
       int larghezza = altezze.Larghezza, altezza = altezze.Altezza;
       float[] luce = new float[larghezza * altezza];
@@ -111,6 +161,18 @@ internal sealed record FormaRilievo(FormaOmbra LuciDentro, FormaOmbra OmbreDentr
                {
                   int dopo = Math.Min(x + 1, larghezza - 1);
                   uscita[x] = uscite[(int)((qui[x] * k1) + (qui[dopo] * k2) + (sotto[x] * k3) + (sotto[dopo] * k4) + 0.5f)];
+               }
+
+               if (contornate.Trama is not { } trama)
+               {
+                  continue;
+               }
+
+               //La texture non passa dal contorno: resta quella del punto
+               ReadOnlySpan<byte> t = trama.Chiari.AsSpan(y * larghezza, larghezza);
+               for (int x = 0; x < larghezza; x++)
+               {
+                  uscita[x] += t[x] * trama.Volte;
                }
             }
 
@@ -225,7 +287,7 @@ internal sealed record FormaRilievo(FormaOmbra LuciDentro, FormaOmbra OmbreDentr
       Copertura luciDentro = Nuova(), ombreDentro = Nuova();
       bool diverse = luce.Rovescio || luce.ConForma || limitato;
       Copertura luciFuori = diverse ? Nuova() : luciDentro, ombreFuori = diverse ? Nuova() : ombreDentro;
-      float[]? pronta = contornate is { Valori: null } ? Media(altezze, contornate.Uscite, verso, pendenza) : null, rovesciata = pronta is not null && luce.Rovescio ? Media(altezze, contornate!.Uscite, verso, -pendenza) : null;
+      float[]? pronta = contornate is { Valori: null } ? Media(altezze, contornate, verso, pendenza) : null, rovesciata = pronta is not null && luce.Rovescio ? Media(altezze, contornate!, verso, -pendenza) : null;
       if (!curvo && luce.Attenua == 0)
       {
          _ = Parallel.For(0, forma.Altezza, () => new Righe(altezze.Larghezza), (y, _, righe) =>

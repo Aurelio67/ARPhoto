@@ -221,6 +221,7 @@ public sealed partial class StileLivelloViewModel
       Stile = Smusso.Stile, Tecnica = Smusso.Tecnica, Profondita = Smusso.Profondita, Giu = Smusso.Giu, Dimensione = Smusso.Dimensione, Attenua = Smusso.Attenua,
       Angolo = Smusso.Luce.Angolo, Altezza = Smusso.Luce.Altezza, UsaLuceGlobale = Smusso.UsaLuceGlobale, Contorno = Smusso.Contorno.SenzaCambiamenti ? null : Smusso.Contorno, AntiAlias = Smusso.AntiAlias,
       Profilo = Smusso.Profilo == ProfiloRilievo.Nessuno ? null : Smusso.Profilo,
+      Trama = Smusso.Trama == TramaRilievo.Nessuna ? null : Smusso.Trama with { Stesura = Smusso.Trama.Stesura.DaCapo() },
       MetodoLuci = Smusso.Metodo, ColoreLuci = Codice(Smusso.ColoreLuci), OpacitaLuci = (int)OpacitaLuci,
       MetodoOmbre = Smusso.MetodoOmbre, ColoreOmbre = Codice(Smusso.ColoreOmbre), OpacitaOmbre = (int)OpacitaOmbre
    };
@@ -232,6 +233,7 @@ public sealed partial class StileLivelloViewModel
          Stile = v.Stile, Tecnica = v.Tecnica, Profondita = Profonda(v.Profondita), Giu = v.Giu, Dimensione = Intero(v.Dimensione, SmussoRilievo.DimensioneMassima), Attenua = Intero(v.Attenua, SmussoRilievo.AttenuaMassima),
          Luce = new(LuceGlobale.Giro(v.Angolo), Intero(v.Altezza, LuceGlobale.AltezzaMassima)), UsaLuceGlobale = v.UsaLuceGlobale, Contorno = v.Contorno ?? Contorno.Lineare, AntiAlias = v.AntiAlias,
          Profilo = v.Profilo is { } p ? p with { Contorno = p.Contorno ?? Contorno.Lineare, Intervallo = Intero(p.Intervallo, ProfiloRilievo.IntervalloMassimo) } : ProfiloRilievo.Nessuno,
+         Trama = TramaPredefinita(v.Trama),
          Metodo = v.MetodoLuci, ColoreLuci = luci.WithAlpha(255), Opacita = Frazione(v.OpacitaLuci),
          MetodoOmbre = v.MetodoOmbre, ColoreOmbre = ombre.WithAlpha(255), OpacitaOmbre = Frazione(v.OpacitaOmbre)
       };

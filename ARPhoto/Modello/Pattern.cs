@@ -17,6 +17,7 @@ public sealed class Pattern : IEquatable<Pattern>
    private readonly Lazy<Mattonella> _disegno;
    private readonly List<Mattonella> _ridotte = [];
    private string? _id;
+   private Pattern? _grigio;
 
    /// <param name="colori">BGRA non premoltiplicati. I punti trasparenti prendono il colore di quelli vicini, così i bordi non hanno aloni</param>
    public Pattern(string nome, int larghezza, int altezza, uint[] colori) : this(nome, () => new(larghezza, altezza, colori))
@@ -61,6 +62,9 @@ public sealed class Pattern : IEquatable<Pattern>
    internal Mattonella Disegno => _disegno.Value;
 
    public Pattern Con(string nome) => new(nome, this);
+
+   /// <summary>Quanto è chiaro ogni punto, come un grigio senza trasparenza: un punto trasparente vale come bianco</summary>
+   internal Pattern Grigio => _grigio ??= new(Nome, () => Disegno.Grigia());
 
    /// <summary>Il disegno dimezzato tante volte: ogni punto è la media di quattro. Una misura dispari prima si raddoppia, altrimenti la ripetizione avrebbe un salto</summary>
    internal Mattonella Ridotta(int volte)
@@ -206,6 +210,13 @@ internal sealed class Mattonella(int larghezza, int altezza, uint[] colori)
       int alfa = (int)(colore >> 24);
       return alfa == 255 ? colore : RampaSfumatura.Premoltiplica((int)((colore >> 16) & 255), (int)((colore >> 8) & 255), (int)(colore & 255), alfa);
    }
+
+   public Mattonella Grigia() => new(Larghezza, Altezza, [.. Colori.Select(c =>
+   {
+      uint alfa = c >> 24;
+      uint chiaro = (uint)((((c >> 16) & 255) * 0.3) + (((c >> 8) & 255) * 0.59) + ((c & 255) * 0.11) + 0.5);
+      return 0xFF000000 | (((chiaro * alfa) + (255 * (255 - alfa)) + 127) / 255 * 0x010101);
+   })]);
 
    public Mattonella Dimezzata()
    {

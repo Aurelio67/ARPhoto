@@ -11,11 +11,13 @@ public sealed class StesaPattern : IStesa
 
    private readonly Mattonella _disegno;
    private readonly double _inizioX, _inizioY, _passo, _coseno, _seno;
-   private readonly bool _dritto;
+   private readonly bool _dritto, _aPassi;
 
    /// <param name="scala">Sotto 1 per un'immagine in piccolo</param>
-   public StesaPattern(StesuraPattern stesura, double scala = 1)
+   /// <param name="aPassi">I quattro punti si mescolano in 256 passi interi. Per una texture conta: anche un solo livello di grigio in più è un gradino che prende luce</param>
+   public StesaPattern(StesuraPattern stesura, double scala = 1, bool aPassi = false)
    {
+      _aPassi = aPassi;
       double grande = stesura.Scala / 100.0 * scala;
       int volte = 0;
       for (int massimo = scala < 1 ? DimezzamentiInPiccolo : Dimezzamenti; volte < massimo && grande <= 0.5; volte++)
@@ -47,7 +49,7 @@ public sealed class StesaPattern : IStesa
          {
             (int u, float parteU) = Posto(inizioU + (avantiU * i), _disegno.Larghezza);
             (int v, float parteV) = Posto(inizioV + (avantiV * i), _disegno.Altezza);
-            colori[i] = Mescolato(u, parteU, _disegno.Colori.AsSpan(v * _disegno.Larghezza, _disegno.Larghezza), Sotto(v), parteV);
+            colori[i] = Mescolato(u, Passo(parteU), _disegno.Colori.AsSpan(v * _disegno.Larghezza, _disegno.Larghezza), Sotto(v), Passo(parteV));
          }
 
          return;
@@ -74,9 +76,11 @@ public sealed class StesaPattern : IStesa
       for (int i = 0; i < colori.Length; i++)
       {
          (int u, float parteU) = Posto(inizio + (_passo * i), _disegno.Larghezza);
-         colori[i] = Mescolato(u, parteU, sopra, sotto, parte);
+         colori[i] = Mescolato(u, Passo(parteU), sopra, sotto, Passo(parte));
       }
    }
+
+   private float Passo(float parte) => _aPassi ? MathF.Floor(parte * 256) / 256 : parte;
 
    private ReadOnlySpan<uint> Sotto(int riga) => _disegno.Colori.AsSpan((riga + 1 == _disegno.Altezza ? 0 : riga + 1) * _disegno.Larghezza, _disegno.Larghezza);
 

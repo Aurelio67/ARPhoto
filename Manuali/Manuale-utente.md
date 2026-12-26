@@ -2096,7 +2096,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
-> La *Texture* dello smusso, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
+> Le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
 
 ### 15.26 La Traccia
 
@@ -2340,7 +2340,7 @@ Un clic sul disegno apre *Modifica sfumatura*. Il quadro cambia mentre lavori; c
 
 ### 15.30 La sovrapposizione pattern e i pattern
 
-Un **pattern** è un disegno che si ripete in tutte le direzioni: una stoffa, dei mattoni, dei puntini. La **Sovrapposizione pattern** ci copre il contenuto del livello. È un effetto (§ 15.25): i pixel non cambiano, e il disegno si può cambiare in ogni momento. Gli stessi pattern riempiono anche la **Traccia** (§ 15.26).
+Un **pattern** è un disegno che si ripete in tutte le direzioni: una stoffa, dei mattoni, dei puntini. La **Sovrapposizione pattern** ci copre il contenuto del livello. È un effetto (§ 15.25): i pixel non cambiano, e il disegno si può cambiare in ogni momento. Gli stessi pattern riempiono anche la **Traccia** (§ 15.26) e danno una grana allo **Smusso ed effetto rilievo** (§ 15.32).
 
 <p align="center">
   <img src="immagini/pattern.png" width="95%" alt="La casa coperta di mattoni, con un pattern girato e ingrandito, e con una traccia a righe">
@@ -2503,6 +2503,35 @@ Un clic sul nome apre la pagina e accende il contorno, e anche lo smusso se era 
 > [!TIP]
 > Non è la **Lucentezza** della pagina dello smusso: quella cambia la luce su una superficie che resta uguale, questa cambia la superficie. Si possono usare insieme.
 
+**La texture**
+
+La voce **Texture**, sotto *Contorno*, mette un pattern (§ 15.30) in rilievo sulla superficie: la luce ne segue i solchi, e il livello sembra di cuoio, di muro o di metallo battuto. Del pattern conta solo quanto è chiaro ogni punto, non il colore: le parti scure sporgono e quelle chiare sono scavate. Il colore del livello resta il suo.
+
+<p align="center">
+  <img src="immagini/rilievo-texture.png" width="95%" alt="La casa con uno smusso interno senza texture, con una texture a mattoni e con la stessa texture invertita, più grande e più profonda">
+  <br><em>Figura 15.68 — La casa con uno smusso interno senza texture, con una texture a mattoni, e con la stessa invertita, più grande e più profonda.</em>
+</p>
+
+Un clic sul nome apre la pagina e accende la texture, e anche lo smusso se era spento. La casella la spegne senza perdere le scelte.
+
+<p align="center">
+  <img src="immagini/stile-livello-texture.png" width="80%" alt="La pagina Texture del rilievo della finestra Stile livello">
+  <br><em>Figura 15.69 — La pagina Texture del rilievo.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Profondità** | Quanto il disegno segna la superficie, da -1000 a +1000%. All'inizio è +100%. Sotto lo zero sporgono le parti chiare; a 0 il disegno non si vede. Metà del cursore, da ogni parte, arriva al 100%: lì si regola con precisione |
+| **Inverti** | Scambia le parti che sporgono con quelle scavate |
+| **Pattern**, **+** | L'elenco dei pattern, lo stesso della sovrapposizione. Un punto trasparente vale come bianco |
+| **Scala** | Quanto è grande il disegno, da 1 a 1000% |
+| **Collega al livello**, **Allinea all'origine** | Come nella sovrapposizione |
+
+Con la pagina aperta la texture si **trascina sul quadro**. Funziona con ogni stile e tecnica, e insieme al contorno: con *Smusso esterno* si vede attorno al livello, con *Rilievo traccia* solo sulla traccia. I valori predefiniti la ricordano insieme allo smusso.
+
+> [!TIP]
+> La grana copre tutto il livello, anche dove lo smusso è finito. Per avere solo quella, senza spigoli, porta a 0 la **Dimensione** dello smusso; se è troppo marcata abbassa la profondità della texture, o alza **Attenua**.
+
 **Il rilievo traccia**
 
 Con lo stile *Rilievo traccia* luci e ombre stanno solo sulla **Traccia** (§ 15.26), che sembra una cornice o un tubo attorno al livello. Il rilievo sta dalla parte del bordo in cui è la traccia: fuori se è *Esterna*, dentro se è *Interna*, metà e metà se è *Centrata*. Funziona con ogni riempimento della traccia: colore, sfumatura e pattern. Con la traccia a opacità 0 resta il solo rilievo; se però è accesa *Sovrastampa* non si vede niente.
@@ -2517,11 +2546,8 @@ Senza una traccia accesa non si vede niente: la finestra lo dice in basso, e bas
 - L'**opacità** del livello attenua anche il rilievo, il **riempimento** no.
 - Il rilievo sta sopra tutti gli altri effetti, anche sopra la **Traccia**.
 - Quello che esce dal bordo segue la sagoma del livello e della sua maschera. Con **La maschera di livello nasconde gli effetti** (§ 15.24) si ferma alla maschera.
-- **Ruotando o riflettendo l'immagine** gira anche la luce.
+- **Ruotando o riflettendo l'immagine** girano anche la luce e la texture.
 - **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB** funzionano come per gli altri effetti (§ 15.25).
-
-> [!NOTE]
-> La voce *Texture*, sotto il nome dell'effetto, si vede già, grigia: arriverà con le prossime versioni.
 
 <div style="page-break-after: always;"></div>
 
@@ -2628,6 +2654,7 @@ Senza una traccia accesa non si vede niente: la finestra lo dice in basso, e bas
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
 | Trascinare sul quadro, con la pagina di un'ombra aperta | Sposta l'ombra |
 | Trascinare sul quadro, con la pagina *Finitura lucida* aperta | Cambia angolo e distanza della finitura |
+| Trascinare sul quadro, con la pagina *Sovrapposizione sfumatura*, *Sovrapposizione pattern* o *Texture* aperta | Sposta la sfumatura, il pattern o la texture |
 | Trascinare il segno nel cerchio della luce, nella pagina *Smusso ed effetto rilievo* | Cambia angolo e altezza della luce |
 | <kbd>Alt</kbd>+clic sulla freccia degli effetti | Apre o chiude quelli di tutti i livelli |
 | <kbd>Alt</kbd>+clic su *Ripristina predefinito* | I valori originali dell'effetto |
@@ -2769,6 +2796,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentacinquesima edizione: texture del rilievo (§ 15.32, figure 15.68 e 15.69); §§ 15.25 e 15.30 e gesti del mouse aggiornati; figure 15.41, 15.42, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63, 15.65 e 15.67 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentaquattresima edizione: contorno del rilievo e rilievo traccia (§ 15.32, figure 15.66 e 15.67); §§ 15.25 e 15.28 aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63 e 15.65 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentatreesima edizione: Smusso ed effetto rilievo (§ 15.32, figure 15.64 e 15.65); §§ 15.24, 15.25, 15.27 e 15.28, gesti del mouse e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54, 15.57, 15.60 e 15.63 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentaduesima edizione: Finitura lucida (§ 15.31, figure 15.62 e 15.63); §§ 15.24, 15.25 e 15.28, gesti del mouse e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54, 15.57 e 15.60 rifatte. |

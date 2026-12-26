@@ -349,8 +349,9 @@ public sealed partial class StileLivelloViewModel
          voce.Accesa = voce.Tipo is TipoEffetto tipo && _opzioni.Effetti.Di(tipo) is { Acceso: true } && _opzioni.Effetti.Visibili;
       }
 
-      //Resta com'è anche quando si spegne lo smusso: riaccendendolo il suo contorno torna
+      //Restano com'erano anche quando si spegne lo smusso: riaccendendolo il suo contorno e la sua texture tornano
       VoceProfilo.Accesa = _opzioni.Effetti.Di(TipoEffetto.SmussoRilievo) is SmussoRilievo { Profilo.Acceso: true };
+      VoceTrama.Accesa = _opzioni.Effetti.Di(TipoEffetto.SmussoRilievo) is SmussoRilievo { Trama.Accesa: true };
       _aggiornaCaselle = false;
    }
 

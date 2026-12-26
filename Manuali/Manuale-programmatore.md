@@ -2205,7 +2205,7 @@ La media vale per i colori se i punti di colore sono più di due, e per l'opacit
 | `Modello/StesaPattern.cs`, `Modello/IStesa.cs` | Il colore di ogni punto; `IStesa` è ciò che ha in comune con `StesaSfumatura` |
 | `Servizi/FilePattern.cs`, `Servizi/Descrittori.cs` | I file `.pat`, e i descrittori che usano con PSD e `.grd` |
 | `Servizi/ArchivioPattern.cs` | I pattern nelle impostazioni, con i disegni in file PNG |
-| `ViewModels/StileLivelloViewModel.Pattern.cs`, `Views/PatternEffettoView` | I comandi di un pattern, uguali nella sua pagina e in quella della Traccia |
+| `ViewModels/StileLivelloViewModel.Pattern.cs`, `Views/PatternEffettoView` | I comandi di un pattern, uguali nella sua pagina, in quella della Traccia e nella Texture del rilievo |
 | `ViewModels/ElencoGruppiViewModel.cs`, `Views/ElencoGruppiView`, `Views/ElencoGruppiWindow` | L'elenco a gruppi, in comune con le sfumature |
 | `ViewModels/ElencoPatternViewModel.cs`, `Views/ElencoPatternView.cs` | Quello che l'elenco dei pattern ha di suo |
 
@@ -2291,19 +2291,20 @@ v = 255 − v                                      con Inverti; poi si tronca al
 
 ### 9.39 Lo Smusso ed effetto rilievo (fase 5)
 
-**ID:** `layer.layerStyle.smussoEdEffettoRilievo` (menu, pulsante Stile, finestra, filtro), `layer.layerStyle.bevel.contour` (sottovoce Contorno) e `.stroke` (stile Rilievo traccia). Non ancora pronta: `layer.layerStyle.bevel.texture` (sottovoce Texture).
+**ID:** `layer.layerStyle.smussoEdEffettoRilievo` (menu, pulsante Stile, finestra, filtro), `layer.layerStyle.bevel.contour` (sottovoce Contorno), `.texture` (sottovoce Texture) e `.stroke` (stile Rilievo traccia).
 
 **File:**
 
 | File | Cosa fa |
 |---|---|
-| `Modello/EffettiLivello.cs` | `SmussoRilievo` e il suo contorno, `ProfiloRilievo`; `ParteSmusso`, le luci o le ombre da una parte del bordo |
+| `Modello/EffettiLivello.cs` | `SmussoRilievo`, il suo contorno, `ProfiloRilievo`, e la sua texture, `TramaRilievo`; `ParteSmusso`, le luci o le ombre da una parte del bordo |
 | `Enums/StileSmusso.cs`, `Enums/TecnicaSmusso.cs` | Le scelte |
-| `Modello/FormaRilievo.cs` | `Altezze`, il rilievo, `Contorna`, la forma delle pendenze, `Illumina`, quanta luce prende, e `Su`, il rilievo sulla sola traccia |
+| `Modello/FormaRilievo.cs` | `Altezze`, il rilievo, `Contorna`, la forma delle pendenze, `Chiari` e `ConTrama`, la texture, `Illumina`, quanta luce prende, e `Su`, il rilievo sulla sola traccia |
 | `Modello/Fusione.Rilievi.cs` | Le parti da disegnare, ciò che si tiene in memoria, il rilievo sopra la Traccia |
 | `Modello/LuceGlobale.cs` | `Su` tiene aggiornata anche la copia dello smusso, angolo e altezza |
 | `ViewModels/StileLivelloViewModel.Smusso.cs` | La pagina e il predefinito |
 | `ViewModels/StileLivelloViewModel.Profilo.cs` | La pagina Contorno |
+| `ViewModels/StileLivelloViewModel.Trama.cs` | La pagina Texture |
 | `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | L'oggetto `ebbl` |
 
 ```csharp
@@ -2353,11 +2354,28 @@ Rilievo, Rilievo a cuscinetto  x = H                          l'intervallo non c
 SmussoRilievo cornice = SmussoRilievo.Iniziale with { Dimensione = 40, Profilo = new ProfiloRilievo(Acceso: true, ContorniInclusi.Tutti[5], AntiAlias: true, Intervallo: 80) };
 ```
 
+**La texture** (`TramaRilievo`: accesa, stesura del pattern, profondità, inverti) si somma alle altezze dopo il contorno, su tutta la superficie, anche dove è piana:
+
+```text
+g  = ⌊0,30·R + 0,59·G + 0,11·B + 0,5⌋, poi sul bianco secondo la trasparenza          da 0 a 255
+H' = H − g / 255 · profondità / 100                                                   + con «Inverti»
+```
+
+- `Pattern.Grigio` è il disegno già in grigi, che si fa una volta sola. Il posto e la scala sono quelli di `StesaPattern` con `aPassi`: i quattro punti si mescolano in 256 passi interi, e il risultato è un numero intero. Una differenza di un solo grigio è un gradino che prende luce.
+- Conta anche la profondità dello smusso: `k` moltiplica tutte le pendenze.
+- Fuori dal livello, con la texture accesa vale sempre il limite `H · 25 / 3`, anche con profondità 0.
+- Con l'anti-alias del contorno le nove letture passano solo dalla curva: la texture resta quella del punto.
+- L'angolo della stesura resta 0. Ruotando o riflettendo il documento gira il disegno (`StesuraPattern.Girata`).
+
+```csharp
+SmussoRilievo cuoio = SmussoRilievo.Iniziale with { Trama = new TramaRilievo(Accesa: true, new StesuraPattern { Pattern = pattern, Scala = 150 }, Profondita: 60) };
+```
+
 **Il rilievo traccia** (`StileSmusso.Traccia`) usa le altezze dello stile che sta dalla parte della traccia: *Smusso esterno* se è esterna, *Smusso interno* se è interna, *Rilievo* se è centrata. Lo traduce `ParteSmusso.Di`, che senza una traccia non dà nessuna parte; ogni parte è segnata con `SuTraccia`. Una traccia con opacità 0 vale lo stesso: si vede il solo rilievo; con *Sovrastampa* invece non c'è, e il rilievo nemmeno.
 
 La traccia si prepara a parte come se coprisse ogni punto, le si disegna sopra il rilievo, e solo dopo se ne prende quanta ce n'è (`Fusione.ApplicaConRilievo`, l'immagine `accesa` di `UnisciTraccia`). Limitare invece il rilievo alla forma della traccia lo farebbe contare due volte sui bordi sfumati. Con *Sovrastampa* e la traccia centrata le immagini sono due: una mescolata con quello che c'è sotto, una con il livello. Quando tutto è in Normale lo stesso lavoro si fa prima, in `Unito` (`Accosta`). Qui il rilievo non ha un limite dove finisce la pendenza: un contorno di lucentezza copre tutta la traccia.
 
-**In memoria** (`MemoriaRilievo`, accanto alla bitmap) restano le altezze, le stesse passate dal contorno, l'ultimo rilievo illuminato e quello limitato alla traccia: cambiando luce, profondità, lucentezza o *Attenua* si rifà solo da lì in poi; cambiando colori, metodi e opacità niente.
+**In memoria** (`MemoriaRilievo`, accanto alla bitmap) restano le altezze, le stesse passate dal contorno, i grigi della texture, le altezze con lei sopra, l'ultimo rilievo illuminato e quello limitato alla traccia: cambiando luce, profondità, lucentezza o *Attenua* si rifà solo da lì in poi; cambiando colori, metodi e opacità niente.
 
 **La composizione.** Lo smusso si disegna come quattro ombre: luci e ombre, dentro e fuori. Quelle dentro stanno sopra gli altri effetti interni, quelle fuori sopra Ombra esterna e Bagliore esterno.
 
@@ -2369,16 +2387,18 @@ La traccia si prepara a parte come se coprisse ogni punto, le si disegna sopra i
 
 **Nelle impostazioni:** `Smusso`, i valori predefiniti (`null` se sono quelli originali).
 
-**Nella finestra** una sottovoce è una `VoceStile` con `diChi`: la sua casella non accende un effetto ma una parte dello smusso (`AccendiProfilo`), e la pagina cambia lo smusso. `ContornoEffettoView` è la stessa delle altre pagine. `Nota` è la riga sotto la pagina: dice che manca la traccia.
+**Nella finestra** una sottovoce è una `VoceStile` con `diChi`: la sua casella non accende un effetto ma una parte dello smusso (`AccendiProfilo`, `AccendiTrama`), e la pagina cambia lo smusso. `ContornoEffettoView` e `PatternEffettoView` sono le stesse delle altre pagine; nella Texture non c'è l'angolo (`ConAngoloPattern`). `Nota` è la riga sotto la pagina: dice che manca la traccia.
 
-**Nel PSD** `ebbl` ha 22 voci: i tre valori di luci e ombre (`hglM`, `hglC`, `hglO`, `sdwM`, `sdwC`, `sdwO`), `bvlT` (tecnica), `bvlS` (stile), `uglg`, `lagl`, `Lald`, `srgR` (profondità), `blur`, `bvlD` (direzione), `TrnS`, `antialiasGloss`, `Sftn`, `useShape` e `useTexture`, sempre spento finché la sottovoce non arriva. Con il contorno acceso ne ha altre tre dopo `useShape`: `MpgS` (la curva), `AntA` e `Inpr` (l'intervallo). Il rilievo traccia è `strokeEmboss`.
+**Nel PSD** `ebbl` ha 22 voci: i tre valori di luci e ombre (`hglM`, `hglC`, `hglO`, `sdwM`, `sdwC`, `sdwO`), `bvlT` (tecnica), `bvlS` (stile), `uglg`, `lagl`, `Lald`, `srgR` (profondità), `blur`, `bvlD` (direzione), `TrnS`, `antialiasGloss`, `Sftn`, `useShape` e `useTexture`. Con il contorno acceso ne ha altre tre dopo `useShape`: `MpgS` (la curva), `AntA` e `Inpr` (l'intervallo). Con la texture accesa ne ha sei dopo `useTexture`: `invertTexture`, `Algn`, `Scl `, `textureDepth`, `Ptrn` e `phase` (l'inizio, in pixel); il disegno sta nel blocco `Patt` con gli altri (§ 9.37). Il rilievo traccia è `strokeEmboss`.
 
 > [!NOTE]
 > 2327 casi del rilievo semplice, in PSD e in PSB (gli stessi pixel), di cui 2280 punto per punto: 2198 entro 6 su 255. Gli altri: contorni di lucentezza ripidi (fino a 22, quasi sempre su meno dell'1% dei punti, al massimo sul 10% con scarti fino a 9), *Colore più scuro* e *Colore più chiaro* (soglia, fino a 74 sullo 0,5% dei punti), altezze sopra 70° (10), Traccia centrata con *Sovrastampa* (8).
 >
 > 3374 casi con il contorno del rilievo o con il rilievo traccia, in PSD (136, scelti in ogni gruppo, anche in PSB: gli stessi pixel), di cui 3290 punto per punto: 3196 entro 6. Gli altri: contorni ripidi, soprattutto con un intervallo di 0 o 1 e con curve a gradini (fino a 74, su meno del 2% dei punti; con scarti fino a 11 al massimo sul 5%), *Colore più scuro* e *Colore più chiaro* nella traccia (soglia, fino a 159 sullo 0,1% dei punti). Con *Dissolvi* si confronta il colore medio: con il livello in *Dissolvi*, un effetto fuori dal bordo e niente sotto, è più trasparente fino a 9 su 255. Un livello senza contorno né rilievo traccia dà gli stessi byte di prima.
 >
-> A 21 megapixel: circa 140 ms con i valori iniziali, trascinando un cursore e con il contorno acceso (240 cambiando l'intervallo con l'anti-alias), 265 con *Rilievo* e *Rilievo a cuscinetto*, 515 con il livello in *Moltiplica*. Il rilievo traccia: 160 con la traccia interna, poco meno di un secondo con quella esterna o centrata, come ogni rilievo che esce dal livello insieme a una traccia. `SenzaTraccia` è l'ultimo passo di chi non ha una traccia: ripete gli stessi arrotondamenti di `ConTraccia` con meno calcoli.
+> 4003 casi con la texture, in PSD (132, scelti in ogni gruppo, anche in PSB: gli stessi pixel), di cui 3919 punto per punto: 3419 entro 6. Gli altri: contorni di lucentezza ripidi (fino a 15, al massimo sull'11% dei punti), contorni del rilievo disegnati a mano e ripidi (fino a 22, su poco più dell'1%), pattern semitrasparenti con profondità alta (fino a 47, su meno del 2%), Traccia centrata con *Sovrastampa* (fino a 10, sul 24%), *Colore più scuro* e *Colore più chiaro* (soglia, fino a 156 su meno dell'1%); negli altri casi fino a 15, al massimo sul 6% dei punti. Un livello senza texture dà gli stessi byte di prima.
+>
+> A 21 megapixel: circa 140 ms con i valori iniziali, trascinando un cursore e con il contorno acceso (240 cambiando l'intervallo con l'anti-alias), 265 con *Rilievo* e *Rilievo a cuscinetto*, 515 con il livello in *Moltiplica*. Con la texture i tempi sono gli stessi; cambiandone la profondità 150, trascinandola 155, cambiandone la scala 180. Il rilievo traccia: 160 con la traccia interna, poco meno di un secondo con quella esterna o centrata, come ogni rilievo che esce dal livello insieme a una traccia. `SenzaTraccia` è l'ultimo passo di chi non ha una traccia: ripete gli stessi arrotondamenti di `ConTraccia` con meno calcoli.
 
 <div style="page-break-after: always;"></div>
 
@@ -2718,6 +2738,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Texture del rilievo: § 9.39, `TramaRilievo`, `FormaRilievo.Chiari` e `ConTrama`, `Pattern.Grigio`, `StileLivelloViewModel.Trama`, § 9.37 aggiornato. |
 | Dicembre 2026 | Contorno del rilievo e rilievo traccia: § 9.39, `ProfiloRilievo`, `FormaRilievo.Contorna` e `Su`, `StileLivelloViewModel.Profilo`, § 9.35 aggiornato. |
 | Dicembre 2026 | Smusso ed effetto rilievo: § 9.39, `FormaRilievo`, `Fusione.Rilievi`, `StileSmusso` e `TecnicaSmusso`, §§ 9.31, 9.32 e 9.35 aggiornati. |
 | Dicembre 2026 | Finitura lucida: § 9.38, `FormaOmbra.Passata` e `Lucida`, §§ 9.31, 9.32 e 9.35 aggiornati. |

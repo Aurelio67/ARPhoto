@@ -285,6 +285,9 @@ public sealed record SmussoRilievo : EffettoLivello
    /// <summary>La forma delle pendenze</summary>
    public ProfiloRilievo Profilo { get; init; } = ProfiloRilievo.Nessuno;
 
+   /// <summary>Il disegno in rilievo sulla superficie</summary>
+   public TramaRilievo Trama { get; init; } = TramaRilievo.Nessuna;
+
    /// <summary>La tinta delle parti in luce</summary>
    public SKColor ColoreLuci { get; init; } = SKColors.White;
 
@@ -316,6 +319,25 @@ public sealed record ProfiloRilievo(bool Acceso, Contorno Contorno, bool AntiAli
 
    /// <summary>Quello con cui nasce un rilievo: spento, e pronto da accendere</summary>
    public static ProfiloRilievo Nessuno { get; } = new(false, Contorno.Lineare);
+}
+
+/// <summary>
+/// La texture di un rilievo: un pattern che diventa altezza. Più un suo punto è scuro più la superficie sporge, e i colori contano solo per quanto sono chiari
+/// </summary>
+/// <param name="Accesa">Spenta, la superficie è liscia e il resto non conta</param>
+/// <param name="Stesura">Il pattern e come si stende; l'angolo resta 0</param>
+/// <param name="Profondita">Quanto sporge, in percento della profondità del rilievo; sotto lo zero è scavata</param>
+/// <param name="Inverti">Sporgono i punti chiari invece di quelli scuri</param>
+public sealed record TramaRilievo(bool Accesa, StesuraPattern Stesura, int Profondita = TramaRilievo.ProfonditaIniziale, bool Inverti = false)
+{
+   public const int ProfonditaIniziale = 100;
+   public const int ProfonditaMassima = 1000;
+
+   /// <summary>Quella con cui nasce un rilievo: spenta, e pronta da accendere</summary>
+   public static TramaRilievo Nessuna { get; } = new(false, new());
+
+   /// <summary>Di quanto si moltiplica il chiaro del pattern, da 0 a 1, per avere l'altezza che aggiunge</summary>
+   internal double Forza => Profondita / 100.0 * (Inverti ? 1 : -1);
 }
 
 /// <summary>Una delle parti con cui si disegna un <see cref="SmussoRilievo"/>: le luci o le ombre, sui pixel del livello o fuori</summary>

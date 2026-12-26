@@ -46,7 +46,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Aggiungere un'**Ombra esterna** o un'**Ombra interna**: si trascina direttamente sul quadro, o si regolano angolo, distanza, estensione, dimensione e disturbo. Con la **Luce globale** tutte le ombre di un documento cadono dalla stessa parte.
 - Accendere un **Bagliore esterno** o un **Bagliore interno**, morbido o preciso, dal bordo o dal centro. Il **contorno** di ombre e bagliori è una curva che si sceglie da un elenco o si disegna, e si scambia con i file `.shc`.
 - Dare a un livello la lucentezza di una stoffa con la **Finitura lucida**: pieghe di luce e d'ombra che seguono la sua forma, da trascinare direttamente sul quadro.
-- Dare spessore a un livello con **Smusso ed effetto rilievo**: sporgente, scavato o premuto nel fondo, morbido o scolpito, con la luce da trascinare in un cerchio. Il **contorno del rilievo** è una curva che dà allo spigolo gole e modanature, e il **rilievo traccia** fa di una traccia una cornice in rilievo.
+- Dare spessore a un livello con **Smusso ed effetto rilievo**: sporgente, scavato o premuto nel fondo, morbido o scolpito, con la luce da trascinare in un cerchio. Il **contorno del rilievo** è una curva che dà allo spigolo gole e modanature, il **rilievo traccia** fa di una traccia una cornice in rilievo, e la **texture** segna la superficie con un pattern, come cuoio o muro.
 - Coprire un livello con una **sfumatura** (**Sovrapposizione sfumatura**), o usarla per riempire una traccia o un bagliore: lineare, radiale, ad angolo, riflessa o a rombo, da trascinare direttamente sul quadro. Ce ne sono 46 fra cui scegliere, se ne fanno di nuove con colori, opacità o disturbo, e si scambiano con i file `.grd`.
 - Coprire un livello con un **pattern** (**Sovrapposizione pattern**), o usarlo per riempire una traccia: girato, ingrandito e trascinato direttamente sul quadro. Ce ne sono 39 fra cui scegliere (stoffe, mattoni, legno, puntini), se ne fanno di nuovi dalle proprie immagini, e si scambiano con i file `.pat`.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
@@ -130,7 +130,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1337 funzioni, e a dicembre 2026 ne sono pronte 187. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1337 funzioni, e a dicembre 2026 ne sono pronte 188. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -139,14 +139,14 @@ Il catalogo contiene 1337 funzioni, e a dicembre 2026 ne sono pronte 187. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 107 |
-| 5 | Livelli avanzati | 58 / 179 |
+| 5 | Livelli avanzati | 64 / 182 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Il prossimo passo sono gli effetti di livello, uno per volta, a partire da quelli più semplici.
+Gli effetti di livello ci sono tutti; il prossimo passo è usarne più copie sullo stesso livello, riordinarli, copiarli e raccoglierli in stili.
 
 ## Manuali
 

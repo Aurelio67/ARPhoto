@@ -340,6 +340,21 @@
             </StackPanel>
          </StackPanel>
 
+         <!--  La texture del rilievo  -->
+         <StackPanel IsVisible="{Binding PaginaTrama}" Spacing="14">
+            <TextBlock Classes="titolo" Text="{loc:T effetti.smusso.trama}" />
+            <StackPanel IsEnabled="{Binding TramaAccesa}" Spacing="10">
+               <Grid ColumnDefinitions="110,*,Auto,20" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="10">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.smusso.profondita}" />
+                  <Slider Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.smusso.profondita}" LargeChange="10" Maximum="200" Minimum="-200" SmallChange="1" ToolTip.Tip="{loc:T effetti.smusso.trama.profondita}" Value="{Binding CursoreTrama}" />
+                  <NumericUpDown x:Name="CampoTrama" Grid.Column="2" ClipValueToMinMax="True" Width="76" AutomationProperties.Name="{loc:T effetti.smusso.profondita}" FormatString="+0;-0;0" Increment="1" Maximum="1000" Minimum="-1000" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.smusso.trama.profondita}" Value="{Binding ProfonditaTrama}" />
+                  <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="%" />
+                  <CheckBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Content="{loc:T effetti.finitura.inverti}" IsChecked="{Binding InvertiTrama}" ToolTip.Tip="{loc:T effetti.smusso.trama.inverti}" />
+               </Grid>
+               <v:PatternEffettoView />
+            </StackPanel>
+         </StackPanel>
+
          <!--  Traccia  -->
          <StackPanel IsVisible="{Binding PaginaTraccia}" Spacing="14">
             <TextBlock Classes="titolo" Text="{loc:T effetti.traccia}" />

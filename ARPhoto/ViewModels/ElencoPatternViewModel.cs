@@ -73,7 +73,7 @@ public sealed class ElencoPatternViewModel : ElencoGruppiViewModel
          ArchivioPattern.Togli(tolto);
       }
 
-      List<Pattern> Usati() => [.. (Impostazioni.Pattern ?? []).SelectMany(g => g.Pattern ?? []).Append(Impostazioni.SovrapposizionePattern?.Stesura?.Pattern!).Append(Impostazioni.Traccia?.Disegno?.Pattern!)
+      List<Pattern> Usati() => [.. (Impostazioni.Pattern ?? []).SelectMany(g => g.Pattern ?? []).Append(Impostazioni.SovrapposizionePattern?.Stesura?.Pattern!).Append(Impostazioni.Traccia?.Disegno?.Pattern!).Append(Impostazioni.Smusso?.Trama?.Stesura?.Pattern!)
          .Where(p => p is not null && PatternInclusi.Trova(p.Nome) is null)];
    }
 
