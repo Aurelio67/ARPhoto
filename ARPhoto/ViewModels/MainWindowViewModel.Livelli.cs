@@ -188,6 +188,9 @@ public sealed partial class MainWindowViewModel
          case "layer.layerStyle.contours.new" or "layer.layerStyle.contours.delete" or "layer.layerStyle.contours.load" or "layer.layerStyle.contours.save":
             MostraContorni(funzione.Id);
             return true;
+         case "gradient.presets.new" or "gradient.presets.edit" or "gradient.presets.importGrd" or "gradient.presets.reset":
+            MostraSfumature(funzione.Id);
+            return true;
          case "layer.setEffectsVisible":
             CommutaEffettiSelezionati();
             return true;

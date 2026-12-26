@@ -11,7 +11,7 @@ using ARPhoto.Views.Documenti;
 namespace ARPhoto.Views;
 
 /// <summary>
-/// Mentre la finestra Stile livello è aperta il resto del programma non risponde, come con ogni altra finestra di scelte, tranne il quadro: lì si trascina l'ombra,
+/// Mentre la finestra Stile livello è aperta il resto del programma non risponde, come con ogni altra finestra di scelte, tranne il quadro: lì si trascinano l'ombra e la sfumatura,
 /// e rotellina e tasto centrale spostano la vista. Un velo trasparente sopra ogni finestra riceve il mouse al posto dei controlli; un clic altrove riporta davanti la finestra dello stile
 /// </summary>
 internal sealed class SoloQuadro : IDisposable
@@ -21,7 +21,7 @@ internal sealed class SoloQuadro : IDisposable
    private readonly DocumentoViewModel _documento;
    private readonly List<(Window Finestra, OverlayLayer Piano, Border Velo)> _veli = [];
    private DocumentoView? _vista;
-   private bool _ombra;
+   private bool _effetto;
    private Point _da;
 
    public SoloQuadro(Window principale, StileLivelloWindow stile, StileLivelloViewModel scelte, DocumentoViewModel documento)
@@ -83,7 +83,7 @@ internal sealed class SoloQuadro : IDisposable
       }
 
       _vista = vista;
-      _ombra = !tasti.IsMiddleButtonPressed;
+      _effetto = !tasti.IsMiddleButtonPressed;
       _da = e.GetPosition(vista.Tavolo);
       e.Pointer.Capture(sender as Border);
    }
@@ -92,12 +92,12 @@ internal sealed class SoloQuadro : IDisposable
    {
       if (_vista is null)
       {
-         ((Border)sender!).Cursor = _scelte.PaginaOmbra && Vista(e) is not null ? new Cursor(StandardCursorType.SizeAll) : Cursor.Default;
+         ((Border)sender!).Cursor = _scelte.Trascinabile && Vista(e) is not null ? new Cursor(StandardCursorType.SizeAll) : Cursor.Default;
          return;
       }
 
       Point punto = e.GetPosition(_vista.Tavolo);
-      if (_ombra)
+      if (_effetto)
       {
          _scelte.Trascina((punto.X - _da.X) / _documento.Fattore, (punto.Y - _da.Y) / _documento.Fattore);
          return;

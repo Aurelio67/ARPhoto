@@ -45,6 +45,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Mettere un bordo attorno a un livello o a un gruppo (**Traccia**): esterno, interno o centrato, fino a 250 pixel, con metodo, opacità e colore. Segue la forma del livello e non ne tocca i pixel.
 - Aggiungere un'**Ombra esterna** o un'**Ombra interna**: si trascina direttamente sul quadro, o si regolano angolo, distanza, estensione, dimensione e disturbo. Con la **Luce globale** tutte le ombre di un documento cadono dalla stessa parte.
 - Accendere un **Bagliore esterno** o un **Bagliore interno**, morbido o preciso, dal bordo o dal centro. Il **contorno** di ombre e bagliori è una curva che si sceglie da un elenco o si disegna, e si scambia con i file `.shc`.
+- Coprire un livello con una **sfumatura** (**Sovrapposizione sfumatura**), o usarla per riempire una traccia o un bagliore: lineare, radiale, ad angolo, riflessa o a rombo, da trascinare direttamente sul quadro. Ce ne sono 46 fra cui scegliere, se ne fanno di nuove con colori, opacità o disturbo, e si scambiano con i file `.grd`.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
 - Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
@@ -126,7 +127,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 171. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 176. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -134,8 +135,8 @@ Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 171. Lo sta
 | 1 | Motore dei comandi ed estensioni | 1 / 52 |
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
-| 4 | Pittura e colore | 0 / 117 |
-| 5 | Livelli avanzati | 46 / 169 |
+| 4 | Pittura e colore | 0 / 113 |
+| 5 | Livelli avanzati | 51 / 173 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |

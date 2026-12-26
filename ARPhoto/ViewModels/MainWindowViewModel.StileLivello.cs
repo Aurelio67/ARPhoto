@@ -35,7 +35,7 @@ public sealed partial class MainWindowViewModel
       bool finita = false;
       try
       {
-         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce);
+         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce, new SkiaSharp.SKSizeI(stato.Larghezza, stato.Altezza));
          if (await RichiestaStileLivello(finestra, documento))
          {
             OpzioniFusione scelte = finestra.Conferma();
@@ -101,6 +101,11 @@ public sealed partial class MainWindowViewModel
    public event Func<ElencoContorniViewModel, string, Task>? RichiestaContorni;
 
    private void MostraContorni(string comando) => _ = RichiestaContorni?.Invoke(new ElencoContorniViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), comando);
+
+   /// <summary>La finestra mostra l'elenco delle sfumature e comincia dal comando indicato</summary>
+   public event Func<ElencoSfumatureViewModel, string, Task>? RichiestaSfumature;
+
+   private void MostraSfumature(string comando) => _ = RichiestaSfumature?.Invoke(new ElencoSfumatureViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), comando);
 
    //Prima i movimenti del mouse già arrivati: su un'immagine grande si compone solo l'ultima scelta, e il cursore non resta indietro
    private static Action<T?> SoloUltima<T>(Action<T?> componi) where T : class

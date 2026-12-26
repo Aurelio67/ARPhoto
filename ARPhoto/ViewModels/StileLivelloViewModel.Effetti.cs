@@ -24,7 +24,7 @@ public sealed partial class StileLivelloViewModel
       EffettoLivello[] restano = [.. _opzioni.Effetti.Elenco.Where(e => e.Acceso || _iniziali.Effetti.Elenco.Contains(e))];
       foreach (EffettoLivello effetto in restano.Where(e => e.Acceso && e != _iniziali.Effetti.Di(e.Tipo)))
       {
-         _ultimi[effetto.Tipo] = effetto;
+         _ultimi[effetto.Tipo] = DaRicordare(effetto);
       }
 
       return _opzioni with { Effetti = restano.Length == 0 ? EffettiLivello.Nessuno : _opzioni.Effetti with { Elenco = restano } };
@@ -106,11 +106,11 @@ public sealed partial class StileLivelloViewModel
       set => Traccia = Traccia with { Sovrastampa = value };
    }
 
-   /// <summary>Con che cosa si riempie: sfumatura e pattern arrivano con le loro funzioni</summary>
+   /// <summary>Con che cosa si riempie: il pattern arriva con la sua funzione</summary>
    public IReadOnlyList<OpzioneElenco> RiempimentiTraccia { get; } =
    [
       new(Lingua.Istanza.T("effetti.riempimento.colore", "Colore")),
-      new(Lingua.Istanza.T("effetti.riempimento.sfumatura", "Sfumatura"), "layer.layerStyle.sovrapposizioneSfumatura"),
+      new(Lingua.Istanza.T("effetti.riempimento.sfumatura", "Sfumatura")),
       new(Lingua.Istanza.T("effetti.riempimento.pattern", "Pattern"), "layer.layerStyle.sovrapposizionePattern")
    ];
 
@@ -191,15 +191,21 @@ public sealed partial class StileLivelloViewModel
          {
             Metodo = Bagliore.Metodo, Colore = Codice(Bagliore.Colore), Opacita = (int)OpacitaBagliore, Disturbo = Bagliore.Disturbo, Tecnica = Bagliore.Tecnica,
             Origine = OrigineCentro ? OrigineBagliore.Centro : OrigineBagliore.Bordo, Estensione = Bagliore.Estensione, Dimensione = Bagliore.Dimensione,
-            Contorno = Bagliore.Contorno.SenzaCambiamenti ? null : Bagliore.Contorno, AntiAlias = Bagliore.AntiAlias, Intervallo = Bagliore.Intervallo
+            Contorno = Bagliore.Contorno.SenzaCambiamenti ? null : Bagliore.Contorno, AntiAlias = Bagliore.AntiAlias, Intervallo = Bagliore.Intervallo,
+            Variazione = Bagliore.Variazione, ConSfumatura = Bagliore.ConSfumatura, Gradiente = Bagliore.Gradiente, MetodoColori = Bagliore.MetodoColori
          });
       }
       else if (PaginaTraccia)
       {
          _impostazioni.Traccia = new ValoriTraccia
          {
-            Dimensione = Traccia.Dimensione, Posizione = Traccia.Posizione, Metodo = Traccia.Metodo, Sovrastampa = Traccia.Sovrastampa, Colore = Codice(Traccia.Colore), Opacita = (int)OpacitaTraccia
+            Dimensione = Traccia.Dimensione, Posizione = Traccia.Posizione, Metodo = Traccia.Metodo, Sovrastampa = Traccia.Sovrastampa, Colore = Codice(Traccia.Colore), Opacita = (int)OpacitaTraccia,
+            Riempimento = Traccia.Riempimento, Stesura = Traccia.Stesura.AlCentro()
          };
+      }
+      else if (PaginaSfumatura)
+      {
+         _impostazioni.SovrapposizioneSfumatura = new ValoriSovrapposizioneSfumatura { Metodo = Sovrapposta.Metodo, Opacita = (int)OpacitaSfumatura, Stesura = Sovrapposta.Stesura.AlCentro() };
       }
       else
       {
@@ -219,7 +225,7 @@ public sealed partial class StileLivelloViewModel
          return;
       }
 
-      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaTraccia ? _impostazioni.Traccia is not null : _impostazioni.SovrapposizioneColore is not null);
+      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaTraccia ? _impostazioni.Traccia is not null : PaginaSfumatura ? _impostazioni.SovrapposizioneSfumatura is not null : _impostazioni.SovrapposizioneColore is not null);
       if (personale)
       {
          if (PaginaOmbra)
@@ -233,6 +239,10 @@ public sealed partial class StileLivelloViewModel
          else if (PaginaTraccia)
          {
             _impostazioni.Traccia = null;
+         }
+         else if (PaginaSfumatura)
+         {
+            _impostazioni.SovrapposizioneSfumatura = null;
          }
          else
          {
@@ -252,12 +262,14 @@ public sealed partial class StileLivelloViewModel
       TipoEffetto.Traccia => _impostazioni.Traccia is { } t && SKColor.TryParse(t.Colore, out SKColor tinta)
          ? new Traccia
          {
-            Dimensione = Math.Clamp(t.Dimensione, 1, Traccia.DimensioneMassima), Posizione = t.Posizione, Metodo = t.Metodo, Sovrastampa = t.Sovrastampa, Colore = tinta.WithAlpha(255), Opacita = Frazione(t.Opacita)
+            Dimensione = Math.Clamp(t.Dimensione, 1, Traccia.DimensioneMassima), Posizione = t.Posizione, Metodo = t.Metodo, Sovrastampa = t.Sovrastampa, Colore = tinta.WithAlpha(255), Opacita = Frazione(t.Opacita),
+            Riempimento = t.Riempimento, Stesura = (t.Stesura ?? new()).Sana()
          }
          : Traccia.Iniziale,
       TipoEffetto.SovrapposizioneColore => _impostazioni.SovrapposizioneColore is { } v && SKColor.TryParse(v.Colore, out SKColor colore)
          ? new SovrapposizioneColore { Metodo = v.Metodo, Colore = colore.WithAlpha(255), Opacita = Frazione(v.Opacita) }
          : SovrapposizioneColore.Iniziale,
+      TipoEffetto.SovrapposizioneSfumatura => SfumaturaPredefinita(_impostazioni.SovrapposizioneSfumatura),
       TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna => OmbraPredefinita(tipo),
       TipoEffetto.BaglioreEsterno or TipoEffetto.BaglioreInterno => BagliorePredefinito(tipo),
       _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, null)

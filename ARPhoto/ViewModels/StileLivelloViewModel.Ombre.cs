@@ -106,9 +106,15 @@ public sealed partial class StileLivelloViewModel
       }
    }
 
-   /// <summary>Si comincia a trascinare l'ombra sul quadro; falso se la pagina non è quella di un'ombra</summary>
+   /// <summary>Si comincia a trascinare l'ombra, o la sfumatura, sul quadro; falso se la pagina non ha niente da spostare</summary>
    public bool InizioTrascinamento()
    {
+      if (SfumaturaTrascinabile)
+      {
+         InizioSfumatura();
+         return true;
+      }
+
       if (!PaginaOmbra)
       {
          return false;
@@ -119,9 +125,15 @@ public sealed partial class StileLivelloViewModel
       return true;
    }
 
-   /// <summary>L'ombra si sposta quanto il puntatore, in pixel del documento, da dov'era quando si è cominciato</summary>
+   /// <summary>L'ombra, o la sfumatura, si sposta quanto il puntatore, in pixel del documento, da dov'era quando si è cominciato</summary>
    public void Trascina(double x, double y)
    {
+      if (SfumaturaTrascinabile)
+      {
+         TrascinaSfumatura(x, y);
+         return;
+      }
+
       (int angolo, int distanza) = LuceGlobale.DaSpostamento(_daX + x, _daY + y);
       //Sul livello l'angolo non si può calcolare: resta quello di prima
       ConAngolo(Ombra with { Distanza = distanza }, distanza == 0 ? Ombra.AngoloVisto : angolo);

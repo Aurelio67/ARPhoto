@@ -1,0 +1,96 @@
+<UserControl x:Class="ARPhoto.Views.ElencoSfumatureView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   x:Name="Elenco"
+   x:DataType="vm:ElencoSfumatureViewModel">
+   <UserControl.Styles>
+      <Style Selector="Button.sfumatura">
+         <Setter Property="Padding" Value="3" />
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="BorderBrush" Value="Transparent" />
+         <Setter Property="BorderThickness" Value="1.5" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      </Style>
+      <Style Selector="Button.sfumatura.scelta">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Button.gruppo">
+         <Setter Property="Padding" Value="2,3" />
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="HorizontalAlignment" Value="Stretch" />
+         <Setter Property="HorizontalContentAlignment" Value="Left" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="BorderThickness" Value="0" />
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+      </Style>
+   </UserControl.Styles>
+   <!--  Le sfumature fra cui scegliere, divise in gruppi, con la ricerca e il menu che cambia l'elenco  -->
+   <Grid Width="306" RowDefinitions="Auto,*" RowSpacing="6">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+         <TextBox x:Name="Cerca" AutomationProperties.Name="{loc:T sfumature.cerca}" PlaceholderText="{loc:T sfumature.cerca}" Text="{Binding Ricerca}" />
+         <Button Grid.Column="1" AutomationProperties.Name="{loc:T sfumature.gruppo.nuovo.titolo}" Classes="icona" Click="NuovoGruppo_Click" ToolTip.Tip="{loc:T sfumature.gruppo.nuovo.titolo}"><mi:MaterialIcon Kind="FolderPlusOutline" /></Button>
+         <Button x:Name="Menu" Grid.Column="2" AutomationProperties.Name="{loc:T sfumature.menu}" Classes="icona" Click="Menu_Click" ToolTip.Tip="{loc:T sfumature.menu}"><mi:MaterialIcon Kind="Menu" /></Button>
+      </Grid>
+      <ScrollViewer x:Name="Scorri" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+         <StackPanel>
+            <TextBlock Margin="4,8" Classes="secondario" IsVisible="{Binding SenzaRisultati}" Text="{loc:T sfumature.nessuna}" />
+            <ItemsControl x:Name="Gruppi" ItemsSource="{Binding Gruppi}">
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CartellaSfumature">
+                     <StackPanel Margin="0,0,12,4" IsVisible="{Binding Mostrata}">
+                        <Button Classes="gruppo" Click="Gruppo_Click" ContextRequested="Gruppo_ContextRequested" ToolTip.Tip="{loc:T sfumature.gruppo.descrizione}">
+                           <StackPanel Orientation="Horizontal" Spacing="6">
+                              <mi:MaterialIcon Kind="{Binding Icona}" />
+                              <TextBlock FontWeight="SemiBold" Text="{Binding Titolo}" />
+                              <TextBlock Classes="secondario" Text="{Binding Voci.Count}" />
+                           </StackPanel>
+                        </Button>
+                        <ItemsControl IsVisible="{Binding Aperta}" ItemsSource="{Binding Voci}">
+                           <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                 <WrapPanel />
+                              </ItemsPanelTemplate>
+                           </ItemsControl.ItemsPanel>
+                           <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:VoceSfumatura">
+                                 <Button AutomationProperties.Name="{Binding Nome}"
+                                    Classes="sfumatura"
+                                    Classes.scelta="{Binding Scelta}"
+                                    Click="Voce_Click"
+                                    ContextRequested="Voce_ContextRequested"
+                                    DoubleTapped="Voce_DoubleTapped"
+                                    IsVisible="{Binding Mostrata}">
+                                    <ToolTip.Tip>
+                                       <TextBlock Text="{Binding Nome}" TextWrapping="NoWrap" />
+                                    </ToolTip.Tip>
+                                    <Grid Width="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).LarghezzaVoce}" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                       <v:MiniaturaSfumatura Width="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).Lato}"
+                                          Height="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).Lato}"
+                                          Bordo="{DynamicResource SemiColorBorder}"
+                                          Gradiente="{Binding Gradiente}"
+                                          IsVisible="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).ConMiniatura}" />
+                                       <TextBlock Grid.Column="1"
+                                          VerticalAlignment="Center"
+                                          Foreground="{DynamicResource SemiColorText0}"
+                                          IsVisible="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).ConNome}"
+                                          Text="{Binding Nome}"
+                                          TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                 </Button>
+                              </DataTemplate>
+                           </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                     </StackPanel>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+         </StackPanel>
+      </ScrollViewer>
+   </Grid>
+</UserControl>

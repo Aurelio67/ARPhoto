@@ -8,7 +8,8 @@ namespace ARPhoto.Modello;
 /// <paramref name="Margine"/> punti per lato, dove la sfumatura esce; oltre, vale quanto sul bordo
 /// </summary>
 /// <param name="Quanto">Dove può arrivare la grana: verso la fine della sfumatura ce n'è meno. Senza contorno lo dicono i <paramref name="Valori"/></param>
-public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto = null)
+/// <param name="Finestra">Per i colori di una sfumatura fuori dal livello: quanto se ne può vedere, perché anche loro finiscano senza un gradino</param>
+public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto = null, Copertura? Finestra = null)
 {
    private const int RigheMinime = 64;
    private const int Tutto = 255 * 257;
@@ -57,19 +58,43 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
       return new(fini, valori.Larghezza, valori.Altezza, margine);
    }
 
+   /// <summary>Quanti livelli, su 255, tocca un pixel di un bagliore: tutti divisi per i pixel, contati interi, in cui la parte scelta dall'intervallo svanisce. Zero se non arrivano a uno</summary>
+   internal static double PerPixel(double dimensione, double estensione, int intervallo)
+   {
+      double pixel = Math.Round(2 * Larga(dimensione, estensione).Sfuma * Pieno(intervallo) / 255, MidpointRounding.AwayFromZero);
+      return pixel > 0 ? 255 / pixel : 0;
+   }
+
+   //Il livello che l'intervallo porta a 255 quando i valori scelgono un colore
+   private static double Pieno(int intervallo) => (double)Math.Round(intervallo * 2.55m, MidpointRounding.AwayFromZero);
+
+   //Di quanti pixel si allarga la forma, e su quanti poi svanisce
+   private static (int Allarga, int Sfuma) Larga(double dimensione, double estensione)
+   {
+      int allarga = Intero(dimensione * estensione);
+      return (allarga, Math.Max(0, Intero(dimensione) - allarga));
+
+      static int Intero(double valore) => (int)Math.Round(valore, MidpointRounding.AwayFromZero);
+   }
+
    /// <summary>Quello che si vede di una sfumatura: l'intervallo ne prende una parte, e il contorno dice quanto vale ogni livello</summary>
    /// <param name="intervallo">Da 1 a 100</param>
    /// <param name="centro">Al contrario: si parte da dove la sfumatura non arriva</param>
    /// <param name="rampa">Un effetto esterno: dove la sfumatura finisce il contorno non lascia un gradino</param>
    /// <param name="conQuanto">Serve anche dove può arrivare la grana</param>
-   internal static FormaOmbra Contorna(Fine fine, Contorno contorno, int intervallo, bool antiAlias, bool centro, bool rampa, bool conQuanto)
+   /// <param name="conSfumatura">I valori scelgono un colore, invece di dire quanto si vede: la rampa resta a parte, nella <see cref="Finestra"/></param>
+   internal static FormaOmbra Contorna(Fine fine, Contorno contorno, int intervallo, bool antiAlias, bool centro, bool rampa, bool conQuanto, bool conSfumatura = false)
    {
+      Copertura? finestra = conSfumatura && rampa ? new(fine.Larghezza, fine.Altezza) : null;
+      byte[]? aperta = finestra is null ? null : [.. Enumerable.Range(0, Tutto + 1).Select(v => (byte)Math.Min(255, (Rampa * v / 257) + 0.5f))];
+      rampa &= !conSfumatura;
       Copertura risultato = new(fine.Larghezza, fine.Altezza);
       Copertura? quanto = conQuanto ? new(fine.Larghezza, fine.Altezza) : null;
       float[] uscite = new float[Tutto + 1], tetto = new float[Tutto + 1];
       byte[] subito = new byte[Tutto + 1], prima = new byte[Tutto + 1];
       IReadOnlyList<float> tabella = contorno.Tabella;
-      double pieno = Math.Round(intervallo * 2.55, MidpointRounding.AwayFromZero);
+      //Con un colore solo 50 dà 127, con una sfumatura 128
+      double pieno = conSfumatura ? Pieno(intervallo) : Math.Round(intervallo * 2.55, MidpointRounding.AwayFromZero);
       bool daZero = tabella[0] <= 0, soglia = daZero && intervallo < 100;
       for (int v = 0; v <= Tutto; v++)
       {
@@ -87,6 +112,15 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
       {
          ReadOnlySpan<ushort> qui = fine.Riga(y), sotto = fine.Riga(Math.Min(y + 1, fine.Altezza - 1));
          Span<byte> a = risultato.Riga(y);
+         if (finestra is not null)
+         {
+            Span<byte> f = finestra.Riga(y);
+            for (int x = 0; x < f.Length; x++)
+            {
+               f[x] = aperta![qui[x]];
+            }
+         }
+
          if (quanto is not null)
          {
             Span<byte> q = quanto.Riga(y);
@@ -127,7 +161,7 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
             a[x] = (byte)(Math.Min(somma / 9, tetto[qui[x]]) + 0.5f);
          }
       });
-      return new(risultato, fine.Margine, quanto);
+      return new(risultato, fine.Margine, quanto, finestra);
    }
 
    /// <summary>Una sfumatura con 16 bit per punto</summary>
@@ -138,7 +172,8 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
 
    private static (Copertura Valori, int Margine, int Sfuma, byte Fuori) Allargata(Copertura forma, double dimensione, double estensione, bool dentro, byte intorno)
    {
-      int allarga = Intero(dimensione * estensione), sfuma = Math.Max(0, Intero(dimensione) - allarga), margine = allarga + sfuma + 2;
+      (int allarga, int sfuma) = Larga(dimensione, estensione);
+      int margine = allarga + sfuma + 2;
       byte fuori = dentro ? (byte)(255 - intorno) : intorno;
       Copertura valori = new(forma.Larghezza + (margine * 2), forma.Altezza + (margine * 2));
       _ = Parallel.For(0, valori.Altezza, y =>
@@ -170,8 +205,6 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
       }
 
       return (valori, margine, sfuma, fuori);
-
-      static int Intero(double valore) => (int)Math.Round(valore, MidpointRounding.AwayFromZero);
    }
 
    //La sfumatura che cala in linea retta con la distanza dal bordo: metà sul bordo, zero dopo "sfuma" pixel. Dove la forma era stata allargata continua a salire verso dentro

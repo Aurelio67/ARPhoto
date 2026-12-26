@@ -549,7 +549,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
-   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.35)
+   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.36)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1838,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.35): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.36): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1943,7 +1943,7 @@ Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLi
 
 **Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
 
-**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.35 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
+**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.36 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
 
 > [!NOTE]
 > Verificato su 220 documenti PSD e 64 PSB. Nei casi confrontabili punto per punto lo scarto è entro 3 su 255, tranne cinque con un massimo fra 4 e 7: un gruppo che attraversa con effetto, e *Fondi se* con gli effetti uniti ai pixel. Quattordici casi con *Dissolvi*, che è casuale, sono confrontati solo per colore medio. 1200 composizioni senza effetti sono identiche a prima, byte per byte.
@@ -2109,11 +2109,13 @@ v = curva(x)
 v = min(v, 25/3 · m)                    solo per gli effetti esterni, se la curva non parte da 0
 ```
 
+Con una sfumatura `v` sceglie un colore: § 9.36.
+
 - L'ultima riga fa finire un effetto esterno dove finisce la sua forma: altrimenti una curva che parte alta riempirebbe il quadro.
 - Con l'anti-alias `v` è la media di nove letture fra il punto e i suoi vicini a destra e in basso: si interpola `m`, e la curva si applica a ogni lettura. Con la curva lineare e l'intervallo a 100 non c'è niente da ammorbidire e il calcolo si salta.
 - Un'ombra ha sempre l'intervallo a 100.
 
-**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione colore, Bagliore interno, Ombra interna, Traccia.
+**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione sfumatura, Sovrapposizione colore, Bagliore interno, Ombra interna, Traccia.
 
 - Il Bagliore esterno è sempre forato dal livello; quello interno si vede solo dentro.
 - *Fondi effetti interni come gruppo* comprende il Bagliore interno.
@@ -2131,6 +2133,61 @@ v = min(v, 25/3 · m)                    solo per gli effetti esterni, se la cur
 > Verificato su 920 documenti PSD: scarto entro 5 su 255 in tutti tranne nove. Sono singoli punti con *Colore più scuro* e *Colore più chiaro* (fino a 97, un punto su mille), *Miscela dura* (11), *Fondi se* insieme agli effetti interni come gruppo (9) e gruppi che attraversano (6). *Dissolvi* e la grana sono confrontati per colore medio. 63 di quei documenti salvati anche in PSB danno gli stessi pixel. 2600 composizioni senza effetti, con Sovrapposizione colore, Traccia o ombre a contorno lineare sono identiche a prima, byte per byte, e così 600 file PSD e PSB.
 >
 > Tempi su 21 megapixel: Bagliore esterno da 83 a 125 ms, anche a 250 pixel; interno da 120 a 161 ms; cambiando solo intervallo, contorno o opacità da 69 a 88 ms; un'ombra con contorno 79 ms.
+
+### 9.36 Le sfumature (fase 5)
+
+**ID:** `layer.layerStyle.sovrapposizioneSfumatura` (menu, pulsante Stile, finestra, filtro); `gradient.presets.new`, `.edit`, `.importGrd`, `.reset` (nel menu ☰ dell'elenco; come comandi aprono la finestra Sfumature, che avrà un ingresso proprio con *Cerca comando*).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/Gradiente.cs` | `Gradiente` (punti di colore e di opacità, morbidezza, oppure `Rumore`) e `StesuraSfumatura` (gradiente, passaggi, stile, angolo, scala, spostamento…) |
+| `Modello/GradientiInclusi.cs` | Le sfumature incluse, divise in gruppi |
+| `Modello/RampaSfumatura.cs` | I 4097 colori di una sfumatura, secondo il metodo dei passaggi |
+| `Modello/StesaSfumatura.cs` | Il colore di ogni punto del quadro, secondo lo stile |
+| `Modello/Fusione.Sfumature.cs` | Come la usano la sovrapposizione, la traccia e i bagliori |
+| `Modello/FormaTraccia.cs` (`Esplosione`) | Quanto si è avanti lungo la larghezza di una traccia |
+| `Servizi/FileSfumature.cs` | I file `.grd` |
+| `ViewModels/StileLivelloViewModel.Sfumature.cs`, `Views/SfumaturaEffettoView` | I comandi di una sfumatura, uguali nella sua pagina e in quella della Traccia |
+| `ViewModels/ElencoSfumatureViewModel.cs`, `Views/ElencoSfumatureView`, `Views/SfumatureWindow` | L'elenco a gruppi |
+| `ViewModels/ModificaSfumaturaViewModel.cs`, `Views/ModificaSfumaturaWindow`, `Views/BarraSfumatura.cs` | La finestra che ne modifica una |
+
+```csharp
+Gradiente tramonto = new("Tramonto", [new(0, new(58, 28, 113)), new(2048, new(215, 109, 119)), new(4096, new(255, 175, 123))]);
+StesuraSfumatura stesa = new() { Gradiente = tramonto, Stile = StileSfumatura.Radiale, Scala = 120 };
+Modifica(documento, nome, "layer.layerStyle.sovrapposizioneSfumatura",
+   s => StileLivello.ImpostaEffetti(s, indice, s.Livelli[indice].Effetti.Con(new SovrapposizioneSfumatura { Stesura = stesa })));
+```
+
+**Dai punti ai colori.** I posti vanno da 0 a `Gradiente.Lunghezza` (4096). `RampaSfumatura.Di` calcola la tabella una volta per gradiente e metodo e la tiene finché il gradiente vive. *Classico* unisce i valori dei canali, *Lineare* la luce, *Percettivo* i colori in Oklab, con una spline smorzata dalla morbidezza; *Uniforme* ha una curva sua, che la ignora; *Strisce* non unisce.
+
+**Dove si stende.** Il riquadro è quello dei pixel del livello coperti almeno per metà, o tutto il documento se *Allinea al livello* è spento, se il livello è un gruppo o se *La trasparenza dà forma al livello* è spenta (§ 9.31). Per una traccia si allarga quanto lei. Gli estremi della linea cadono su pixel interi.
+
+**Le sfumature strette.** In un bagliore, e nello stile *Esplosione forma*, pochi pixel attraversano tutti i colori: ogni posto della tabella diventa la media dei suoi vicini (`RampaSfumatura.Larga`), da ogni parte per `255 / N` livelli, senza uscire dagli estremi.
+
+```text
+bagliore      N = arrotonda(2 · pixel su cui svanisce · arrotonda(intervallo · 2,55) / 255);   0 = nessuna media
+traccia       N = larghezza, o la parte intera della sua metà se è centrata
+```
+
+La media vale per i colori se i punti di colore sono più di due, e per l'opacità se lo sono quelli di opacità.
+
+**I bagliori** (`DisegnaBagliore`): il valore di `Contorna` sceglie il posto, da 255 = inizio a 0 = fine.
+
+- L'opacità non supera `25/3 · m` (§ 9.35), così un bagliore esterno finisce dolcemente.
+- Con due soli punti di opacità, 100 e 0, l'opacità è il valore stesso: il bagliore svanisce come con un colore solo (`RampaSfumatura.Diretta`).
+
+**La traccia** usa lo stesso programma di quella a tinta unita (`Programma` sostituisce la tinta). Con gli otto metodi in cui l'opacità agisce come riempimento, anche l'opacità della sfumatura lo fa, punto per punto (`MescolaTratti`).
+
+**La composizione.** La sovrapposizione sta sopra i pixel e sotto la Sovrapposizione colore, e fa parte degli effetti interni come gruppo.
+
+**L'elenco** è uno per tutto il programma, nelle impostazioni: `Sfumature` (`null` finché è quello incluso) e `VistaSfumature`. I nomi di quelle incluse cominciano con `GradientiInclusi.Segno`.
+
+**Nel PSD** la sovrapposizione è l'oggetto `GrFl`; traccia e bagliori hanno `Grad` al posto di `Clr `. Il file `.grd` contiene gli stessi oggetti: lo legge e lo scrive lo stesso `Descrittore`. Una sfumatura a disturbo nel PSD si scrive a punti; nel `.grd` resta com'è.
+
+> [!NOTE]
+> 910 casi confrontati, in PSD e in PSB, con un programma esterno: tutti gli stili, i passaggi, i metodi, angoli, scale, posizioni e misure, contorni, gruppi, ritagli, trasparenze. 872 entro 5 livelli su 255. Gli altri: *Percettivo*, *Lineare* e *Uniforme* fra colori molto diversi (fino a 16, in media meno di 1); un solo pixel accanto al centro dello stile *Ad angolo*; *Colore più scuro* e *più chiaro* dove due colori hanno la stessa luminosità (al massimo l'1% dei pixel). Con *Dissolvi* cambia la grana, e una sfumatura mezza trasparente dà meno puntini. Tempi a 21 megapixel, pila intera: sovrapposizione da 39 a 58 ms secondo lo stile, 92 in *Moltiplica*; traccia 31, esplosione 33; bagliori 34 e 37; senza effetti 10. Senza una sfumatura l'immagine e i file sono identici, byte per byte, a prima.
 
 <div style="page-break-after: always;"></div>
 
@@ -2391,6 +2448,9 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Views/Quadrante.cs` | Il cerchio da cui si sceglie un angolo (§ 9.34) |
 | `ARPhoto/Views/ContornoEffettoView.axaml`, `ElencoContorniView.axaml`, `GraficoContorno.cs`, `MiniaturaContorno.cs`, `MenuComparsa.cs` | I contorni nelle pagine degli effetti (§ 9.35) |
 | `ARPhoto/Servizi/FileContorni.cs` | I file di contorni `.shc` (§ 9.35) |
+| `ARPhoto/ViewModels/ElencoSfumatureViewModel.cs`, `ModificaSfumaturaViewModel.cs` | L'elenco delle sfumature e la finestra che ne modifica una (§ 9.36) |
+| `ARPhoto/Views/SfumaturaEffettoView.axaml`, `ElencoSfumatureView.axaml`, `BarraSfumatura.cs`, `MiniaturaSfumatura.cs`, `ModificaSfumaturaWindow.axaml`, `SfumatureWindow.axaml`, `NomeSfumaturaWindow.axaml` | Le sfumature nelle pagine degli effetti (§ 9.36) |
+| `ARPhoto/Servizi/FileSfumature.cs` | I file di sfumature `.grd` (§ 9.36) |
 | `ARPhoto/Views/SoloQuadro.cs` | Con la finestra Stile livello aperta risponde solo il quadro (§ 9.34) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
@@ -2430,6 +2490,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
 | `effetti.<chiave>`, `luceGlobale.<chiave>` | Effetti di livello: pagina, righe del pannello, menu; finestra Luce globale |
 | `contorno.<chiave>` | Contorni: nomi di quelli inclusi, elenco, finestra che li modifica |
+| `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
@@ -2459,6 +2520,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Sovrapposizione sfumatura e sfumature: § 9.36, riempimento Sfumatura di Traccia e bagliori, § 9.35 aggiornato, mappa dei file, prefissi `sfumatura.` e `sfumature.`. |
 | Dicembre 2026 | Bagliori e contorni: § 9.35, `EffettoSfumato`, §§ 9.31–9.34 aggiornati, mappa dei file, prefisso `contorno.`. |
 | Dicembre 2026 | Ombre e luce globale: § 9.34, `StatoDocumento.Luce`, finestra Stile livello non modale (`SoloQuadro`), §§ 9.31–9.33 aggiornati, mappa dei file, prefisso `luceGlobale.`. |
 | Dicembre 2026 | README in inglese e in italiano: mappa dei file. |

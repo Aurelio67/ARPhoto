@@ -76,7 +76,7 @@ public static partial class Fusione
       return programma.ToColorFilter(valori);
    }
 
-   /// <summary>Gli effetti sopra il livello già mescolato: le tinte e il bagliore interno, se non fanno parte dei suoi pixel, e l'ombra interna, che non ne fa mai parte</summary>
+   /// <summary>Gli effetti sopra il livello già mescolato: la sfumatura, le tinte e il bagliore interno, se non fanno parte dei suoi pixel, e l'ombra interna, che non ne fa mai parte</summary>
    private static void DisegnaSopra(Foglio foglio, Livello livello, bool ritaglio)
    {
       if (!livello.Avanzata.EffettiInsieme)
@@ -90,27 +90,39 @@ public static partial class Fusione
       }
    }
 
-   /// <summary>Le tinte e il bagliore interno su tutta la superficie, dalla più bassa: la forma del livello si applica dopo. Con <paramref name="ritaglio"/> la trasparenza di quello che c'è resta com'è</summary>
+   /// <summary>La sfumatura, le tinte e il bagliore interno su tutta la superficie, dalla più bassa: la forma del livello si applica dopo. Con <paramref name="ritaglio"/> la trasparenza di quello che c'è resta com'è</summary>
    private static void DisegnaTinte(Foglio foglio, Livello livello, bool ritaglio)
    {
-      foreach (SovrapposizioneColore effetto in livello.Effetti.DaDisegnare.OfType<SovrapposizioneColore>())
+      foreach (EffettoLivello tinta in livello.Effetti.DaDisegnare)
       {
-         SKRect zona = foglio.Tela.LocalClipBounds;
-         if (effetto.Metodo == MetodoFusione.Dissolvi)
+         if (tinta is SovrapposizioneSfumatura && foglio.Sagome(livello)?.Sfumatura is SagomaSfumatura sfumatura)
          {
-            using SKShader tinta = SKShader.CreateColor(effetto.Colore);
-            Puntini(foglio.Tela, tinta, zona, effetto.Opacita, ritaglio);
-            continue;
+            DisegnaSfumatura(foglio, sfumatura, ritaglio);
          }
-
-         using SKPaint pennello = Pennello(effetto.Metodo, 1, effetto.Opacita, ritaglio);
-         pennello.Color = effetto.Colore.WithAlpha(pennello.Color.Alpha);
-         foglio.Tela.DrawRect(zona, pennello);
+         else if (tinta is SovrapposizioneColore colore)
+         {
+            DisegnaTinta(foglio, colore, ritaglio);
+         }
       }
 
       if (foglio.Sagome(livello)?.BaglioreInterno is SagomaOmbra bagliore)
       {
          DisegnaOmbra(foglio, bagliore, ritaglio);
       }
+   }
+
+   private static void DisegnaTinta(Foglio foglio, SovrapposizioneColore effetto, bool ritaglio)
+   {
+      SKRect zona = foglio.Tela.LocalClipBounds;
+      if (effetto.Metodo == MetodoFusione.Dissolvi)
+      {
+         using SKShader tinta = SKShader.CreateColor(effetto.Colore);
+         Puntini(foglio.Tela, tinta, zona, effetto.Opacita, ritaglio);
+         return;
+      }
+
+      using SKPaint pennello = Pennello(effetto.Metodo, 1, effetto.Opacita, ritaglio);
+      pennello.Color = effetto.Colore.WithAlpha(pennello.Color.Alpha);
+      foglio.Tela.DrawRect(zona, pennello);
    }
 }

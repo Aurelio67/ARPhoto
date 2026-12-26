@@ -1936,7 +1936,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28). Gli altri effetti (sfumature, pattern, finitura lucida, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29). Gli altri effetti (pattern, finitura lucida, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -2121,7 +2121,7 @@ Si mette come la Sovrapposizione colore: *Traccia…* dal pulsante **Stile** in 
 | **Metodo** | Come il bordo si mescola con ciò che ha sotto, con i 27 metodi del § 15.17 |
 | **Opacità** | Quella del bordo, dallo 0 al 100% |
 | **Sovrastampa** | Conta con un'opacità sotto il 100% o un metodo diverso da *Normale*, dove il bordo copre il livello. Accesa: attraverso il bordo si vede il livello. Spenta: si vede ciò che c'è sotto il livello, come se lì fosse bucato |
-| **Riempimento** | *Colore*. *Sfumatura* e *Pattern* sono grigi: arrivano con le sovrapposizioni omonime |
+| **Riempimento** | *Colore* o *Sfumatura* (§ 15.29). *Pattern* è grigio: arriva con la sovrapposizione omonima |
 | **Colore**, **Recenti** | Come nella Sovrapposizione colore; i colori recenti sono gli stessi |
 | **Imposta come predefinito**, **Ripristina predefinito** | Come nella Sovrapposizione colore. I valori originali, con <kbd>Alt</kbd>+clic, sono 3 pixel, *Esterna*, *Normale*, 100%, nero |
 
@@ -2212,7 +2212,7 @@ Si mettono come gli altri effetti: *Bagliore esterno…* e *Bagliore interno…*
 | **Metodo**, **Colore**, **Recenti** | Come nella Sovrapposizione colore. Per una luce di solito va bene *Scolora*; con un colore scuro e *Moltiplica* il bagliore diventa un alone |
 | **Opacità** | Quella del bagliore, dallo 0 al 100% |
 | **Disturbo** | Una grana nella luce, dallo 0 al 100% |
-| **Riempimento** | *Colore*. *Sfumatura* è grigia, con la sua **Variazione**: arrivano con le sfumature |
+| **Riempimento** | Il cerchietto accanto al *colore* o alla *sfumatura* (§ 15.29). **Variazione** vale solo per la sfumatura |
 | **Tecnica** | *Più morbida*: la luce si allarga sfumando, e arrotonda gli spigoli. *Precisa*: segue la distanza dal bordo, e tiene la forma anche quando è larga |
 | **Origine** (solo interno) | *Bordo*: la luce parte dal bordo. *Centro*: riempie il contenuto e svanisce verso il bordo |
 | **Estensione** (esterno), **Riduzione** (interno) | Quanta parte della dimensione resta piena invece di sfumare |
@@ -2260,6 +2260,81 @@ L'elenco è uno per tutto il programma, e resta tra una volta e l'altra.
 - Il Bagliore esterno non si vede mai attraverso il livello, neppure se è semitrasparente. Sta sopra l'Ombra esterna.
 - Il Bagliore interno sta sopra la Sovrapposizione colore e sotto l'Ombra interna. Con **Fondi effetti interni come gruppo** (§ 15.24) si unisce ai pixel del livello.
 - **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB**, contorni compresi, funzionano come per gli altri effetti (§ 15.25).
+
+### 15.29 La sovrapposizione sfumatura e le sfumature
+
+La **Sovrapposizione sfumatura** copre il contenuto del livello con un passaggio di colori. È un effetto (§ 15.25): i pixel non cambiano, e i colori si possono cambiare in ogni momento. Le stesse sfumature riempiono anche la **Traccia** (§ 15.26) e i due **bagliori** (§ 15.28).
+
+<p align="center">
+  <img src="immagini/sfumature.png" width="95%" alt="La casa coperta da una sfumatura, con una traccia sfumata e con un bagliore sfumato">
+  <br><em>Figura 15.56 — La casa coperta da una sfumatura, con una traccia a esplosione, e con un bagliore di più colori.</em>
+</p>
+
+Si mette come gli altri effetti: *Sovrapposizione sfumatura…* dal pulsante **Stile** in fondo al pannello, dal menu *Livello › Stile livello*, o con un clic sul nome nella finestra Stile livello.
+
+<p align="center">
+  <img src="immagini/stile-livello-sfumatura.png" width="80%" alt="La pagina Sovrapposizione sfumatura della finestra Stile livello">
+  <br><em>Figura 15.57 — La pagina Sovrapposizione sfumatura.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Metodo**, **Opacità** | Come nella Sovrapposizione colore. Le parti trasparenti di una sfumatura lasciano vedere il livello |
+| **Sfumatura** | Un clic sul disegno la modifica; la freccia apre l'elenco |
+| **Inverti** | La fine diventa l'inizio |
+| **Passaggi** | Come si passa da un colore all'altro. *Percettivo*: come li vede l'occhio. *Lineare*: come si mescola la luce. *Classico*: con i passaggi arrotondati vicino ai punti. *Uniforme*: morbidi e regolari. *Strisce*: senza passaggi, ogni colore arriva fino al successivo |
+| **Dithering** | Un po' di grana, che nasconde le fasce nelle sfumature lente |
+| **Stile** | *Lineare*, *Radiale*, *Ad angolo*, *Riflessa*, *A rombo* |
+| **Allinea al livello** | Accesa: la sfumatura va da un bordo all'altro del livello. Spenta: da un bordo all'altro del documento |
+| **Angolo** | La direzione: si trascina la linea o si scrivono i gradi |
+| **Scala** | Quanto è lunga, dal 10 al 150% |
+| **Rimetti al centro** | Rimette al suo posto una sfumatura spostata |
+| **Imposta come predefinito**, **Ripristina predefinito** | Come negli altri effetti |
+
+Con la pagina aperta la sfumatura si **trascina sul quadro**.
+
+**Nella Traccia** scegli *Sfumatura* in **Riempimento**: compaiono gli stessi comandi, con uno stile in più, **Esplosione forma**, che segue il bordo e va da fuori a dentro.
+
+**Nei bagliori** scegli il cerchietto accanto alla sfumatura: il primo colore è vicino al bordo, l'ultimo dove la luce svanisce. **Variazione** mescola a caso i colori; con un colore solo non cambia niente.
+
+**L'elenco**
+
+<p align="center">
+  <img src="immagini/elenco-sfumature.png" width="95%" alt="L'elenco delle sfumature e la finestra Modifica sfumatura">
+  <br><em>Figura 15.58 — L'elenco delle sfumature e la finestra dove si modificano.</em>
+</p>
+
+Le sfumature sono divise in gruppi: un clic sul nome del gruppo lo apre o lo chiude, <kbd>Alt</kbd>+clic li apre o li chiude tutti. In alto si **cerca** per nome. Un clic su una sfumatura la mette subito sul quadro; anche con le frecce. Doppio clic o <kbd>Esc</kbd> chiudono l'elenco.
+
+| Voce del menu ☰ o del tasto destro | Effetto |
+|---|---|
+| **Nuova sfumatura…** | Aggiunge all'elenco quella che l'effetto sta usando, con un nome |
+| **Rinomina sfumatura…** (<kbd>F2</kbd>), **Elimina sfumatura** (<kbd>Canc</kbd>) | Gli effetti che la usano restano come sono |
+| **Sposta nel gruppo**, **Nuovo gruppo…**, **Rinomina gruppo…**, **Elimina gruppo**, **Salva gruppo…** | Per tenere in ordine l'elenco |
+| **Solo testo**, **Miniature**, **Elenco…** | Come si vede l'elenco |
+| **Carica sfumature…**, **Salva tutte le sfumature…** | Legge e scrive i file `.grd`. Quelle caricate entrano in un gruppo nuovo |
+| **Aggiungi quelle incluse che mancano**, **Ripristina sfumature…** | Rimette quelle eliminate, o riporta l'elenco com'era all'inizio |
+
+**Modificare una sfumatura**
+
+Un clic sul disegno apre *Modifica sfumatura*. Il quadro cambia mentre lavori; con **Annulla** torna quella di prima. A sinistra c'è l'elenco, da cui ripartire.
+
+- Sotto la barra ci sono i punti dei **colori**, sopra quelli dell'**opacità**. Un clic lungo la barra ne aggiunge uno.
+- Un punto si trascina per spostarlo, e lontano dalla barra per toglierlo; con <kbd>Alt</kbd> se ne fa una copia. Doppio clic su un colore per cambiarlo.
+- I **rombi** fra due punti dicono dove i due colori si dividono a metà.
+- **Posizione** e **Opacità** si scrivono anche come numeri. <kbd>Canc</kbd> toglie il punto scelto.
+- **Morbidezza** arrotonda i passaggi vicino ai punti. Con *Uniforme* e *Strisce* non conta.
+- Due pulsanti mettono i colori alla stessa distanza o capovolgono la sfumatura.
+- **Tipo › A disturbo** lascia scegliere i colori al caso: **Rugosità** dice quanto cambiano in fretta, i minimi e i massimi di ogni canale in che limiti, **Casuale** ne prova altri. Si può aggiungere anche la trasparenza.
+- **Carica…**, **Salva…** e **Nuova** funzionano come nell'elenco.
+
+**Da sapere**
+
+- L'**opacità** del livello attenua anche la sfumatura, il **riempimento** no.
+- Sta sotto la Sovrapposizione colore e sopra i pixel. Con un colore pieno sopra non si vede.
+- La sfumatura di un gruppo si stende sempre su tutto il documento.
+- *Primo piano* e *Sfondo*, fra le origini di un colore, sono grigi: seguiranno i colori degli strumenti. Per ora valgono nero e bianco.
+- In **PSD** e **PSB** la sfumatura resta modificabile. Una sfumatura a disturbo si salva come sfumatura a punti, con gli stessi colori.
 
 <div style="page-break-after: always;"></div>
 
@@ -2472,6 +2547,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
 | **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27) o un bagliore (§ 15.28). |
 | **Contorno** | La curva con cui un'ombra o un bagliore svaniscono (§ 15.28). |
+| **Sfumatura (di colori)** | Un passaggio graduale fra due o più colori, per coprire un livello o riempire una traccia o un bagliore (§ 15.29). |
 | **Luce globale** | L'angolo della luce che gli effetti di un documento hanno in comune (§ 15.27). |
 | **Foratura** | Un livello che buca quelli sotto e lascia vedere più giù (§ 15.24). |
 | **Fondi se** | Le soglie di colore che dicono dove si vede un livello (§ 15.24). |
@@ -2499,6 +2575,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentesima edizione: Sovrapposizione sfumatura e sfumature (§ 15.29, figure 15.56–15.58), riempimento Sfumatura di Traccia e bagliori; §§ 15.24, 15.26 e 15.28 e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51 e 15.54 rifatte. |
 | Dicembre 2026 | 0.4.0 | Ventinovesima edizione: Bagliore esterno, Bagliore interno e contorni (§ 15.28, figure 15.53–15.55); §§ 15.24, 15.25 e 15.27 e glossario aggiornati; figure 15.41, 15.43, 15.49 e 15.51 rifatte. |
 | Dicembre 2026 | 0.4.0 | Ventottesima edizione: Ombra esterna, Ombra interna e Luce globale (§ 15.27, figure 15.50–15.52); capitolo 14, §§ 15.24 e 15.25, gesti del mouse e glossario aggiornati; figure 15.41, 15.43, 15.45 e 15.49 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventisettesima edizione: la Traccia (§ 15.26, figure 15.48 e 15.49); §§ 15.24 e 15.25 e glossario aggiornati; figure 15.41, 15.43 e 15.45 rifatte. |

@@ -1,0 +1,168 @@
+<Window x:Class="ARPhoto.Views.ModificaSfumaturaWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Title="{loc:T sfumature.modifica.titolo}"
+   x:DataType="vm:ModificaSfumaturaViewModel"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Window.Styles>
+      <Style Selector="ComboBox.opzioni ComboBoxItem" x:DataType="vm:OpzioneElenco">
+         <Setter Property="IsEnabled" Value="{Binding Disponibile}" />
+         <Setter Property="ToolTip.Tip" Value="{Binding Suggerimento}" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="NumericUpDown">
+         <Setter Property="ClipValueToMinMax" Value="True" />
+         <Setter Property="FormatString" Value="0" />
+         <Setter Property="Increment" Value="1" />
+         <Setter Property="ShowButtonSpinner" Value="False" />
+         <Setter Property="Width" Value="64" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Slider">
+         <Setter Property="IsSnapToTickEnabled" Value="True" />
+         <Setter Property="LargeChange" Value="10" />
+         <Setter Property="Maximum" Value="100" />
+         <Setter Property="Minimum" Value="0" />
+         <Setter Property="SmallChange" Value="1" />
+         <Setter Property="TickFrequency" Value="1" />
+         <Setter Property="VerticalAlignment" Value="Center" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button.campione">
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
+      </Style>
+   </Window.Styles>
+   <Grid Margin="20" ColumnDefinitions="Auto,440,Auto" ColumnSpacing="20">
+      <!--  Le sfumature da cui partire  -->
+      <v:ElencoSfumatureView x:Name="Elenco" Height="430" DataContext="{Binding Elenco}" />
+
+      <StackPanel Grid.Column="1" Spacing="12">
+         <Grid ColumnDefinitions="84,*,Auto" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="10">
+            <TextBlock VerticalAlignment="Center" Text="{loc:T contorno.nome}" />
+            <TextBox x:Name="Nome" Grid.Column="1" AutomationProperties.Name="{loc:T contorno.nome}" MaxLength="100" Text="{Binding Nome}" />
+            <Button Grid.Column="2" Command="{Binding NuovaCommand}" Content="{loc:T sfumature.nuova.pulsante}" ToolTip.Tip="{loc:T sfumature.nuova.descrizione}" />
+            <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T sfumature.tipo}" />
+            <ComboBox Grid.Row="1" Grid.Column="1" Width="160" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T sfumature.tipo}" ItemsSource="{Binding Tipi}" SelectedIndex="{Binding Tipo}" ToolTip.Tip="{loc:T sfumature.tipo.descrizione}" />
+         </Grid>
+
+         <v:BarraSfumatura x:Name="Barra"
+            Height="{x:Static v:BarraSfumatura.Alta}"
+            AutomationProperties.Name="{loc:T sfumature.barra}"
+            Bordo="{DynamicResource SemiColorText2}"
+            Segno="{DynamicResource SemiColorPrimary}"
+            Sfondo="{DynamicResource SemiColorBackground0}" />
+
+         <Panel>
+            <!--  A punti  -->
+            <StackPanel IsVisible="{Binding APunti}" Spacing="10">
+               <Grid ColumnDefinitions="84,*,Auto,16" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T sfumature.morbidezza}" />
+                  <Slider Grid.Column="1" AutomationProperties.Name="{loc:T sfumature.morbidezza}" IsEnabled="{Binding MorbidezzaConta}" ToolTip.Tip="{Binding SuggerimentoMorbidezza}" Value="{Binding Morbidezza}" />
+                  <NumericUpDown Grid.Column="2" AutomationProperties.Name="{loc:T sfumature.morbidezza}" IsEnabled="{Binding MorbidezzaConta}" Maximum="100" Minimum="0" ToolTip.Tip="{Binding SuggerimentoMorbidezza}" Value="{Binding Morbidezza}" />
+                  <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+                  <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T effetti.tinta}" />
+                  <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" IsEnabled="{Binding HaColore}" Orientation="Horizontal" Spacing="8">
+                     <Button AutomationProperties.Name="{loc:T effetti.tinta}" Classes="campione" Click="Colore_Click" ToolTip.Tip="{loc:T sfumature.colore.descrizione}">
+                        <Border Width="56" Height="24" Background="{Binding Tinta}" CornerRadius="2" />
+                     </Button>
+                     <TextBlock Width="64" VerticalAlignment="Center" Text="{Binding CodiceColore}" />
+                     <ComboBox Width="130" AutomationProperties.Name="{loc:T sfumature.origine}" Classes="opzioni" ItemsSource="{Binding Origini}" SelectedIndex="0" ToolTip.Tip="{loc:T sfumature.origine.descrizione}">
+                        <ComboBox.ItemTemplate>
+                           <DataTemplate x:DataType="vm:OpzioneElenco">
+                              <TextBlock Text="{Binding Testo}" />
+                           </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                     </ComboBox>
+                  </StackPanel>
+
+                  <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+                  <Slider Grid.Row="2" Grid.Column="1" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsEnabled="{Binding HaOpacita}" Value="{Binding CursoreOpacita}" />
+                  <NumericUpDown Grid.Row="2" Grid.Column="2" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsEnabled="{Binding HaOpacita}" Maximum="100" Minimum="0" Value="{Binding Opacita}" />
+                  <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+                  <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{loc:T sfumature.posto}" />
+                  <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
+                     <NumericUpDown AutomationProperties.Name="{loc:T sfumature.posto}" IsEnabled="{Binding HaPunto}" Maximum="{Binding PostoMassimo}" Minimum="{Binding PostoMinimo}" ToolTip.Tip="{loc:T sfumature.posto.descrizione}" Value="{Binding Posto}" />
+                     <TextBlock VerticalAlignment="Center" Text="%" />
+                     <Button AutomationProperties.Name="{loc:T sfumature.punto.elimina}" Classes="icona" Command="{Binding EliminaCommand}" IsEnabled="{Binding PuoEliminare}" ToolTip.Tip="{loc:T sfumature.punto.elimina}"><mi:MaterialIcon Kind="TrashCanOutline" /></Button>
+                     <Button Margin="16,0,0,0" AutomationProperties.Name="{loc:T sfumature.distribuisci}" Classes="icona" Command="{Binding DistribuisciCommand}" ToolTip.Tip="{loc:T sfumature.distribuisci}"><mi:MaterialIcon Kind="ArrowExpandHorizontal" /></Button>
+                     <Button AutomationProperties.Name="{loc:T sfumature.capovolgi}" Classes="icona" Command="{Binding CapovolgiCommand}" ToolTip.Tip="{loc:T sfumature.capovolgi}"><mi:MaterialIcon Kind="SwapHorizontal" /></Button>
+                  </StackPanel>
+               </Grid>
+               <TextBlock Classes="secondario" FontSize="12" Text="{loc:T sfumature.aiuto}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!--  A disturbo  -->
+            <Grid ColumnDefinitions="84,*,Auto,Auto,16"
+               ColumnSpacing="8"
+               IsVisible="{Binding ConDisturbo}"
+               RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+               RowSpacing="8">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T sfumature.rugosita}" />
+               <Slider Grid.Column="1" Grid.ColumnSpan="2" AutomationProperties.Name="{loc:T sfumature.rugosita}" ToolTip.Tip="{loc:T sfumature.rugosita.descrizione}" Value="{Binding Rugosita}" />
+               <NumericUpDown Grid.Column="3" AutomationProperties.Name="{loc:T sfumature.rugosita}" Maximum="100" Minimum="0" ToolTip.Tip="{loc:T sfumature.rugosita.descrizione}" Value="{Binding Rugosita}" />
+               <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T sfumature.modello}" />
+               <ComboBox Grid.Row="1" Grid.Column="1" Width="130" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T sfumature.modello}" ItemsSource="{Binding ModelliColore}" SelectedIndex="{Binding ModelloScelto}" />
+               <TextBlock Grid.Row="1" Grid.Column="2" Width="64" VerticalAlignment="Center" Classes="secondario" Text="{loc:T sfumature.minimo}" />
+               <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Classes="secondario" Text="{loc:T sfumature.massimo}" />
+
+               <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{Binding Canale1}" />
+               <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                  <Slider VerticalAlignment="Center" AutomationProperties.Name="{Binding Canale1}" ToolTip.Tip="{loc:T sfumature.minimo.descrizione}" Value="{Binding Minimo1}" />
+                  <Slider Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{Binding Canale1}" ToolTip.Tip="{loc:T sfumature.massimo.descrizione}" Value="{Binding Massimo1}" />
+               </Grid>
+               <NumericUpDown Grid.Row="2" Grid.Column="2" Maximum="100" Minimum="0" Value="{Binding Minimo1}" />
+               <NumericUpDown Grid.Row="2" Grid.Column="3" Maximum="100" Minimum="0" Value="{Binding Massimo1}" />
+               <TextBlock Grid.Row="2" Grid.Column="4" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{Binding Canale2}" />
+               <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                  <Slider VerticalAlignment="Center" AutomationProperties.Name="{Binding Canale2}" ToolTip.Tip="{loc:T sfumature.minimo.descrizione}" Value="{Binding Minimo2}" />
+                  <Slider Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{Binding Canale2}" ToolTip.Tip="{loc:T sfumature.massimo.descrizione}" Value="{Binding Massimo2}" />
+               </Grid>
+               <NumericUpDown Grid.Row="3" Grid.Column="2" Maximum="100" Minimum="0" Value="{Binding Minimo2}" />
+               <NumericUpDown Grid.Row="3" Grid.Column="3" Maximum="100" Minimum="0" Value="{Binding Massimo2}" />
+               <TextBlock Grid.Row="3" Grid.Column="4" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="4" VerticalAlignment="Center" Text="{Binding Canale3}" />
+               <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                  <Slider VerticalAlignment="Center" AutomationProperties.Name="{Binding Canale3}" ToolTip.Tip="{loc:T sfumature.minimo.descrizione}" Value="{Binding Minimo3}" />
+                  <Slider Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{Binding Canale3}" ToolTip.Tip="{loc:T sfumature.massimo.descrizione}" Value="{Binding Massimo3}" />
+               </Grid>
+               <NumericUpDown Grid.Row="4" Grid.Column="2" Maximum="100" Minimum="0" Value="{Binding Minimo3}" />
+               <NumericUpDown Grid.Row="4" Grid.Column="3" Maximum="100" Minimum="0" Value="{Binding Massimo3}" />
+               <TextBlock Grid.Row="4" Grid.Column="4" VerticalAlignment="Center" Text="%" />
+
+               <StackPanel Grid.Row="5" Grid.ColumnSpan="5" Orientation="Horizontal" Spacing="14">
+                  <CheckBox VerticalAlignment="Center" Content="{loc:T sfumature.limita}" IsChecked="{Binding LimitaColori}" ToolTip.Tip="{loc:T sfumature.limita.descrizione}" />
+                  <CheckBox VerticalAlignment="Center" Content="{loc:T sfumature.trasparenza}" IsChecked="{Binding AggiungiTrasparenza}" ToolTip.Tip="{loc:T sfumature.trasparenza.descrizione}" />
+                  <Button Command="{Binding CasualeCommand}" Content="{loc:T sfumature.casuale}" ToolTip.Tip="{loc:T sfumature.casuale.descrizione}" />
+               </StackPanel>
+            </Grid>
+         </Panel>
+      </StackPanel>
+
+      <StackPanel Grid.Column="2" Spacing="8">
+         <Button MinWidth="100" HorizontalAlignment="Stretch" Click="Ok_Click" Content="{loc:T colore.ok}" IsDefault="True" Theme="{DynamicResource SolidButton}" />
+         <Button HorizontalAlignment="Stretch" Click="Annulla_Click" Content="{loc:T colore.annulla}" IsCancel="True" />
+         <Button Margin="0,12,0,0" HorizontalAlignment="Stretch" Click="Carica_Click" Content="{loc:T contorno.carica}" ToolTip.Tip="{loc:T sfumature.carica.descrizione}" />
+         <Button HorizontalAlignment="Stretch" Click="Salva_Click" Content="{loc:T contorno.salva}" ToolTip.Tip="{loc:T sfumature.salva.descrizione}" />
+      </StackPanel>
+   </Grid>
+</Window>

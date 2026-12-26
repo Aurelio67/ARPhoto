@@ -38,14 +38,26 @@ internal static partial class FormatoPsd
                d.Colore("Clr ", colore.Colore);
                d.Percento("Opct", colore.Opacita * 100);
                break;
+            case SovrapposizioneSfumatura sfumatura:
+               Comune("GrFl", 14);
+               d.Scelta("Md  ", "BlnM", NomeMetodo(sfumatura.Metodo));
+               d.Percento("Opct", sfumatura.Opacita * 100);
+               d.Stesura(sfumatura.Stesura, "gs99");
+               break;
             case Traccia traccia:
-               Comune("FrFX", 10);
+               bool conSfumatura = traccia.Riempimento == RiempimentoTraccia.Sfumatura;
+               Comune("FrFX", conSfumatura ? 19 : 10);
                d.Scelta("Styl", "FStl", traccia.Posizione switch { PosizioneTraccia.Interna => "InsF", PosizioneTraccia.Centrata => "CtrF", _ => "OutF" });
-               d.Scelta("PntT", "FrFl", "SClr");
+               d.Scelta("PntT", "FrFl", conSfumatura ? "GrFl" : "SClr");
                d.Scelta("Md  ", "BlnM", NomeMetodo(traccia.Metodo));
                d.Percento("Opct", traccia.Opacita * 100);
                d.Pixel("Sz  ", traccia.Dimensione);
                d.Colore("Clr ", traccia.Colore);
+               if (conSfumatura)
+               {
+                  d.Stesura(traccia.Stesura, "gradientsInterpolationMethod");
+               }
+
                d.Vero("overprint", traccia.Sovrastampa);
                break;
             case Ombra ombra:
@@ -70,9 +82,18 @@ internal static partial class FormatoPsd
                break;
             case Bagliore bagliore:
                BaglioreInterno? interno = bagliore as BaglioreInterno;
-               Comune(interno is null ? "OrGl" : "IrGl", interno is null ? 14 : 15);
+               Comune(interno is null ? "OrGl" : "IrGl", (interno is null ? 14 : 15) + (bagliore.ConSfumatura ? 1 : 0));
                d.Scelta("Md  ", "BlnM", NomeMetodo(bagliore.Metodo));
-               d.Colore("Clr ", bagliore.Colore);
+               if (bagliore.ConSfumatura)
+               {
+                  d.Sfumatura(bagliore.Gradiente);
+                  d.Scelta("gradientsInterpolationMethod", "gradientInterpolationMethodType", NomeMetodo(bagliore.MetodoColori));
+               }
+               else
+               {
+                  d.Colore("Clr ", bagliore.Colore);
+               }
+
                d.Percento("Opct", bagliore.Opacita * 100);
                d.Scelta("GlwT", "BETE", bagliore.Tecnica == TecnicaBagliore.Preciso ? "PrBL" : "SfBL");
                d.Pixel("Ckmt", bagliore.Estensione);
@@ -171,6 +192,65 @@ internal static partial class FormatoPsd
          }
       }
 
+      /// <summary>Le nove voci di una sfumatura e di come si stende</summary>
+      public void Stesura(StesuraSfumatura stesura, string metodo)
+      {
+         Sfumatura(stesura.Gradiente);
+         Gradi("Angl", stesura.Angolo);
+         Scelta("Type", "GrdT", stesura.Stile switch
+         {
+            StileSfumatura.Radiale => "Rdl ",
+            StileSfumatura.Angolo => "Angl",
+            StileSfumatura.Riflessa => "Rflc",
+            StileSfumatura.Rombo => "Dmnd",
+            StileSfumatura.EsplosioneForma => "shapeburst",
+            _ => "Lnr "
+         });
+         Vero("Rvrs", stesura.Inverti);
+         Vero("Dthr", stesura.Dithering);
+         Scelta(metodo, "gradientInterpolationMethodType", NomeMetodo(stesura.Metodo));
+         Vero("Algn", stesura.AllineaLivello);
+         Percento("Scl ", stesura.Scala);
+         Oggetto("Ofst", "Pnt ", 2);
+         Percento("Hrzn", stesura.SpostamentoX);
+         Percento("Vrtc", stesura.SpostamentoY);
+      }
+
+      /// <summary>I punti di una sfumatura. Una a disturbo si scrive con i colori che si vedono: il suo caso è solo di questo programma</summary>
+      public void Sfumatura(Gradiente gradiente)
+      {
+         string nome = GradientiInclusi.Testo(gradiente.Nome)?.Italiano ?? (gradiente.Nome.Length == 0 ? "ARPhoto" : gradiente.Nome);
+         gradiente = RampaSfumatura.ConPunti(gradiente);
+         Oggetto("Grad", "Grdn", 5);
+         Voce("Nm  ", "TEXT"u8);
+         s.Unicode(nome + "\0");
+         Scelta("GrdF", "GrdF", "CstS");
+         Voce("Intr", "doub"u8);
+         Virgola(gradiente.Morbidezza * Gradiente.Lunghezza / 100.0);
+         Voce("Clrs", "VlLs"u8);
+         s.U32((uint)gradiente.Colori.Count);
+         foreach (PuntoColore punto in gradiente.Colori)
+         {
+            s.Byte("Objc"u8);
+            Inizio("Clrt", 4);
+            Colore("Clr ", punto.Colore);
+            Scelta("Type", "Clry", punto.Origine switch { OrigineColore.PrimoPiano => "FrgC", OrigineColore.Sfondo => "BckC", _ => "UsrS" });
+            Intero("Lctn", punto.Posto);
+            Intero("Mdpn", punto.Medio);
+         }
+
+         Voce("Trns", "VlLs"u8);
+         s.U32((uint)gradiente.Opacita.Count);
+         foreach (PuntoOpacita punto in gradiente.Opacita)
+         {
+            s.Byte("Objc"u8);
+            Inizio("TrnS", 3);
+            Percento("Opct", punto.Opacita);
+            Intero("Lctn", punto.Posto);
+            Intero("Mdpn", punto.Medio);
+         }
+      }
+
       private void ConUnita(string chiave, ReadOnlySpan<byte> unita, double valore)
       {
          Voce(chiave, "UntF"u8);
@@ -214,6 +294,15 @@ internal static partial class FormatoPsd
          s.Byte(b);
       }
    }
+
+   private static string NomeMetodo(MetodoSfumatura metodo) => metodo switch
+   {
+      MetodoSfumatura.Percettivo => "perceptual",
+      MetodoSfumatura.Lineare => "linear",
+      MetodoSfumatura.Uniforme => "smooth",
+      MetodoSfumatura.Strisce => "stripes",
+      _ => "classic"
+   };
 
    //Il metodo di fusione di un effetto: qui ha un nome intero, non un codice di quattro lettere
    private static string NomeMetodo(MetodoFusione metodo) => metodo switch

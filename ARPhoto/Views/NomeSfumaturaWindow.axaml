@@ -1,0 +1,22 @@
+<Window x:Class="ARPhoto.Views.NomeSfumaturaWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:v="using:ARPhoto.Views"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <!--  Il nome di una sfumatura, con il suo disegno, o di un gruppo  -->
+   <Grid Margin="20" ColumnDefinitions="Auto,Auto,240,Auto" ColumnSpacing="12">
+      <v:MiniaturaSfumatura x:Name="Miniatura" Width="40" Height="40" Bordo="{DynamicResource SemiColorBorder}" />
+      <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{loc:T contorno.nome}" />
+      <TextBox x:Name="Nome" Grid.Column="2" VerticalAlignment="Center" AutomationProperties.Name="{loc:T contorno.nome}" MaxLength="100" />
+      <StackPanel Grid.Column="3" Margin="12,0,0,0" Spacing="8">
+         <Button MinWidth="90" Click="Ok_Click" Content="{loc:T colore.ok}" IsDefault="True" Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90" Click="Annulla_Click" Content="{loc:T colore.annulla}" IsCancel="True" />
+      </StackPanel>
+   </Grid>
+</Window>

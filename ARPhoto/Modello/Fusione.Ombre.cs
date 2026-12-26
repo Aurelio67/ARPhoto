@@ -48,11 +48,12 @@ public static partial class Fusione
       SKRuntimeEffect.CreateShader(Grana, out string errori) ?? throw new InvalidOperationException(errori));
 
    /// <summary>Un'ombra o un bagliore pronti: la forma e di quanto si sposta</summary>
-   private sealed record SagomaOmbra(EffettoSfumato Effetto, FormaOmbra Forma, int X, int Y);
+   private sealed record SagomaOmbra(EffettoSfumato Effetto, FormaOmbra Forma, int X, int Y, RampaSfumatura? Rampa = null);
 
    /// <summary>Le forme degli effetti di un livello che si uniscono mentre si compone. Senza <paramref name="Bordo"/> ci sono solo quelli esterni, da disegnare prima di lui</summary>
    /// <param name="Esterne">Quelle che stanno sotto il livello, dalla più bassa</param>
-   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, SagomaOmbra? OmbraInterna = null, SagomaOmbra? BaglioreInterno = null)
+   /// <param name="Tratto">I colori della traccia, se è riempita con una sfumatura</param>
+   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, SagomaOmbra? OmbraInterna = null, SagomaOmbra? BaglioreInterno = null, SagomaSfumatura? Sfumatura = null, StesaSfumatura? Tratto = null)
    {
       public IEnumerable<SagomaOmbra> Attraverso => Esterne.Where(e => !e.Effetto.Forato);
    }
@@ -73,7 +74,7 @@ public static partial class Fusione
    private static T? EffettoDi<T>(Livello livello) where T : EffettoLivello => livello.Effetti.Vuoto ? null : livello.Effetti.DaDisegnare.OfType<T>().LastOrDefault();
 
    //Ha effetti che non sono solo una tinta: la loro forma si prepara prima di comporre
-   private static bool ConSagome(Livello livello) => !livello.Effetti.Vuoto && livello.Effetti.DaDisegnare.Any(e => e is Traccia or EffettoSfumato);
+   private static bool ConSagome(Livello livello) => !livello.Effetti.Vuoto && livello.Effetti.DaDisegnare.Any(e => e is Traccia or EffettoSfumato or SovrapposizioneSfumatura);
 
    //Gli effetti che stanno sotto il livello, dal più basso
    private static List<EffettoSfumato> Esterni(Livello livello) => livello.Effetti.Vuoto ? [] : [.. livello.Effetti.DaDisegnare.OfType<EffettoSfumato>().Where(e => e.Esterno).GroupBy(e => e.Tipo).Select(g => g.Last()).OrderByDescending(e => e.Tipo)];
@@ -83,22 +84,17 @@ public static partial class Fusione
    private static void DisegnaOmbra(Foglio foglio, SagomaOmbra ombra, bool ritaglio)
    {
       EffettoSfumato effetto = ombra.Effetto;
+      if (effetto is Bagliore { ConSfumatura: true } bagliore)
+      {
+         DisegnaBagliore(foglio, ombra, bagliore, ritaglio);
+         return;
+      }
+
       using SKImage immagine = ombra.Forma.Valori.Immagine();
       using SKShader ferma = Posto(immagine);
       using SKShader? mossa = effetto.Disturbo > 0 ? ConGrana(ferma, ombra.Forma.Quanto, effetto.Disturbo / 100f) : null;
       using SKShader colore = SKShader.CreateColor(effetto.Colore), tinta = SKShader.CreateCompose(colore, mossa ?? ferma, SKBlendMode.DstIn);
-      SKRect zona = foglio.Tela.LocalClipBounds;
-      if (effetto.Metodo == MetodoFusione.Dissolvi)
-      {
-         Puntini(foglio.Tela, tinta, zona, effetto.Opacita, ritaglio);
-      }
-      else
-      {
-         using SKPaint pennello = PennelloOmbra(effetto.Metodo, effetto.Opacita, ritaglio);
-         pennello.Shader = tinta;
-         foglio.Tela.DrawRect(zona, pennello);
-      }
-
+      Stendi(foglio, tinta, effetto, ritaglio);
       GC.KeepAlive(ombra);
 
       SKShader Posto(SKImage immagine) =>
@@ -171,11 +167,13 @@ public static partial class Fusione
       double dimensione = effetto.Dimensione * scala, estensione = effetto.Estensione / 100.0;
       (int x, int y) = effetto is Ombra ombra ? LuceGlobale.Spostamento(ombra.AngoloVisto, ombra.Distanza * scala) : (0, 0);
       Bagliore? bagliore = effetto as Bagliore;
+      bool conSfumatura = bagliore is { ConSfumatura: true };
       TecnicaBagliore tecnica = bagliore?.Tecnica ?? TecnicaBagliore.Morbido;
       int intervallo = bagliore?.Intervallo ?? 100;
       bool centro = effetto is BaglioreInterno { Origine: OrigineBagliore.Centro };
       //Senza niente che ne allarghi le differenze bastano 8 bit per punto, e non c'è niente da ammorbidire. La grana di un bagliore interno non si ferma dove lui finisce
-      bool semplice = !(centro || effetto is BaglioreInterno { Disturbo: > 0 }) && tecnica == TecnicaBagliore.Morbido && intervallo == 100 && effetto.Contorno.SenzaCambiamenti;
+      bool semplice = !(centro || (conSfumatura && effetto.Esterno) || effetto is BaglioreInterno { Disturbo: > 0 }) && tecnica == TecnicaBagliore.Morbido && intervallo == 100 && effetto.Contorno.SenzaCambiamenti;
+      RampaSfumatura? rampa = conSfumatura ? RampaSfumatura.Larga(bagliore!.Gradiente, bagliore.MetodoColori, FormaOmbra.PerPixel(dimensione, estensione, intervallo), RampaSfumatura.Diretta(bagliore.Gradiente)) : null;
       Misure misure = new(forma, dimensione, estensione, intorno, tecnica);
       lock (contenuto)
       {
@@ -186,17 +184,17 @@ public static partial class Fusione
 
          if (semplice)
          {
-            return new(effetto, sfumatura.Semplice ??= FormaOmbra.Crea(forma, dimensione, estensione, !effetto.Esterno, intorno), x, y);
+            return new(effetto, sfumatura.Semplice ??= FormaOmbra.Crea(forma, dimensione, estensione, !effetto.Esterno, intorno), x, y, rampa);
          }
 
-         bool conQuanto = effetto.Disturbo > 0;
-         if (sfumatura.Contornata is not { } ultima || ultima.Contorno != effetto.Contorno || ultima.Intervallo != intervallo || ultima.AntiAlias != effetto.AntiAlias || ultima.Centro != centro || (conQuanto && ultima.Forma.Quanto is null))
+         bool conQuanto = effetto.Disturbo > 0 && !conSfumatura;
+         if (sfumatura.Contornata is not { } ultima || ultima.Contorno != effetto.Contorno || ultima.Intervallo != intervallo || ultima.AntiAlias != effetto.AntiAlias || ultima.Centro != centro || ultima.ConSfumatura != conSfumatura || (conQuanto && ultima.Forma.Quanto is null))
          {
             sfumatura.Fine ??= FormaOmbra.CreaFine(forma, dimensione, estensione, !effetto.Esterno, intorno, tecnica);
-            sfumatura.Contornata = ultima = (effetto.Contorno, intervallo, effetto.AntiAlias, centro, FormaOmbra.Contorna(sfumatura.Fine, effetto.Contorno, intervallo, effetto.AntiAlias, centro, effetto.Esterno, conQuanto));
+            sfumatura.Contornata = ultima = (effetto.Contorno, intervallo, effetto.AntiAlias, centro, conSfumatura, FormaOmbra.Contorna(sfumatura.Fine, effetto.Contorno, intervallo, effetto.AntiAlias, centro, effetto.Esterno, conQuanto, conSfumatura));
          }
 
-         return new(effetto, ultima.Forma, x, y);
+         return new(effetto, ultima.Forma, x, y, rampa);
       }
    }
 
@@ -211,7 +209,7 @@ public static partial class Fusione
 
       public FormaOmbra.Fine? Fine { get; set; }
 
-      public (Contorno Contorno, int Intervallo, bool AntiAlias, bool Centro, FormaOmbra Forma)? Contornata { get; set; }
+      public (Contorno Contorno, int Intervallo, bool AntiAlias, bool Centro, bool ConSfumatura, FormaOmbra Forma)? Contornata { get; set; }
    }
 
    //Disegnare l'ombra e poi il livello dà il risultato giusto: lui la copre del tutto dov'è pieno, oppure deve lasciarla vedere.
@@ -220,7 +218,7 @@ public static partial class Fusione
    {
       Livello livello = livelli[posto];
       List<EffettoSfumato> esterni = Esterni(livello);
-      if (esterni.Count == 0 || livello.Effetti.DaDisegnare.Any(e => e is Traccia or EffettoSfumato { Esterno: false }) || livello.Ritaglio || !OmbraLibera(livello))
+      if (esterni.Count == 0 || livello.Effetti.DaDisegnare.Any(e => e is Traccia or SovrapposizioneSfumatura or EffettoSfumato { Esterno: false }) || livello.Ritaglio || !OmbraLibera(livello))
       {
          return false;
       }

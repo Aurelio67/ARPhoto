@@ -111,9 +111,6 @@ public sealed partial class StileLivelloViewModel
       set => Bagliore = Bagliore with { Intervallo = Math.Max(Bagliore.IntervalloMinimo, Intero(value, 100)) };
    }
 
-   /// <summary>Il riempimento con una sfumatura di colori e la variazione arrivano con le sfumature</summary>
-   public string? SuggerimentoSfumatura { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.sovrapposizioneSfumatura");
-
    #region Contorno
 
    /// <summary>L'elenco dei contorni, lo stesso per tutte le pagine</summary>
@@ -195,7 +192,8 @@ public sealed partial class StileLivelloViewModel
       {
          Metodo = v.Metodo, Colore = colore.WithAlpha(255), Opacita = Frazione(v.Opacita), Disturbo = Intero(v.Disturbo, 100), Tecnica = v.Tecnica,
          Estensione = Intero(v.Estensione, 100), Dimensione = Intero(v.Dimensione, EffettoSfumato.DimensioneMassima),
-         Contorno = v.Contorno ?? Contorno.Lineare, AntiAlias = v.AntiAlias, Intervallo = Math.Max(Bagliore.IntervalloMinimo, Intero(v.Intervallo, 100))
+         Contorno = v.Contorno ?? Contorno.Lineare, AntiAlias = v.AntiAlias, Intervallo = Math.Max(Bagliore.IntervalloMinimo, Intero(v.Intervallo, 100)),
+         Variazione = Intero(v.Variazione, 100), ConSfumatura = v.ConSfumatura, Gradiente = v.Gradiente ?? GradientiInclusi.DiBagliore, MetodoColori = v.MetodoColori
       };
       return bagliore is BaglioreInterno interno ? interno with { Origine = v.Origine } : bagliore;
    }

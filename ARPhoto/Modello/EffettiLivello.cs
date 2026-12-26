@@ -33,7 +33,18 @@ public sealed record SovrapposizioneColore : EffettoLivello
    public SKColor Colore { get; init; }
 }
 
-/// <summary>Traccia: un bordo di tinta unita lungo la forma del livello, che può uscire dai suoi pixel (<see cref="FormaTraccia"/>)</summary>
+/// <summary>Sovrapposizione sfumatura: una sfumatura sopra i pixel del livello</summary>
+public sealed record SovrapposizioneSfumatura : EffettoLivello
+{
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static SovrapposizioneSfumatura Iniziale { get; } = new();
+
+   public override TipoEffetto Tipo => TipoEffetto.SovrapposizioneSfumatura;
+
+   public StesuraSfumatura Stesura { get; init; } = new();
+}
+
+/// <summary>Traccia: un bordo di tinta unita, o di una sfumatura, lungo la forma del livello, che può uscire dai suoi pixel (<see cref="FormaTraccia"/>)</summary>
 public sealed record Traccia : EffettoLivello
 {
    public const int DimensioneMassima = 250;
@@ -53,6 +64,14 @@ public sealed record Traccia : EffettoLivello
 
    /// <summary>La tinta, senza trasparenza: quella è l'opacità dell'effetto</summary>
    public SKColor Colore { get; init; } = SKColors.Black;
+
+   /// <summary>Si vede il <see cref="Colore"/> o la <see cref="Stesura"/>: l'altro resta, per quando si cambia idea</summary>
+   public RiempimentoTraccia Riempimento { get; init; }
+
+   public StesuraSfumatura Stesura { get; init; } = new();
+
+   /// <summary>Copre del tutto: né l'opacità né la sfumatura lasciano vedere quello che c'è sotto</summary>
+   public bool Piena => Opacita >= 1 && !(Riempimento == RiempimentoTraccia.Sfumatura && Stesura.Gradiente.ConTrasparenza);
 }
 
 /// <summary>Quello che hanno in comune le ombre e i bagliori: una forma sfumata di tinta unita (<see cref="FormaOmbra"/>)</summary>
@@ -144,6 +163,13 @@ public abstract record Bagliore : EffettoSfumato
 
    /// <summary>Da 0 a 100: quanto si mescolano a caso i colori di una sfumatura. Con una tinta unita non cambia niente, ma si conserva</summary>
    public int Variazione { get; init; }
+
+   /// <summary>Si vedono i colori del <see cref="Gradiente"/>, dal bordo del livello verso dove il bagliore finisce, invece della tinta unita</summary>
+   public bool ConSfumatura { get; init; }
+
+   public Gradiente Gradiente { get; init; } = GradientiInclusi.DiBagliore;
+
+   public MetodoSfumatura MetodoColori { get; init; } = MetodoSfumatura.Uniforme;
 }
 
 /// <summary>Bagliore esterno: un alone intorno al livello, sotto di lui</summary>

@@ -86,8 +86,11 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    /// <param name="salva">Salva le impostazioni</param>
    /// <param name="prova">Mostra le scelte sul quadro; con null torna com'era</param>
    /// <param name="luce">La luce globale del documento</param>
-   public StileLivelloViewModel(Livello livello, TipoEffetto? pagina = null, Impostazioni? impostazioni = null, Action? salva = null, Action<OpzioniFusione?>? prova = null, LuceGlobale? luce = null)
+   /// <param name="grandezza">Quella del documento, se il livello non la dice</param>
+   public StileLivelloViewModel(Livello livello, TipoEffetto? pagina = null, Impostazioni? impostazioni = null, Action? salva = null, Action<OpzioniFusione?>? prova = null, LuceGlobale? luce = null, SKSizeI? grandezza = null)
    {
+      _livello = livello;
+      _grandezza = grandezza ?? new SKSizeI(livello.Pixel.Width, livello.Pixel.Height);
       _impostazioni = impostazioni ?? new Impostazioni();
       _salva = salva;
       _iniziali = _opzioni = OpzioniFusione.Di(livello, luce ?? LuceGlobale.Predefinita);

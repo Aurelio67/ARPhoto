@@ -213,6 +213,23 @@
             </Grid>
          </StackPanel>
 
+         <!--  Sovrapposizione sfumatura  -->
+         <StackPanel IsVisible="{Binding PaginaSfumatura}" Spacing="14">
+            <TextBlock Classes="titolo" Text="{loc:T effetti.sovrapposizioneSfumatura}" />
+            <Grid ColumnDefinitions="110,*,Auto,20"
+               ColumnSpacing="8"
+               RowDefinitions="Auto,Auto"
+               RowSpacing="10">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
+               <ComboBox x:Name="MetodoSfumatura" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoSfumatura_SelectionChanged" />
+               <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" Value="{Binding OpacitaSfumatura}" />
+               <NumericUpDown x:Name="CampoOpacitaSfumatura" Grid.Row="1" Grid.Column="2" Width="76" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaSfumatura}" />
+               <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+            </Grid>
+            <v:SfumaturaEffettoView />
+         </StackPanel>
+
          <!--  Traccia  -->
          <StackPanel IsVisible="{Binding PaginaTraccia}" Spacing="14">
             <TextBlock Classes="titolo" Text="{loc:T effetti.traccia}" />
@@ -240,14 +257,15 @@
             </Grid>
             <Grid ColumnDefinitions="110,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="10">
                <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.riempimento}" />
-               <ComboBox Grid.Column="1" Width="160" HorizontalAlignment="Left" Classes="opzioni" ItemsSource="{Binding RiempimentiTraccia}" SelectedIndex="0">
+               <ComboBox Grid.Column="1" Width="160" HorizontalAlignment="Left" Classes="opzioni" ItemsSource="{Binding RiempimentiTraccia}" SelectedIndex="{Binding RiempimentoScelto}">
                   <ComboBox.ItemTemplate>
                      <DataTemplate x:DataType="vm:OpzioneElenco">
                         <TextBlock Text="{Binding Testo}" />
                      </DataTemplate>
                   </ComboBox.ItemTemplate>
                </ComboBox>
-               <v:ColoreEffettoView Grid.Row="1" Grid.ColumnSpan="2" />
+               <v:ColoreEffettoView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding !TracciaConSfumatura}" />
+               <v:SfumaturaEffettoView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding TracciaConSfumatura}" />
             </Grid>
          </StackPanel>
 
@@ -321,13 +339,14 @@
                <NumericUpDown Grid.Row="2" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.disturbo.bagliore}" Value="{Binding DisturboBagliore}" />
                <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Text="%" />
 
-               <!--  Di che cosa è fatto il bagliore: la sfumatura di colori arriva con le sfumature  -->
+               <!--  Di che cosa è fatto il bagliore: una tinta unita o i colori di una sfumatura  -->
                <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{loc:T effetti.riempimento}" />
                <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="16">
-                  <RadioButton Content="{loc:T effetti.riempimento.colore}" GroupName="RiempimentoBagliore" IsChecked="True" />
-                  <RadioButton Content="{loc:T effetti.riempimento.sfumatura}" GroupName="RiempimentoBagliore" IsEnabled="False" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoSfumatura}" />
+                  <RadioButton Content="{loc:T effetti.riempimento.colore}" GroupName="RiempimentoBagliore" IsChecked="{Binding BaglioreConColore}" />
+                  <RadioButton Content="{loc:T effetti.riempimento.sfumatura}" GroupName="RiempimentoBagliore" IsChecked="{Binding BaglioreConSfumatura}" />
                </StackPanel>
-               <v:ColoreEffettoView Grid.Row="4" Grid.ColumnSpan="4" />
+               <v:ColoreEffettoView Grid.Row="4" Grid.ColumnSpan="4" IsVisible="{Binding BaglioreConColore}" />
+               <v:SfumaturaEffettoView Grid.Row="4" Grid.ColumnSpan="4" IsVisible="{Binding BaglioreConSfumatura}" />
 
                <Grid Grid.Row="5" Grid.ColumnSpan="4" ColumnDefinitions="110,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
                   <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.tecnica}" />
@@ -357,10 +376,10 @@
                <NumericUpDown Grid.Row="9" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="1" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.intervallo.descrizione}" Value="{Binding IntervalloBagliore}" />
                <TextBlock Grid.Row="9" Grid.Column="3" VerticalAlignment="Center" Text="%" />
 
-               <!--  Con una tinta unita la variazione non cambia niente: si accende con le sfumature  -->
+               <!--  Con una tinta unita la variazione non cambia niente: è spenta  -->
                <TextBlock Grid.Row="10" VerticalAlignment="Center" Text="{loc:T effetti.variazione}" />
-               <Slider Grid.Row="10" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.variazione}" IsEnabled="False" Maximum="100" Minimum="0" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoSfumatura}" Value="{Binding Bagliore.Variazione, Mode=OneWay}" />
-               <NumericUpDown Grid.Row="10" Grid.Column="2" Width="76" FormatString="0" IsEnabled="False" ShowButtonSpinner="False" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoSfumatura}" Value="{Binding Bagliore.Variazione, Mode=OneWay}" />
+               <Slider Grid.Row="10" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.variazione}" IsEnabled="{Binding BaglioreConSfumatura}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoVariazione}" Value="{Binding VariazioneBagliore}" />
+               <NumericUpDown Grid.Row="10" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" IsEnabled="{Binding BaglioreConSfumatura}" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoVariazione}" Value="{Binding VariazioneBagliore}" />
                <TextBlock Grid.Row="10" Grid.Column="3" VerticalAlignment="Center" Text="%" />
             </Grid>
          </StackPanel>

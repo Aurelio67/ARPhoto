@@ -82,6 +82,57 @@ public sealed record FormaTraccia(Copertura Forma, Copertura Unione, Copertura R
       return new(forma, unione, resto);
    }
 
+   /// <summary>Quanto si è avanti, da 0 a 255, andando da fuori a dentro lungo una traccia</summary>
+   internal static Copertura Esplosione(Copertura forma, double dimensione, PosizioneTraccia posizione, byte intorno = 0)
+   {
+      Copertura risultato = new(forma.Larghezza, forma.Altezza);
+      bool centrata = posizione == PosizioneTraccia.Centrata;
+      double larga = centrata ? dimensione / 2 : dimensione;
+      int uno = (int)(Limite / (larga + 1));
+      byte[] valori = new byte[ushort.MaxValue + 1];
+      if (posizione == PosizioneTraccia.Interna)
+      {
+         for (int d = 0; d < valori.Length; d++)
+         {
+            valori[d] = (byte)Math.Min(255, (d + 1) * 255L / Limite);
+         }
+
+         Distanze(forma, larga, dentro: true, intorno, valori, risultato.Valori);
+         return risultato;
+      }
+
+      double tutto = centrata ? 127.5 : 255;
+      for (int d = 0; d < valori.Length; d++)
+      {
+         valori[d] = (byte)Math.Ceiling(tutto * Math.Max(0, Limite - d) / Limite);
+      }
+
+      Distanze(forma, larga, dentro: false, intorno, valori, risultato.Valori);
+      if (!centrata)
+      {
+         return risultato;
+      }
+
+      //Dentro il livello si continua: il suo primo pixel è a metà strada
+      for (int d = 0; d < valori.Length; d++)
+      {
+         valori[d] = (byte)Math.Ceiling(tutto * (1 + (Math.Clamp(d - uno, 0, Limite) / (double)Limite)));
+      }
+
+      Copertura dentro = new(forma.Larghezza, forma.Altezza);
+      Distanze(forma, larga, dentro: true, intorno, valori, dentro.Valori);
+      _ = Parallel.For(0, forma.Altezza, y =>
+      {
+         ReadOnlySpan<byte> f = forma.Riga(y), i = dentro.Riga(y);
+         Span<byte> a = risultato.Riga(y);
+         for (int x = 0; x < f.Length; x++)
+         {
+            a[x] = f[x] == 255 ? i[x] : a[x];
+         }
+      });
+      return risultato;
+   }
+
    //(Lo usa anche FormaOmbra.) La forma allargata o, con "dentro", quello che ne resta allargando il vuoto intorno.
    //La distanza si misura a passi di 1, √2 e √5 pixel, in due passate; un punto semitrasparente vale una frazione di pixel, così i bordi restano morbidi.
    //Ogni striscia comprende le righe intorno che possono arrivare fino a lei: si calcolano insieme

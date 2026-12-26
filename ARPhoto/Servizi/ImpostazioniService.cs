@@ -81,6 +81,17 @@ public sealed class Impostazioni
    /// <summary>Come si vede l'elenco dei contorni</summary>
    public VistaContorni VistaContorni { get; set; }
 
+   /// <summary>I valori con cui nasce una Sovrapposizione sfumatura (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriSovrapposizioneSfumatura? SovrapposizioneSfumatura { get; set; }
+
+   /// <summary>I gruppi di sfumature, se l'utente li ha cambiati; null = quelli inclusi</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public List<GruppoGradienti>? Sfumature { get; set; }
+
+   /// <summary>Come si vede l'elenco delle sfumature</summary>
+   public VistaContorni VistaSfumature { get; set; }
+
    /// <summary>Gli ultimi colori scelti per gli effetti, dal più recente (#RRGGBB)</summary>
    public List<string> ColoriRecenti { get; set; } = [];
 
@@ -110,6 +121,17 @@ public sealed class ValoriSovrapposizioneColore
    public int Opacita { get; set; } = 100;
 }
 
+/// <summary>I valori di una Sovrapposizione sfumatura, come si salvano nelle impostazioni</summary>
+public sealed class ValoriSovrapposizioneSfumatura
+{
+   public MetodoFusione Metodo { get; set; }
+
+   /// <summary>Da 0 a 100</summary>
+   public int Opacita { get; set; } = 100;
+
+   public StesuraSfumatura? Stesura { get; set; }
+}
+
 /// <summary>I valori di una Traccia, come si salvano nelle impostazioni</summary>
 public sealed class ValoriTraccia
 {
@@ -121,6 +143,12 @@ public sealed class ValoriTraccia
    public MetodoFusione Metodo { get; set; }
 
    public bool Sovrastampa { get; set; }
+
+   public RiempimentoTraccia Riempimento { get; set; }
+
+   /// <summary>Null = quella di partenza</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public StesuraSfumatura? Stesura { get; set; }
 
    /// <summary>#RRGGBB</summary>
    public string Colore { get; set; } = string.Empty;
@@ -200,6 +228,17 @@ public sealed class ValoriBagliore
 
    /// <summary>Da 1 a 100</summary>
    public int Intervallo { get; set; } = 50;
+
+   /// <summary>Conta con una sfumatura, da 0 a 100</summary>
+   public int Variazione { get; set; }
+
+   public bool ConSfumatura { get; set; }
+
+   /// <summary>Null = quella di partenza</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public Gradiente? Gradiente { get; set; }
+
+   public MetodoSfumatura MetodoColori { get; set; } = MetodoSfumatura.Uniforme;
 }
 
 /// <summary>Un file aperto di recente e quando è stato aperto l'ultima volta</summary>

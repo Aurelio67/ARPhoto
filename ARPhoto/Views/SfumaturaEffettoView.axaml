@@ -1,0 +1,82 @@
+<UserControl x:Class="ARPhoto.Views.SfumaturaEffettoView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   x:DataType="vm:StileLivelloViewModel">
+   <UserControl.Styles>
+      <Style Selector="Button, CheckBox, Slider, NumericUpDown">
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+   </UserControl.Styles>
+   <StackPanel Spacing="10">
+      <!--  La sfumatura e come si passa da un colore all'altro  -->
+      <Grid ColumnDefinitions="110,*,Auto,Auto" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="10">
+         <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.sfumatura}" />
+         <Button Grid.Column="1"
+            MinWidth="0"
+            MinHeight="0"
+            Padding="0"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Stretch"
+            AutomationProperties.Name="{loc:T sfumature.modifica.titolo}"
+            Click="Modifica_Click">
+            <ToolTip.Tip>
+               <StackPanel>
+                  <TextBlock FontWeight="SemiBold" Text="{Binding NomeSfumatura}" />
+                  <TextBlock Text="{loc:T effetti.sfumatura.clic}" />
+               </StackPanel>
+            </ToolTip.Tip>
+            <v:MiniaturaSfumatura Height="26"
+               Bordo="{DynamicResource SemiColorBorder}"
+               Gradiente="{Binding GradienteEffetto}"
+               Inverti="{Binding InvertiSfumatura}"
+               Metodo="{Binding MetodoColori}" />
+         </Button>
+         <Button x:Name="Apri" Grid.Column="2" VerticalAlignment="Center" AutomationProperties.Name="{loc:T sfumature.elenco}" Classes="icona" ToolTip.Tip="{loc:T sfumature.scegli}">
+            <mi:MaterialIcon Kind="ChevronDown" />
+            <Button.Flyout>
+               <Flyout Opened="Elenco_Opened" Placement="BottomEdgeAlignedRight">
+                  <v:ElencoSfumatureView x:Name="Elenco" MaxHeight="430" DataContext="{Binding Sfumature}" />
+               </Flyout>
+            </Button.Flyout>
+         </Button>
+         <CheckBox Grid.Column="3" VerticalAlignment="Center" Content="{loc:T effetti.inverti}" IsChecked="{Binding InvertiSfumatura}" IsVisible="{Binding ConStesura}" ToolTip.Tip="{loc:T effetti.inverti.descrizione}" />
+
+         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T effetti.passaggi}" />
+         <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T effetti.passaggi}" ItemsSource="{Binding MetodiColori}" SelectedIndex="{Binding MetodoColoriScelto}" ToolTip.Tip="{loc:T effetti.passaggi.descrizione}" />
+         <CheckBox Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center" Content="{loc:T effetti.dithering}" IsChecked="{Binding DitheringSfumatura}" IsVisible="{Binding ConStesura}" ToolTip.Tip="{loc:T effetti.dithering.descrizione}" />
+      </Grid>
+
+      <!--  Come si stende: un bagliore segue la sua forma, e questo non ce l'ha  -->
+      <Grid ColumnDefinitions="110,*,Auto,20"
+         ColumnSpacing="8"
+         IsVisible="{Binding ConStesura}"
+         RowDefinitions="Auto,Auto,Auto"
+         RowSpacing="10">
+         <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.stile}" />
+         <Grid Grid.Column="1" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <!--  Due elenchi fissi: cambiando le voci di uno solo, passando da una pagina all'altra la scelta andrebbe persa  -->
+            <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T effetti.stile}" ItemsSource="{Binding StiliSfumatura}" SelectedIndex="{Binding StileSfumaturaScelto}" IsVisible="{Binding !PaginaTraccia}" ToolTip.Tip="{loc:T effetti.stile.descrizione}" />
+            <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T effetti.stile}" ItemsSource="{Binding StiliTraccia}" SelectedIndex="{Binding StileSfumaturaScelto}" IsVisible="{Binding PaginaTraccia}" ToolTip.Tip="{loc:T effetti.stile.descrizione}" />
+            <CheckBox Grid.Column="1" VerticalAlignment="Center" Content="{loc:T effetti.allinea}" IsChecked="{Binding AllineaSfumatura}" IsEnabled="{Binding ConDirezione}" ToolTip.Tip="{loc:T effetti.allinea.descrizione}" />
+         </Grid>
+
+         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T effetti.angolo}" />
+         <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" IsEnabled="{Binding ConDirezione}" Orientation="Horizontal" Spacing="8">
+            <v:Quadrante Width="44" Height="44" Angolo="{Binding AngoloSfumatura}" AutomationProperties.Name="{loc:T effetti.angolo}" Bordo="{DynamicResource SemiColorText2}" Segno="{DynamicResource SemiColorPrimary}" ToolTip.Tip="{loc:T effetti.angolo.sfumatura}" />
+            <NumericUpDown x:Name="CampoAngolo" Width="76" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.angolo}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="360" Minimum="-360" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.angolo.sfumatura}" Value="{Binding AngoloSfumatura}" />
+            <TextBlock VerticalAlignment="Center" Text="°" />
+            <Button Padding="8,0" VerticalAlignment="Center" Command="{Binding RimettiSfumaturaCommand}" Content="{loc:T effetti.rimetti}" IsEnabled="{Binding SfumaturaSpostata}" ToolTip.Tip="{loc:T effetti.rimetti.descrizione}" />
+         </StackPanel>
+
+         <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T effetti.scala}" />
+         <Slider Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.scala}" IsEnabled="{Binding ConDirezione}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="150" Minimum="10" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.scala.descrizione}" Value="{Binding ScalaSfumatura}" />
+         <NumericUpDown Grid.Row="2" Grid.Column="2" Width="76" AutomationProperties.Name="{loc:T effetti.scala}" ClipValueToMinMax="True" FormatString="0" Increment="1" IsEnabled="{Binding ConDirezione}" Maximum="150" Minimum="10" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.scala.descrizione}" Value="{Binding ScalaSfumatura}" />
+         <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+      </Grid>
+      <TextBlock Classes="secondario" FontSize="12" IsVisible="{Binding SfumaturaTrascinabile}" Text="{loc:T effetti.trascina.sfumatura}" />
+   </StackPanel>
+</UserControl>
