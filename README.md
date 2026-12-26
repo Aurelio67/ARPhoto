@@ -1,105 +1,107 @@
 <div align="center">
 
-<img src="Manuali/immagini/logo.png" width="96" alt="Logo di ARPhoto">
+<img src="Manuali/immagini/logo.png" width="96" alt="ARPhoto logo">
 
 # ARPhoto
 
-**Un editor di immagini a livelli per Windows e Linux, scritto in C# con Avalonia.**<br>
-Tutto resta sul tuo computer: nessun account, nessuna immagine inviata in rete.
+**A layer-based image editor for Windows and Linux, written in C# with Avalonia.**<br>
+Everything stays on your computer: no account, no images sent over the network.
 
-![Versione](https://img.shields.io/badge/versione-0.4.0-4FB3FF)
-![Stato](https://img.shields.io/badge/stato-in%20sviluppo-F2A33A)
+![Version](https://img.shields.io/badge/version-0.4.0-4FB3FF)
+![Status](https://img.shields.io/badge/status-in%20development-F2A33A)
 ![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-4FB3FF)
-![Linux](https://img.shields.io/badge/Linux-sperimentale-F2A33A)
+![Linux](https://img.shields.io/badge/Linux-experimental-F2A33A)
 
-**[Scarica ARPhoto](https://github.com/Aurelio67/ARPhoto/releases/latest)**
+**English** · [Italiano](README.it.md)
 
-[Cosa sa fare](#cosa-sa-fare) · [Avviarlo](#avviarlo) · [Formati](#formati) · [A che punto è](#a-che-punto-è) · [Manuali](#manuali) · [Licenza](#licenza)
+**[Download ARPhoto](https://github.com/Aurelio67/ARPhoto/releases/latest)**
 
-<img src="Manuali/immagini/area-di-lavoro.png" width="100%" alt="L'area di lavoro di ARPhoto con un documento a cinque livelli">
+[What it does](#what-it-does) · [Getting started](#getting-started) · [Formats](#formats) · [Project status](#project-status) · [Manuals](#manuals) · [License](#license)
+
+<img src="Manuali/immagini/area-di-lavoro.png" width="100%" alt="The ARPhoto workspace with a five-layer document">
 
 </div>
 
-> **In English:** ARPhoto is a layer-based image editor for Windows and (experimentally) Linux, built with C#, .NET 10 and Avalonia 12. It is at an early stage: documents, layers, history and 21 export formats work; selections, painting and filters are still to come. The interface is available in Italian and English; the documentation is in Italian. The source is available under MIT with the Commons Clause: free to use, modify and share, but not to sell.
-
-ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte le sue opzioni prima di passare alla successiva. L'obiettivo è un editor completo che possa ospitare anche funzioni personali, create su misura.
+ARPhoto grows **one feature at a time**, and each one is finished with all its options before the next one starts. The goal is a complete editor that can also host personal, made-to-measure features.
 
 > [!NOTE]
-> ARPhoto è alla versione 0.4.0. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
+> ARPhoto is at version 0.4.0. Today it handles documents, layers, history and saving; **selections, brushes, text, adjustments and filters are not there yet**. They already appear in the menus, and choosing one tells you which phase it will arrive in.
 
-## Cosa sa fare
+The interface is available in English and Italian. The screenshots on this page show the Italian one.
 
-### Livelli
+## What it does
 
-<img src="Manuali/immagini/livelli-opacita.png" width="100%" alt="L'opacità di un livello cambiata con il cursore, con il risultato sul quadro">
+### Layers
 
-- Creare, duplicare, rinominare, eliminare e copiare livelli da un documento all'altro.
-- Selezionarne più di uno e lavorarci insieme.
-- Riordinarli trascinando le righe, con l'anteprima sul quadro mentre li sposti.
-- Regolare l'opacità con il cursore, trascinando l'etichetta o dai tasti numerici.
-- Scegliere fra 27 metodi di fusione, provandoli sul quadro mentre scorri l'elenco, e regolare il riempimento.
-- Decidere nei dettagli come un livello si mescola: solo in certi canali, solo dove i colori sono chiari o scuri abbastanza (*Fondi se*, anche con passaggi graduali), o bucando i livelli sotto.
-- Coprire un livello o un gruppo con un colore senza toccarne i pixel (**Sovrapposizione colore**): metodo, tinta e opacità si cambiano quando vuoi, l'occhio nasconde l'effetto.
-- Mettere un bordo attorno a un livello o a un gruppo (**Traccia**): esterno, interno o centrato, fino a 250 pixel, con metodo, opacità e colore. Segue la forma del livello e non ne tocca i pixel.
-- Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
-- Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
-- Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
-- Regolare le maschere dal pannello Proprietà: densità, sfumatura e inversione, con il risultato subito sul quadro e senza toccare la maschera originale.
-- Ritagliare un livello, o più livelli insieme, sulla forma di quello sotto: basta Alt+clic sul bordo fra le due righe, e un altro per liberarlo.
-- Dare un colore a quelli da riconoscere nel pannello, anche a più livelli insieme.
-- Pulire la pila: eliminare i livelli vuoti e dare agli altri un nome secondo il contenuto, con l'elenco da correggere prima di applicare. Tutto in locale.
-- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, collegati, ritagliati, con maschera, con effetti, con fusione avanzata), oppure isolare quelli selezionati.
-- Unirli (sotto, selezionati, visibili o tutta l'immagine) o timbrarli in un livello, lasciando gli originali.
-- Bloccare trasparenza, immagine, posizione, annidamento o tutto. *Tutto* protegge già da eliminazione, unione e cambi di opacità, riempimento e metodo; *Immagine* dall'unione; gli altri blocchi si salvano nel livello e avranno effetto con i loro strumenti.
+<img src="Manuali/immagini/livelli-opacita.png" width="100%" alt="Changing the opacity of a layer with the slider, with the result on the canvas">
 
-### Documenti
+- Create, duplicate, rename and delete layers, and copy them from one document to another.
+- Select several layers and work on them together.
+- Reorder them by dragging the rows, with a live preview on the canvas.
+- Adjust opacity with the slider, by dragging the label or with the number keys.
+- Choose among 27 blend modes, previewing each one on the canvas as you move through the list, and adjust the fill.
+- Control in detail how a layer blends: only in certain channels, only where colors are light or dark enough (*Blend If*, with gradual transitions too), or by knocking out the layers below.
+- Cover a layer or a group with a color without touching its pixels (**Color Overlay**): change blend mode, color and opacity whenever you like, and hide the effect with the eye icon.
+- Put a border around a layer or a group (**Stroke**): outside, inside or centered, up to 250 pixels, with blend mode, opacity and color. It follows the shape of the layer and leaves its pixels alone.
+- Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
+- Link layers, even across groups, to select them together with one click.
+- Hide part of a layer without deleting it, using masks: white, black or from transparency. You can disable them, move or copy them between layers, and view them on their own or as an overlay.
+- Adjust masks in the Properties panel: density, feather and invert, with the result shown at once and, for density and feather, without changing the original mask.
+- Clip one or more layers to the shape of the layer below: Alt+click the edge between the two rows, and again to release.
+- Give layers a color label so you can spot them in the panel, several at a time if you like.
+- Clean up the stack: delete empty layers and name the others after their content, with a list you can correct before applying. All done locally.
+- Filter the list by name, color, blend mode or attribute (hidden, locked, empty, linked, clipped, with a mask, with effects, with advanced blending), or isolate the selected layers.
+- Merge layers (down, selected, visible or the whole image) or stamp them into a new layer, keeping the originals.
+- Lock transparency, image, position, nesting or everything. *All* already protects against deleting, merging and changes to opacity, fill and blend mode; *Image* protects against merging; the other locks are saved with the layer and will take effect when their tools arrive.
 
-<img src="Manuali/immagini/nuovo-stampa.png" width="100%" alt="La finestra Nuovo documento con i formati per la stampa">
+### Documents
 
-- Formati pronti per stampa, social, web, arte digitale e video, più quelli che salvi tu.
-- Misure in pixel, pollici, centimetri, millimetri, punti o pica.
-- Più documenti aperti in schede e file recenti con la miniatura.
-- Foto raddrizzate da sole, secondo l'orientamento scritto dalla fotocamera.
-- Salvataggio sicuro: il file originale viene sostituito solo quando quello nuovo è completo.
+<img src="Manuali/immagini/nuovo-stampa.png" width="100%" alt="The New Document window with the print presets">
 
-### Cronologia, vista e interfaccia
+- Presets for print, social media, web, digital art and video, plus the ones you save yourself.
+- Sizes in pixels, inches, centimeters, millimeters, points or picas.
+- Several documents open in tabs, and recent files with thumbnails.
+- Photos turned the right way up automatically, using the orientation written by the camera.
+- Safe saving: the original file is replaced only when the new one is complete.
 
-- **Cronologia** con annulla e ripeti, istantanee e limiti di memoria a scelta.
-- **Rotazione** di 90° e 180° e riflessione del quadro.
-- **Zoom** dall'1% al 6400%, mano temporanea con la barra spaziatrice e tre modi schermo.
-- **Pannelli agganciabili**, tema chiaro e scuro, colore del tavolo a scelta.
-- **Aggiornamenti**: scarica da solo le versioni nuove e chiede quando installarle. Il controllo si può spegnere, e non invia dati tuoi.
-- **Italiano e inglese**; una lingua nuova si aggiunge con un file JSON, senza ricompilare.
+### History, view and interface
 
-## Avviarlo
+- **History** with undo and redo, snapshots and memory limits you can set.
+- **Rotation** by 90° and 180°, and canvas flipping.
+- **Zoom** from 1% to 6400%, a temporary hand tool on the space bar and three screen modes.
+- **Dockable panels**, light and dark themes, and a choice of colors for the area around the canvas.
+- **Updates**: ARPhoto downloads new versions by itself and asks when to install them. You can turn the check off, and it sends none of your data.
+- **English and Italian**; a new language can be added with a JSON file, without recompiling.
 
-Serve **Windows 10 o 11 a 64 bit**, oppure un **Linux a 64 bit** (x64) con interfaccia grafica. Per le immagini grandi sono consigliati almeno 8 GB di memoria.
+## Getting started
 
-### Versione pronta per Windows
+You need **64-bit Windows 10 or 11**, or a **64-bit Linux** (x64) with a graphical desktop. At least 8 GB of memory is recommended for large images.
 
-1. Scarica lo ZIP dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
-2. Estrailo tutto in una cartella tua, per esempio in Documenti.
-3. Apri `ARPhoto.exe`: non serve installare altro.
+### Ready-made version for Windows
 
-Il programma non ha ancora una firma digitale, quindi Windows può mostrare un avviso al primo avvio: scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+1. Download the ZIP from the [latest release](https://github.com/Aurelio67/ARPhoto/releases/latest).
+2. Extract all of it into a folder of your own, for example in Documents.
+3. Open `ARPhoto.exe`: there is nothing else to install.
 
-Dalla 0.3.0 ARPhoto si aggiorna da solo, anche su Linux (**Aiuto › Aggiornamenti…**). Le versioni precedenti vanno sostituite a mano una volta.
+The program is not digitally signed yet, so Windows may show a warning the first time: choose **More info**, then **Run anyway**.
 
-### Versione pronta per Linux
+Since 0.3.0 ARPhoto updates itself, on Linux too (**Help › Updates…**). Earlier versions have to be replaced by hand once.
 
-La versione per Linux è **sperimentale**: è stata provata su Ubuntu 24.04.
+### Ready-made version for Linux
 
-1. Scarica il file `.AppImage` dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
-2. Rendilo eseguibile: tasto destro, Proprietà, oppure `chmod +x ARPhoto-*.AppImage`.
-3. Aprilo con un doppio clic: è un file solo, non c'è niente da estrarre o installare.
+The Linux version is **experimental**: it has been tested on Ubuntu 24.04.
 
-Se non parte, di solito manca una libreria di sistema. Su Ubuntu 24.04: `sudo apt install fuse3 libicu74 libx11-6 libice6 libsm6 libfontconfig1`. Senza FUSE si può avviare dal terminale aggiungendo `--appimage-extract-and-run`.
+1. Download the `.AppImage` file from the [latest release](https://github.com/Aurelio67/ARPhoto/releases/latest).
+2. Make it executable: right-click, Properties, or `chmod +x ARPhoto-*.AppImage`.
+3. Double-click to open it: it is a single file, with nothing to extract or install.
 
-### Dai sorgenti
+If it does not start, a system library is usually missing. On Ubuntu 24.04: `sudo apt install fuse3 libicu74 libx11-6 libice6 libsm6 libfontconfig1`. Without FUSE you can start it from the terminal by adding `--appimage-extract-and-run`.
 
-Serve l'[SDK di .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
+### From source
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 git clone https://github.com/Aurelio67/ARPhoto.git
@@ -107,68 +109,72 @@ cd ARPhoto
 dotnet run --project ARPhoto
 ```
 
-La prima compilazione scarica i pacchetti necessari.
+The first build downloads the packages it needs.
 
-## Formati
+## Formats
 
-| | Formati |
+| | Formats |
 |---|---|
-| **Apre** | PNG, JPEG, BMP, GIF, WebP |
-| **Salva con i livelli** | PSD, PSB |
-| **Salva come immagine unica** | PNG, JPEG, WebP, AVIF, JPEG XL, JPEG 2000, TIFF, GIF, BMP, PDF, EPS, Targa, PCX, IFF, Portable Bit Map, Pixar, Scitex CT, JPEG stereo, MPO |
+| **Opens** | PNG, JPEG, BMP, GIF, WebP |
+| **Saves with layers** | PSD, PSB |
+| **Saves as a single image** | PNG, JPEG, WebP, AVIF, JPEG XL, JPEG 2000, TIFF, GIF, BMP, PDF, EPS, Targa, PCX, IFF, Portable Bit Map, Pixar, Scitex CT, JPEG stereo, MPO |
 
-Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file prima di salvare.
+Every format with options has its own window, which also shows the file size before you save.
 
 > [!IMPORTANT]
-> PSD e PSB per ora **si salvano ma non si riaprono** in ARPhoto, e non c'è ancora un formato nativo: chiuso il documento, i livelli non si possono riprendere da qui.
+> For now PSD and PSB files **can be saved but not reopened** in ARPhoto, and there is no native format yet: once you close a document, you cannot get its layers back here.
 
-## A che punto è
+## Project status
 
-Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 162. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+The catalog lists 1334 features, and as of December 2026, 162 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
-| Fase | Contenuto | Pronte |
+| Phase | Content | Ready |
 |---|---|--:|
-| 0 | Finestra, menu, pannelli, Home, lingue | 28 / 28 |
-| 1 | Motore dei comandi ed estensioni | 1 / 52 |
-| 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
-| 3 | Selezioni e trasformazioni | 5 / 104 |
-| 4 | Pittura e colore | 0 / 117 |
-| 5 | Livelli avanzati | 37 / 169 |
-| 6 | Regolazioni e filtri | 0 / 191 |
-| 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
-| 8 | Testo, tracciati e forme | 0 / 212 |
-| 9 | Formati, colore e stampa | 0 / 130 |
-| 10 | Automazione | 0 / 101 |
+| 0 | Window, menus, panels, Home, languages | 28 / 28 |
+| 1 | Command engine and extensions | 1 / 52 |
+| 2 | Document and workspace — **in progress** | 90 / 171 |
+| 3 | Selections and transformations | 5 / 104 |
+| 4 | Painting and color | 0 / 117 |
+| 5 | Advanced layers | 37 / 169 |
+| 6 | Adjustments and filters | 0 / 191 |
+| 7 | Retouching and smart features, with local models | 0 / 59 |
+| 8 | Text, paths and shapes | 0 / 212 |
+| 9 | Formats, color and printing | 0 / 130 |
+| 10 | Automation | 0 / 101 |
 
-Il prossimo passo sono gli effetti di livello, uno per volta, a partire da quelli più semplici.
+Next come the layer effects, one at a time, starting with the simplest ones.
 
-## Manuali
+## Manuals
 
-- **[Manuale dell'utente](Manuali/Manuale-utente.md)**: ogni funzione realizzata, con le immagini, le scorciatoie e i limiti.
-- **[Manuale del programmatore](Manuali/Manuale-programmatore.md)**: architettura, codice delle funzioni e un esempio completo per aggiungerne una.
+The manuals are in Italian for now.
 
-## Com'è fatto
+- **[User manual](Manuali/Manuale-utente.md)**: every finished feature, with pictures, shortcuts and limits.
+- **[Developer manual](Manuali/Manuale-programmatore.md)**: architecture, the code behind the features and a complete example of how to add one.
 
-| Cartella | Contenuto |
+## How it is built
+
+Names and comments in the code are in Italian.
+
+| Folder | Content |
 |---|---|
-| `ARPhoto/Catalogo` | L'elenco delle funzioni, da cui nascono menu, strumenti, scorciatoie e roadmap |
-| `ARPhoto/Modello` | Documento, livelli, fusione e cronologia, indipendenti dall'interfaccia |
-| `ARPhoto/Servizi` | Lettura e scrittura dei file, impostazioni, miniature |
-| `ARPhoto/ViewModels`, `ARPhoto/Views` | L'interfaccia |
-| `ARPhoto/Lingue` | I testi in italiano e in inglese |
+| `ARPhoto/Catalogo` | The list of features, which generates menus, tools, shortcuts and roadmap |
+| `ARPhoto/Modello` | Document, layers, blending and history, independent of the interface |
+| `ARPhoto/Servizi` | Reading and writing files, settings, thumbnails |
+| `ARPhoto/ViewModels`, `ARPhoto/Views` | The interface |
+| `ARPhoto/Lingue` | The texts in Italian and English |
 
-Si appoggia a queste librerie: [Avalonia](https://avaloniaui.net), [SkiaSharp](https://github.com/mono/SkiaSharp), [Semi.Avalonia](https://github.com/irihitech/Semi.Avalonia), [Semi.Avalonia.Dock](https://www.nuget.org/packages/Semi.Avalonia.Dock), [Dock](https://github.com/wieslawsoltes/Dock), [Material.Icons.Avalonia](https://github.com/SKProCH/Material.Icons), [Magick.NET](https://github.com/dlemstra/Magick.NET), [MetadataExtractor](https://github.com/drewnoakes/metadata-extractor-dotnet), [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) e [Serilog](https://serilog.net).
+It relies on these libraries: [Avalonia](https://avaloniaui.net), [SkiaSharp](https://github.com/mono/SkiaSharp), [Semi.Avalonia](https://github.com/irihitech/Semi.Avalonia), [Semi.Avalonia.Dock](https://www.nuget.org/packages/Semi.Avalonia.Dock), [Dock](https://github.com/wieslawsoltes/Dock), [Material.Icons.Avalonia](https://github.com/SKProCH/Material.Icons), [Magick.NET](https://github.com/dlemstra/Magick.NET), [MetadataExtractor](https://github.com/drewnoakes/metadata-extractor-dotnet), [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) and [Serilog](https://serilog.net).
 
-## Segnalazioni
+## Feedback
 
-Per un errore o un'idea apri una [segnalazione](https://github.com/Aurelio67/ARPhoto/issues). Per gli errori aiuta il registro del giorno, nella cartella `Logs` accanto a `ARPhoto.exe` (su Linux in `~/.local/share/ARPhoto/Logs`): prima di allegarlo controlla che non contenga percorsi o nomi di file che non vuoi mostrare.
+For a bug or an idea, open an [issue](https://github.com/Aurelio67/ARPhoto/issues), in English or Italian. For bugs, the log of the day helps: it is in the `Logs` folder next to `ARPhoto.exe` (on Linux in `~/.local/share/ARPhoto/Logs`). Before attaching it, check that it contains no paths or file names you would rather not show.
 
-## Licenza
+## License
 
-Copyright © 2026 Aurelio Righetti. Il codice è disponibile con la licenza **MIT con Commons Clause**: il testo completo, che è quello che vale, è in [LICENSE](LICENSE).
+Copyright © 2026 Aurelio Righetti. The source is available under the **MIT license with the Commons Clause**, so it is *source available* rather than open source in the strict sense. The full text, which is the one that counts, is in [LICENSE](LICENSE).
 
-- **Puoi** usare ARPhoto, anche per lavoro, studiarlo, modificarlo e condividerlo gratis.
-- **Non puoi** venderlo, né vendere un prodotto o un servizio il cui valore dipenda in tutto o in gran parte da ARPhoto.
-- **Devi** lasciare il nome dell'autore e il testo della licenza in ogni copia, anche modificata.
+- **You may** use ARPhoto, for work too, study it, modify it and share it for free.
+- **You may not** sell it, or sell a product or service whose value derives entirely or substantially from ARPhoto.
+- **You must** keep the author's name and the license text in every copy, modified ones included.
 
-Le librerie usate mantengono le loro licenze. Sono quasi tutte aperte; fa eccezione `Semi.Avalonia.Dock`, il tema dei pannelli, gratuita ma a codice chiuso e con un [contratto proprio](https://www.nuget.org/packages/Semi.Avalonia.Dock/12.0.0.2/License).
+The libraries keep their own licenses. Almost all of them are open source; the exception is `Semi.Avalonia.Dock`, the theme for the panels, which is free but closed source, with its [own agreement](https://www.nuget.org/packages/Semi.Avalonia.Dock/12.0.0.2/License).

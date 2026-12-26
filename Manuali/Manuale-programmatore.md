@@ -2272,7 +2272,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
 | `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `StileLivelloWindow`, `Documenti/`, `Pannelli/`) |
 | `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
-| `README.md` | Presentazione del progetto |
+| `README.md`, `README.it.md` | Presentazione del progetto, in inglese (la pagina iniziale su GitHub) e in italiano: si aggiornano insieme |
 | `LICENSE` | Licenza: MIT con Commons Clause |
 
 ## Appendice B — Prefissi delle chiavi di traduzione
@@ -2333,6 +2333,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | README in inglese e in italiano: mappa dei file. |
 | Dicembre 2026 | Traccia: § 9.33, composizione con l'immagine bloccata, § 9.32 aggiornato, mappa dei file. |
 | Dicembre 2026 | Effetti di livello e Sovrapposizione colore: § 9.32, `Livello.Effetti`, `SceltaColoreWindow` con la prova, § 9.31 aggiornato, mappa dei file, prefisso `effetti.`. |
 | Dicembre 2026 | Stile livello, Opzioni di fusione: § 9.31, `Livello.Avanzata`, composizione (§ 7.2), mappa dei file, prefisso `stileLivello.`. |

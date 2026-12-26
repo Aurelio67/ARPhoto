@@ -1,0 +1,174 @@
+<div align="center">
+
+<img src="Manuali/immagini/logo.png" width="96" alt="Logo di ARPhoto">
+
+# ARPhoto
+
+**Un editor di immagini a livelli per Windows e Linux, scritto in C# con Avalonia.**<br>
+Tutto resta sul tuo computer: nessun account, nessuna immagine inviata in rete.
+
+![Versione](https://img.shields.io/badge/versione-0.4.0-4FB3FF)
+![Stato](https://img.shields.io/badge/stato-in%20sviluppo-F2A33A)
+![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
+![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-4FB3FF)
+![Linux](https://img.shields.io/badge/Linux-sperimentale-F2A33A)
+
+[English](README.md) · **Italiano**
+
+**[Scarica ARPhoto](https://github.com/Aurelio67/ARPhoto/releases/latest)**
+
+[Cosa sa fare](#cosa-sa-fare) · [Avviarlo](#avviarlo) · [Formati](#formati) · [A che punto è](#a-che-punto-è) · [Manuali](#manuali) · [Licenza](#licenza)
+
+<img src="Manuali/immagini/area-di-lavoro.png" width="100%" alt="L'area di lavoro di ARPhoto con un documento a cinque livelli">
+
+</div>
+
+ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte le sue opzioni prima di passare alla successiva. L'obiettivo è un editor completo che possa ospitare anche funzioni personali, create su misura.
+
+> [!NOTE]
+> ARPhoto è alla versione 0.4.0. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
+
+## Cosa sa fare
+
+### Livelli
+
+<img src="Manuali/immagini/livelli-opacita.png" width="100%" alt="L'opacità di un livello cambiata con il cursore, con il risultato sul quadro">
+
+- Creare, duplicare, rinominare, eliminare e copiare livelli da un documento all'altro.
+- Selezionarne più di uno e lavorarci insieme.
+- Riordinarli trascinando le righe, con l'anteprima sul quadro mentre li sposti.
+- Regolare l'opacità con il cursore, trascinando l'etichetta o dai tasti numerici.
+- Scegliere fra 27 metodi di fusione, provandoli sul quadro mentre scorri l'elenco, e regolare il riempimento.
+- Decidere nei dettagli come un livello si mescola: solo in certi canali, solo dove i colori sono chiari o scuri abbastanza (*Fondi se*, anche con passaggi graduali), o bucando i livelli sotto.
+- Coprire un livello o un gruppo con un colore senza toccarne i pixel (**Sovrapposizione colore**): metodo, tinta e opacità si cambiano quando vuoi, l'occhio nasconde l'effetto.
+- Mettere un bordo attorno a un livello o a un gruppo (**Traccia**): esterno, interno o centrato, fino a 250 pixel, con metodo, opacità e colore. Segue la forma del livello e non ne tocca i pixel.
+- Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
+- Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
+- Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
+- Regolare le maschere dal pannello Proprietà: densità, sfumatura e inversione, con il risultato subito sul quadro. Densità e sfumatura non cambiano la maschera originale.
+- Ritagliare un livello, o più livelli insieme, sulla forma di quello sotto: basta Alt+clic sul bordo fra le due righe, e un altro per liberarlo.
+- Dare un colore a quelli da riconoscere nel pannello, anche a più livelli insieme.
+- Pulire la pila: eliminare i livelli vuoti e dare agli altri un nome secondo il contenuto, con l'elenco da correggere prima di applicare. Tutto in locale.
+- Filtrare l'elenco per nome, colore, metodo o caratteristica (nascosti, bloccati, vuoti, collegati, ritagliati, con maschera, con effetti, con fusione avanzata), oppure isolare quelli selezionati.
+- Unirli (sotto, selezionati, visibili o tutta l'immagine) o timbrarli in un livello, lasciando gli originali.
+- Bloccare trasparenza, immagine, posizione, annidamento o tutto. *Tutto* protegge già da eliminazione, unione e cambi di opacità, riempimento e metodo; *Immagine* dall'unione; gli altri blocchi si salvano nel livello e avranno effetto con i loro strumenti.
+
+### Documenti
+
+<img src="Manuali/immagini/nuovo-stampa.png" width="100%" alt="La finestra Nuovo documento con i formati per la stampa">
+
+- Formati pronti per stampa, social, web, arte digitale e video, più quelli che salvi tu.
+- Misure in pixel, pollici, centimetri, millimetri, punti o pica.
+- Più documenti aperti in schede e file recenti con la miniatura.
+- Foto raddrizzate da sole, secondo l'orientamento scritto dalla fotocamera.
+- Salvataggio sicuro: il file originale viene sostituito solo quando quello nuovo è completo.
+
+### Cronologia, vista e interfaccia
+
+- **Cronologia** con annulla e ripeti, istantanee e limiti di memoria a scelta.
+- **Rotazione** di 90° e 180° e riflessione del quadro.
+- **Zoom** dall'1% al 6400%, mano temporanea con la barra spaziatrice e tre modi schermo.
+- **Pannelli agganciabili**, tema chiaro e scuro, colore del tavolo a scelta.
+- **Aggiornamenti**: scarica da solo le versioni nuove e chiede quando installarle. Il controllo si può spegnere, e non invia dati tuoi.
+- **Italiano e inglese**; una lingua nuova si aggiunge con un file JSON, senza ricompilare.
+
+## Avviarlo
+
+Serve **Windows 10 o 11 a 64 bit**, oppure un **Linux a 64 bit** (x64) con interfaccia grafica. Per le immagini grandi sono consigliati almeno 8 GB di memoria.
+
+### Versione pronta per Windows
+
+1. Scarica lo ZIP dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
+2. Estrailo tutto in una cartella tua, per esempio in Documenti.
+3. Apri `ARPhoto.exe`: non serve installare altro.
+
+Il programma non ha ancora una firma digitale, quindi Windows può mostrare un avviso al primo avvio: scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+Dalla 0.3.0 ARPhoto si aggiorna da solo, anche su Linux (**Aiuto › Aggiornamenti…**). Le versioni precedenti vanno sostituite a mano una volta.
+
+### Versione pronta per Linux
+
+La versione per Linux è **sperimentale**: è stata provata su Ubuntu 24.04.
+
+1. Scarica il file `.AppImage` dall'[ultima versione](https://github.com/Aurelio67/ARPhoto/releases/latest).
+2. Rendilo eseguibile: tasto destro, Proprietà, oppure `chmod +x ARPhoto-*.AppImage`.
+3. Aprilo con un doppio clic: è un file solo, non c'è niente da estrarre o installare.
+
+Se non parte, di solito manca una libreria di sistema. Su Ubuntu 24.04: `sudo apt install fuse3 libicu74 libx11-6 libice6 libsm6 libfontconfig1`. Senza FUSE si può avviare dal terminale aggiungendo `--appimage-extract-and-run`.
+
+### Dai sorgenti
+
+Serve l'[SDK di .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+```powershell
+git clone https://github.com/Aurelio67/ARPhoto.git
+cd ARPhoto
+dotnet run --project ARPhoto
+```
+
+La prima compilazione scarica i pacchetti necessari.
+
+## Formati
+
+| | Formati |
+|---|---|
+| **Apre** | PNG, JPEG, BMP, GIF, WebP |
+| **Salva con i livelli** | PSD, PSB |
+| **Salva come immagine unica** | PNG, JPEG, WebP, AVIF, JPEG XL, JPEG 2000, TIFF, GIF, BMP, PDF, EPS, Targa, PCX, IFF, Portable Bit Map, Pixar, Scitex CT, JPEG stereo, MPO |
+
+Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file prima di salvare.
+
+> [!IMPORTANT]
+> PSD e PSB per ora **si salvano ma non si riaprono** in ARPhoto, e non c'è ancora un formato nativo: chiuso il documento, i livelli non si possono riprendere da qui.
+
+## A che punto è
+
+Il catalogo contiene 1334 funzioni, e a dicembre 2026 ne sono pronte 162. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+
+| Fase | Contenuto | Pronte |
+|---|---|--:|
+| 0 | Finestra, menu, pannelli, Home, lingue | 28 / 28 |
+| 1 | Motore dei comandi ed estensioni | 1 / 52 |
+| 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
+| 3 | Selezioni e trasformazioni | 5 / 104 |
+| 4 | Pittura e colore | 0 / 117 |
+| 5 | Livelli avanzati | 37 / 169 |
+| 6 | Regolazioni e filtri | 0 / 191 |
+| 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
+| 8 | Testo, tracciati e forme | 0 / 212 |
+| 9 | Formati, colore e stampa | 0 / 130 |
+| 10 | Automazione | 0 / 101 |
+
+Il prossimo passo sono gli effetti di livello, uno per volta, a partire da quelli più semplici.
+
+## Manuali
+
+- **[Manuale dell'utente](Manuali/Manuale-utente.md)**: ogni funzione realizzata, con le immagini, le scorciatoie e i limiti.
+- **[Manuale del programmatore](Manuali/Manuale-programmatore.md)**: architettura, codice delle funzioni e un esempio completo per aggiungerne una.
+
+## Com'è fatto
+
+| Cartella | Contenuto |
+|---|---|
+| `ARPhoto/Catalogo` | L'elenco delle funzioni, da cui nascono menu, strumenti, scorciatoie e roadmap |
+| `ARPhoto/Modello` | Documento, livelli, fusione e cronologia, indipendenti dall'interfaccia |
+| `ARPhoto/Servizi` | Lettura e scrittura dei file, impostazioni, miniature |
+| `ARPhoto/ViewModels`, `ARPhoto/Views` | L'interfaccia |
+| `ARPhoto/Lingue` | I testi in italiano e in inglese |
+
+Si appoggia a queste librerie: [Avalonia](https://avaloniaui.net), [SkiaSharp](https://github.com/mono/SkiaSharp), [Semi.Avalonia](https://github.com/irihitech/Semi.Avalonia), [Semi.Avalonia.Dock](https://www.nuget.org/packages/Semi.Avalonia.Dock), [Dock](https://github.com/wieslawsoltes/Dock), [Material.Icons.Avalonia](https://github.com/SKProCH/Material.Icons), [Magick.NET](https://github.com/dlemstra/Magick.NET), [MetadataExtractor](https://github.com/drewnoakes/metadata-extractor-dotnet), [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) e [Serilog](https://serilog.net).
+
+## Segnalazioni
+
+Per un errore o un'idea apri una [segnalazione](https://github.com/Aurelio67/ARPhoto/issues). Per gli errori aiuta il registro del giorno, nella cartella `Logs` accanto a `ARPhoto.exe` (su Linux in `~/.local/share/ARPhoto/Logs`): prima di allegarlo controlla che non contenga percorsi o nomi di file che non vuoi mostrare.
+
+## Licenza
+
+Copyright © 2026 Aurelio Righetti. Il codice è disponibile con la licenza **MIT con Commons Clause**: il testo completo, che è quello che vale, è in [LICENSE](LICENSE).
+
+- **Puoi** usare ARPhoto, anche per lavoro, studiarlo, modificarlo e condividerlo gratis.
+- **Non puoi** venderlo, né vendere un prodotto o un servizio il cui valore dipenda in tutto o in gran parte da ARPhoto.
+- **Devi** lasciare il nome dell'autore e il testo della licenza in ogni copia, anche modificata.
+
+Le librerie usate mantengono le loro licenze. Sono quasi tutte aperte; fa eccezione `Semi.Avalonia.Dock`, il tema dei pannelli, gratuita ma a codice chiuso e con un [contratto proprio](https://www.nuget.org/packages/Semi.Avalonia.Dock/12.0.0.2/License).
