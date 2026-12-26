@@ -337,6 +337,45 @@
             <TextBlock Classes="secondario" FontSize="12" Text="{loc:T effetti.trascina}" />
          </StackPanel>
 
+         <!--  Finitura lucida: l'angolo è suo, senza la luce globale  -->
+         <StackPanel IsVisible="{Binding PaginaFinitura}" Spacing="12">
+            <TextBlock Classes="titolo" Text="{loc:T effetti.finitura}" />
+            <Grid ColumnDefinitions="110,*,Auto,20"
+               ColumnSpacing="8"
+               RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+               RowSpacing="10">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
+               <ComboBox x:Name="MetodoFinitura" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoFinitura_SelectionChanged" />
+
+               <v:ColoreEffettoView Grid.Row="1" Grid.ColumnSpan="4" />
+
+               <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" Value="{Binding OpacitaFinitura}" />
+               <NumericUpDown x:Name="CampoOpacitaFinitura" Grid.Row="2" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaFinitura}" />
+               <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{loc:T effetti.angolo}" />
+               <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
+                  <v:Quadrante Width="44" Height="44" Angolo="{Binding AngoloFinitura}" AutomationProperties.Name="{loc:T effetti.angolo}" Bordo="{DynamicResource SemiColorText2}" Segno="{DynamicResource SemiColorPrimary}" ToolTip.Tip="{loc:T effetti.angolo.finitura}" />
+                  <NumericUpDown x:Name="CampoAngoloFinitura" Width="76" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.angolo}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="360" Minimum="-360" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.angolo.finitura}" Value="{Binding AngoloFinitura}" />
+                  <TextBlock VerticalAlignment="Center" Text="°" />
+               </StackPanel>
+
+               <TextBlock Grid.Row="4" VerticalAlignment="Center" Text="{loc:T effetti.distanza}" />
+               <Slider Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.distanza}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="250" Minimum="1" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.distanza.finitura}" Value="{Binding DistanzaFinitura}" />
+               <NumericUpDown Grid.Row="4" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="250" Minimum="1" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.distanza.finitura}" Value="{Binding DistanzaFinitura}" />
+               <TextBlock Grid.Row="4" Grid.Column="3" VerticalAlignment="Center" Text="px" />
+
+               <TextBlock Grid.Row="5" VerticalAlignment="Center" Text="{loc:T effetti.dimensione}" />
+               <Slider Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.dimensione}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="250" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.dimensione.finitura}" Value="{Binding DimensioneFinitura}" />
+               <NumericUpDown Grid.Row="5" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="250" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.dimensione.finitura}" Value="{Binding DimensioneFinitura}" />
+               <TextBlock Grid.Row="5" Grid.Column="3" VerticalAlignment="Center" Text="px" />
+            </Grid>
+            <v:ContornoEffettoView />
+            <CheckBox Content="{loc:T effetti.finitura.inverti}" IsChecked="{Binding InvertiFinitura}" ToolTip.Tip="{loc:T effetti.finitura.inverti.descrizione}" />
+            <TextBlock Classes="secondario" FontSize="12" Text="{loc:T effetti.trascina.finitura}" TextWrapping="Wrap" />
+         </StackPanel>
+
          <!--  Bagliore esterno e Bagliore interno: le stesse voci, l'interno ha in più l'origine  -->
          <StackPanel IsVisible="{Binding PaginaBagliore}" Spacing="12">
             <TextBlock Classes="titolo" Text="{Binding TitoloBagliore}" />

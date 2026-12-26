@@ -76,7 +76,7 @@ public static partial class Fusione
       return programma.ToColorFilter(valori);
    }
 
-   /// <summary>Gli effetti sopra il livello già mescolato: il pattern, la sfumatura, le tinte e il bagliore interno, se non fanno parte dei suoi pixel, e l'ombra interna, che non ne fa mai parte</summary>
+   /// <summary>Gli effetti sopra il livello già mescolato: il pattern, la sfumatura, le tinte, la finitura lucida e il bagliore interno, se non fanno parte dei suoi pixel, e l'ombra interna, che non ne fa mai parte</summary>
    private static void DisegnaSopra(Foglio foglio, Livello livello, bool ritaglio)
    {
       if (!livello.Avanzata.EffettiInsieme)
@@ -90,12 +90,17 @@ public static partial class Fusione
       }
    }
 
-   /// <summary>Il pattern, la sfumatura, le tinte e il bagliore interno su tutta la superficie, dalla più bassa: la forma del livello si applica dopo. Con <paramref name="ritaglio"/> la trasparenza di quello che c'è resta com'è</summary>
+   /// <summary>Il pattern, la sfumatura, le tinte, la finitura lucida e il bagliore interno su tutta la superficie, dalla più bassa: la forma del livello si applica dopo. Con <paramref name="ritaglio"/> la trasparenza di quello che c'è resta com'è</summary>
    private static void DisegnaTinte(Foglio foglio, Livello livello, bool ritaglio)
    {
       foreach (EffettoLivello tinta in livello.Effetti.DaDisegnare)
       {
          DisegnaCopertura(foglio, tinta, foglio.Sagome(livello)?.Distese ?? [], ritaglio);
+      }
+
+      if (foglio.Sagome(livello)?.Finitura is SagomaOmbra finitura)
+      {
+         DisegnaOmbra(foglio, finitura, ritaglio);
       }
 
       if (foglio.Sagome(livello)?.BaglioreInterno is SagomaOmbra bagliore)

@@ -25,6 +25,7 @@ public partial class StileLivelloWindow : Window
       InitializeComponent();
       AddHandler(PointerPressedEvent, (_, e) => _conAlt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel, handledEventsToo: true);
       CampoAngolo.ValueChanged += Angolo_ValueChanged;
+      CampoAngoloFinitura.ValueChanged += Angolo_ValueChanged;
       AddHandler(KeyDownEvent, Campo_KeyDown, RoutingStrategies.Tunnel);
       AddHandler(KeyDownEvent, (_, _) => _conAlt = false, RoutingStrategies.Tunnel, handledEventsToo: true);
    }
@@ -40,6 +41,7 @@ public partial class StileLivelloWindow : Window
       Riempi(MetodoTraccia, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoOmbra, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoBagliore, vm.MetodiEffetto, gruppo: false);
+      Riempi(MetodoFinitura, vm.MetodiEffetto, gruppo: false);
 
       DataContext = vm;
       vm.PropertyChanged += ViewModel_PropertyChanged;
@@ -52,7 +54,7 @@ public partial class StileLivelloWindow : Window
       };
       Aggiorna(vm);
       //Come aprendo il pannello per scriverla: l'opacità è già scelta; per la traccia la dimensione
-      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaSfumatura ? CampoOpacitaSfumatura : vm.PaginaPattern ? CampoOpacitaPattern : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : CampoOpacita);
+      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaSfumatura ? CampoOpacitaSfumatura : vm.PaginaPattern ? CampoOpacitaPattern : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : vm.PaginaFinitura ? CampoOpacitaFinitura : CampoOpacita);
    }
 
    /// <summary>
@@ -95,6 +97,7 @@ public partial class StileLivelloWindow : Window
       MetodoTraccia.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoTraccia);
       MetodoOmbra.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoOmbra);
       MetodoBagliore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoBagliore);
+      MetodoFinitura.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoFinitura);
       if (Canale.ItemsSource is not IReadOnlyList<string> prima || !prima.SequenceEqual(vm.CanaliSoglie))
       {
          Canale.ItemsSource = vm.CanaliSoglie;
@@ -157,6 +160,14 @@ public partial class StileLivelloWindow : Window
       if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoBagliore.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
       {
          vm.MetodoBagliore = metodo;
+      }
+   }
+
+   private void MetodoFinitura_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+   {
+      if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoFinitura.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
+      {
+         vm.MetodoFinitura = metodo;
       }
    }
 

@@ -98,6 +98,18 @@ internal static partial class FormatoPsd
                }
 
                break;
+            case Finitura finitura:
+               Comune("ChFX", 12);
+               d.Scelta("Md  ", "BlnM", NomeMetodo(finitura.Metodo));
+               d.Colore("Clr ", finitura.Colore);
+               d.Vero("AntA", finitura.AntiAlias);
+               d.Vero("Invr", finitura.Inverti);
+               d.Percento("Opct", finitura.Opacita * 100);
+               d.Gradi("lagl", finitura.Angolo);
+               d.Pixel("Dstn", finitura.Distanza);
+               d.Pixel("blur", finitura.Dimensione);
+               d.Contorno("MpgS", finitura.Contorno);
+               break;
             case Bagliore bagliore:
                BaglioreInterno? interno = bagliore as BaglioreInterno;
                Comune(interno is null ? "OrGl" : "IrGl", (interno is null ? 14 : 15) + (bagliore.ConSfumatura ? 1 : 0));

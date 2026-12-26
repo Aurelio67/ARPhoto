@@ -463,7 +463,7 @@ public static partial class CatalogoFunzioni
          F("layer.layerStyle.traccia", "Traccia…", 5, icona: MaterialIconKind.BorderOutside, stato: StatoFunzione.Completata),
          F("layer.layerStyle.ombraInterna", "Ombra interna…", 5, icona: MaterialIconKind.BorderInside, stato: StatoFunzione.Completata),
          F("layer.layerStyle.baglioreInterno", "Bagliore interno…", 5, icona: MaterialIconKind.LightbulbOnOutline, stato: StatoFunzione.Completata),
-         .. L("layer.layerStyle", 5, "Finitura lucida…"),
+         F("layer.layerStyle.finituraLucida", "Finitura lucida…", 5, icona: MaterialIconKind.Waves, stato: StatoFunzione.Completata),
          F("layer.layerStyle.sovrapposizioneColore", "Sovrapposizione colore…", 5, icona: MaterialIconKind.FormatColorFill, stato: StatoFunzione.Completata),
          F("layer.layerStyle.sovrapposizioneSfumatura", "Sovrapposizione sfumatura…", 5, icona: MaterialIconKind.GradientVertical, stato: StatoFunzione.Completata),
          F("layer.layerStyle.sovrapposizionePattern", "Sovrapposizione pattern…", 5, icona: MaterialIconKind.Texture, stato: StatoFunzione.Completata),

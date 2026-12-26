@@ -88,7 +88,7 @@ public sealed record Traccia : EffettoLivello
    public bool Piena => Opacita >= 1 && Riempimento switch { RiempimentoTraccia.Sfumatura => !Stesura.Gradiente.ConTrasparenza, RiempimentoTraccia.Pattern => !Disegno.Pattern.ConTrasparenza, _ => true };
 }
 
-/// <summary>Quello che hanno in comune le ombre e i bagliori: una forma sfumata di tinta unita (<see cref="FormaOmbra"/>)</summary>
+/// <summary>Quello che hanno in comune le ombre, i bagliori e la finitura lucida: una forma sfumata di tinta unita (<see cref="FormaOmbra"/>)</summary>
 public abstract record EffettoSfumato : EffettoLivello
 {
    public const int DimensioneMassima = 250;
@@ -206,6 +206,29 @@ public sealed record BaglioreInterno : Bagliore
    public override TipoEffetto Tipo => TipoEffetto.BaglioreInterno;
 
    public OrigineBagliore Origine { get; init; }
+
+   public override bool Esterno => false;
+}
+
+/// <summary>Finitura lucida: le pieghe di luce di una stoffa lucida, date dalla differenza fra due copie sfumate della forma, spostate in versi opposti (<see cref="FormaOmbra.Lucida"/>)</summary>
+public sealed record Finitura : EffettoSfumato
+{
+   public const int DistanzaMinima = 1;
+   public const int DistanzaMassima = 250;
+
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static Finitura Iniziale { get; } = new() { Metodo = MetodoFusione.Moltiplica, Opacita = 0.5, Distanza = 12, Dimensione = 19, AntiAlias = true, Inverti = true };
+
+   public override TipoEffetto Tipo => TipoEffetto.Finitura;
+
+   /// <summary>In che direzione si allontanano le due copie, in gradi. È suo: non segue la luce globale</summary>
+   public int Angolo { get; init; } = 90;
+
+   /// <summary>Di quanti pixel ogni copia si allontana dal livello, da <see cref="DistanzaMinima"/> a <see cref="DistanzaMassima"/></summary>
+   public int Distanza { get; init; } = DistanzaMinima;
+
+   /// <summary>La tinta sta dove le due copie sono uguali, invece che dove sono diverse</summary>
+   public bool Inverti { get; init; }
 
    public override bool Esterno => false;
 }

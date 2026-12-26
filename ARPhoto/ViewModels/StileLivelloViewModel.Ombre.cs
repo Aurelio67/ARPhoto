@@ -106,7 +106,7 @@ public sealed partial class StileLivelloViewModel
       }
    }
 
-   /// <summary>Si comincia a trascinare l'ombra, la sfumatura o il pattern sul quadro; falso se la pagina non ha niente da spostare</summary>
+   /// <summary>Si comincia a trascinare l'ombra, la finitura lucida, la sfumatura o il pattern sul quadro; falso se la pagina non ha niente da spostare</summary>
    public bool InizioTrascinamento()
    {
       if (SfumaturaTrascinabile)
@@ -121,6 +121,12 @@ public sealed partial class StileLivelloViewModel
          return true;
       }
 
+      if (PaginaFinitura)
+      {
+         InizioFinitura();
+         return true;
+      }
+
       if (!PaginaOmbra)
       {
          return false;
@@ -131,7 +137,7 @@ public sealed partial class StileLivelloViewModel
       return true;
    }
 
-   /// <summary>L'ombra, la sfumatura o il pattern si sposta quanto il puntatore, in pixel del documento, da dov'era quando si è cominciato</summary>
+   /// <summary>L'ombra, la finitura lucida, la sfumatura o il pattern si sposta quanto il puntatore, in pixel del documento, da dov'era quando si è cominciato</summary>
    public void Trascina(double x, double y)
    {
       if (SfumaturaTrascinabile)
@@ -143,6 +149,12 @@ public sealed partial class StileLivelloViewModel
       if (PatternTrascinabile)
       {
          TrascinaPattern(x, y);
+         return;
+      }
+
+      if (PaginaFinitura)
+      {
+         TrascinaFinitura(x, y);
          return;
       }
 

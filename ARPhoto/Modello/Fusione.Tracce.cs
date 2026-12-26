@@ -205,14 +205,14 @@ public static partial class Fusione
       List<SovrapposizioneColore> tinte = [.. livello.Effetti.DaDisegnare.OfType<SovrapposizioneColore>()];
       Traccia? traccia = EffettoDi<Traccia>(livello);
       OmbraInterna? interna = EffettoDi<OmbraInterna>(livello);
-      BaglioreInterno? bagliore = EffettoDi<BaglioreInterno>(livello);
+      List<EffettoLivello> luci = [.. livello.Effetti.DaDisegnare.Where(e => e is BaglioreInterno or Finitura)];
       List<EffettoLivello> distese = [.. livello.Effetti.DaDisegnare.Where(e => e is SovrapposizioneSfumatura or SovrapposizionePattern)];
       List<EffettoSfumato> esterni = Esterni(livello);
-      return (traccia is not null || interna is not null || bagliore is not null || distese.Count > 0) && (traccia is null || (traccia.Metodo == MetodoFusione.Normale && !(traccia.Sovrastampa && MascheraSopra(livello)))) && livello.Metodo is MetodoFusione.Normale or MetodoFusione.Attraversa
+      return (traccia is not null || interna is not null || luci.Count > 0 || distese.Count > 0) && (traccia is null || (traccia.Metodo == MetodoFusione.Normale && !(traccia.Sovrastampa && MascheraSopra(livello)))) && livello.Metodo is MetodoFusione.Normale or MetodoFusione.Attraversa
          && avanzata is { Foratura: Foratura.Nessuna, TrasparenzaForma: true } && !avanzata.ConSoglie
          && (avanzata.EffettiInsieme || livello.Riempimento >= 1 ? tinte.TrueForAll(t => t.Metodo != MetodoFusione.Dissolvi) : tinte is [] or [{ Metodo: MetodoFusione.Normale }])
          && (interna is null || (livello.Riempimento >= 1 && interna.Metodo != MetodoFusione.Dissolvi))
-         && (bagliore is null || ((avanzata.EffettiInsieme || livello.Riempimento >= 1) && bagliore.Metodo != MetodoFusione.Dissolvi))
+         && (luci.Count == 0 || ((avanzata.EffettiInsieme || livello.Riempimento >= 1) && luci.TrueForAll(l => l.Metodo != MetodoFusione.Dissolvi)))
          && (distese.Count == 0 || ((avanzata.EffettiInsieme || livello.Riempimento >= 1) && distese.TrueForAll(d => d.Metodo != MetodoFusione.Dissolvi)))
          //Gli effetti esterni si disegnano prima: chi li fora deve coprirli del tutto; chi non fora la sua ombra, se si vede attraverso e ha una traccia, la mostra doppia
          && (esterni.Count == 0 || (OmbraLibera(livello) && esterni.TrueForAll(e => e.Forato ? livello.Riempimento >= 1 && traccia is null or { Piena: true } or { Sovrastampa: true } : livello.Riempimento >= 1 || traccia is null)));
@@ -330,7 +330,7 @@ public static partial class Fusione
       //Senza traccia il livello tiene la sua forma
       Traccia? traccia = EffettoDi<Traccia>(livello);
       return ombraPrima ? new(null, esterne) : new(traccia is not null ? Bordo(contenuto, forma, traccia, scala, intorno) : new FormaTraccia(forma, forma, forma),
-         esterne, Sagoma(contenuto, forma, EffettoDi<OmbraInterna>(livello), scala, intorno), Sagoma(contenuto, forma, EffettoDi<BaglioreInterno>(livello), scala, intorno),
+         esterne, Sagoma(contenuto, forma, EffettoDi<OmbraInterna>(livello), scala, intorno), Sagoma(contenuto, forma, EffettoDi<BaglioreInterno>(livello), scala, intorno), Sagoma(contenuto, forma, EffettoDi<Finitura>(livello), scala, intorno),
          Distese(livello, grandezza, scala), Stesa(contenuto, forma, livello, traccia, grandezza, scala, intorno));
    }
 
@@ -357,8 +357,9 @@ public static partial class Fusione
       Contenuto contenuto = ContenutoDi(livelli, inizio, posto, fine, conPixel: true, grandezza, inPiccolo);
       double scala = Scala(livelli, grandezza, inPiccolo);
       FormaTraccia forma = traccia is null ? new(contenuto.Forma!, contenuto.Forma!, contenuto.Forma!) : Bordo(contenuto, contenuto.Forma!, traccia, scala);
-      SagomaOmbra? ombra = Sagoma(contenuto, contenuto.Forma!, EffettoDi<OmbraInterna>(livello), scala, 0), bagliore = Sagoma(contenuto, contenuto.Forma!, EffettoDi<BaglioreInterno>(livello), scala, 0);
-      List<SagomaOmbra> interne = [.. new[] { bagliore, ombra }.OfType<SagomaOmbra>()];
+      SagomaOmbra? ombra = Sagoma(contenuto, contenuto.Forma!, EffettoDi<OmbraInterna>(livello), scala, 0), bagliore = Sagoma(contenuto, contenuto.Forma!, EffettoDi<BaglioreInterno>(livello), scala, 0),
+         finitura = Sagoma(contenuto, contenuto.Forma!, EffettoDi<Finitura>(livello), scala, 0);
+      List<SagomaOmbra> interne = [.. new[] { finitura, bagliore, ombra }.OfType<SagomaOmbra>()];
       esterne = [.. Esterni(livello).Select(e => Sagoma(contenuto, contenuto.Forma!, e, scala, 0)!)];
       SKBitmap pixel = contenuto.Pixel!, risultato = StatoDocumento.NuovaBitmap(pixel.Width, pixel.Height);
       SovrapposizioneColore? velo = null;

@@ -74,6 +74,10 @@ public sealed class Impostazioni
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public ValoriBagliore? BaglioreInterno { get; set; }
 
+   /// <summary>I valori con cui nasce una Finitura lucida (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriFinitura? Finitura { get; set; }
+
    /// <summary>L'elenco dei contorni, se l'utente l'ha cambiato; null = quelli inclusi</summary>
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public List<Contorno>? Contorni { get; set; }
@@ -265,6 +269,35 @@ public sealed class ValoriBagliore
    public Gradiente? Gradiente { get; set; }
 
    public MetodoSfumatura MetodoColori { get; set; } = MetodoSfumatura.Uniforme;
+}
+
+/// <summary>I valori di una finitura lucida come si salvano nelle impostazioni</summary>
+public sealed class ValoriFinitura
+{
+   public MetodoFusione Metodo { get; set; }
+
+   /// <summary>#RRGGBB</summary>
+   public string Colore { get; set; } = string.Empty;
+
+   /// <summary>Da 0 a 100</summary>
+   public int Opacita { get; set; } = 100;
+
+   /// <summary>In gradi</summary>
+   public int Angolo { get; set; }
+
+   /// <summary>In pixel</summary>
+   public int Distanza { get; set; }
+
+   /// <summary>In pixel</summary>
+   public int Dimensione { get; set; }
+
+   /// <summary>Null = senza cambiamenti</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public Contorno? Contorno { get; set; }
+
+   public bool AntiAlias { get; set; }
+
+   public bool Inverti { get; set; }
 }
 
 /// <summary>Un file aperto di recente e quando è stato aperto l'ultima volta</summary>

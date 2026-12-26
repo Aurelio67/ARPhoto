@@ -163,6 +163,8 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
    public bool PaginaOmbra => PaginaEffetto is TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna;
 
+   public bool PaginaFinitura => PaginaEffetto == TipoEffetto.Finitura;
+
    public bool PaginaBagliore => PaginaEffetto is TipoEffetto.BaglioreEsterno or TipoEffetto.BaglioreInterno;
 
    public bool PaginaBaglioreInterno => PaginaEffetto == TipoEffetto.BaglioreInterno;

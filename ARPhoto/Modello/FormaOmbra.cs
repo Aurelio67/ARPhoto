@@ -4,7 +4,7 @@ using ARPhoto.Enums;
 namespace ARPhoto.Modello;
 
 /// <summary>
-/// La forma di un'ombra o di un bagliore, sfumata e non ancora spostata: così cambiando angolo e distanza non si rifà. È più grande del quadro di
+/// La forma di un'ombra, di un bagliore o della finitura lucida, sfumata e non ancora spostata: così cambiando angolo e distanza non si rifà. È più grande del quadro di
 /// <paramref name="Margine"/> punti per lato, dove la sfumatura esce; oltre, vale quanto sul bordo
 /// </summary>
 /// <param name="Quanto">Dove può arrivare la grana: verso la fine della sfumatura ce n'è meno. Senza contorno lo dicono i <paramref name="Valori"/></param>
@@ -140,7 +140,6 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
             return;
          }
 
-         //La media di nove uscite prese fra il punto, quello a destra e quelli sotto, a un terzo di pixel l'una dall'altra
          for (int x = 0; x < a.Length; x++)
          {
             int dopo = Math.Min(x + 1, lato - 1);
@@ -150,18 +149,109 @@ public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto
                continue;
             }
 
-            int l1 = qui[x], l2 = qui[dopo], l3 = sotto[x], l4 = sotto[dopo];
-            float somma = 0;
-            for (int i = 0; i < 3; i++)
-            {
-               int sinistra = (l1 * (3 - i)) + (l3 * i), destra = (l2 * (3 - i)) + (l4 * i);
-               somma += uscite[sinistra / 3] + uscite[((sinistra * 2) + destra) / 9] + uscite[(sinistra + (destra * 2)) / 9];
-            }
-
-            a[x] = (byte)(Math.Min(somma / 9, tetto[qui[x]]) + 0.5f);
+            a[x] = (byte)(Math.Min(Nove(uscite, qui[x], qui[dopo], sotto[x], sotto[dopo]), tetto[qui[x]]) + 0.5f);
          }
       });
       return new(risultato, fine.Margine, quanto, finestra);
+   }
+
+   /// <summary>Una sfumatura passata dal contorno, sempre con 16 bit per punto: la differenza fra due punti vicini può essere piccola</summary>
+   internal static Fine Passata(Fine fine, Contorno contorno, bool antiAlias)
+   {
+      if (contorno.SenzaCambiamenti)
+      {
+         return fine;
+      }
+
+      float[] uscite = new float[Tutto + 1];
+      IReadOnlyList<float> tabella = contorno.Tabella;
+      for (int v = 0; v <= Tutto; v++)
+      {
+         float x = v / 257f;
+         int i = Math.Min(254, (int)x);
+         uscite[v] = (tabella[i] + ((tabella[i + 1] - tabella[i]) * (x - i))) * 257;
+      }
+
+      int lato = fine.Larghezza;
+      ushort[] valori = GC.AllocateUninitializedArray<ushort>(fine.Valori.Length);
+      _ = Parallel.For(0, fine.Altezza, y =>
+      {
+         ReadOnlySpan<ushort> qui = fine.Riga(y), sotto = fine.Riga(Math.Min(y + 1, fine.Altezza - 1));
+         Span<ushort> a = valori.AsSpan(y * lato, lato);
+         for (int x = 0; x < a.Length; x++)
+         {
+            int dopo = Math.Min(x + 1, lato - 1);
+            a[x] = (ushort)((antiAlias && !(qui[x] == qui[dopo] && qui[x] == sotto[x] && qui[x] == sotto[dopo]) ? Nove(uscite, qui[x], qui[dopo], sotto[x], sotto[dopo]) : uscite[qui[x]]) + 0.5f);
+         }
+      });
+      return fine with { Valori = valori };
+   }
+
+   /// <summary>
+   /// La finitura lucida: quanto sono diverse due copie della stessa forma, una spostata di (<paramref name="spostaX"/>, <paramref name="spostaY"/>) e l'altra al contrario.
+   /// È grande come il quadro: si vede solo sui pixel del livello
+   /// </summary>
+   /// <param name="inverti">Quanto sono uguali</param>
+   internal static FormaOmbra Lucida(Fine fine, int spostaX, int spostaY, bool inverti)
+   {
+      int larghezza = fine.Larghezza - (fine.Margine * 2), altezza = fine.Altezza - (fine.Margine * 2);
+      Copertura risultato = new(larghezza, altezza);
+      _ = Parallel.For(0, altezza, () => (new ushort[larghezza], new ushort[larghezza]), (y, _, righe) =>
+      {
+         ReadOnlySpan<ushort> a = Spostata(righe.Item1, spostaX, y - spostaY), b = Spostata(righe.Item2, -spostaX, y + spostaY);
+         Span<byte> uscita = risultato.Riga(y);
+         int x = 0, blocco = Vector<ushort>.Count;
+         ushort contrario = inverti ? ushort.MaxValue : (ushort)0;
+         Vector<ushort> xor = new(contrario);
+         Span<byte> otto = stackalloc byte[Vector<byte>.Count];
+         for (; x <= uscita.Length - blocco; x += blocco)
+         {
+            Vector<ushort> uno = new(a[x..]), due = new(b[x..]), v = (Vector.Max(uno, due) - Vector.Min(uno, due)) ^ xor;
+            //Diviso 257, senza resto
+            v = (v - (v >>> 8)) >>> 8;
+            Vector.Narrow(v, v).CopyTo(otto);
+            otto[..blocco].CopyTo(uscita[x..]);
+         }
+
+         for (; x < uscita.Length; x++)
+         {
+            uscita[x] = (byte)((Math.Abs(a[x] - b[x]) ^ contrario) / 257);
+         }
+
+         return righe;
+      }, _ => { });
+      return new(risultato, 0);
+
+      //La riga del quadro di una copia; oltre il margine vale quanto sul bordo
+      ReadOnlySpan<ushort> Spostata(ushort[] riga, int sposta, int y)
+      {
+         ReadOnlySpan<ushort> da = fine.Riga(Math.Clamp(y + fine.Margine, 0, fine.Altezza - 1));
+         int inizio = fine.Margine - sposta;
+         if (inizio >= 0 && inizio + larghezza <= da.Length)
+         {
+            return da.Slice(inizio, larghezza);
+         }
+
+         for (int x = 0; x < riga.Length; x++)
+         {
+            riga[x] = da[Math.Clamp(inizio + x, 0, da.Length - 1)];
+         }
+
+         return riga;
+      }
+   }
+
+   //La media di nove uscite prese fra il punto, quello a destra e quelli sotto, a un terzo di pixel l'una dall'altra
+   private static float Nove(float[] uscite, int l1, int l2, int l3, int l4)
+   {
+      float somma = 0;
+      for (int i = 0; i < 3; i++)
+      {
+         int sinistra = (l1 * (3 - i)) + (l3 * i), destra = (l2 * (3 - i)) + (l4 * i);
+         somma += uscite[sinistra / 3] + uscite[((sinistra * 2) + destra) / 9] + uscite[(sinistra + (destra * 2)) / 9];
+      }
+
+      return somma / 9;
    }
 
    /// <summary>Una sfumatura con 16 bit per punto</summary>

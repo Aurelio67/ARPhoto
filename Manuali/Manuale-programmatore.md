@@ -549,7 +549,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
-   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.37)
+   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.38)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1838,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.37): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.38): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1943,7 +1943,7 @@ Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLi
 
 **Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
 
-**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.37 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
+**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.38 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
 
 > [!NOTE]
 > Verificato su 220 documenti PSD e 64 PSB. Nei casi confrontabili punto per punto lo scarto è entro 3 su 255, tranne cinque con un massimo fra 4 e 7: un gruppo che attraversa con effetto, e *Fondi se* con gli effetti uniti ai pixel. Quattordici casi con *Dissolvi*, che è casuale, sono confrontati solo per colore medio. 1200 composizioni senza effetti sono identiche a prima, byte per byte.
@@ -2078,7 +2078,7 @@ Modifica(documento, nome, "layer.layerStyle.globalLight", s => s.ConLuce(new Luc
 
 | File | Cosa fa |
 |---|---|
-| `Modello/EffettiLivello.cs` | `EffettoSfumato` (ciò che ombre e bagliori hanno in comune, con `Contorno` e `AntiAlias`), `Bagliore`, `BaglioreEsterno`, `BaglioreInterno` |
+| `Modello/EffettiLivello.cs` | `EffettoSfumato` (ciò che ombre, bagliori e finitura lucida hanno in comune, con `Contorno` e `AntiAlias`), `Bagliore`, `BaglioreEsterno`, `BaglioreInterno` |
 | `Modello/Contorno.cs`, `Modello/ContorniInclusi.cs` | La curva e i 17 contorni inclusi |
 | `Modello/FormaOmbra.cs` | La forma, morbida o precisa, e `Contorna`, che le applica intervallo e curva |
 | `Modello/Fusione.Ombre.cs` | Come si disegnano |
@@ -2115,7 +2115,7 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 - Con l'anti-alias `v` è la media di nove letture fra il punto e i suoi vicini a destra e in basso: si interpola `m`, e la curva si applica a ogni lettura. Con la curva lineare e l'intervallo a 100 non c'è niente da ammorbidire e il calcolo si salta.
 - Un'ombra ha sempre l'intervallo a 100.
 
-**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione pattern, Sovrapposizione sfumatura, Sovrapposizione colore, Bagliore interno, Ombra interna, Traccia.
+**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione pattern, Sovrapposizione sfumatura, Sovrapposizione colore, Finitura lucida (§ 9.38), Bagliore interno, Ombra interna, Traccia.
 
 - Il Bagliore esterno è sempre forato dal livello; quello interno si vede solo dentro.
 - *Fondi effetti interni come gruppo* comprende il Bagliore interno.
@@ -2123,7 +2123,7 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 
 **L'elenco dei contorni** è uno per tutto il programma, nelle impostazioni: `Contorni` (`null` finché è quello incluso) e `VistaContorni`. I valori predefiniti sono `BaglioreEsterno` e `BaglioreInterno`.
 
-**Un altro effetto con un contorno** deriva da `EffettoSfumato`: la riga *Contorno* della pagina è `<v:ContornoEffettoView />`, e nel PSD basta `d.Contorno("TrnS", …)`.
+**Un altro effetto con un contorno** deriva da `EffettoSfumato`: la riga *Contorno* della pagina è `<v:ContornoEffettoView />`, e nel PSD basta `d.Contorno("TrnS", …)` (la Finitura lucida usa `MpgS`).
 
 **Un menu dentro una tendina** è un `MenuComparsa`, non un `MenuFlyout`: con quello normale <kbd>Esc</kbd> arriva fino al pulsante Annulla della finestra (chiudendosi, `MenuComparsa` ridà i tasti a chi l'ha aperto, così anche un secondo <kbd>Esc</kbd> chiude solo la tendina), e per l'arrotondamento dell'altezza possono comparire le frecce per scorrere.
 
@@ -2242,6 +2242,52 @@ scala 250    quattro punti, passo 1 / 2,5       scala 5     dimezzato tre volte,
 
 > [!NOTE]
 > 554 casi confrontati, in PSD e in PSB (gli stessi pixel), con un programma esterno: metodi, scale da 1 a 1000, angoli, posizioni, trasparenze, tracce, gruppi, ritagli, forature, soglie. Senza rotazione tutti entro 6 livelli su 255, tranne 0,3% dei punti con *Colore più scuro* e *più chiaro* (due colori con la stessa luminosità), 0,1% con *Dividi* e un caso con *Fondi se* (9). Con un angolo il disegno può essere spostato di un pixel o poco più: l'altro programma arrotonda il posto di ogni ripetizione, ARPhoto no. *Dissolvi* è confrontato per colore medio. Tempi a 21 megapixel, pila intera: 42–62 ms al 100%, 59–88 con scala o angolo, 85 in *Moltiplica*; traccia 30, con un angolo 58; sfumatura 48, colore 11, senza effetti 10. Senza un pattern l'immagine e i file sono identici, byte per byte, a prima.
+
+### 9.38 La Finitura lucida (fase 5)
+
+**ID:** `layer.layerStyle.finituraLucida` (menu, pulsante Stile, finestra, filtro).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/EffettiLivello.cs` | `Finitura`, che deriva da `EffettoSfumato` (`Estensione` e `Disturbo` non li usa) |
+| `Modello/FormaOmbra.cs` | `Passata`, la sfumatura passata dal contorno, e `Lucida`, la differenza fra le due copie |
+| `Modello/Fusione.Ombre.cs` | `SagomaFinitura`, con ciò che si tiene in memoria |
+| `Modello/Fusione.Effetti.cs`, `Modello/Fusione.Tracce.cs` | Il suo posto fra gli effetti interni |
+| `ViewModels/StileLivelloViewModel.Finitura.cs` | La pagina, il trascinamento e il predefinito |
+| `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | L'oggetto `ChFX` |
+
+```csharp
+Finitura seta = Finitura.Iniziale with { Colore = SKColors.White, Metodo = MetodoFusione.Scolora, Distanza = 40, Dimensione = 60 };
+Modifica(documento, nome, "layer.layerStyle.finituraLucida", s => StileLivello.ImpostaEffetti(s, indice, s.Livelli[indice].Effetti.Con(seta)));
+```
+
+**La forma.** `S` è la trasparenza del livello sfumata come per le ombre (§ 9.34), senza estensione e con 16 bit per punto; `(dx, dy)` lo spostamento che dà `LuceGlobale.Spostamento` con l'angolo e la distanza dell'effetto:
+
+```text
+C = contorno(S)                                  con l'anti-alias la media di nove letture (§ 9.35)
+v = | C(x − dx, y − dy) − C(x + dx, y + dy) |
+v = 255 − v                                      con Inverti; poi si tronca all'intero
+```
+
+- Il contorno passa **prima** della differenza: una curva e la sua capovolta danno quindi lo stesso disegno.
+- La differenza di due valori vicini è piccola: con 8 bit le pieghe larghe farebbero dei gradini, per questo si resta a 16 fino alla fine.
+- Una distanza di 0 non ha senso (le due copie sarebbero uguali): il minimo è 1.
+- `Lucida` è grande come il quadro, senza margine: la finitura si vede solo sui pixel del livello.
+
+**In memoria** restano la sfumatura, quella passata dal contorno e l'ultima differenza: cambiando angolo o distanza, anche trascinando, si rifà solo quest'ultima; cambiando colore, metodo o opacità niente.
+
+**La composizione.** Sta sopra la Sovrapposizione colore e sotto il Bagliore interno, e fa parte degli effetti interni come gruppo. L'angolo è suo: la luce globale non lo cambia, ma ruotando o riflettendo il documento gira anche lui (`RotazioneImmagine`).
+
+**Nelle impostazioni:** `Finitura`, i valori predefiniti (`null` se sono quelli originali).
+
+**Nel PSD** `ChFX` ha `enab`, `Md  `, `Clr `, `AntA`, `Invr`, `Opct`, `lagl`, `Dstn`, `blur` e `MpgS` (il contorno, `ShpC`).
+
+> [!NOTE]
+> 1043 casi confrontati, in PSD e in PSB (gli stessi pixel), con un programma esterno: metodi, opacità, angoli, distanze, dimensioni, tutti i contorni inclusi con e senza anti-alias, *Inverti*, riempimento, soglie, forature, maschere, ritagli, gruppi, insieme agli altri effetti. 1019 punto per punto: tutti entro 6 livelli su 255, tranne due casi con *Fondi se* (9), 0,1% dei punti con *Colore più scuro* e *più chiaro* (due colori con la stessa luminosità) e uno con *Miscela dura*, che ha solo due uscite per canale e su una soglia può scegliere l'altra (5% dei punti). *Dissolvi*, che è casuale, è confrontato per colore medio (24 casi). 3000 casi senza finitura, immagine e file PSD e PSB, sono identici a prima, byte per byte.
+>
+> Tempi a 21 megapixel, pila intera: con i valori originali 93–106 ms, in *Normale* 36–53, su un livello in *Moltiplica* 626–638; cambiando angolo, distanza, dimensione, contorno o *Inverti* 88–109, cambiando solo l'opacità 86–89. Bagliore interno 90–102, sovrapposizione colore 12, senza effetti 11.
 
 <div style="page-break-after: always;"></div>
 
@@ -2489,7 +2535,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.37) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.38) |
 | `ARPhoto/ViewModels/ElencoContorniViewModel.cs`, `ModificaContornoViewModel.cs` | L'elenco dei contorni e la finestra che ne disegna uno (§ 9.35) |
 | `ARPhoto/ViewModels/LuceGlobaleViewModel.cs` | Finestra Luce globale (§ 9.34) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
@@ -2581,6 +2627,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Finitura lucida: § 9.38, `FormaOmbra.Passata` e `Lucida`, §§ 9.31, 9.32 e 9.35 aggiornati. |
 | Dicembre 2026 | Sovrapposizione pattern e pattern: § 9.37, elenco a gruppi in comune con le sfumature, riempimento Pattern della Traccia, §§ 9.31, 9.35 e 9.36 aggiornati, mappa dei file, prefissi `patternIncluso.` e `patterns.`, due insidie nuove. |
 | Dicembre 2026 | Sovrapposizione sfumatura e sfumature: § 9.36, riempimento Sfumatura di Traccia e bagliori, § 9.35 aggiornato, mappa dei file, prefissi `sfumatura.` e `sfumature.`. |
 | Dicembre 2026 | Bagliori e contorni: § 9.35, `EffettoSfumato`, §§ 9.31–9.34 aggiornati, mappa dei file, prefisso `contorno.`. |

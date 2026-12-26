@@ -134,9 +134,11 @@ public sealed partial class StileLivelloViewModel
    public string CodiceTinta => Codice(ColoreEffetto);
 
    /// <summary>Il titolo della finestra dove si sceglie</summary>
-   public string TitoloTinta => PaginaBagliore ? Lingua.Istanza.T("effetti.tinta.bagliore", "Colore del bagliore") : PaginaOmbra ? Lingua.Istanza.T("effetti.tinta.ombra", "Colore dell'ombra") : PaginaTraccia ? Lingua.Istanza.T("effetti.tinta.traccia", "Colore della traccia") : Lingua.Istanza.T("effetti.tinta.titolo", "Colore della sovrapposizione");
+   public string TitoloTinta => PaginaFinitura ? Lingua.Istanza.T("effetti.tinta.finitura", "Colore della finitura") : PaginaBagliore ? Lingua.Istanza.T("effetti.tinta.bagliore", "Colore del bagliore") : PaginaOmbra ? Lingua.Istanza.T("effetti.tinta.ombra", "Colore dell'ombra") : PaginaTraccia ? Lingua.Istanza.T("effetti.tinta.traccia", "Colore della traccia") : Lingua.Istanza.T("effetti.tinta.titolo", "Colore della sovrapposizione");
 
-   public string SuggerimentoTinta => PaginaBagliore
+   public string SuggerimentoTinta => PaginaFinitura
+      ? Lingua.Istanza.T("effetti.tinta.finitura.descrizione", "Il colore delle pieghe · Clic: scegline un altro, vedendolo subito sul quadro")
+      : PaginaBagliore
       ? Lingua.Istanza.T("effetti.tinta.bagliore.descrizione", "Il colore del bagliore · Clic: scegline un altro, vedendolo subito sul quadro")
       : PaginaOmbra
       ? Lingua.Istanza.T("effetti.tinta.ombra.descrizione", "Il colore dell'ombra · Clic: scegline un altro, vedendolo subito sul quadro")
@@ -195,6 +197,14 @@ public sealed partial class StileLivelloViewModel
             Variazione = Bagliore.Variazione, ConSfumatura = Bagliore.ConSfumatura, Gradiente = Bagliore.Gradiente, MetodoColori = Bagliore.MetodoColori
          });
       }
+      else if (PaginaFinitura)
+      {
+         _impostazioni.Finitura = new ValoriFinitura
+         {
+            Metodo = Finitura.Metodo, Colore = Codice(Finitura.Colore), Opacita = (int)OpacitaFinitura, Angolo = Finitura.Angolo, Distanza = Finitura.Distanza, Dimensione = Finitura.Dimensione,
+            Contorno = Finitura.Contorno.SenzaCambiamenti ? null : Finitura.Contorno, AntiAlias = Finitura.AntiAlias, Inverti = Finitura.Inverti
+         };
+      }
       else if (PaginaTraccia)
       {
          _impostazioni.Traccia = new ValoriTraccia
@@ -229,7 +239,7 @@ public sealed partial class StileLivelloViewModel
          return;
       }
 
-      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaTraccia ? _impostazioni.Traccia is not null : PaginaSfumatura ? _impostazioni.SovrapposizioneSfumatura is not null : PaginaPattern ? _impostazioni.SovrapposizionePattern is not null : _impostazioni.SovrapposizioneColore is not null);
+      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaFinitura ? _impostazioni.Finitura is not null : PaginaTraccia ? _impostazioni.Traccia is not null : PaginaSfumatura ? _impostazioni.SovrapposizioneSfumatura is not null : PaginaPattern ? _impostazioni.SovrapposizionePattern is not null : _impostazioni.SovrapposizioneColore is not null);
       if (personale)
       {
          if (PaginaOmbra)
@@ -239,6 +249,10 @@ public sealed partial class StileLivelloViewModel
          else if (PaginaBagliore)
          {
             ImpostaBagliore(null);
+         }
+         else if (PaginaFinitura)
+         {
+            _impostazioni.Finitura = null;
          }
          else if (PaginaTraccia)
          {
@@ -281,6 +295,7 @@ public sealed partial class StileLivelloViewModel
       TipoEffetto.SovrapposizionePattern => PatternPredefinito(_impostazioni.SovrapposizionePattern),
       TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna => OmbraPredefinita(tipo),
       TipoEffetto.BaglioreEsterno or TipoEffetto.BaglioreInterno => BagliorePredefinito(tipo),
+      TipoEffetto.Finitura => FinituraPredefinita(_impostazioni.Finitura),
       _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, null)
    };
 

@@ -5,7 +5,7 @@ using SkiaSharp;
 namespace ARPhoto.Modello;
 
 /// <summary>
-/// Le ombre e i bagliori. Quelli esterni stanno sotto il livello: se lui li copre del tutto, o se devono vedersi attraverso di lui, si disegnano prima, e lui si compone
+/// Le ombre, i bagliori e la finitura lucida. Quelli esterni stanno sotto il livello: se lui li copre del tutto, o se devono vedersi attraverso di lui, si disegnano prima, e lui si compone
 /// come sempre. Altrimenti il livello si mescola con quello che c'è senza di loro, che si vedono solo fuori dalla sua forma. Quelli interni sono tinte sopra il livello
 /// </summary>
 public static partial class Fusione
@@ -54,7 +54,7 @@ public static partial class Fusione
    /// <param name="Esterne">Quelle che stanno sotto il livello, dalla più bassa</param>
    /// <param name="Distese">La sfumatura e il pattern che coprono il livello</param>
    /// <param name="Tratto">I colori della traccia, se è riempita con una sfumatura o un pattern</param>
-   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, SagomaOmbra? OmbraInterna = null, SagomaOmbra? BaglioreInterno = null, IReadOnlyList<Distesa>? Distese = null, IStesa? Tratto = null)
+   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, SagomaOmbra? OmbraInterna = null, SagomaOmbra? BaglioreInterno = null, SagomaOmbra? Finitura = null, IReadOnlyList<Distesa>? Distese = null, IStesa? Tratto = null)
    {
       public IEnumerable<SagomaOmbra> Attraverso => Esterne.Where(e => !e.Effetto.Forato);
    }
@@ -165,6 +165,11 @@ public static partial class Fusione
          return null;
       }
 
+      if (effetto is Finitura finitura)
+      {
+         return SagomaFinitura(contenuto, forma, finitura, scala, intorno);
+      }
+
       double dimensione = effetto.Dimensione * scala, estensione = effetto.Estensione / 100.0;
       (int x, int y) = effetto is Ombra ombra ? LuceGlobale.Spostamento(ombra.AngoloVisto, ombra.Distanza * scala) : (0, 0);
       Bagliore? bagliore = effetto as Bagliore;
@@ -199,6 +204,34 @@ public static partial class Fusione
       }
    }
 
+   //La finitura lucida: girandola o spostandola si rifà solo la differenza fra le due copie
+   private static SagomaOmbra SagomaFinitura(Contenuto contenuto, Copertura forma, Finitura finitura, double scala, byte intorno)
+   {
+      Misure misure = new(forma, finitura.Dimensione * scala, 0, intorno, TecnicaBagliore.Morbido);
+      (int x, int y) = LuceGlobale.Spostamento(finitura.Angolo, Math.Max(Finitura.DistanzaMinima, finitura.Distanza * scala));
+      lock (contenuto)
+      {
+         if (!contenuto.Sfumature.TryGetValue(finitura.Tipo, out Sfumatura? sfumatura) || sfumatura.Misure != misure)
+         {
+            contenuto.Sfumature[finitura.Tipo] = sfumatura = new(misure);
+         }
+
+         if (sfumatura.Passata is not { } passata || passata.Contorno != finitura.Contorno || passata.AntiAlias != finitura.AntiAlias)
+         {
+            sfumatura.Fine ??= FormaOmbra.CreaFine(forma, misure.Dimensione, 0, dentro: false, intorno, TecnicaBagliore.Morbido);
+            sfumatura.Passata = passata = (finitura.Contorno, finitura.AntiAlias, FormaOmbra.Passata(sfumatura.Fine, finitura.Contorno, finitura.AntiAlias));
+            sfumatura.Lucida = null;
+         }
+
+         if (sfumatura.Lucida is not { } ultima || ultima.X != x || ultima.Y != y || ultima.Inverti != finitura.Inverti)
+         {
+            sfumatura.Lucida = ultima = (x, y, finitura.Inverti, FormaOmbra.Lucida(passata.Valori, x, y, finitura.Inverti));
+         }
+
+         return new(finitura, ultima.Forma, 0, 0);
+      }
+   }
+
    private sealed record Misure(Copertura Forma, double Dimensione, double Estensione, byte Intorno, TecnicaBagliore Tecnica);
 
    /// <summary>L'ultima forma di un effetto: spostandolo non si rifà, e cambiando il contorno si riparte dalla sfumatura già fatta</summary>
@@ -211,6 +244,11 @@ public static partial class Fusione
       public FormaOmbra.Fine? Fine { get; set; }
 
       public (Contorno Contorno, int Intervallo, bool AntiAlias, bool Centro, bool ConSfumatura, FormaOmbra Forma)? Contornata { get; set; }
+
+      /// <summary>Per la finitura lucida: la sfumatura passata dal contorno</summary>
+      public (Contorno Contorno, bool AntiAlias, FormaOmbra.Fine Valori)? Passata { get; set; }
+
+      public (int X, int Y, bool Inverti, FormaOmbra Forma)? Lucida { get; set; }
    }
 
    //Disegnare l'ombra e poi il livello dà il risultato giusto: lui la copre del tutto dov'è pieno, oppure deve lasciarla vedere.

@@ -162,7 +162,7 @@ public sealed partial class StileLivelloViewModel
       }
    }
 
-   private EffettoSfumato? Sfumato => PaginaOmbra ? Ombra : PaginaBagliore ? Bagliore : null;
+   private EffettoSfumato? Sfumato => PaginaOmbra ? Ombra : PaginaBagliore ? Bagliore : PaginaFinitura ? Finitura : null;
 
    #endregion
 

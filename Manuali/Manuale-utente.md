@@ -1936,7 +1936,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30). Gli altri effetti (finitura lucida, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30), **Finitura lucida** (§ 15.31). L'ultimo, *Smusso ed effetto rilievo*, si vede già nell'elenco a sinistra, grigio.
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -2096,7 +2096,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
-> Gli altri effetti, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
+> *Smusso ed effetto rilievo*, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
 
 ### 15.26 La Traccia
 
@@ -2223,7 +2223,7 @@ Si mettono come gli altri effetti: *Bagliore esterno…* e *Bagliore interno…*
 
 **I contorni**
 
-Un effetto sfumato di solito svanisce in modo regolare. Il **contorno** cambia questo andamento con una curva: da sinistra, dove l'effetto finisce, a destra, dove è pieno, dice quanto si vede. Con una curva che sale e scende più volte la luce diventa ad anelli. C'è anche nelle pagine delle ombre (§ 15.27).
+Un effetto sfumato di solito svanisce in modo regolare. Il **contorno** cambia questo andamento con una curva: da sinistra, dove l'effetto finisce, a destra, dove è pieno, dice quanto si vede. Con una curva che sale e scende più volte la luce diventa ad anelli. C'è anche nelle pagine delle ombre (§ 15.27) e in quella della Finitura lucida (§ 15.31).
 
 <p align="center">
   <img src="immagini/contorni.png" width="95%" alt="L'elenco dei contorni e la finestra Modifica contorno">
@@ -2258,7 +2258,7 @@ L'elenco è uno per tutto il programma, e resta tra una volta e l'altra.
 
 - L'**opacità** del livello attenua anche i bagliori, il **riempimento** no: con il riempimento a 0 resta la sola luce.
 - Il Bagliore esterno non si vede mai attraverso il livello, neppure se è semitrasparente. Sta sopra l'Ombra esterna.
-- Il Bagliore interno sta sopra la Sovrapposizione colore e sotto l'Ombra interna. Con **Fondi effetti interni come gruppo** (§ 15.24) si unisce ai pixel del livello.
+- Il Bagliore interno sta sopra la Finitura lucida (§ 15.31) e la Sovrapposizione colore, e sotto l'Ombra interna. Con **Fondi effetti interni come gruppo** (§ 15.24) si unisce ai pixel del livello.
 - **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB**, contorni compresi, funzionano come per gli altri effetti (§ 15.25).
 
 ### 15.29 La sovrapposizione sfumatura e le sfumature
@@ -2397,6 +2397,47 @@ Ce ne sono 39 già pronti, in cinque gruppi: *Tessuti*, *Geometrici*, *Superfici
 - In **PSD** e **PSB** il pattern si salva dentro il file e resta modificabile, anche su un altro computer.
 - Un pattern può avere al massimo 67 milioni di pixel.
 
+### 15.31 La finitura lucida
+
+La **Finitura lucida** dà al livello l'aspetto di una stoffa lucida o di una superficie satinata, con pieghe di luce e d'ombra che seguono la sua forma. È un effetto (§ 15.25): i pixel non cambiano.
+
+<p align="center">
+  <img src="immagini/finitura.png" width="95%" alt="La casa con la finitura dei valori originali, con pieghe chiare e con pieghe ad anelli">
+  <br><em>Figura 15.62 — La casa con i valori originali, con pieghe chiare in Scolora, e con pieghe ad anelli date dal contorno.</em>
+</p>
+
+Si mette come gli altri effetti: *Finitura lucida…* dal pulsante **Stile** in fondo al pannello, dal menu *Livello › Stile livello*, o con un clic sul nome nella finestra Stile livello.
+
+<p align="center">
+  <img src="immagini/stile-livello-finitura.png" width="80%" alt="La pagina Finitura lucida della finestra Stile livello">
+  <br><em>Figura 15.63 — La pagina Finitura lucida.</em>
+</p>
+
+ARPhoto prende due copie sfumate della forma del livello e le allontana in versi opposti: le pieghe nascono dove le due copie sono diverse.
+
+| Comando | Effetto |
+|---|---|
+| **Metodo**, **Colore**, **Recenti** | Come nella Sovrapposizione colore. Con un colore scuro e *Moltiplica* le pieghe sono ombre, con uno chiaro e *Scolora* sono riflessi |
+| **Opacità** | Quella della finitura, dallo 0 al 100% |
+| **Angolo** | In che direzione si allontanano le due copie: 0° in orizzontale, 90° in verticale. È suo, e non segue la luce globale |
+| **Distanza** | Di quanto si allontanano dal livello, da 1 a 250 pixel |
+| **Dimensione** | Quanto sono morbide le pieghe, da 0 a 250 pixel. A 0 sono nette |
+| **Contorno**, **Anti-alias** | La curva delle pieghe (§ 15.28). Con una che sale e scende più volte le pieghe si moltiplicano |
+| **Inverti** | Accesa: il colore copre il livello, e le pieghe restano libere. Spenta: il colore sta solo sulle pieghe |
+| **Imposta come predefinito**, **Ripristina predefinito** | Come negli altri effetti. I valori originali, con <kbd>Alt</kbd>+clic, sono un nero in *Moltiplica* al 50%, con angolo 90°, distanza 12, dimensione 19 e *Inverti* accesa |
+
+Con la pagina aperta la finitura si **trascina sul quadro**: cambiano insieme angolo e distanza.
+
+> [!TIP]
+> Le pieghe dipendono dalla forma e dalla grandezza del contenuto. Su un'immagine di molti pixel i valori originali si vedono poco: conviene aumentare *Distanza* e *Dimensione* finché le pieghe arrivano al centro.
+
+**Da sapere**
+
+- L'**opacità** del livello attenua anche la finitura, il **riempimento** no.
+- Sta sopra la Sovrapposizione colore e sotto il Bagliore interno. Con **Fondi effetti interni come gruppo** (§ 15.24) si unisce ai pixel del livello.
+- **Ruotando o riflettendo l'immagine** gira anche l'angolo.
+- **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB** funzionano come per gli altri effetti (§ 15.25).
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -2501,6 +2542,7 @@ Ce ne sono 39 già pronti, in cinque gruppi: *Tessuti*, *Geometrici*, *Superfici
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
 | Trascinare sul quadro, con la pagina di un'ombra aperta | Sposta l'ombra |
+| Trascinare sul quadro, con la pagina *Finitura lucida* aperta | Cambia angolo e distanza della finitura |
 | <kbd>Alt</kbd>+clic sulla freccia degli effetti | Apre o chiude quelli di tutti i livelli |
 | <kbd>Alt</kbd>+clic su *Ripristina predefinito* | I valori originali dell'effetto |
 | <kbd>Alt</kbd>+trascinare un cursore di *Fondi se* / doppio clic | Lo divide in due / lo riunisce e lo riporta in fondo |
@@ -2608,8 +2650,9 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
-| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27) o un bagliore (§ 15.28). |
-| **Contorno** | La curva con cui un'ombra o un bagliore svaniscono (§ 15.28). |
+| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27), un bagliore (§ 15.28) o la Finitura lucida (§ 15.31). |
+| **Contorno** | La curva con cui un'ombra o un bagliore svaniscono, o quella delle pieghe di una finitura (§ 15.28). |
+| **Finitura lucida** | Pieghe di luce e d'ombra che seguono la forma di un livello, come su una stoffa lucida (§ 15.31). |
 | **Sfumatura (di colori)** | Un passaggio graduale fra due o più colori, per coprire un livello o riempire una traccia o un bagliore (§ 15.29). |
 | **Pattern** | Un disegno che si ripete in tutte le direzioni, per coprire un livello o riempire una traccia (§ 15.30). |
 | **Luce globale** | L'angolo della luce che gli effetti di un documento hanno in comune (§ 15.27). |
@@ -2639,6 +2682,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentaduesima edizione: Finitura lucida (§ 15.31, figure 15.62 e 15.63); §§ 15.24, 15.25 e 15.28, gesti del mouse e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54, 15.57 e 15.60 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentunesima edizione: Sovrapposizione pattern e pattern (§ 15.30, figure 15.59–15.61), riempimento Pattern della Traccia; §§ 15.24, 15.26 e 15.29, appendici C e D e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54 e 15.57 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentesima edizione: Sovrapposizione sfumatura e sfumature (§ 15.29, figure 15.56–15.58), riempimento Sfumatura di Traccia e bagliori; §§ 15.24, 15.26 e 15.28 e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51 e 15.54 rifatte. |
 | Dicembre 2026 | 0.4.0 | Ventinovesima edizione: Bagliore esterno, Bagliore interno e contorni (§ 15.28, figure 15.53–15.55); §§ 15.24, 15.25 e 15.27 e glossario aggiornati; figure 15.41, 15.43, 15.49 e 15.51 rifatte. |
