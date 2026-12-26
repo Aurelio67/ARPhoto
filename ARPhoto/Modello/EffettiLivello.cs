@@ -55,14 +55,40 @@ public sealed record Traccia : EffettoLivello
    public SKColor Colore { get; init; } = SKColors.Black;
 }
 
-/// <summary>Quello che hanno in comune l'ombra esterna e quella interna (<see cref="FormaOmbra"/>)</summary>
-public abstract record Ombra : EffettoLivello
+/// <summary>Quello che hanno in comune le ombre e i bagliori: una forma sfumata di tinta unita (<see cref="FormaOmbra"/>)</summary>
+public abstract record EffettoSfumato : EffettoLivello
 {
-   public const int DistanzaMassima = 30000;
    public const int DimensioneMassima = 250;
 
    /// <summary>La tinta, senza trasparenza: quella è l'opacità dell'effetto</summary>
    public SKColor Colore { get; init; } = SKColors.Black;
+
+   /// <summary>Da 0 a 100: la parte della dimensione che allarga la forma, invece di sfumarla. Per gli effetti interni è la riduzione</summary>
+   public int Estensione { get; init; }
+
+   /// <summary>Quanto è larga la sfumatura, in pixel, da 0 a <see cref="DimensioneMassima"/></summary>
+   public int Dimensione { get; init; }
+
+   /// <summary>Grana, da 0 a 100</summary>
+   public int Disturbo { get; init; }
+
+   /// <summary>Quanto si vede in ogni punto della sfumatura</summary>
+   public Contorno Contorno { get; init; } = Contorno.Lineare;
+
+   /// <summary>Ammorbidisce i salti che un contorno ripido lascia da un pixel all'altro</summary>
+   public bool AntiAlias { get; init; }
+
+   /// <summary>Sta sotto il livello, fuori dalla sua forma, invece che sopra i suoi pixel</summary>
+   public abstract bool Esterno { get; }
+
+   /// <summary>Di un effetto esterno: non si vede attraverso il livello, quando il riempimento o il metodo lo rendono trasparente</summary>
+   public virtual bool Forato => true;
+}
+
+/// <summary>Quello che hanno in comune l'ombra esterna e quella interna</summary>
+public abstract record Ombra : EffettoSfumato
+{
+   public const int DistanzaMassima = 30000;
 
    /// <summary>Da dove viene la luce, in gradi, quando l'ombra non segue quella globale: 0 = da destra, 90 = dall'alto. Resta anche mentre la segue</summary>
    public int Angolo { get; init; } = LuceGlobale.Predefinita.Angolo;
@@ -77,15 +103,6 @@ public abstract record Ombra : EffettoLivello
 
    /// <summary>Quanto l'ombra si allontana dal livello, in pixel</summary>
    public int Distanza { get; init; }
-
-   /// <summary>Da 0 a 100: la parte della dimensione che allarga la forma, invece di sfumarla. Per l'ombra interna è la riduzione</summary>
-   public int Estensione { get; init; }
-
-   /// <summary>Quanto è larga la sfumatura, in pixel, da 0 a <see cref="DimensioneMassima"/></summary>
-   public int Dimensione { get; init; }
-
-   /// <summary>Grana, da 0 a 100</summary>
-   public int Disturbo { get; init; }
 }
 
 /// <summary>Ombra esterna: la forma del livello spostata e sfumata, dietro di lui</summary>
@@ -95,6 +112,10 @@ public sealed record OmbraEsterna : Ombra
    public static OmbraEsterna Iniziale { get; } = new() { Metodo = MetodoFusione.Moltiplica, Opacita = 0.5, Distanza = 6, Dimensione = 8 };
 
    public override TipoEffetto Tipo => TipoEffetto.OmbraEsterna;
+
+   public override bool Esterno => true;
+
+   public override bool Forato => Fora;
 
    /// <summary>L'ombra non si vede attraverso il livello, quando il riempimento o il metodo lo rendono trasparente</summary>
    public bool Fora { get; init; } = true;
@@ -107,6 +128,46 @@ public sealed record OmbraInterna : Ombra
    public static OmbraInterna Iniziale { get; } = new() { Metodo = MetodoFusione.Moltiplica, Opacita = 0.5, Distanza = 4, Dimensione = 6 };
 
    public override TipoEffetto Tipo => TipoEffetto.OmbraInterna;
+
+   public override bool Esterno => false;
+}
+
+/// <summary>Quello che hanno in comune il bagliore esterno e quello interno</summary>
+public abstract record Bagliore : EffettoSfumato
+{
+   public const int IntervalloMinimo = 1;
+
+   public TecnicaBagliore Tecnica { get; init; }
+
+   /// <summary>Da <see cref="IntervalloMinimo"/> a 100: la parte della sfumatura su cui si stende il contorno. Più è piccola, prima il bagliore è pieno</summary>
+   public int Intervallo { get; init; } = 50;
+
+   /// <summary>Da 0 a 100: quanto si mescolano a caso i colori di una sfumatura. Con una tinta unita non cambia niente, ma si conserva</summary>
+   public int Variazione { get; init; }
+}
+
+/// <summary>Bagliore esterno: un alone intorno al livello, sotto di lui</summary>
+public sealed record BaglioreEsterno : Bagliore
+{
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static BaglioreEsterno Iniziale { get; } = new() { Metodo = MetodoFusione.Scolora, Opacita = 0.6, Colore = new SKColor(255, 244, 190), Dimensione = 12 };
+
+   public override TipoEffetto Tipo => TipoEffetto.BaglioreEsterno;
+
+   public override bool Esterno => true;
+}
+
+/// <summary>Bagliore interno: una luce sui pixel del livello, dal bordo verso dentro o dal centro verso il bordo</summary>
+public sealed record BaglioreInterno : Bagliore
+{
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static BaglioreInterno Iniziale { get; } = new() { Metodo = MetodoFusione.Scolora, Opacita = 0.6, Colore = new SKColor(255, 244, 190), Dimensione = 12 };
+
+   public override TipoEffetto Tipo => TipoEffetto.BaglioreInterno;
+
+   public OrigineBagliore Origine { get; init; }
+
+   public override bool Esterno => false;
 }
 
 /// <summary>Gli effetti di un livello, dal più alto al più basso, e l'interruttore che li mostra o li nasconde tutti</summary>

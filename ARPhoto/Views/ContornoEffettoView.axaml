@@ -1,0 +1,36 @@
+<UserControl x:Class="ARPhoto.Views.ContornoEffettoView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   x:DataType="vm:StileLivelloViewModel">
+   <Grid ColumnDefinitions="110,Auto,Auto,*,Auto" ColumnSpacing="8">
+      <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.contorno}" />
+      <Button Grid.Column="1"
+         MinWidth="0"
+         MinHeight="0"
+         Padding="0"
+         AutomationProperties.Name="{loc:T contorno.modifica.titolo}"
+         Click="Modifica_Click"
+         ToolTip.Tip="{loc:T effetti.contorno.descrizione}">
+         <v:MiniaturaContorno Width="34"
+            Height="34"
+            Bordo="{DynamicResource SemiColorBorder}"
+            Contorno="{Binding Contorno}"
+            Segno="{DynamicResource SemiColorText1}"
+            Sfondo="{DynamicResource SemiColorFill0}" />
+      </Button>
+      <Button x:Name="Apri" Grid.Column="2" VerticalAlignment="Center" AutomationProperties.Name="{loc:T contorno.elenco}" Classes="icona" ToolTip.Tip="{loc:T contorno.scegli}">
+         <mi:MaterialIcon Kind="ChevronDown" />
+         <Button.Flyout>
+            <Flyout Opened="Elenco_Opened" Placement="BottomEdgeAlignedLeft">
+               <v:ElencoContorniView x:Name="Elenco" DataContext="{Binding Contorni}" />
+            </Flyout>
+         </Button.Flyout>
+      </Button>
+      <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{Binding NomeContorno}" TextTrimming="CharacterEllipsis" />
+      <CheckBox Grid.Column="4" VerticalAlignment="Center" Content="{loc:T effetti.antialias}" IsChecked="{Binding AntiAlias}" ToolTip.Tip="{loc:T effetti.antialias.descrizione}" />
+   </Grid>
+</UserControl>

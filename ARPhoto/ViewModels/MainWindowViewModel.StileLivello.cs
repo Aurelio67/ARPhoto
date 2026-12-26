@@ -97,6 +97,11 @@ public sealed partial class MainWindowViewModel
       }
    }
 
+   /// <summary>La finestra mostra l'elenco dei contorni e comincia dal comando indicato</summary>
+   public event Func<ElencoContorniViewModel, string, Task>? RichiestaContorni;
+
+   private void MostraContorni(string comando) => _ = RichiestaContorni?.Invoke(new ElencoContorniViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), comando);
+
    //Prima i movimenti del mouse già arrivati: su un'immagine grande si compone solo l'ultima scelta, e il cursore non resta indietro
    private static Action<T?> SoloUltima<T>(Action<T?> componi) where T : class
    {

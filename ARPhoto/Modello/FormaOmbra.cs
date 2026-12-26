@@ -1,20 +1,142 @@
 using System.Numerics;
+using ARPhoto.Enums;
 
 namespace ARPhoto.Modello;
 
 /// <summary>
-/// La forma di un'ombra, sfumata e non ancora spostata: così cambiando angolo e distanza non si rifà. È più grande del quadro di <paramref name="Margine"/> punti
-/// per lato, dove la sfumatura esce; oltre, vale quanto sul bordo
+/// La forma di un'ombra o di un bagliore, sfumata e non ancora spostata: così cambiando angolo e distanza non si rifà. È più grande del quadro di
+/// <paramref name="Margine"/> punti per lato, dove la sfumatura esce; oltre, vale quanto sul bordo
 /// </summary>
-public sealed record FormaOmbra(Copertura Valori, int Margine)
+/// <param name="Quanto">Dove può arrivare la grana: verso la fine della sfumatura ce n'è meno. Senza contorno lo dicono i <paramref name="Valori"/></param>
+public sealed record FormaOmbra(Copertura Valori, int Margine, Copertura? Quanto = null)
 {
    private const int RigheMinime = 64;
+   private const int Tutto = 255 * 257;
+   private const int Limite = 65280;
+
+   //Fuori dal livello un contorno che non parte da zero finirebbe con un gradino: dove la sfumatura è sotto il 12% non passa oltre questa rampa
+   private const float Rampa = 25f / 3;
 
    /// <summary>L'ombra di una forma. Prima si allarga di una parte della dimensione, poi si sfuma con quello che ne resta</summary>
    /// <param name="estensione">La parte che allarga, da 0 a 1</param>
    /// <param name="dentro">L'ombra interna: quella di tutto ciò che sta fuori dalla forma</param>
    /// <param name="intorno">Quanto la forma è coperta fuori dal quadro</param>
    public static FormaOmbra Crea(Copertura forma, double dimensione, double estensione, bool dentro, byte intorno = 0)
+   {
+      (Copertura valori, int margine, int sfuma, byte fuori) = Allargata(forma, dimensione, estensione, dentro, intorno);
+      return new(sfuma > 0 ? Sfuma(valori, Math.Max(2, sfuma), fuori) : valori, margine);
+   }
+
+   /// <summary>La sfumatura con 16 bit per punto, da passare poi a <see cref="Contorna"/>: un contorno, o un intervallo piccolo, ne allarga le differenze</summary>
+   internal static Fine CreaFine(Copertura forma, double dimensione, double estensione, bool dentro, byte intorno, TecnicaBagliore tecnica)
+   {
+      (Copertura valori, int margine, int sfuma, byte fuori) = Allargata(forma, dimensione, estensione, dentro, intorno);
+      if (sfuma > 0 && tecnica == TecnicaBagliore.Preciso)
+      {
+         return new(Misura(valori, sfuma, margine - 2 - sfuma > 0, fuori), valori.Larghezza, valori.Altezza, margine);
+      }
+
+      ushort[] fini = GC.AllocateUninitializedArray<ushort>(valori.Valori.Length);
+      if (sfuma > 0)
+      {
+         _ = Sfuma(valori, Math.Max(2, sfuma), fuori, fini);
+      }
+      else
+      {
+         _ = Parallel.For(0, valori.Altezza, y =>
+         {
+            ReadOnlySpan<byte> da = valori.Riga(y);
+            Span<ushort> a = fini.AsSpan(y * da.Length, da.Length);
+            for (int x = 0; x < a.Length; x++)
+            {
+               a[x] = (ushort)(da[x] * 257);
+            }
+         });
+      }
+
+      return new(fini, valori.Larghezza, valori.Altezza, margine);
+   }
+
+   /// <summary>Quello che si vede di una sfumatura: l'intervallo ne prende una parte, e il contorno dice quanto vale ogni livello</summary>
+   /// <param name="intervallo">Da 1 a 100</param>
+   /// <param name="centro">Al contrario: si parte da dove la sfumatura non arriva</param>
+   /// <param name="rampa">Un effetto esterno: dove la sfumatura finisce il contorno non lascia un gradino</param>
+   /// <param name="conQuanto">Serve anche dove può arrivare la grana</param>
+   internal static FormaOmbra Contorna(Fine fine, Contorno contorno, int intervallo, bool antiAlias, bool centro, bool rampa, bool conQuanto)
+   {
+      Copertura risultato = new(fine.Larghezza, fine.Altezza);
+      Copertura? quanto = conQuanto ? new(fine.Larghezza, fine.Altezza) : null;
+      float[] uscite = new float[Tutto + 1], tetto = new float[Tutto + 1];
+      byte[] subito = new byte[Tutto + 1], prima = new byte[Tutto + 1];
+      IReadOnlyList<float> tabella = contorno.Tabella;
+      double pieno = Math.Round(intervallo * 2.55, MidpointRounding.AwayFromZero);
+      bool daZero = tabella[0] <= 0, soglia = daZero && intervallo < 100;
+      for (int v = 0; v <= Tutto; v++)
+      {
+         double livello = Math.Min(Tutto, Math.Round(v * 255 / pieno));
+         float x = (float)(centro ? Tutto - livello : livello) / 257;
+         int i = Math.Min(254, (int)x);
+         uscite[v] = soglia && x < 1 ? 0 : tabella[i] + ((tabella[i + 1] - tabella[i]) * (x - i));
+         tetto[v] = daZero || !rampa ? 255 : Rampa * v / 257;
+         subito[v] = (byte)(Math.Min(uscite[v], tetto[v]) + 0.5f);
+         prima[v] = rampa ? (byte)((v + 128) / 257) : subito[v] > 0 ? (byte)255 : (byte)0;
+      }
+
+      int lato = fine.Larghezza;
+      _ = Parallel.For(0, fine.Altezza, y =>
+      {
+         ReadOnlySpan<ushort> qui = fine.Riga(y), sotto = fine.Riga(Math.Min(y + 1, fine.Altezza - 1));
+         Span<byte> a = risultato.Riga(y);
+         if (quanto is not null)
+         {
+            Span<byte> q = quanto.Riga(y);
+            for (int x = 0; x < q.Length; x++)
+            {
+               q[x] = prima[qui[x]];
+            }
+         }
+
+         if (!antiAlias)
+         {
+            for (int x = 0; x < a.Length; x++)
+            {
+               a[x] = subito[qui[x]];
+            }
+
+            return;
+         }
+
+         //La media di nove uscite prese fra il punto, quello a destra e quelli sotto, a un terzo di pixel l'una dall'altra
+         for (int x = 0; x < a.Length; x++)
+         {
+            int dopo = Math.Min(x + 1, lato - 1);
+            if (qui[x] == qui[dopo] && qui[x] == sotto[x] && qui[x] == sotto[dopo])
+            {
+               a[x] = subito[qui[x]];
+               continue;
+            }
+
+            int l1 = qui[x], l2 = qui[dopo], l3 = sotto[x], l4 = sotto[dopo];
+            float somma = 0;
+            for (int i = 0; i < 3; i++)
+            {
+               int sinistra = (l1 * (3 - i)) + (l3 * i), destra = (l2 * (3 - i)) + (l4 * i);
+               somma += uscite[sinistra / 3] + uscite[((sinistra * 2) + destra) / 9] + uscite[(sinistra + (destra * 2)) / 9];
+            }
+
+            a[x] = (byte)(Math.Min(somma / 9, tetto[qui[x]]) + 0.5f);
+         }
+      });
+      return new(risultato, fine.Margine, quanto);
+   }
+
+   /// <summary>Una sfumatura con 16 bit per punto</summary>
+   internal sealed record Fine(ushort[] Valori, int Larghezza, int Altezza, int Margine)
+   {
+      public ReadOnlySpan<ushort> Riga(int y) => Valori.AsSpan(y * Larghezza, Larghezza);
+   }
+
+   private static (Copertura Valori, int Margine, int Sfuma, byte Fuori) Allargata(Copertura forma, double dimensione, double estensione, bool dentro, byte intorno)
    {
       int allarga = Intero(dimensione * estensione), sfuma = Math.Max(0, Intero(dimensione) - allarga), margine = allarga + sfuma + 2;
       byte fuori = dentro ? (byte)(255 - intorno) : intorno;
@@ -47,9 +169,48 @@ public sealed record FormaOmbra(Copertura Valori, int Margine)
          valori = FormaTraccia.Allarga(valori, allarga, dentro: false, fuori);
       }
 
-      return new(sfuma > 0 ? Sfuma(valori, Math.Max(2, sfuma), fuori) : valori, margine);
+      return (valori, margine, sfuma, fuori);
 
       static int Intero(double valore) => (int)Math.Round(valore, MidpointRounding.AwayFromZero);
+   }
+
+   //La sfumatura che cala in linea retta con la distanza dal bordo: metà sul bordo, zero dopo "sfuma" pixel. Dove la forma era stata allargata continua a salire verso dentro
+   private static ushort[] Misura(Copertura forma, int sfuma, bool ancheDentro, byte fuori)
+   {
+      const double Meta = Tutto / 2.0;
+      ushort[] risultato = GC.AllocateUninitializedArray<ushort>(forma.Valori.Length), valori = new ushort[ushort.MaxValue + 1];
+      for (int d = 0; d < Limite; d++)
+      {
+         valori[d] = (ushort)Math.Round(Meta * (Limite - d) / Limite);
+      }
+
+      FormaTraccia.Distanze(forma, sfuma, dentro: false, fuori, valori, risultato);
+      if (!ancheDentro)
+      {
+         return risultato;
+      }
+
+      int uno = Limite / (sfuma + 2);
+      for (int d = 0; d <= ushort.MaxValue; d++)
+      {
+         valori[d] = d >= Limite ? (ushort)Tutto : (ushort)Math.Min(Tutto, Math.Round(Meta + (Meta * Math.Max(0, d - uno) / ((double)uno * (sfuma + 1)))));
+      }
+
+      ushort[] interni = GC.AllocateUninitializedArray<ushort>(forma.Valori.Length);
+      FormaTraccia.Distanze(forma, sfuma + 1, dentro: true, fuori, valori, interni);
+      _ = Parallel.For(0, forma.Altezza, y =>
+      {
+         ReadOnlySpan<byte> f = forma.Riga(y);
+         Span<ushort> a = risultato.AsSpan(y * f.Length, f.Length), i = interni.AsSpan(y * f.Length, f.Length);
+         for (int x = 0; x < f.Length; x++)
+         {
+            if (f[x] == 255)
+            {
+               a[x] = i[x];
+            }
+         }
+      });
+      return risultato;
    }
 
    private static void Contrario(ReadOnlySpan<byte> da, Span<byte> a)
@@ -63,7 +224,10 @@ public sealed record FormaOmbra(Copertura Valori, int Margine)
    //Due medie di fila larghe "lato", prima in orizzontale e poi in verticale: insieme danno a ogni punto intorno un peso che cala in linea retta.
    //La somma pesata di un punto si ricava da quella del precedente, quindi il tempo non dipende dalla dimensione. Si arrotonda solo alla fine:
    //la prima passata tiene 16 bit, e le somme stanno sempre in 32
-   private static Copertura Sfuma(Copertura forma, int lato, byte fuori)
+   private static Copertura Sfuma(Copertura forma, int lato, byte fuori) => Sfuma(forma, lato, fuori, null)!;
+
+   //Con "fini" il risultato va lì, con 16 bit per punto
+   private static Copertura? Sfuma(Copertura forma, int lato, byte fuori, ushort[]? fini)
    {
       int larghezza = forma.Larghezza, altezza = forma.Altezza;
       float area = lato * lato;
@@ -99,7 +263,7 @@ public sealed record FormaOmbra(Copertura Valori, int Margine)
          return lunga;
       }, _ => { });
 
-      Copertura risultato = new(larghezza, altezza);
+      Copertura? risultato = fini is null ? new(larghezza, altezza) : null;
       int righe = Math.Max(RigheMinime, (altezza + Environment.ProcessorCount - 1) / Environment.ProcessorCount);
       ushort[] vuota = new ushort[larghezza];
       vuota.AsSpan().Fill((ushort)(fuori * 257));
@@ -117,7 +281,14 @@ public sealed record FormaOmbra(Copertura Valori, int Margine)
          float scala = 1 / (257 * area);
          for (int y = prima; y < dopo; y++)
          {
-            Avanza(somma, passo, Riga(y + lato), Riga(y), Riga(y - lato), risultato.Riga(y), scala);
+            if (risultato is null)
+            {
+               AvanzaFine(somma, passo, Riga(y + lato), Riga(y), Riga(y - lato), fini.AsSpan(y * larghezza, larghezza), 1 / area);
+            }
+            else
+            {
+               Avanza(somma, passo, Riga(y + lato), Riga(y), Riga(y - lato), risultato.Riga(y), scala);
+            }
          }
       });
       return risultato;
@@ -172,6 +343,34 @@ public sealed record FormaOmbra(Copertura Valori, int Margine)
          s[x] += p[x];
          p[x] = p[x] + avanti[x] - (2u * qui[x]) + dietro[x];
          uscita[x] = (byte)((s[x] * scala) + 0.5f);
+      }
+   }
+
+   //Come Avanza, con 16 bit in uscita
+   private static void AvanzaFine(uint[] somma, uint[] passo, ReadOnlySpan<ushort> avanti, ReadOnlySpan<ushort> qui, ReadOnlySpan<ushort> dietro, Span<ushort> uscita, float scala)
+   {
+      int x = 0, quanti = Vector<uint>.Count, blocco = Vector<ushort>.Count;
+      Vector<float> k = new(scala), mezzo = new(0.5f);
+      Span<uint> s = somma, p = passo;
+      for (; x <= somma.Length - blocco; x += blocco)
+      {
+         Vector.Widen(new Vector<ushort>(avanti[x..]), out Vector<uint> a1, out Vector<uint> a2);
+         Vector.Widen(new Vector<ushort>(qui[x..]), out Vector<uint> q1, out Vector<uint> q2);
+         Vector.Widen(new Vector<ushort>(dietro[x..]), out Vector<uint> d1, out Vector<uint> d2);
+         Vector<uint> p1 = new(p[x..]), p2 = new(p[(x + quanti)..]), s1 = new Vector<uint>(s[x..]) + p1, s2 = new Vector<uint>(s[(x + quanti)..]) + p2;
+         s1.CopyTo(s[x..]);
+         s2.CopyTo(s[(x + quanti)..]);
+         (p1 + a1 - q1 - q1 + d1).CopyTo(p[x..]);
+         (p2 + a2 - q2 - q2 + d2).CopyTo(p[(x + quanti)..]);
+         Vector<uint> v1 = Vector.ConvertToUInt32((Vector.ConvertToSingle(s1) * k) + mezzo), v2 = Vector.ConvertToUInt32((Vector.ConvertToSingle(s2) * k) + mezzo);
+         Vector.Narrow(v1, v2).CopyTo(uscita[x..]);
+      }
+
+      for (; x < somma.Length; x++)
+      {
+         s[x] += p[x];
+         p[x] = p[x] + avanti[x] - (2u * qui[x]) + dietro[x];
+         uscita[x] = (ushort)((s[x] * scala) + 0.5f);
       }
    }
 }

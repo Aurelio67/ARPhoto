@@ -1,0 +1,52 @@
+<Window x:Class="ARPhoto.Views.ModificaContornoWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Title="{loc:T contorno.modifica.titolo}"
+   x:DataType="vm:ModificaContornoViewModel"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Grid Margin="20" ColumnDefinitions="Auto,Auto" ColumnSpacing="16">
+      <StackPanel Spacing="10">
+         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock VerticalAlignment="Center" Text="{loc:T contorno.modello}" />
+            <ComboBox x:Name="Modello" Grid.Column="1" HorizontalAlignment="Stretch" MaxDropDownHeight="420" SelectionChanged="Modello_SelectionChanged" />
+            <Button Grid.Column="2" AutomationProperties.Name="{loc:T contorno.specchia}" Classes="icona" Command="{Binding SpecchiaCommand}" ToolTip.Tip="{loc:T contorno.specchia}"><mi:MaterialIcon Kind="FlipHorizontal" /></Button>
+            <Button Grid.Column="3" AutomationProperties.Name="{loc:T contorno.capovolgi}" Classes="icona" Command="{Binding CapovolgiCommand}" ToolTip.Tip="{loc:T contorno.capovolgi}"><mi:MaterialIcon Kind="FlipVertical" /></Button>
+         </Grid>
+         <v:GraficoContorno x:Name="Grafico"
+            Width="316"
+            Height="316"
+            AutomationProperties.Name="{loc:T contorno.grafico}"
+            Bordo="{DynamicResource SemiColorBorder}"
+            Punti="{Binding Punti}"
+            Scelto="{Binding Scelto}"
+            Segno="{DynamicResource SemiColorPrimary}"
+            Sfondo="{DynamicResource SemiColorBackground0}" />
+         <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
+            <TextBlock VerticalAlignment="Center" Text="{loc:T contorno.ingresso}" />
+            <NumericUpDown Grid.Column="1" Width="56" AutomationProperties.Name="{loc:T contorno.ingresso}" ClipValueToMinMax="True" FormatString="0" Increment="1" IsEnabled="{Binding HaPunto}" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T contorno.ingresso.descrizione}" Value="{Binding Ingresso}" />
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="%" />
+            <TextBlock Grid.Column="3" Margin="8,0,0,0" VerticalAlignment="Center" Text="{loc:T contorno.uscita}" />
+            <NumericUpDown Grid.Column="4" Width="56" AutomationProperties.Name="{loc:T contorno.uscita}" ClipValueToMinMax="True" FormatString="0" Increment="1" IsEnabled="{Binding HaPunto}" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T contorno.uscita.descrizione}" Value="{Binding Uscita}" />
+            <TextBlock Grid.Column="5" VerticalAlignment="Center" Text="%" />
+            <CheckBox Grid.Column="6" Margin="8,0,0,0" VerticalAlignment="Center" Content="{loc:T contorno.angolo}" IsChecked="{Binding Angolo}" IsEnabled="{Binding PuoAngolo}" ToolTip.Tip="{loc:T contorno.angolo.descrizione}" />
+         </Grid>
+         <TextBlock MaxWidth="316" HorizontalAlignment="Left" Classes="secondario" FontSize="12" Text="{loc:T contorno.aiuto}" TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="8">
+         <Button MinWidth="100" HorizontalAlignment="Stretch" Click="Ok_Click" Content="{loc:T colore.ok}" IsDefault="True" Theme="{DynamicResource SolidButton}" />
+         <Button HorizontalAlignment="Stretch" Click="Annulla_Click" Content="{loc:T colore.annulla}" IsCancel="True" />
+         <Button Margin="0,12,0,0" HorizontalAlignment="Stretch" Click="Carica_Click" Content="{loc:T contorno.carica}" ToolTip.Tip="{loc:T contorno.carica.descrizione}" />
+         <Button HorizontalAlignment="Stretch" Click="Salva_Click" Content="{loc:T contorno.salva}" ToolTip.Tip="{loc:T contorno.salva.descrizione}" />
+         <Button HorizontalAlignment="Stretch" Click="Nuovo_Click" Content="{loc:T contorno.nuovo.pulsante}" ToolTip.Tip="{loc:T contorno.nuovo.descrizione}" />
+      </StackPanel>
+   </Grid>
+</Window>

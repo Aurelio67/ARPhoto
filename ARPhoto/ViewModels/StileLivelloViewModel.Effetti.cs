@@ -127,22 +127,24 @@ public sealed partial class StileLivelloViewModel
       set
       {
          SKColor colore = new(value.R, value.G, value.B);
-         Cambia(PaginaOmbra ? Ombra with { Colore = colore } : PaginaTraccia ? Traccia with { Colore = colore } : Colore with { Colore = colore });
+         Cambia(Sfumato is EffettoSfumato effetto ? effetto with { Colore = colore } : PaginaTraccia ? Traccia with { Colore = colore } : Colore with { Colore = colore });
       }
    }
 
    public string CodiceTinta => Codice(ColoreEffetto);
 
    /// <summary>Il titolo della finestra dove si sceglie</summary>
-   public string TitoloTinta => PaginaOmbra ? Lingua.Istanza.T("effetti.tinta.ombra", "Colore dell'ombra") : PaginaTraccia ? Lingua.Istanza.T("effetti.tinta.traccia", "Colore della traccia") : Lingua.Istanza.T("effetti.tinta.titolo", "Colore della sovrapposizione");
+   public string TitoloTinta => PaginaBagliore ? Lingua.Istanza.T("effetti.tinta.bagliore", "Colore del bagliore") : PaginaOmbra ? Lingua.Istanza.T("effetti.tinta.ombra", "Colore dell'ombra") : PaginaTraccia ? Lingua.Istanza.T("effetti.tinta.traccia", "Colore della traccia") : Lingua.Istanza.T("effetti.tinta.titolo", "Colore della sovrapposizione");
 
-   public string SuggerimentoTinta => PaginaOmbra
+   public string SuggerimentoTinta => PaginaBagliore
+      ? Lingua.Istanza.T("effetti.tinta.bagliore.descrizione", "Il colore del bagliore · Clic: scegline un altro, vedendolo subito sul quadro")
+      : PaginaOmbra
       ? Lingua.Istanza.T("effetti.tinta.ombra.descrizione", "Il colore dell'ombra · Clic: scegline un altro, vedendolo subito sul quadro")
       : PaginaTraccia
       ? Lingua.Istanza.T("effetti.tinta.traccia.descrizione", "Il colore del bordo · Clic: scegline un altro, vedendolo subito sul quadro")
       : Lingua.Istanza.T("effetti.tinta.descrizione", "Il colore che copre il livello · Clic: scegline un altro, vedendolo subito sul quadro");
 
-   private SKColor ColoreEffetto => PaginaOmbra ? Ombra.Colore : PaginaTraccia ? Traccia.Colore : Colore.Colore;
+   private SKColor ColoreEffetto => Sfumato is EffettoSfumato effetto ? effetto.Colore : PaginaTraccia ? Traccia.Colore : Colore.Colore;
 
    /// <summary>Gli ultimi colori scelti per un effetto</summary>
    public IReadOnlyList<ColoreRecente> Recenti => [.. _impostazioni.ColoriRecenti.Where(c => Color.TryParse(c, out _)).Select(c => new ColoreRecente(c, Color.Parse(c)))];
@@ -179,7 +181,17 @@ public sealed partial class StileLivelloViewModel
          ImpostaOmbra(new ValoriOmbra
          {
             Metodo = Ombra.Metodo, Colore = Codice(Ombra.Colore), Opacita = (int)OpacitaOmbra, Angolo = Ombra.Angolo, UsaLuceGlobale = Ombra.UsaLuceGlobale,
-            Distanza = Ombra.Distanza, Estensione = Ombra.Estensione, Dimensione = Ombra.Dimensione, Disturbo = Ombra.Disturbo, Fora = ForaOmbra
+            Distanza = Ombra.Distanza, Estensione = Ombra.Estensione, Dimensione = Ombra.Dimensione, Disturbo = Ombra.Disturbo, Fora = ForaOmbra,
+            Contorno = Ombra.Contorno.SenzaCambiamenti ? null : Ombra.Contorno, AntiAlias = Ombra.AntiAlias
+         });
+      }
+      else if (PaginaBagliore)
+      {
+         ImpostaBagliore(new ValoriBagliore
+         {
+            Metodo = Bagliore.Metodo, Colore = Codice(Bagliore.Colore), Opacita = (int)OpacitaBagliore, Disturbo = Bagliore.Disturbo, Tecnica = Bagliore.Tecnica,
+            Origine = OrigineCentro ? OrigineBagliore.Centro : OrigineBagliore.Bordo, Estensione = Bagliore.Estensione, Dimensione = Bagliore.Dimensione,
+            Contorno = Bagliore.Contorno.SenzaCambiamenti ? null : Bagliore.Contorno, AntiAlias = Bagliore.AntiAlias, Intervallo = Bagliore.Intervallo
          });
       }
       else if (PaginaTraccia)
@@ -207,12 +219,16 @@ public sealed partial class StileLivelloViewModel
          return;
       }
 
-      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaTraccia ? _impostazioni.Traccia is not null : _impostazioni.SovrapposizioneColore is not null);
+      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaTraccia ? _impostazioni.Traccia is not null : _impostazioni.SovrapposizioneColore is not null);
       if (personale)
       {
          if (PaginaOmbra)
          {
             ImpostaOmbra(null);
+         }
+         else if (PaginaBagliore)
+         {
+            ImpostaBagliore(null);
          }
          else if (PaginaTraccia)
          {
@@ -243,6 +259,7 @@ public sealed partial class StileLivelloViewModel
          ? new SovrapposizioneColore { Metodo = v.Metodo, Colore = colore.WithAlpha(255), Opacita = Frazione(v.Opacita) }
          : SovrapposizioneColore.Iniziale,
       TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna => OmbraPredefinita(tipo),
+      TipoEffetto.BaglioreEsterno or TipoEffetto.BaglioreInterno => BagliorePredefinito(tipo),
       _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, null)
    };
 

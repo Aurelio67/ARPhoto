@@ -1,0 +1,68 @@
+<UserControl x:Class="ARPhoto.Views.ElencoContorniView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   x:DataType="vm:ElencoContorniViewModel">
+   <!--  I contorni fra cui scegliere, con il menu che cambia l'elenco  -->
+   <Grid Width="268" RowDefinitions="Auto,*" RowSpacing="6">
+      <Grid ColumnDefinitions="*,Auto">
+         <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{loc:T contorno.elenco}" />
+         <Button x:Name="Menu" Grid.Column="1" AutomationProperties.Name="{loc:T contorno.menu}" Classes="icona" Click="Menu_Click">
+            <ToolTip.Tip>
+               <TextBlock Text="{loc:T contorno.menu}" TextWrapping="NoWrap" />
+            </ToolTip.Tip>
+            <mi:MaterialIcon Kind="Menu" />
+         </Button>
+      </Grid>
+      <ListBox x:Name="Lista"
+         Grid.Row="1"
+         MaxHeight="320"
+         Padding="0"
+         AutomationProperties.Name="{loc:T contorno.elenco}"
+         Background="Transparent"
+         ItemsSource="{Binding Voci}"
+         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+         SelectedItem="{Binding Voce}">
+         <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+               <Setter Property="MinHeight" Value="0" />
+               <Setter Property="Padding" Value="6" />
+            </Style>
+         </ListBox.Styles>
+         <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+               <WrapPanel />
+            </ItemsPanelTemplate>
+         </ListBox.ItemsPanel>
+         <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:VoceContorno">
+               <Grid Width="{Binding $parent[ListBox].((vm:ElencoContorniViewModel)DataContext).LarghezzaVoce}"
+                  AutomationProperties.Name="{Binding Nome}"
+                  Background="Transparent"
+                  ColumnDefinitions="Auto,*"
+                  ColumnSpacing="10">
+                  <!--  Un nome sta sempre su una riga: andando a capo ne resterebbe fuori una parte  -->
+                  <ToolTip.Tip>
+                     <TextBlock Text="{Binding Nome}" TextWrapping="NoWrap" />
+                  </ToolTip.Tip>
+                  <v:MiniaturaContorno Width="{Binding $parent[ListBox].((vm:ElencoContorniViewModel)DataContext).Lato}"
+                     Height="{Binding $parent[ListBox].((vm:ElencoContorniViewModel)DataContext).Lato}"
+                     Bordo="{DynamicResource SemiColorBorder}"
+                     Contorno="{Binding Contorno}"
+                     IsVisible="{Binding $parent[ListBox].((vm:ElencoContorniViewModel)DataContext).ConMiniatura}"
+                     Segno="{DynamicResource SemiColorText1}"
+                     Sfondo="{DynamicResource SemiColorFill0}" />
+                  <TextBlock Grid.Column="1"
+                     VerticalAlignment="Center"
+                     IsVisible="{Binding $parent[ListBox].((vm:ElencoContorniViewModel)DataContext).ConNome}"
+                     Text="{Binding Nome}"
+                     TextTrimming="CharacterEllipsis" />
+               </Grid>
+            </DataTemplate>
+         </ListBox.ItemTemplate>
+      </ListBox>
+   </Grid>
+</UserControl>

@@ -160,6 +160,10 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
    public bool PaginaOmbra => PaginaEffetto is TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna;
 
+   public bool PaginaBagliore => PaginaEffetto is TipoEffetto.BaglioreEsterno or TipoEffetto.BaglioreInterno;
+
+   public bool PaginaBaglioreInterno => PaginaEffetto == TipoEffetto.BaglioreInterno;
+
    //I pulsanti delle copie arrivano dopo l'ultimo effetto
    public string? SuggerimentoEffetti { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.smussoEdEffettoRilievo");
 

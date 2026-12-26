@@ -549,7 +549,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
-   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.34)
+   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.35)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1838,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.34): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.35): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1943,7 +1943,7 @@ Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLi
 
 **Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
 
-**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33 e 9.34 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
+**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.35 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
 
 > [!NOTE]
 > Verificato su 220 documenti PSD e 64 PSB. Nei casi confrontabili punto per punto lo scarto è entro 3 su 255, tranne cinque con un massimo fra 4 e 7: un gruppo che attraversa con effetto, e *Fondi se* con gli effetti uniti ai pixel. Quattordici casi con *Dissolvi*, che è casuale, sono confrontati solo per colore medio. 1200 composizioni senza effetti sono identiche a prima, byte per byte.
@@ -2002,7 +2002,7 @@ q = d senza Sovrastampa, fra d e P con Sovrastampa
 > [!WARNING]
 > `DocumentoViewModel.AggiornaImmagine` compone con l'immagine bloccata. Un'attesa sul thread dell'interfaccia (per esempio `Parallel.For`) lascia passare i ridisegni della finestra, che a loro volta aspettano l'immagine: il programma si blocca. Per questo la composizione sta dentro `Dispatcher.UIThread.DisableProcessing()`.
 
-**Un altro effetto che esce dal bordo** (le ombre del § 9.34, i bagliori) segue la stessa strada: la sua forma si calcola in `Prepara`, da `ContenutoDi`, e si disegna accanto ad `ApplicaTraccia`; non può passare da `SoloTinta`. La pagina usa `ColoreEffettoView` e i pulsanti dei predefiniti in fondo, che ci sono già.
+**Un altro effetto che esce dal bordo** (le ombre del § 9.34, i bagliori del § 9.35) segue la stessa strada: la sua forma si calcola in `Prepara`, da `ContenutoDi`, e si disegna accanto ad `ApplicaTraccia`; non può passare da `SoloTinta`. La pagina usa `ColoreEffettoView` e i pulsanti dei predefiniti in fondo, che ci sono già.
 
 **Nelle impostazioni:** `Traccia` (i valori predefiniti, `null` se sono quelli originali).
 
@@ -2050,6 +2050,7 @@ Modifica(documento, nome, "layer.layerStyle.globalLight", s => s.ConLuce(new Luc
 | Ombra interna in un livello in *Normale* senza opzioni che li distinguano | Entra nei pixel insieme alle altre tinte |
 | Con una traccia, o con le opzioni avanzate | Insieme al bordo, in `ApplicaTraccia` e in `Avanzato` |
 
+- Contorno e anti-alias si applicano alla forma, come al § 9.35.
 - Il riempimento non tocca le ombre, l'opacità del livello sì.
 - *Fondi effetti interni come gruppo* non comprende l'Ombra interna.
 - Un ritagliato con un'ombra esterna non diventa un livello solo (`InUno`): la sua ombra si vede solo dentro il fondo, e non si può disegnare prima di lui.
@@ -2068,6 +2069,68 @@ Modifica(documento, nome, "layer.layerStyle.globalLight", s => s.ConLuce(new Luc
 > Verificato su 758 documenti PSD e 16 PSB: scarto entro 3 su 255 tranne in 30 PSD e in un PSB. Sono singoli punti con *Colore più scuro* e *Colore più chiaro* (fino a 32), *Fondi se* del livello (4–6), gruppi che attraversano con contenuto semitrasparente in metodi diversi da *Normale* (4–8) e pochi casi a 4. *Dissolvi* è confrontato per colore medio. 1800 composizioni senza effetti, con la Sovrapposizione colore o con la Traccia sono identiche a prima, byte per byte.
 >
 > Tempi su 21 megapixel: cambiando la dimensione di un'ombra esterna da 29 a 65 ms, anche a 250 pixel; trascinandola 17 ms; ombra interna da 45 a 101 ms; due ombre e una traccia 153 ms; su un livello in *Moltiplica* 686 ms.
+
+### 9.35 I bagliori e i contorni (fase 5)
+
+**ID:** `layer.layerStyle.baglioreEsterno`, `layer.layerStyle.baglioreInterno` (menu, pulsante Stile, finestra, filtro); `layer.layerStyle.contours.new`, `.delete`, `.load`, `.save` (nel menu ☰ dell'elenco dei contorni; come comandi aprono la finestra Contorni, che avrà un ingresso proprio con *Cerca comando*).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/EffettiLivello.cs` | `EffettoSfumato` (ciò che ombre e bagliori hanno in comune, con `Contorno` e `AntiAlias`), `Bagliore`, `BaglioreEsterno`, `BaglioreInterno` |
+| `Modello/Contorno.cs`, `Modello/ContorniInclusi.cs` | La curva e i 17 contorni inclusi |
+| `Modello/FormaOmbra.cs` | La forma, morbida o precisa, e `Contorna`, che le applica intervallo e curva |
+| `Modello/Fusione.Ombre.cs` | Come si disegnano |
+| `Servizi/FileContorni.cs` | I file `.shc` |
+| `ViewModels/StileLivelloViewModel.Bagliori.cs` | La pagina, una per tutti e due, e il contorno di ogni pagina |
+| `ViewModels/ElencoContorniViewModel.cs`, `Views/ElencoContorniView`, `Views/ContorniWindow` | L'elenco |
+| `ViewModels/ModificaContornoViewModel.cs`, `Views/ModificaContornoWindow`, `Views/GraficoContorno.cs` | La finestra dove si disegna una curva |
+| `Views/ContornoEffettoView`, `Views/MiniaturaContorno.cs` | La riga *Contorno* di una pagina e il disegno piccolo |
+| `Views/MenuComparsa.cs` | Un menu aperto da una tendina: <kbd>Esc</kbd> chiude solo lui |
+| `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | Gli oggetti `OrGl` e `IrGl`, e `TrnS` di ogni effetto con un contorno |
+
+```csharp
+Contorno anelli = new("Anelli", [new(0, 0), new(85, 255), new(170, 0), new(255, 255)]);
+BaglioreEsterno luce = BaglioreEsterno.Iniziale with { Dimensione = 60, Tecnica = TecnicaBagliore.Preciso, Contorno = anelli, AntiAlias = true };
+Modifica(documento, nome, "layer.layerStyle.baglioreEsterno", s => StileLivello.ImpostaEffetti(s, indice, s.Livelli[indice].Effetti.Con(luce)));
+```
+
+**Il contorno** è immutabile, e due con gli stessi punti sono uguali anche con nomi diversi: per questo chi cambia solo il nome deve notificarlo da sé. Fra due angoli passa una spline naturale, tagliata fra 0 e 255; prima del primo punto e dopo l'ultimo il valore resta il loro. I nomi di quelli inclusi cominciano con `ContorniInclusi.Segno` e si traducono con `ContorniInclusi.Testo`.
+
+**La forma.** *Più morbida* è la stessa delle ombre. *Precisa* parte dalla forma allargata di `arrotonda(dimensione · estensione)` e scende in linea retta con la distanza dal bordo, su ciò che resta della dimensione.
+
+**Dalla forma alla luce** (`FormaOmbra.Contorna`), per ogni punto con valore `m` da 0 a 255:
+
+```text
+x = min(255, m · 100 / intervallo)      con intervallo sotto 100 e una curva che parte da 0, x < 1 vale 0
+x = 255 − x                             solo con Origine Centro
+v = curva(x)
+v = min(v, 25/3 · m)                    solo per gli effetti esterni, se la curva non parte da 0
+```
+
+- L'ultima riga fa finire un effetto esterno dove finisce la sua forma: altrimenti una curva che parte alta riempirebbe il quadro.
+- Con l'anti-alias `v` è la media di nove letture fra il punto e i suoi vicini a destra e in basso: si interpola `m`, e la curva si applica a ogni lettura. Con la curva lineare e l'intervallo a 100 non c'è niente da ammorbidire e il calcolo si salta.
+- Un'ombra ha sempre l'intervallo a 100.
+
+**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione colore, Bagliore interno, Ombra interna, Traccia.
+
+- Il Bagliore esterno è sempre forato dal livello; quello interno si vede solo dentro.
+- *Fondi effetti interni come gruppo* comprende il Bagliore interno.
+- Un'ombra che il livello non fora, insieme a un Bagliore esterno, si applica due volte (`ConOmbraDoppia`), come con la Traccia.
+
+**L'elenco dei contorni** è uno per tutto il programma, nelle impostazioni: `Contorni` (`null` finché è quello incluso) e `VistaContorni`. I valori predefiniti sono `BaglioreEsterno` e `BaglioreInterno`.
+
+**Un altro effetto con un contorno** deriva da `EffettoSfumato`: la riga *Contorno* della pagina è `<v:ContornoEffettoView />`, e nel PSD basta `d.Contorno("TrnS", …)`.
+
+**Un menu dentro una tendina** è un `MenuComparsa`, non un `MenuFlyout`: con quello normale <kbd>Esc</kbd> arriva fino al pulsante Annulla della finestra, e per l'arrotondamento dell'altezza possono comparire le frecce per scorrere.
+
+**Nel PSD** `OrGl` e `IrGl` hanno `enab`, `Md  `, `Clr `, `Opct`, `GlwT` (`SfBL` o `PrBL`), `Ckmt`, `blur`, `Nose`, `ShdN`, `AntA`, `TrnS` (`ShpC`) e `Inpr`; `glwS` (`SrcE` o `SrcC`) c'è solo nel secondo.
+
+> [!NOTE]
+> Verificato su 920 documenti PSD: scarto entro 5 su 255 in tutti tranne nove. Sono singoli punti con *Colore più scuro* e *Colore più chiaro* (fino a 97, un punto su mille), *Miscela dura* (11), *Fondi se* insieme agli effetti interni come gruppo (9) e gruppi che attraversano (6). *Dissolvi* e la grana sono confrontati per colore medio. 63 di quei documenti salvati anche in PSB danno gli stessi pixel. 2600 composizioni senza effetti, con Sovrapposizione colore, Traccia o ombre a contorno lineare sono identiche a prima, byte per byte, e così 600 file PSD e PSB.
+>
+> Tempi su 21 megapixel: Bagliore esterno da 83 a 125 ms, anche a 250 pixel; interno da 120 a 161 ms; cambiando solo intervallo, contorno o opacità da 69 a 88 ms; un'ombra con contorno 79 ms.
 
 <div style="page-break-after: always;"></div>
 
@@ -2295,7 +2358,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `PosizioneTraccia` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs` e `Fusione.Ombre.cs`), `FormaTraccia`, `FormaOmbra`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs` e `Fusione.Ombre.cs`), `FormaTraccia`, `FormaOmbra`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2315,7 +2378,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.34) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.35) |
+| `ARPhoto/ViewModels/ElencoContorniViewModel.cs`, `ModificaContornoViewModel.cs` | L'elenco dei contorni e la finestra che ne disegna uno (§ 9.35) |
 | `ARPhoto/ViewModels/LuceGlobaleViewModel.cs` | Finestra Luce globale (§ 9.34) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
 | `ARPhoto/ViewModels/AggiornamentiViewModel.cs` | Stato dell'aggiornamento, finestra e pulsante |
@@ -2325,11 +2389,13 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Views/InvioConferma.cs` | Invio preme il pulsante predefinito anche da caselle, scelte ed elenchi a discesa |
 | `ARPhoto/Views/ColoreEffettoView.axaml` | La riga del colore nelle pagine degli effetti (§ 9.33) |
 | `ARPhoto/Views/Quadrante.cs` | Il cerchio da cui si sceglie un angolo (§ 9.34) |
+| `ARPhoto/Views/ContornoEffettoView.axaml`, `ElencoContorniView.axaml`, `GraficoContorno.cs`, `MiniaturaContorno.cs`, `MenuComparsa.cs` | I contorni nelle pagine degli effetti (§ 9.35) |
+| `ARPhoto/Servizi/FileContorni.cs` | I file di contorni `.shc` (§ 9.35) |
 | `ARPhoto/Views/SoloQuadro.cs` | Con la finestra Stile livello aperta risponde solo il quadro (§ 9.34) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
-| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `StileLivelloWindow`, `LuceGlobaleWindow`, `Documenti/`, `Pannelli/`) |
+| `ARPhoto/Views/` | Finestre e View (`MainWindow`, `HomeView`, `NuovoDocumentoWindow`, `OpzioniFormatoWindow`, `DomandaChiusuraWindow`, `SceltaColoreWindow`, `OpzioniCronologiaWindow`, `NuovaIstantaneaWindow`, `ConfermaWindow`, `OpzioniLivelliWindow`, `OpzioniMascheraWindow`, `NuovoLivelloWindow`, `DuplicaLivelloWindow`, `BloccaLivelliWindow`, `PuliziaLivelliWindow`, `StileLivelloWindow`, `LuceGlobaleWindow`, `ModificaContornoWindow`, `NomeContornoWindow`, `ContorniWindow`, `Documenti/`, `Pannelli/`) |
 | `Manuali/` | Questo manuale, il manuale dell'utente, le immagini |
 | `README.md`, `README.it.md` | Presentazione del progetto, in inglese (la pagina iniziale su GitHub) e in italiano: si aggiornano insieme |
 | `LICENSE` | Licenza: MIT con Commons Clause |
@@ -2363,6 +2429,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `livelli.ritaglio.<chiave>` | Maschera di ritaglio: motivi per cui non si può e suggerimenti delle righe |
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
 | `effetti.<chiave>`, `luceGlobale.<chiave>` | Effetti di livello: pagina, righe del pannello, menu; finestra Luce globale |
+| `contorno.<chiave>` | Contorni: nomi di quelli inclusi, elenco, finestra che li modifica |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
@@ -2392,6 +2459,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Bagliori e contorni: § 9.35, `EffettoSfumato`, §§ 9.31–9.34 aggiornati, mappa dei file, prefisso `contorno.`. |
 | Dicembre 2026 | Ombre e luce globale: § 9.34, `StatoDocumento.Luce`, finestra Stile livello non modale (`SoloQuadro`), §§ 9.31–9.33 aggiornati, mappa dei file, prefisso `luceGlobale.`. |
 | Dicembre 2026 | README in inglese e in italiano: mappa dei file. |
 | Dicembre 2026 | Traccia: § 9.33, composizione con l'immagine bloccata, § 9.32 aggiornato, mappa dei file. |

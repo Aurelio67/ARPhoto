@@ -194,7 +194,7 @@
       </StackPanel>
 
       <!--  Gli effetti: una pagina per ognuno, e in fondo i pulsanti dei valori predefiniti  -->
-      <StackPanel Grid.Row="1" Grid.Column="1" IsVisible="{Binding !PaginaFusione}" Spacing="14">
+      <StackPanel Grid.Row="1" Grid.Column="1" MinHeight="560" IsVisible="{Binding !PaginaFusione}" Spacing="14">
          <!--  Sovrapposizione colore  -->
          <StackPanel IsVisible="{Binding PaginaColore}" Spacing="14">
             <TextBlock Classes="titolo" Text="{loc:T effetti.colore}" />
@@ -296,17 +296,73 @@
                <NumericUpDown Grid.Row="7" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.disturbo.descrizione}" Value="{Binding DisturboOmbra}" />
                <TextBlock Grid.Row="7" Grid.Column="3" VerticalAlignment="Center" Text="%" />
             </Grid>
-            <Grid ColumnDefinitions="110,*" ColumnSpacing="8">
-               <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.contorno}" />
-               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
-                  <ComboBox Width="120" IsEnabled="False" SelectedIndex="0" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoContorno}">
-                     <ComboBoxItem Content="{loc:T effetti.contorno.lineare}" />
-                  </ComboBox>
-                  <CheckBox VerticalAlignment="Center" Content="{loc:T effetti.antialias}" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoContorno}" />
-               </StackPanel>
-            </Grid>
+            <v:ContornoEffettoView />
             <CheckBox Content="{loc:T effetti.fora}" IsChecked="{Binding ForaOmbra}" IsVisible="{Binding PaginaOmbraEsterna}" ToolTip.Tip="{loc:T effetti.fora.descrizione}" />
             <TextBlock Classes="secondario" FontSize="12" Text="{loc:T effetti.trascina}" />
+         </StackPanel>
+
+         <!--  Bagliore esterno e Bagliore interno: le stesse voci, l'interno ha in più l'origine  -->
+         <StackPanel IsVisible="{Binding PaginaBagliore}" Spacing="12">
+            <TextBlock Classes="titolo" Text="{Binding TitoloBagliore}" />
+            <Grid ColumnDefinitions="110,*,Auto,20"
+               ColumnSpacing="8"
+               RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+               RowSpacing="9">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
+               <ComboBox x:Name="MetodoBagliore" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoBagliore_SelectionChanged" />
+
+               <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" Value="{Binding OpacitaBagliore}" />
+               <NumericUpDown x:Name="CampoOpacitaBagliore" Grid.Row="1" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaBagliore}" />
+               <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T effetti.disturbo}" />
+               <Slider Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.disturbo}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.disturbo.bagliore}" Value="{Binding DisturboBagliore}" />
+               <NumericUpDown Grid.Row="2" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.disturbo.bagliore}" Value="{Binding DisturboBagliore}" />
+               <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <!--  Di che cosa è fatto il bagliore: la sfumatura di colori arriva con le sfumature  -->
+               <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{loc:T effetti.riempimento}" />
+               <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="16">
+                  <RadioButton Content="{loc:T effetti.riempimento.colore}" GroupName="RiempimentoBagliore" IsChecked="True" />
+                  <RadioButton Content="{loc:T effetti.riempimento.sfumatura}" GroupName="RiempimentoBagliore" IsEnabled="False" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoSfumatura}" />
+               </StackPanel>
+               <v:ColoreEffettoView Grid.Row="4" Grid.ColumnSpan="4" />
+
+               <Grid Grid.Row="5" Grid.ColumnSpan="4" ColumnDefinitions="110,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.tecnica}" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding TecnicheBagliore}" SelectedIndex="{Binding TecnicaScelta}" ToolTip.Tip="{loc:T effetti.tecnica.descrizione}" />
+
+                  <TextBlock Grid.Row="1" Margin="0,9,0,0" VerticalAlignment="Center" IsVisible="{Binding PaginaBaglioreInterno}" Text="{loc:T effetti.origine}" />
+                  <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,9,0,0" IsVisible="{Binding PaginaBaglioreInterno}" Orientation="Horizontal" Spacing="16">
+                     <RadioButton Content="{loc:T effetti.origine.centro}" GroupName="OrigineBagliore" IsChecked="{Binding OrigineCentro}" ToolTip.Tip="{loc:T effetti.origine.centro.descrizione}" />
+                     <RadioButton Content="{loc:T effetti.origine.bordo}" GroupName="OrigineBagliore" IsChecked="{Binding OrigineBordo}" ToolTip.Tip="{loc:T effetti.origine.bordo.descrizione}" />
+                  </StackPanel>
+               </Grid>
+
+               <TextBlock Grid.Row="6" VerticalAlignment="Center" Text="{Binding EtichettaEstensioneBagliore}" />
+               <Slider Grid.Row="6" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{Binding EtichettaEstensioneBagliore}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{Binding SuggerimentoEstensioneBagliore}" Value="{Binding EstensioneBagliore}" />
+               <NumericUpDown Grid.Row="6" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{Binding SuggerimentoEstensioneBagliore}" Value="{Binding EstensioneBagliore}" />
+               <TextBlock Grid.Row="6" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <TextBlock Grid.Row="7" VerticalAlignment="Center" Text="{loc:T effetti.dimensione}" />
+               <Slider Grid.Row="7" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.dimensione}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="250" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.dimensione.bagliore}" Value="{Binding DimensioneBagliore}" />
+               <NumericUpDown Grid.Row="7" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="250" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.dimensione.bagliore}" Value="{Binding DimensioneBagliore}" />
+               <TextBlock Grid.Row="7" Grid.Column="3" VerticalAlignment="Center" Text="px" />
+
+               <v:ContornoEffettoView Grid.Row="8" Grid.ColumnSpan="4" />
+
+               <TextBlock Grid.Row="9" VerticalAlignment="Center" Text="{loc:T effetti.intervallo}" />
+               <Slider Grid.Row="9" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.intervallo}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="1" SmallChange="1" TickFrequency="1" ToolTip.Tip="{loc:T effetti.intervallo.descrizione}" Value="{Binding IntervalloBagliore}" />
+               <NumericUpDown Grid.Row="9" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="1" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.intervallo.descrizione}" Value="{Binding IntervalloBagliore}" />
+               <TextBlock Grid.Row="9" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+               <!--  Con una tinta unita la variazione non cambia niente: si accende con le sfumature  -->
+               <TextBlock Grid.Row="10" VerticalAlignment="Center" Text="{loc:T effetti.variazione}" />
+               <Slider Grid.Row="10" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.variazione}" IsEnabled="False" Maximum="100" Minimum="0" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoSfumatura}" Value="{Binding Bagliore.Variazione, Mode=OneWay}" />
+               <NumericUpDown Grid.Row="10" Grid.Column="2" Width="76" FormatString="0" IsEnabled="False" ShowButtonSpinner="False" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoSfumatura}" Value="{Binding Bagliore.Variazione, Mode=OneWay}" />
+               <TextBlock Grid.Row="10" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+            </Grid>
          </StackPanel>
 
          <StackPanel Margin="0,4,0,0" Orientation="Horizontal" Spacing="8">

@@ -124,8 +124,8 @@ public static partial class Fusione
    //Per la maschera di un gruppo che attraversa, e per le opzioni di fusione avanzate, bisogna rileggere quello che c'era prima: gli strati della tela non lo permettono
    private static bool ConSuperfici(Pronti pronti)
    {
-      //Un'ombra che si disegna prima del livello non ha bisogno di niente
-      IReadOnlyList<Livello> livelli = pronti.Sagome.Count == 0 ? pronti.Livelli : [.. pronti.Livelli.Select(l => pronti.Sagome.GetValueOrDefault(l) is { Bordo: null } ? SenzaOmbra(l) : l)];
+      //Un effetto che si disegna prima del livello non ha bisogno di niente
+      IReadOnlyList<Livello> livelli = pronti.Sagome.Count == 0 ? pronti.Livelli : [.. pronti.Livelli.Select(l => pronti.Sagome.GetValueOrDefault(l) is { Bordo: null } ? SenzaEsterni(l) : l)];
       return livelli.Any(l => l.Visibile && (!Semplice(l) || !l.Avanzata.RitagliatiInsieme
          || (l is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (MascheraLivelli.Attiva(l) is not null || VelaGruppo(l) || l.Effetti.SiVedono || livelli.Any(r => r.Ritaglio)))));
    }
@@ -215,7 +215,7 @@ public static partial class Fusione
             continue;
          }
 
-         if (tela.Sagome(fondo) is not { Bordo: null, Esterna: SagomaOmbra ombra })
+         if (tela.Sagome(fondo) is not { Bordo: null } sagome)
          {
             Insieme(tela, fondo);
          }
@@ -233,8 +233,8 @@ public static partial class Fusione
 
          void ConOmbra(Foglio dove)
          {
-            DisegnaOmbra(dove, ombra, ritaglio: false);
-            Insieme(dove, SenzaOmbra(fondo) with { Opacita = 1 });
+            DisegnaOmbre(dove, sagome.Esterne, ritaglio: false);
+            Insieme(dove, SenzaEsterni(fondo) with { Opacita = 1 });
          }
 
          //Il fondo con i suoi ritagliati

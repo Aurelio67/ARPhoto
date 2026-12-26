@@ -1936,7 +1936,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27). Gli altri effetti (bagliori, sfumature, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28). Gli altri effetti (sfumature, pattern, finitura lucida, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -2090,7 +2090,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - L'**opacità** del livello attenua anche l'effetto, il **riempimento** no: con il riempimento a 0 resta solo l'effetto.
 - L'effetto prende la forma del livello e della sua maschera. Su un **gruppo** copre tutto il contenuto.
 - **Fondi effetti interni come gruppo** (§ 15.24): spenta, la tinta copre il risultato del livello già mescolato; accesa, si unisce prima ai suoi pixel e ne segue metodo e riempimento.
-- **La maschera di livello nasconde gli effetti**: per questo effetto l'immagine di solito non cambia, perché resta comunque dentro la maschera; conta con la Traccia (§ 15.26) e con l'Ombra esterna (§ 15.27), che escono dal bordo.
+- **La maschera di livello nasconde gli effetti**: per questo effetto l'immagine di solito non cambia, perché resta comunque dentro la maschera; conta con la Traccia (§ 15.26), con l'Ombra esterna (§ 15.27) e con il Bagliore esterno (§ 15.28), che escono dal bordo.
 - Duplicando, raggruppando, ruotando o ritagliando un livello gli effetti restano. Il blocco *Tutto* li protegge.
 - **Unisci sotto**: chi riceve tiene i suoi effetti e il suo riempimento, e gli effetti coprono anche ciò che arriva; quelli dell'altro entrano nei pixel. Con gli altri modi di unire, e con lo *Sfondo da livello*, entrano nei pixel. **Separa** toglie il gruppo e i suoi effetti.
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
@@ -2164,7 +2164,7 @@ Si mettono come la Traccia: *Ombra esterna…* e *Ombra interna…* dal pulsante
 | **Estensione** (esterna), **Riduzione** (interna) | Quanta parte della dimensione resta piena invece di sfumare: 0% bordo tutto morbido, 100% bordo netto |
 | **Dimensione** | Quanto è larga la sfumatura, da 0 a 250 pixel |
 | **Disturbo** | Una grana sull'ombra, dallo 0 al 100% |
-| **Contorno**, **Anti-alias** | Grigi: arrivano con i contorni |
+| **Contorno**, **Anti-alias** | La curva con cui l'ombra svanisce, e se ammorbidirne i salti (§ 15.28) |
 | **Il livello fora l'ombra esterna** | Accesa, l'ombra non si vede attraverso il livello. Spenta, si vede: conta se il livello è semitrasparente o ha il riempimento basso |
 | **Imposta come predefinito**, **Ripristina predefinito** | Come negli altri effetti. I valori originali, con <kbd>Alt</kbd>+clic, sono nero in *Moltiplica* al 50%, con distanza 6 e dimensione 8 per l'esterna, 4 e 6 per l'interna |
 
@@ -2190,6 +2190,76 @@ Nel cerchio si trascina il segno: la direzione è l'**angolo**, la distanza dal 
 - Copiando un livello in un altro documento, le sue ombre con la luce globale seguono quella del documento d'arrivo.
 - Ruotando o riflettendo l'immagine (capitolo 14) girano anche gli angoli: le ombre restano dalla stessa parte del disegno.
 - **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB**, compresa la luce globale, funzionano come per gli altri effetti (§ 15.25).
+
+### 15.28 I bagliori e i contorni
+
+Il **Bagliore esterno** mette una luce attorno al contenuto del livello; il **Bagliore interno** la mette dentro, dal bordo verso il centro o dal centro verso il bordo. Sono effetti (§ 15.25): i pixel non cambiano, e la luce segue la forma del livello.
+
+<p align="center">
+  <img src="immagini/bagliori.png" width="95%" alt="La casa con un bagliore esterno, uno interno e uno esterno ad anelli">
+  <br><em>Figura 15.53 — La casa con un bagliore esterno, uno interno, e uno esterno con il contorno Anello doppio.</em>
+</p>
+
+Si mettono come gli altri effetti: *Bagliore esterno…* e *Bagliore interno…* dal pulsante **Stile** in fondo al pannello, dal menu *Livello › Stile livello*, o con un clic sul nome nella finestra Stile livello.
+
+<p align="center">
+  <img src="immagini/stile-livello-bagliore.png" width="80%" alt="La pagina Bagliore esterno della finestra Stile livello">
+  <br><em>Figura 15.54 — La pagina Bagliore esterno.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Metodo**, **Colore**, **Recenti** | Come nella Sovrapposizione colore. Per una luce di solito va bene *Scolora*; con un colore scuro e *Moltiplica* il bagliore diventa un alone |
+| **Opacità** | Quella del bagliore, dallo 0 al 100% |
+| **Disturbo** | Una grana nella luce, dallo 0 al 100% |
+| **Riempimento** | *Colore*. *Sfumatura* è grigia, con la sua **Variazione**: arrivano con le sfumature |
+| **Tecnica** | *Più morbida*: la luce si allarga sfumando, e arrotonda gli spigoli. *Precisa*: segue la distanza dal bordo, e tiene la forma anche quando è larga |
+| **Origine** (solo interno) | *Bordo*: la luce parte dal bordo. *Centro*: riempie il contenuto e svanisce verso il bordo |
+| **Estensione** (esterno), **Riduzione** (interno) | Quanta parte della dimensione resta piena invece di sfumare |
+| **Dimensione** | Quanto è largo il bagliore, da 0 a 250 pixel |
+| **Contorno**, **Anti-alias** | La curva con cui la luce svanisce, descritta qui sotto |
+| **Intervallo** | Su quanta parte della sfumatura si stende il contorno, dall'1 al 100%. Più è basso, più la luce è forte vicino al bordo |
+| **Imposta come predefinito**, **Ripristina predefinito** | Come negli altri effetti. I valori originali, con <kbd>Alt</kbd>+clic, sono un giallo chiaro in *Scolora* al 60%, con dimensione 12 e intervallo 50% |
+
+**I contorni**
+
+Un effetto sfumato di solito svanisce in modo regolare. Il **contorno** cambia questo andamento con una curva: da sinistra, dove l'effetto finisce, a destra, dove è pieno, dice quanto si vede. Con una curva che sale e scende più volte la luce diventa ad anelli. C'è anche nelle pagine delle ombre (§ 15.27).
+
+<p align="center">
+  <img src="immagini/contorni.png" width="95%" alt="L'elenco dei contorni e la finestra Modifica contorno">
+  <br><em>Figura 15.55 — L'elenco dei contorni e la finestra dove si disegnano.</em>
+</p>
+
+La **freccia** accanto al disegno apre l'elenco. Un clic sceglie, e il quadro cambia subito; anche con le frecce della tastiera. Doppio clic o <kbd>Esc</kbd> chiudono l'elenco. **Anti-alias** ammorbidisce i salti di una curva ripida.
+
+Il menu ☰ dell'elenco:
+
+| Voce | Effetto |
+|---|---|
+| **Nuovo contorno…** | Aggiunge all'elenco la curva che l'effetto sta usando, con un nome |
+| **Rinomina contorno…** (<kbd>F2</kbd>), **Elimina contorno** (<kbd>Canc</kbd>) | Anche con il tasto destro su una miniatura. Prima di eliminarne uno fatto da te ARPhoto chiede conferma. Gli effetti che lo usano restano come sono |
+| **Solo testo**, **Miniature**, **Elenco…** | Come si vede l'elenco |
+| **Carica contorni…**, **Sostituisci contorni…** | Aggiunge quelli di un file `.shc`, o li mette al posto di tutti |
+| **Salva contorni…** | Scrive l'elenco in un file `.shc` |
+| **Aggiungi quelli inclusi che mancano**, **Ripristina contorni…** | Rimette quelli eliminati, o riporta l'elenco com'era all'inizio |
+
+Un clic sul **disegno** apre *Modifica contorno*:
+
+- Un clic nel grafico aggiunge un punto; si trascina per spostarlo, e fuori dal grafico per toglierlo. Ne restano sempre almeno due.
+- **Ingresso** e **Uscita** sono il posto del punto scelto, in percento. **Angolo** ne fa uno spigolo invece di una curva.
+- Le frecce spostano il punto, con <kbd>Shift</kbd> di dieci volte tanto; <kbd>Pag ↑</kbd> e <kbd>Pag ↓</kbd> passano a quello accanto, <kbd>Canc</kbd> lo toglie.
+- **Modello** riparte da una curva dell'elenco. I due pulsanti accanto la specchiano o la capovolgono.
+- **Carica…** e **Salva…** leggono e scrivono una curva sola; **Nuovo…** la aggiunge all'elenco.
+- Il quadro segue la curva mentre la disegni. Con **Annulla** torna quella di prima.
+
+L'elenco è uno per tutto il programma, e resta tra una volta e l'altra.
+
+**Da sapere**
+
+- L'**opacità** del livello attenua anche i bagliori, il **riempimento** no: con il riempimento a 0 resta la sola luce.
+- Il Bagliore esterno non si vede mai attraverso il livello, neppure se è semitrasparente. Sta sopra l'Ombra esterna.
+- Il Bagliore interno sta sopra la Sovrapposizione colore e sotto l'Ombra interna. Con **Fondi effetti interni come gruppo** (§ 15.24) si unisce ai pixel del livello.
+- **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB**, contorni compresi, funzionano come per gli altri effetti (§ 15.25).
 
 <div style="page-break-after: always;"></div>
 
@@ -2400,7 +2470,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
-| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26) o un'ombra (§ 15.27). |
+| **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27) o un bagliore (§ 15.28). |
+| **Contorno** | La curva con cui un'ombra o un bagliore svaniscono (§ 15.28). |
 | **Luce globale** | L'angolo della luce che gli effetti di un documento hanno in comune (§ 15.27). |
 | **Foratura** | Un livello che buca quelli sotto e lascia vedere più giù (§ 15.24). |
 | **Fondi se** | Le soglie di colore che dicono dove si vede un livello (§ 15.24). |
@@ -2428,6 +2499,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Ventinovesima edizione: Bagliore esterno, Bagliore interno e contorni (§ 15.28, figure 15.53–15.55); §§ 15.24, 15.25 e 15.27 e glossario aggiornati; figure 15.41, 15.43, 15.49 e 15.51 rifatte. |
 | Dicembre 2026 | 0.4.0 | Ventottesima edizione: Ombra esterna, Ombra interna e Luce globale (§ 15.27, figure 15.50–15.52); capitolo 14, §§ 15.24 e 15.25, gesti del mouse e glossario aggiornati; figure 15.41, 15.43, 15.45 e 15.49 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventisettesima edizione: la Traccia (§ 15.26, figure 15.48 e 15.49); §§ 15.24 e 15.25 e glossario aggiornati; figure 15.41, 15.43 e 15.45 rifatte. |
 | Dicembre 2026 | 0.3.0 | Ventiseiesima edizione: gli effetti e la Sovrapposizione colore (§ 15.25, figure 15.44–15.47); §§ 15.1, 15.4, 15.13, 15.15, 15.18 e 15.24, gesti del mouse e glossario aggiornati; figure 15.1, 15.4, 15.23, 15.24, 15.41 e 15.43 rifatte. |

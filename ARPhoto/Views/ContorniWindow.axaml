@@ -1,0 +1,20 @@
+<Window x:Class="ARPhoto.Views.ContorniWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Title="{loc:T contorno.elenco}"
+   x:DataType="vm:ElencoContorniViewModel"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <!--  L'elenco dei contorni fuori da un effetto: per metterlo in ordine  -->
+   <StackPanel Margin="20" Spacing="14">
+      <v:ElencoContorniView x:Name="Elenco" MinHeight="200" />
+      <Button MinWidth="90" HorizontalAlignment="Right" Click="Chiudi_Click" Content="{loc:T contorno.chiudi}" IsCancel="True" IsDefault="True" />
+   </StackPanel>
+</Window>

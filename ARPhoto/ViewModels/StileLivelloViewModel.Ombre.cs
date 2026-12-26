@@ -106,9 +106,6 @@ public sealed partial class StileLivelloViewModel
       }
    }
 
-   /// <summary>Contorno e anti-alias arrivano con i contorni</summary>
-   public string? SuggerimentoContorno { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.contours.new");
-
    /// <summary>Si comincia a trascinare l'ombra sul quadro; falso se la pagina non è quella di un'ombra</summary>
    public bool InizioTrascinamento()
    {
@@ -176,7 +173,8 @@ public sealed partial class StileLivelloViewModel
       ombra = ombra with
       {
          Metodo = v.Metodo, Colore = colore.WithAlpha(255), Opacita = Frazione(v.Opacita), Angolo = LuceGlobale.Giro(v.Angolo), UsaLuceGlobale = v.UsaLuceGlobale,
-         Distanza = Intero(v.Distanza, Ombra.DistanzaMassima), Estensione = Intero(v.Estensione, 100), Dimensione = Intero(v.Dimensione, Ombra.DimensioneMassima), Disturbo = Intero(v.Disturbo, 100)
+         Distanza = Intero(v.Distanza, Ombra.DistanzaMassima), Estensione = Intero(v.Estensione, 100), Dimensione = Intero(v.Dimensione, Ombra.DimensioneMassima), Disturbo = Intero(v.Disturbo, 100),
+         Contorno = v.Contorno ?? Contorno.Lineare, AntiAlias = v.AntiAlias
       };
       return ombra is OmbraEsterna esterna ? esterna with { Fora = v.Fora } : ombra;
    }

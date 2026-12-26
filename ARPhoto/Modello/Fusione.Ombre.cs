@@ -5,22 +5,24 @@ using SkiaSharp;
 namespace ARPhoto.Modello;
 
 /// <summary>
-/// Le ombre. Quella esterna sta sotto il livello: se lui la copre del tutto, o se deve vedersi attraverso di lui, si disegna prima, e lui si compone come sempre.
-/// Altrimenti il livello si mescola con quello che c'è senza l'ombra, che si vede solo fuori dalla sua forma. Quella interna è una tinta sopra il livello
+/// Le ombre e i bagliori. Quelli esterni stanno sotto il livello: se lui li copre del tutto, o se devono vedersi attraverso di lui, si disegnano prima, e lui si compone
+/// come sempre. Altrimenti il livello si mescola con quello che c'è senza di loro, che si vedono solo fuori dalla sua forma. Quelli interni sono tinte sopra il livello
 /// </summary>
 public static partial class Fusione
 {
-   //La grana resta ferma rispetto al quadro. I valori bassi ne prendono poca: una sfumatura che finisce non si riempie di punti
+   //La grana resta ferma rispetto al quadro. Dove la sfumatura (prima del contorno) finisce ce n'è poca: quello che c'è fuori non si riempie di punti
    private const string Grana = """
       uniform shader forma;
+      uniform shader sfumatura;
       uniform float quanta;
       half4 main(float2 p) {
          float v = float(forma.eval(p).a);
-         if (v <= 0.0) { return half4(0.0); }
+         float resta = float(sfumatura.eval(p).a);
+         if (resta <= 0.0) { return half4(0.0); }
          float3 q = fract(float3((floor(p) + 71.0).yxy) * 0.1031);
          q += dot(q, q.yzx + 33.33);
          float caso = fract((q.x + q.y) * q.z) * 2.0 - 1.0;
-         return half4(0.0, 0.0, 0.0, clamp(min(v + caso * quanta, v * 8.3 + 0.016), 0.0, 1.0));
+         return half4(0.0, 0.0, 0.0, clamp(min(v + caso * quanta, resta * 8.3 + 0.016), 0.0, 1.0));
       }
       """;
 
@@ -45,25 +47,45 @@ public static partial class Fusione
    private static readonly Lazy<SKRuntimeEffect> _grana = new(() =>
       SKRuntimeEffect.CreateShader(Grana, out string errori) ?? throw new InvalidOperationException(errori));
 
-   /// <summary>Un'ombra pronta: la sua forma e di quanto si sposta</summary>
-   private sealed record SagomaOmbra(Ombra Effetto, FormaOmbra Forma, int X, int Y);
+   /// <summary>Un'ombra o un bagliore pronti: la forma e di quanto si sposta</summary>
+   private sealed record SagomaOmbra(EffettoSfumato Effetto, FormaOmbra Forma, int X, int Y);
 
-   /// <summary>Le forme degli effetti di un livello che si uniscono mentre si compone. Senza <paramref name="Bordo"/> c'è solo un'ombra esterna, da disegnare prima di lui</summary>
-   private sealed record Sagome(FormaTraccia? Bordo, SagomaOmbra? Esterna, SagomaOmbra? Interna);
+   /// <summary>Le forme degli effetti di un livello che si uniscono mentre si compone. Senza <paramref name="Bordo"/> ci sono solo quelli esterni, da disegnare prima di lui</summary>
+   /// <param name="Esterne">Quelle che stanno sotto il livello, dalla più bassa</param>
+   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, SagomaOmbra? OmbraInterna = null, SagomaOmbra? BaglioreInterno = null)
+   {
+      public IEnumerable<SagomaOmbra> Attraverso => Esterne.Where(e => !e.Effetto.Forato);
+   }
+
+   /// <summary>Quello che c'è sotto con gli effetti esterni del livello. <paramref name="Dietro"/> ha solo quelli che si vedono attraverso di lui, ed è null se non ce ne sono</summary>
+   private sealed record Ombrato(SKImage Tutto, SKImage? Dietro) : IDisposable
+   {
+      public void Dispose()
+      {
+         Tutto.Dispose();
+         if (!ReferenceEquals(Dietro, Tutto))
+         {
+            Dietro?.Dispose();
+         }
+      }
+   }
 
    private static T? EffettoDi<T>(Livello livello) where T : EffettoLivello => livello.Effetti.Vuoto ? null : livello.Effetti.DaDisegnare.OfType<T>().LastOrDefault();
 
    //Ha effetti che non sono solo una tinta: la loro forma si prepara prima di comporre
-   private static bool ConSagome(Livello livello) => !livello.Effetti.Vuoto && livello.Effetti.DaDisegnare.Any(e => e is Traccia or Ombra);
+   private static bool ConSagome(Livello livello) => !livello.Effetti.Vuoto && livello.Effetti.DaDisegnare.Any(e => e is Traccia or EffettoSfumato);
 
-   private static Livello SenzaOmbra(Livello livello) => livello with { Effetti = livello.Effetti with { Elenco = [.. livello.Effetti.Elenco.Where(e => e is not OmbraEsterna)] } };
+   //Gli effetti che stanno sotto il livello, dal più basso
+   private static List<EffettoSfumato> Esterni(Livello livello) => livello.Effetti.Vuoto ? [] : [.. livello.Effetti.DaDisegnare.OfType<EffettoSfumato>().Where(e => e.Esterno).GroupBy(e => e.Tipo).Select(g => g.Last()).OrderByDescending(e => e.Tipo)];
+
+   private static Livello SenzaEsterni(Livello livello) => livello with { Effetti = livello.Effetti with { Elenco = [.. livello.Effetti.Elenco.Where(e => e is not EffettoSfumato { Esterno: true })] } };
 
    private static void DisegnaOmbra(Foglio foglio, SagomaOmbra ombra, bool ritaglio)
    {
-      Ombra effetto = ombra.Effetto;
+      EffettoSfumato effetto = ombra.Effetto;
       using SKImage immagine = ombra.Forma.Valori.Immagine();
-      using SKShader ferma = immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default, SKMatrix.CreateTranslation(ombra.X - ombra.Forma.Margine, ombra.Y - ombra.Forma.Margine));
-      using SKShader? mossa = effetto.Disturbo > 0 ? ConGrana(ferma, effetto.Disturbo / 100f) : null;
+      using SKShader ferma = Posto(immagine);
+      using SKShader? mossa = effetto.Disturbo > 0 ? ConGrana(ferma, ombra.Forma.Quanto, effetto.Disturbo / 100f) : null;
       using SKShader colore = SKShader.CreateColor(effetto.Colore), tinta = SKShader.CreateCompose(colore, mossa ?? ferma, SKBlendMode.DstIn);
       SKRect zona = foglio.Tela.LocalClipBounds;
       if (effetto.Metodo == MetodoFusione.Dissolvi)
@@ -79,10 +101,15 @@ public static partial class Fusione
 
       GC.KeepAlive(ombra);
 
-      static SKShader ConGrana(SKShader forma, float quanta)
+      SKShader Posto(SKImage immagine) =>
+         immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default, SKMatrix.CreateTranslation(ombra.X - ombra.Forma.Margine, ombra.Y - ombra.Forma.Margine));
+
+      SKShader ConGrana(SKShader forma, Copertura? quanto, float quanta)
       {
+         using SKImage? prima = quanto?.Immagine();
+         using SKShader? sfumatura = prima is null ? null : Posto(prima);
          using SKRuntimeEffectUniforms valori = new(_grana.Value) { ["quanta"] = quanta };
-         using SKRuntimeEffectChildren figli = new(_grana.Value) { ["forma"] = forma };
+         using SKRuntimeEffectChildren figli = new(_grana.Value) { ["forma"] = forma, ["sfumatura"] = sfumatura ?? forma };
          return _grana.Value.ToShader(valori, figli);
       }
    }
@@ -103,46 +130,88 @@ public static partial class Fusione
       return new SKPaint { Blender = effetto.ToBlender(valori) };
    }
 
-   //Quello che c'è sotto con l'ombra esterna del livello, che si vede fuori dalla sua forma
-   private static SKImage? ConOmbra(Foglio foglio, Livello livello, SKImage sotto, bool ritaglio) =>
-      foglio.Sagome(livello)?.Esterna is SagomaOmbra ombra ? foglio.AParte(sotto, t => DisegnaOmbra(t, ombra, ritaglio)) : null;
-
-   //Quello con cui si mescola il livello: senza la sua ombra, se lui la fora
-   private static SKImage Dietro(Livello livello, SKImage sotto, SKImage? ombrato) => ombrato is not null && EffettoDi<OmbraEsterna>(livello) is { Fora: false } ? ombrato : sotto;
-
-   //Un livello che non fora la sua ombra e ha anche una traccia la lascia vedere due volte: chi riapre un documento deve ritrovare gli stessi colori
-   private static SKImage? ConOmbraDoppia(Foglio foglio, Livello livello, SKImage ombrato, bool ritaglio) =>
-      EffettoDi<OmbraEsterna>(livello) is { Fora: false } && EffettoDi<Traccia>(livello) is not null ? ConOmbra(foglio, livello, ombrato, ritaglio) : null;
-
-   //L'ombra che il livello non fora si vede anche dove lui buca quelli sotto
-   private static void OmbraNelBuco(Foglio foglio, Livello livello, bool ritaglio)
+   private static void DisegnaOmbre(Foglio foglio, IEnumerable<SagomaOmbra> ombre, bool ritaglio)
    {
-      if (foglio.Sagome(livello)?.Esterna is { Effetto: OmbraEsterna { Fora: false } } ombra)
+      foreach (SagomaOmbra ombra in ombre)
       {
          DisegnaOmbra(foglio, ombra, ritaglio);
       }
    }
 
-   private static SagomaOmbra? Sagoma(Contenuto contenuto, Copertura forma, Ombra? ombra, double scala, byte intorno)
+   //Quello che c'è sotto con gli effetti esterni del livello, che si vedono fuori dalla sua forma; null se non ne ha
+   private static Ombrato? ConOmbre(Foglio foglio, Livello livello, SKImage sotto, bool ritaglio)
    {
-      if (ombra is null)
+      if (foglio.Sagome(livello) is not { Esterne.Count: > 0 } sagome)
       {
          return null;
       }
 
-      bool dentro = ombra is OmbraInterna;
-      double dimensione = ombra.Dimensione * scala, estensione = ombra.Estensione / 100.0;
-      (int x, int y) = LuceGlobale.Spostamento(ombra.AngoloVisto, ombra.Distanza * scala);
+      List<SagomaOmbra> attraverso = [.. sagome.Attraverso];
+      SKImage tutto = foglio.AParte(sotto, t => DisegnaOmbre(t, sagome.Esterne, ritaglio));
+      return new(tutto, attraverso.Count == 0 ? null : attraverso.Count == sagome.Esterne.Count ? tutto : foglio.AParte(sotto, t => DisegnaOmbre(t, attraverso, ritaglio)));
+   }
+
+   //Quello con cui si mescola il livello: senza gli effetti esterni che lui fora
+   private static SKImage Dietro(SKImage sotto, Ombrato? ombrato) => ombrato?.Dietro ?? sotto;
+
+   //Un livello che non fora la sua ombra e ha anche una traccia, o un bagliore che invece fora, la lascia vedere due volte: chi riapre un documento deve ritrovare gli stessi colori
+   private static SKImage? ConOmbraDoppia(Foglio foglio, Livello livello, Ombrato ombrato, bool ritaglio) =>
+      ombrato.Dietro is SKImage dietro && (EffettoDi<Traccia>(livello) is not null || dietro != ombrato.Tutto) ? foglio.AParte(dietro, t => DisegnaOmbre(t, foglio.Sagome(livello)!.Attraverso, ritaglio)) : null;
+
+   //L'ombra che il livello non fora si vede anche dove lui buca quelli sotto
+   private static void OmbreNelBuco(Foglio foglio, Livello livello, bool ritaglio) => DisegnaOmbre(foglio, foglio.Sagome(livello)?.Attraverso ?? [], ritaglio);
+
+   private static SagomaOmbra? Sagoma(Contenuto contenuto, Copertura forma, EffettoSfumato? effetto, double scala, byte intorno)
+   {
+      if (effetto is null)
+      {
+         return null;
+      }
+
+      double dimensione = effetto.Dimensione * scala, estensione = effetto.Estensione / 100.0;
+      (int x, int y) = effetto is Ombra ombra ? LuceGlobale.Spostamento(ombra.AngoloVisto, ombra.Distanza * scala) : (0, 0);
+      Bagliore? bagliore = effetto as Bagliore;
+      TecnicaBagliore tecnica = bagliore?.Tecnica ?? TecnicaBagliore.Morbido;
+      int intervallo = bagliore?.Intervallo ?? 100;
+      bool centro = effetto is BaglioreInterno { Origine: OrigineBagliore.Centro };
+      //Senza niente che ne allarghi le differenze bastano 8 bit per punto, e non c'è niente da ammorbidire. La grana di un bagliore interno non si ferma dove lui finisce
+      bool semplice = !(centro || effetto is BaglioreInterno { Disturbo: > 0 }) && tecnica == TecnicaBagliore.Morbido && intervallo == 100 && effetto.Contorno.SenzaCambiamenti;
+      Misure misure = new(forma, dimensione, estensione, intorno, tecnica);
       lock (contenuto)
       {
-         int posto = dentro ? 1 : 0;
-         if (contenuto.Ombre[posto] is not { } ultima || ultima.Forma != forma || ultima.Dimensione != dimensione || ultima.Estensione != estensione || ultima.Intorno != intorno)
+         if (!contenuto.Sfumature.TryGetValue(effetto.Tipo, out Sfumatura? sfumatura) || sfumatura.Misure != misure)
          {
-            contenuto.Ombre[posto] = ultima = (forma, dimensione, estensione, intorno, FormaOmbra.Crea(forma, dimensione, estensione, dentro, intorno));
+            contenuto.Sfumature[effetto.Tipo] = sfumatura = new(misure);
          }
 
-         return new(ombra, ultima.Ombra, x, y);
+         if (semplice)
+         {
+            return new(effetto, sfumatura.Semplice ??= FormaOmbra.Crea(forma, dimensione, estensione, !effetto.Esterno, intorno), x, y);
+         }
+
+         bool conQuanto = effetto.Disturbo > 0;
+         if (sfumatura.Contornata is not { } ultima || ultima.Contorno != effetto.Contorno || ultima.Intervallo != intervallo || ultima.AntiAlias != effetto.AntiAlias || ultima.Centro != centro || (conQuanto && ultima.Forma.Quanto is null))
+         {
+            sfumatura.Fine ??= FormaOmbra.CreaFine(forma, dimensione, estensione, !effetto.Esterno, intorno, tecnica);
+            sfumatura.Contornata = ultima = (effetto.Contorno, intervallo, effetto.AntiAlias, centro, FormaOmbra.Contorna(sfumatura.Fine, effetto.Contorno, intervallo, effetto.AntiAlias, centro, effetto.Esterno, conQuanto));
+         }
+
+         return new(effetto, ultima.Forma, x, y);
       }
+   }
+
+   private sealed record Misure(Copertura Forma, double Dimensione, double Estensione, byte Intorno, TecnicaBagliore Tecnica);
+
+   /// <summary>L'ultima forma di un effetto: spostandolo non si rifà, e cambiando il contorno si riparte dalla sfumatura già fatta</summary>
+   private sealed class Sfumatura(Misure misure)
+   {
+      public Misure Misure { get; } = misure;
+
+      public FormaOmbra? Semplice { get; set; }
+
+      public FormaOmbra.Fine? Fine { get; set; }
+
+      public (Contorno Contorno, int Intervallo, bool AntiAlias, bool Centro, FormaOmbra Forma)? Contornata { get; set; }
    }
 
    //Disegnare l'ombra e poi il livello dà il risultato giusto: lui la copre del tutto dov'è pieno, oppure deve lasciarla vedere.
@@ -150,7 +219,8 @@ public static partial class Fusione
    private static bool OmbraPrima(IReadOnlyList<Livello> livelli, int inizio, int posto, int fine)
    {
       Livello livello = livelli[posto];
-      if (EffettoDi<OmbraEsterna>(livello) is not OmbraEsterna ombra || EffettoDi<Traccia>(livello) is not null || EffettoDi<OmbraInterna>(livello) is not null || livello.Ritaglio || !OmbraLibera(livello))
+      List<EffettoSfumato> esterni = Esterni(livello);
+      if (esterni.Count == 0 || livello.Effetti.DaDisegnare.Any(e => e is Traccia or EffettoSfumato { Esterno: false }) || livello.Ritaglio || !OmbraLibera(livello))
       {
          return false;
       }
@@ -158,7 +228,7 @@ public static partial class Fusione
       List<Livello> ritagliati = [.. livelli.Skip(posto + 1).Take(fine - posto - 1).Where(l => Presente(l, conRitagliati: false))];
       return livello.Metodo == MetodoFusione.Attraversa
          ? livello.Riempimento >= 1 && livello.Avanzata.RitagliatiInsieme && livelli.Skip(inizio).Take(posto - inizio).Concat(ritagliati).Where(l => l.Visibile).All(SiUnisce)
-         : !ombra.Fora || (livello is { Metodo: MetodoFusione.Normale, Riempimento: >= 1 } && (livello.Avanzata.RitagliatiInsieme || ritagliati.Count == 0));
+         : esterni.TrueForAll(e => !e.Forato) || (livello is { Metodo: MetodoFusione.Normale, Riempimento: >= 1 } && (livello.Avanzata.RitagliatiInsieme || ritagliati.Count == 0));
    }
 
    private static bool OmbraLibera(Livello livello) => !MascheraSopra(livello) && livello.Metodo != MetodoFusione.Dissolvi

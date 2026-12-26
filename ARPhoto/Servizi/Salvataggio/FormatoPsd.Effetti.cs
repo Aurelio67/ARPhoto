@@ -60,13 +60,33 @@ internal static partial class FormatoPsd
                d.Pixel("Ckmt", ombra.Estensione);
                d.Pixel("blur", ombra.Dimensione);
                d.Percento("Nose", ombra.Disturbo);
-               d.Vero("AntA", false);
-               d.ContornoLineare("TrnS");
+               d.Vero("AntA", ombra.AntiAlias);
+               d.Contorno("TrnS", ombra.Contorno);
                if (ombra is OmbraEsterna { Fora: bool fora })
                {
                   d.Vero("layerConceals", fora);
                }
 
+               break;
+            case Bagliore bagliore:
+               BaglioreInterno? interno = bagliore as BaglioreInterno;
+               Comune(interno is null ? "OrGl" : "IrGl", interno is null ? 14 : 15);
+               d.Scelta("Md  ", "BlnM", NomeMetodo(bagliore.Metodo));
+               d.Colore("Clr ", bagliore.Colore);
+               d.Percento("Opct", bagliore.Opacita * 100);
+               d.Scelta("GlwT", "BETE", bagliore.Tecnica == TecnicaBagliore.Preciso ? "PrBL" : "SfBL");
+               d.Pixel("Ckmt", bagliore.Estensione);
+               d.Pixel("blur", bagliore.Dimensione);
+               d.Percento("Nose", bagliore.Disturbo);
+               d.Percento("ShdN", bagliore.Variazione);
+               d.Vero("AntA", bagliore.AntiAlias);
+               if (interno is not null)
+               {
+                  d.Scelta("glwS", "IGSr", interno.Origine == OrigineBagliore.Centro ? "SrcC" : "SrcE");
+               }
+
+               d.Contorno("TrnS", bagliore.Contorno);
+               d.Percento("Inpr", bagliore.Intervallo);
                break;
          }
 
@@ -125,22 +145,28 @@ internal static partial class FormatoPsd
 
       public void Gradi(string chiave, double valore) => ConUnita(chiave, "#Ang"u8, valore);
 
-      /// <summary>Il contorno di un'ombra senza cambiamenti: una curva con due soli punti</summary>
-      public void ContornoLineare(string chiave)
+      /// <summary>La curva di un contorno. Un punto dice se è un angolo solo quando la curva ne ha</summary>
+      public void Contorno(string chiave, Contorno contorno)
       {
          Oggetto(chiave, "ShpC", 2);
          Voce("Nm  ", "TEXT"u8);
-         s.Unicode("Linear\0");
+         s.Unicode((contorno.SenzaCambiamenti ? "Linear" : ContorniInclusi.Testo(contorno.Nome)?.Italiano ?? (contorno.Nome.Length == 0 ? "ARPhoto" : contorno.Nome)) + "\0");
          Voce("Crv ", "VlLs"u8);
-         s.U32(2);
-         foreach (double punto in new[] { 0.0, 255.0 })
+         s.U32((uint)contorno.Punti.Count);
+         bool conAngoli = !contorno.SenzaCambiamenti && contorno.Punti.Any(p => p.Angolo);
+         foreach (PuntoContorno punto in contorno.Punti)
          {
             s.Byte("Objc"u8);
-            Inizio("CrPt", 2);
-            foreach (string asse in new[] { "Hrzn", "Vrtc" })
+            Inizio("CrPt", conAngoli ? 3 : 2);
+            foreach ((string asse, int valore) in new[] { ("Hrzn", punto.Ingresso), ("Vrtc", punto.Uscita) })
             {
                Voce(asse, "doub"u8);
-               Virgola(punto);
+               Virgola(valore);
+            }
+
+            if (conAngoli)
+            {
+               Vero("Cnty", !punto.Angolo);
             }
          }
       }

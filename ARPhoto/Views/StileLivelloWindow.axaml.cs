@@ -37,6 +37,7 @@ public partial class StileLivelloWindow : Window
       Riempi(MetodoColore, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoTraccia, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoOmbra, vm.MetodiEffetto, gruppo: false);
+      Riempi(MetodoBagliore, vm.MetodiEffetto, gruppo: false);
 
       DataContext = vm;
       vm.PropertyChanged += ViewModel_PropertyChanged;
@@ -49,7 +50,7 @@ public partial class StileLivelloWindow : Window
       };
       Aggiorna(vm);
       //Come aprendo il pannello per scriverla: l'opacità è già scelta; per la traccia la dimensione
-      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaOmbra ? CampoOpacitaOmbra : CampoOpacita);
+      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : CampoOpacita);
    }
 
    /// <summary>
@@ -89,6 +90,7 @@ public partial class StileLivelloWindow : Window
       MetodoColore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoColore);
       MetodoTraccia.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoTraccia);
       MetodoOmbra.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoOmbra);
+      MetodoBagliore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoBagliore);
       if (Canale.ItemsSource is not IReadOnlyList<string> prima || !prima.SequenceEqual(vm.CanaliSoglie))
       {
          Canale.ItemsSource = vm.CanaliSoglie;
@@ -127,6 +129,14 @@ public partial class StileLivelloWindow : Window
       if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoOmbra.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
       {
          vm.MetodoOmbra = metodo;
+      }
+   }
+
+   private void MetodoBagliore_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+   {
+      if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoBagliore.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
+      {
+         vm.MetodoBagliore = metodo;
       }
    }
 

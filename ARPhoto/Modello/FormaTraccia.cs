@@ -87,8 +87,27 @@ public sealed record FormaTraccia(Copertura Forma, Copertura Unione, Copertura R
    //Ogni striscia comprende le righe intorno che possono arrivare fino a lei: si calcolano insieme
    internal static Copertura Allarga(Copertura forma, double dimensione, bool dentro, byte intorno)
    {
+      Copertura risultato = new(forma.Larghezza, forma.Altezza);
+      int uno = (int)(Limite / (dimensione + 1));
+      byte[] valori = new byte[ushort.MaxValue + 1];
+      for (int d = 0; d < Limite; d++)
+      {
+         int alfa = (int)Math.Min(255, (((long)(Limite - d) * 255) + uno - 1) / uno);
+         valori[d] = (byte)(dentro ? 255 - alfa : alfa);
+      }
+
+      valori.AsSpan(Limite).Fill(dentro ? (byte)255 : (byte)0);
+      Distanze(forma, dimensione, dentro, intorno, valori, risultato.Valori);
+      return risultato;
+   }
+
+   /// <summary>
+   /// Per ogni punto, il valore che la tabella dà alla sua distanza dalla forma o, con <paramref name="dentro"/>, dal vuoto intorno. Un pixel vale 65280 / (dimensione + 1),
+   /// e da 65280 in poi la distanza non è più quella vera
+   /// </summary>
+   internal static void Distanze<T>(Copertura forma, double dimensione, bool dentro, byte intorno, T[] valori, T[] risultato) where T : struct
+   {
       int larghezza = forma.Larghezza, altezza = forma.Altezza, margine = (int)Math.Ceiling(dimensione) + 2;
-      Copertura risultato = new(larghezza, altezza);
       double unita = Limite / (dimensione + 1);
       int uno = (int)unita;
       ushort dritto = (ushort)uno, diagonale = Peso(unita * Math.Sqrt(2)), lungo = Peso(unita * Math.Sqrt(5));
@@ -99,14 +118,6 @@ public sealed record FormaTraccia(Copertura Forma, Copertura Unione, Copertura R
          partenza[v] = alfa == 0 ? ushort.MaxValue : (ushort)Math.Round((255 - alfa) * uno / 255.0);
       }
 
-      byte[] valori = new byte[ushort.MaxValue + 1];
-      for (int d = 0; d < Limite; d++)
-      {
-         int alfa = (int)Math.Min(255, (((long)(Limite - d) * 255) + uno - 1) / uno);
-         valori[d] = (byte)(dentro ? 255 - alfa : alfa);
-      }
-
-      valori.AsSpan(Limite).Fill(dentro ? (byte)255 : (byte)0);
       ushort fuori = partenza[intorno];
       int righe = Math.Max(RigheMinime, (altezza + Environment.ProcessorCount - 1) / Environment.ProcessorCount);
       _ = Parallel.For(0, (altezza + righe - 1) / righe, n =>
@@ -159,7 +170,7 @@ public sealed record FormaTraccia(Copertura Forma, Copertura Unione, Copertura R
             int vera = y + alto;
             if (vera < dopo)
             {
-               Span<byte> uscita = risultato.Riga(vera);
+               Span<T> uscita = risultato.AsSpan(vera * larghezza, larghezza);
                for (int x = 0; x < uscita.Length; x++)
                {
                   uscita[x] = valori[riga[x + 2]];
@@ -167,7 +178,6 @@ public sealed record FormaTraccia(Copertura Forma, Copertura Unione, Copertura R
             }
          }
       });
-      return risultato;
 
       static ushort Peso(double valore) => (ushort)Math.Min(ushort.MaxValue, (int)valore);
    }

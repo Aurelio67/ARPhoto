@@ -66,6 +66,21 @@ public sealed class Impostazioni
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public ValoriOmbra? OmbraInterna { get; set; }
 
+   /// <summary>I valori con cui nasce un Bagliore esterno (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriBagliore? BaglioreEsterno { get; set; }
+
+   /// <summary>I valori con cui nasce un Bagliore interno (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriBagliore? BaglioreInterno { get; set; }
+
+   /// <summary>L'elenco dei contorni, se l'utente l'ha cambiato; null = quelli inclusi</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public List<Contorno>? Contorni { get; set; }
+
+   /// <summary>Come si vede l'elenco dei contorni</summary>
+   public VistaContorni VistaContorni { get; set; }
+
    /// <summary>Gli ultimi colori scelti per gli effetti, dal più recente (#RRGGBB)</summary>
    public List<string> ColoriRecenti { get; set; } = [];
 
@@ -144,6 +159,47 @@ public sealed class ValoriOmbra
 
    /// <summary>Solo per l'ombra esterna: il livello la fora</summary>
    public bool Fora { get; set; } = true;
+
+   /// <summary>Null = senza cambiamenti</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public Contorno? Contorno { get; set; }
+
+   public bool AntiAlias { get; set; }
+}
+
+/// <summary>I valori di un bagliore, esterno o interno, come si salvano nelle impostazioni</summary>
+public sealed class ValoriBagliore
+{
+   public MetodoFusione Metodo { get; set; }
+
+   /// <summary>#RRGGBB</summary>
+   public string Colore { get; set; } = string.Empty;
+
+   /// <summary>Da 0 a 100</summary>
+   public int Opacita { get; set; } = 100;
+
+   /// <summary>Da 0 a 100</summary>
+   public int Disturbo { get; set; }
+
+   public TecnicaBagliore Tecnica { get; set; }
+
+   /// <summary>Solo per il bagliore interno</summary>
+   public OrigineBagliore Origine { get; set; }
+
+   /// <summary>Estensione o, per il bagliore interno, riduzione, da 0 a 100</summary>
+   public int Estensione { get; set; }
+
+   /// <summary>In pixel</summary>
+   public int Dimensione { get; set; }
+
+   /// <summary>Null = senza cambiamenti</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public Contorno? Contorno { get; set; }
+
+   public bool AntiAlias { get; set; }
+
+   /// <summary>Da 1 a 100</summary>
+   public int Intervallo { get; set; } = 50;
 }
 
 /// <summary>Un file aperto di recente e quando è stato aperto l'ultima volta</summary>

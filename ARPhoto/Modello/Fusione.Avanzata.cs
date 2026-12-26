@@ -173,7 +173,7 @@ public static partial class Fusione
       bool attraversa = fondo is { Gruppo: true, Metodo: MetodoFusione.Attraversa }, insieme = fondo.Avanzata.RitagliatiInsieme || ritagliati.Count == 0;
       SKImage? scoperto = fondo.Avanzata.Foratura == Foratura.Nessuna ? null : fori.Di(fondo.Avanzata.Foratura);
       Sagome? sagome = foglio.Sagome(fondo);
-      bool effettiSopra = fondo.Effetti.SiVedono && (!fondo.Avanzata.EffettiInsieme || sagome?.Interna is not null);
+      bool effettiSopra = fondo.Effetti.SiVedono && (!fondo.Avanzata.EffettiInsieme || sagome?.OmbraInterna is not null);
       //La trasparenza che non dà la forma conta solo per la foratura, per gli effetti e per i ritagliati che si mescolano da soli
       bool daiPixel = fondo.Avanzata.TrasparenzaForma || (insieme && fondo.Avanzata.Foratura == Foratura.Nessuna && !effettiSopra && sagome is null);
       int coperto = effettiSopra ? 1 : 0;
@@ -199,10 +199,10 @@ public static partial class Fusione
       }
 
       //L'insieme si mescola direttamente con quello che c'è sotto, o con quello che si scopre; opacità e canali del fondo valgono poi per tutto, riempimento e soglie solo per lui
-      using SKImage? ombrato = ConOmbra(foglio, fondo, prima, ritaglio: false);
+      using Ombrato? ombrato = ConOmbre(foglio, fondo, prima, ritaglio: false);
       using SKImage? doppia = ombrato is null ? null : ConOmbraDoppia(foglio, fondo, ombrato, ritaglio: false);
-      SKImage dietro = doppia ?? Dietro(fondo, prima, ombrato);
-      using SKImage formaInsieme = Forma(), partenza = fondo.Avanzata.Foratura == Foratura.Nessuna ? dietro : foglio.AParte(scoperto, t => OmbraNelBuco(t, fondo, ritaglio: false));
+      SKImage dietro = doppia ?? Dietro(prima, ombrato);
+      using SKImage formaInsieme = Forma(), partenza = fondo.Avanzata.Foratura == Foratura.Nessuna ? dietro : foglio.AParte(scoperto, t => OmbreNelBuco(t, fondo, ritaglio: false));
       partenzaInsieme = partenza;
       using SKImage pieno = foglio.AParte(null, Pieno);
       using SKImage dopo = foglio.AParte(pieno, t =>
@@ -334,10 +334,10 @@ public static partial class Fusione
          //Gli effetti coprono il livello già mescolato con quello che c'è sotto, come se non avesse bordi: la forma e l'opacità valgono alla fine per tutto
          SKRuntimeEffect mescola = _pieni.GetOrAdd((metodo, livello.Riempimento < 1 && _conRiempimento.Contains(metodo), ritaglio),
             c => CompilaAvanzato(Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio) + LivelloPieno));
-         using SKImage? ombrato = ConOmbra(foglio, livello, sotto, ritaglio);
-         using SKImage? buco = livello.Avanzata.Foratura != Foratura.Nessuna && ombrato is not null ? foglio.AParte(scoperto, t => OmbraNelBuco(t, livello, ritaglio)) : null;
+         using Ombrato? ombrato = ConOmbre(foglio, livello, sotto, ritaglio);
+         using SKImage? buco = livello.Avanzata.Foratura != Foratura.Nessuna && ombrato is not null ? foglio.AParte(scoperto, t => OmbreNelBuco(t, livello, ritaglio)) : null;
          using SKImage? doppia = ombrato is null || buco is not null ? null : ConOmbraDoppia(foglio, livello, ombrato, ritaglio);
-         SKImage? partenza = livello.Avanzata.Foratura == Foratura.Nessuna ? doppia ?? Dietro(livello, sotto, ombrato) : buco ?? scoperto;
+         SKImage? partenza = livello.Avanzata.Foratura == Foratura.Nessuna ? doppia ?? Dietro(sotto, ombrato) : buco ?? scoperto;
          int coperto = ritaglio ? 2 : 1;
          using SKImage pieno = foglio.AParte(null, t =>
          {
@@ -353,8 +353,8 @@ public static partial class Fusione
       Applica(foglio, effetto, livello, sotto, sopra, scoperto, forma, dissolvi: dissolvi);
    }
 
-   //L'ultimo passo: l'insieme, mescolato come se non avesse bordi, prende la sua forma, con la traccia se ne ha una. Fuori da lei si vede "ombrato", quello che c'era con l'ombra esterna
-   private static void Conclude(Foglio foglio, Livello livello, SKImage sotto, SKImage sopra, SKImage? scoperto, SKImage forma, SKRect? destinazione, SKImage? pixel = null, bool ritaglio = false, bool dissolvi = false, bool totale = false, int coperto = 0, SKImage? ombrato = null)
+   //L'ultimo passo: l'insieme, mescolato come se non avesse bordi, prende la sua forma, con la traccia se ne ha una. Fuori da lei si vede "ombrato", quello che c'era con gli effetti esterni
+   private static void Conclude(Foglio foglio, Livello livello, SKImage sotto, SKImage sopra, SKImage? scoperto, SKImage forma, SKRect? destinazione, SKImage? pixel = null, bool ritaglio = false, bool dissolvi = false, bool totale = false, int coperto = 0, Ombrato? ombrato = null)
    {
       if (foglio.Sagome(livello)?.Bordo is FormaTraccia bordo)
       {
