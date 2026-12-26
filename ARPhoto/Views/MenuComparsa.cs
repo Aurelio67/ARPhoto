@@ -11,6 +11,17 @@ public sealed class MenuComparsa : MenuFlyout
 {
    protected override Control CreatePresenter() => new Presentatore(this) { ItemsSource = Items };
 
+   //I tasti tornano a chi l'ha aperto: altrimenti andrebbero alla finestra, e un altro Esc chiuderebbe lei invece della tendina
+   protected override void OnClosed()
+   {
+      Control? daDove = Target;
+      base.OnClosed();
+      if (daDove is { IsEffectivelyVisible: true } && TopLevel.GetTopLevel(daDove) is not null)
+      {
+         _ = daDove.Focus();
+      }
+   }
+
    private sealed class Presentatore(MenuComparsa menu) : MenuFlyoutPresenter
    {
       protected override Type StyleKeyOverride => typeof(MenuFlyoutPresenter);

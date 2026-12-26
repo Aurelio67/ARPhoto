@@ -206,14 +206,14 @@ public static partial class Fusione
       Traccia? traccia = EffettoDi<Traccia>(livello);
       OmbraInterna? interna = EffettoDi<OmbraInterna>(livello);
       BaglioreInterno? bagliore = EffettoDi<BaglioreInterno>(livello);
-      SovrapposizioneSfumatura? sfumatura = EffettoDi<SovrapposizioneSfumatura>(livello);
+      List<EffettoLivello> distese = [.. livello.Effetti.DaDisegnare.Where(e => e is SovrapposizioneSfumatura or SovrapposizionePattern)];
       List<EffettoSfumato> esterni = Esterni(livello);
-      return (traccia is not null || interna is not null || bagliore is not null || sfumatura is not null) && (traccia is null || (traccia.Metodo == MetodoFusione.Normale && !(traccia.Sovrastampa && MascheraSopra(livello)))) && livello.Metodo is MetodoFusione.Normale or MetodoFusione.Attraversa
+      return (traccia is not null || interna is not null || bagliore is not null || distese.Count > 0) && (traccia is null || (traccia.Metodo == MetodoFusione.Normale && !(traccia.Sovrastampa && MascheraSopra(livello)))) && livello.Metodo is MetodoFusione.Normale or MetodoFusione.Attraversa
          && avanzata is { Foratura: Foratura.Nessuna, TrasparenzaForma: true } && !avanzata.ConSoglie
          && (avanzata.EffettiInsieme || livello.Riempimento >= 1 ? tinte.TrueForAll(t => t.Metodo != MetodoFusione.Dissolvi) : tinte is [] or [{ Metodo: MetodoFusione.Normale }])
          && (interna is null || (livello.Riempimento >= 1 && interna.Metodo != MetodoFusione.Dissolvi))
          && (bagliore is null || ((avanzata.EffettiInsieme || livello.Riempimento >= 1) && bagliore.Metodo != MetodoFusione.Dissolvi))
-         && (sfumatura is null || ((avanzata.EffettiInsieme || livello.Riempimento >= 1) && sfumatura.Metodo != MetodoFusione.Dissolvi))
+         && (distese.Count == 0 || ((avanzata.EffettiInsieme || livello.Riempimento >= 1) && distese.TrueForAll(d => d.Metodo != MetodoFusione.Dissolvi)))
          //Gli effetti esterni si disegnano prima: chi li fora deve coprirli del tutto; chi non fora la sua ombra, se si vede attraverso e ha una traccia, la mostra doppia
          && (esterni.Count == 0 || (OmbraLibera(livello) && esterni.TrueForAll(e => e.Forato ? livello.Riempimento >= 1 && traccia is null or { Piena: true } or { Sovrastampa: true } : livello.Riempimento >= 1 || traccia is null)));
    }
@@ -331,7 +331,7 @@ public static partial class Fusione
       Traccia? traccia = EffettoDi<Traccia>(livello);
       return ombraPrima ? new(null, esterne) : new(traccia is not null ? Bordo(contenuto, forma, traccia, scala, intorno) : new FormaTraccia(forma, forma, forma),
          esterne, Sagoma(contenuto, forma, EffettoDi<OmbraInterna>(livello), scala, intorno), Sagoma(contenuto, forma, EffettoDi<BaglioreInterno>(livello), scala, intorno),
-         Sagoma(livello, grandezza, scala), Stesa(contenuto, forma, livello, traccia, grandezza, scala, intorno));
+         Distese(livello, grandezza, scala), Stesa(contenuto, forma, livello, traccia, grandezza, scala, intorno));
    }
 
    private static Copertura Piena(int larghezza, int altezza, MascheraLivello? maschera, bool inPiccolo)
@@ -363,20 +363,20 @@ public static partial class Fusione
       SKBitmap pixel = contenuto.Pixel!, risultato = StatoDocumento.NuovaBitmap(pixel.Width, pixel.Height);
       SovrapposizioneColore? velo = null;
       SKBitmap? tinti = null;
-      SagomaSfumatura? sfumatura = Sagoma(livello, grandezza, scala);
-      StesaSfumatura? tratti = Stesa(contenuto, contenuto.Forma!, livello, traccia, grandezza, scala, 0);
+      List<Distesa> distese = Distese(livello, grandezza, scala);
+      IStesa? tratti = Stesa(contenuto, contenuto.Forma!, livello, traccia, grandezza, scala, 0);
       if (livello.Riempimento < 1 && !livello.Avanzata.EffettiInsieme)
       {
          velo = livello.Effetti.DaDisegnare.OfType<SovrapposizioneColore>().FirstOrDefault();
       }
       else
       {
-         //Le tinte sopra una sfumatura si disegnano dopo di lei
-         using SKColorFilter? filtro = sfumatura is null ? Tinta(livello) : null;
-         if (filtro is not null || sfumatura is not null || interne.Count > 0)
+         //Le tinte sopra una sfumatura o un pattern si disegnano dopo di loro
+         using SKColorFilter? filtro = distese.Count == 0 ? Tinta(livello) : null;
+         if (filtro is not null || distese.Count > 0 || interne.Count > 0)
          {
             tinti = StatoDocumento.NuovaBitmap(pixel.Width, pixel.Height);
-            Tingi(pixel, tinti, filtro, livello, sfumatura, interne);
+            Tingi(pixel, tinti, filtro, livello, distese, interne);
             pixel = tinti;
          }
       }
@@ -439,7 +439,7 @@ public static partial class Fusione
       static byte Byte(float valore) => (byte)Math.Min(255, valore + 0.5f);
    }
 
-   private static void Tingi(SKBitmap pixel, SKBitmap risultato, SKColorFilter? filtro, Livello livello, SagomaSfumatura? sfumatura, List<SagomaOmbra> interne)
+   private static void Tingi(SKBitmap pixel, SKBitmap risultato, SKColorFilter? filtro, Livello livello, List<Distesa> distese, List<SagomaOmbra> interne)
    {
       int passo = risultato.RowBytes;
       _ = Parallel.For(0, (pixel.Height + RigheStriscia - 1) / RigheStriscia, n =>
@@ -452,12 +452,11 @@ public static partial class Fusione
          striscia.Canvas.DrawImage(immagine, 0, -alto, pennello);
          striscia.Canvas.Translate(0, -alto);
          Foglio foglio = new(striscia, false, []);
-         if (sfumatura is not null)
+         if (distese.Count > 0)
          {
-            DisegnaSfumatura(foglio, sfumatura, ritaglio: true);
-            foreach (SovrapposizioneColore tinta in livello.Effetti.DaDisegnare.OfType<SovrapposizioneColore>())
+            foreach (EffettoLivello effetto in livello.Effetti.DaDisegnare)
             {
-               DisegnaTinta(foglio, tinta, ritaglio: true);
+               DisegnaCopertura(foglio, effetto, distese, ritaglio: true);
             }
          }
 
@@ -476,7 +475,7 @@ public static partial class Fusione
       bool puntini = traccia.Metodo == MetodoFusione.Dissolvi;
       MetodoFusione metodo = puntini ? MetodoFusione.Normale : traccia.Metodo;
       double forza = traccia.Opacita * (traccia.Sovrastampa ? livello.Opacita : 1);
-      StesaSfumatura? tratti = foglio.Sagome(livello)?.Tratto;
+      IStesa? tratti = foglio.Sagome(livello)?.Tratto;
       SKRuntimeEffect effetto = _tracce.GetOrAdd((metodo, (forza < 1 || tratti is { ConTrasparenza: true }) && _conRiempimento.Contains(metodo), ritaglio, ombrato is not null, tratti is not null),
          c => CompilaAvanzato(InizioTraccia + (c.ConSfumatura && c.ConRiempimento ? MescolaTratti(c.Metodo, c.Ritaglio) : Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio)) + Programma(c.ConOmbra ? ConTracciaEOmbra : ConTraccia, c.ConSfumatura, c.ConRiempimento)));
       SKMatrix matrice = foglio.Tela.TotalMatrix;

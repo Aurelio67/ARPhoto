@@ -92,6 +92,17 @@ public sealed class Impostazioni
    /// <summary>Come si vede l'elenco delle sfumature</summary>
    public VistaContorni VistaSfumature { get; set; }
 
+   /// <summary>I valori con cui nasce una Sovrapposizione pattern (Imposta come predefinito); null = quelli dell'app</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ValoriSovrapposizionePattern? SovrapposizionePattern { get; set; }
+
+   /// <summary>I gruppi di pattern, se l'utente li ha cambiati; null = quelli inclusi. I disegni stanno in <see cref="ArchivioPattern"/></summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public List<GruppoPattern>? Pattern { get; set; }
+
+   /// <summary>Come si vede l'elenco dei pattern</summary>
+   public VistaContorni VistaPattern { get; set; }
+
    /// <summary>Gli ultimi colori scelti per gli effetti, dal più recente (#RRGGBB)</summary>
    public List<string> ColoriRecenti { get; set; } = [];
 
@@ -132,6 +143,17 @@ public sealed class ValoriSovrapposizioneSfumatura
    public StesuraSfumatura? Stesura { get; set; }
 }
 
+/// <summary>I valori di una Sovrapposizione pattern, come si salvano nelle impostazioni</summary>
+public sealed class ValoriSovrapposizionePattern
+{
+   public MetodoFusione Metodo { get; set; }
+
+   /// <summary>Da 0 a 100</summary>
+   public int Opacita { get; set; } = 100;
+
+   public StesuraPattern? Stesura { get; set; }
+}
+
 /// <summary>I valori di una Traccia, come si salvano nelle impostazioni</summary>
 public sealed class ValoriTraccia
 {
@@ -149,6 +171,10 @@ public sealed class ValoriTraccia
    /// <summary>Null = quella di partenza</summary>
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public StesuraSfumatura? Stesura { get; set; }
+
+   /// <summary>Null = quello di partenza</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public StesuraPattern? Disegno { get; set; }
 
    /// <summary>#RRGGBB</summary>
    public string Colore { get; set; } = string.Empty;
@@ -252,7 +278,7 @@ public sealed class FileRecente
 /// <summary>Legge e salva le impostazioni in %APPDATA%\ARPhoto\impostazioni.json (su Linux ~/.config/ARPhoto)</summary>
 public sealed class ImpostazioniService
 {
-   private static readonly JsonSerializerOptions _opzioni = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
+   private static readonly JsonSerializerOptions _opzioni = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter(), new ArchivioPattern() } };
 
    private readonly string _percorso = Path.Combine(
       Sistema.CartellaUtente(Environment.SpecialFolder.ApplicationData), "impostazioni.json");

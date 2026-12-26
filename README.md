@@ -48,6 +48,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - Add a **Drop Shadow** or an **Inner Shadow**: drag it right on the canvas, or set angle, distance, spread, size and noise. With the **Global Light**, all the shadows of a document fall the same way.
 - Light up an **Outer Glow** or an **Inner Glow**, softer or precise, from the edge or from the center. The **contour** of shadows and glows is a curve you pick from a list or draw yourself, and exchange through `.shc` files.
 - Cover a layer with a **gradient** (**Gradient Overlay**), or use one to fill a stroke or a glow: linear, radial, angle, reflected or diamond, dragged right on the canvas. Pick from 46 gradients, make your own with color, opacity or noise, and exchange them through `.grd` files.
+- Cover a layer with a **pattern** (**Pattern Overlay**), or use one to fill a stroke: rotated, scaled and dragged right on the canvas. Pick from 39 patterns – fabrics, bricks, wood, dots – make new ones from your own images, and exchange them through `.pat` files.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
 - Hide part of a layer without deleting it, using masks: white, black or from transparency. You can disable them, move or copy them between layers, and view them on their own or as an overlay.
@@ -129,7 +130,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1334 features, and as of December 2026, 176 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1334 features, and as of December 2026, 183 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -137,8 +138,8 @@ The catalog lists 1334 features, and as of December 2026, 176 are ready. The app
 | 1 | Command engine and extensions | 1 / 52 |
 | 2 | Document and workspace — **in progress** | 90 / 171 |
 | 3 | Selections and transformations | 5 / 104 |
-| 4 | Painting and color | 0 / 113 |
-| 5 | Advanced layers | 51 / 173 |
+| 4 | Painting and color | 0 / 107 |
+| 5 | Advanced layers | 58 / 179 |
 | 6 | Adjustments and filters | 0 / 191 |
 | 7 | Retouching and smart features, with local models | 0 / 59 |
 | 8 | Text, paths and shapes | 0 / 212 |

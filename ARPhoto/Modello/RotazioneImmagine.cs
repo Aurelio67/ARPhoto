@@ -1,3 +1,4 @@
+using ARPhoto.Enums;
 using SkiaSharp;
 
 namespace ARPhoto.Modello;
@@ -13,7 +14,7 @@ public enum TipoRotazione
 }
 
 /// <summary>
-/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere e le ombre, che restano dalla stessa parte del disegno. Con 90° larghezza e altezza si scambiano.
+/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere, le ombre, che restano dalla stessa parte del disegno, e i pattern degli effetti. Con 90° larghezza e altezza si scambiano.
 /// I pixel si spostano senza ricampionare: l'immagine ruotata è identica, pixel per pixel.
 /// </summary>
 public static class RotazioneImmagine
@@ -35,7 +36,13 @@ public static class RotazioneImmagine
             Maschera = livello.Maschera is not MascheraLivello maschera ? null
                : maschera.ConPixel(Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo), maschera.Fuori),
             Effetti = livello.Effetti.Vuoto ? livello.Effetti
-               : livello.Effetti with { Elenco = [.. livello.Effetti.Elenco.Select(e => e is Ombra ombra ? ombra with { Angolo = Ruota(ombra.Angolo, tipo) } : e)] }
+               : livello.Effetti with { Elenco = [.. livello.Effetti.Elenco.Select(e => e switch
+               {
+                  Ombra ombra => ombra with { Angolo = Ruota(ombra.Angolo, tipo) },
+                  SovrapposizionePattern pattern => pattern with { Stesura = pattern.Stesura.Girata(tipo, stato.Larghezza, stato.Altezza) },
+                  Traccia { Riempimento: RiempimentoTraccia.Pattern } traccia => traccia with { Disegno = traccia.Disegno.Girata(tipo, stato.Larghezza, stato.Altezza) },
+                  _ => e
+               })] }
          };
       });
       return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati, stato.Luce with { Angolo = Ruota(stato.Luce.Angolo, tipo) });

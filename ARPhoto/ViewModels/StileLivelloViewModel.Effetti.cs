@@ -106,12 +106,12 @@ public sealed partial class StileLivelloViewModel
       set => Traccia = Traccia with { Sovrastampa = value };
    }
 
-   /// <summary>Con che cosa si riempie: il pattern arriva con la sua funzione</summary>
+   /// <summary>Con che cosa si riempie, nell'ordine dell'enum</summary>
    public IReadOnlyList<OpzioneElenco> RiempimentiTraccia { get; } =
    [
       new(Lingua.Istanza.T("effetti.riempimento.colore", "Colore")),
       new(Lingua.Istanza.T("effetti.riempimento.sfumatura", "Sfumatura")),
-      new(Lingua.Istanza.T("effetti.riempimento.pattern", "Pattern"), "layer.layerStyle.sovrapposizionePattern")
+      new(Lingua.Istanza.T("effetti.riempimento.pattern", "Pattern"))
    ];
 
    #endregion
@@ -200,12 +200,16 @@ public sealed partial class StileLivelloViewModel
          _impostazioni.Traccia = new ValoriTraccia
          {
             Dimensione = Traccia.Dimensione, Posizione = Traccia.Posizione, Metodo = Traccia.Metodo, Sovrastampa = Traccia.Sovrastampa, Colore = Codice(Traccia.Colore), Opacita = (int)OpacitaTraccia,
-            Riempimento = Traccia.Riempimento, Stesura = Traccia.Stesura.AlCentro()
+            Riempimento = Traccia.Riempimento, Stesura = Traccia.Stesura.AlCentro(), Disegno = Traccia.Disegno.DaCapo()
          };
       }
       else if (PaginaSfumatura)
       {
          _impostazioni.SovrapposizioneSfumatura = new ValoriSovrapposizioneSfumatura { Metodo = Sovrapposta.Metodo, Opacita = (int)OpacitaSfumatura, Stesura = Sovrapposta.Stesura.AlCentro() };
+      }
+      else if (PaginaPattern)
+      {
+         _impostazioni.SovrapposizionePattern = new ValoriSovrapposizionePattern { Metodo = Ripetuta.Metodo, Opacita = (int)OpacitaPattern, Stesura = Ripetuta.Stesura.DaCapo() };
       }
       else
       {
@@ -225,7 +229,7 @@ public sealed partial class StileLivelloViewModel
          return;
       }
 
-      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaTraccia ? _impostazioni.Traccia is not null : PaginaSfumatura ? _impostazioni.SovrapposizioneSfumatura is not null : _impostazioni.SovrapposizioneColore is not null);
+      bool personale = originali && (PaginaOmbra ? OmbraPersonale(tipo) is not null : PaginaBagliore ? BagliorePersonale(tipo) is not null : PaginaTraccia ? _impostazioni.Traccia is not null : PaginaSfumatura ? _impostazioni.SovrapposizioneSfumatura is not null : PaginaPattern ? _impostazioni.SovrapposizionePattern is not null : _impostazioni.SovrapposizioneColore is not null);
       if (personale)
       {
          if (PaginaOmbra)
@@ -243,6 +247,10 @@ public sealed partial class StileLivelloViewModel
          else if (PaginaSfumatura)
          {
             _impostazioni.SovrapposizioneSfumatura = null;
+         }
+         else if (PaginaPattern)
+         {
+            _impostazioni.SovrapposizionePattern = null;
          }
          else
          {
@@ -263,13 +271,14 @@ public sealed partial class StileLivelloViewModel
          ? new Traccia
          {
             Dimensione = Math.Clamp(t.Dimensione, 1, Traccia.DimensioneMassima), Posizione = t.Posizione, Metodo = t.Metodo, Sovrastampa = t.Sovrastampa, Colore = tinta.WithAlpha(255), Opacita = Frazione(t.Opacita),
-            Riempimento = t.Riempimento, Stesura = (t.Stesura ?? new()).Sana()
+            Riempimento = t.Riempimento, Stesura = (t.Stesura ?? new()).Sana(), Disegno = (t.Disegno ?? new()).Sana()
          }
          : Traccia.Iniziale,
       TipoEffetto.SovrapposizioneColore => _impostazioni.SovrapposizioneColore is { } v && SKColor.TryParse(v.Colore, out SKColor colore)
          ? new SovrapposizioneColore { Metodo = v.Metodo, Colore = colore.WithAlpha(255), Opacita = Frazione(v.Opacita) }
          : SovrapposizioneColore.Iniziale,
       TipoEffetto.SovrapposizioneSfumatura => SfumaturaPredefinita(_impostazioni.SovrapposizioneSfumatura),
+      TipoEffetto.SovrapposizionePattern => PatternPredefinito(_impostazioni.SovrapposizionePattern),
       TipoEffetto.OmbraEsterna or TipoEffetto.OmbraInterna => OmbraPredefinita(tipo),
       TipoEffetto.BaglioreEsterno or TipoEffetto.BaglioreInterno => BagliorePredefinito(tipo),
       _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, null)

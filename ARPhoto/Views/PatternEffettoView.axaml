@@ -1,0 +1,60 @@
+<UserControl x:Class="ARPhoto.Views.PatternEffettoView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   x:DataType="vm:StileLivelloViewModel">
+   <StackPanel Spacing="10">
+      <!--  Il pattern: il disegno e la freccia aprono l'elenco, il più ce lo aggiunge  -->
+      <Grid ColumnDefinitions="110,Auto,Auto,Auto,*" ColumnSpacing="8">
+         <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.pattern}" />
+         <Button x:Name="Apri"
+            Grid.Column="1"
+            MinWidth="0"
+            MinHeight="0"
+            Padding="0"
+            AutomationProperties.Name="{loc:T patterns.scegli}">
+            <ToolTip.Tip>
+               <StackPanel>
+                  <TextBlock FontWeight="SemiBold" Text="{Binding NomePattern}" />
+                  <TextBlock Text="{loc:T patterns.scegli}" />
+               </StackPanel>
+            </ToolTip.Tip>
+            <Button.Flyout>
+               <Flyout Opened="Elenco_Opened" Placement="BottomEdgeAlignedLeft">
+                  <v:ElencoPatternView x:Name="Elenco" MaxHeight="430" DataContext="{Binding Patterns}" />
+               </Flyout>
+            </Button.Flyout>
+            <StackPanel Orientation="Horizontal">
+               <v:MiniaturaPattern Width="64" Height="64" Bordo="{DynamicResource SemiColorBorder}" Pattern="{Binding PatternEffetto}" />
+               <mi:MaterialIcon Margin="4,0" VerticalAlignment="Center" Kind="ChevronDown" />
+            </StackPanel>
+         </Button>
+         <Button Grid.Column="2" VerticalAlignment="Center" AutomationProperties.Name="{loc:T patterns.nuova.titolo}" Classes="icona" Click="Nuovo_Click" ToolTip.Tip="{loc:T patterns.nuova.descrizione}"><mi:MaterialIcon Kind="Plus" /></Button>
+         <TextBlock Grid.Column="4" VerticalAlignment="Center" Classes="secondario" Text="{Binding NomePattern}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="3" />
+      </Grid>
+
+      <!--  Come si stende  -->
+      <Grid ColumnDefinitions="110,*,Auto,20" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+         <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.angolo}" />
+         <StackPanel Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
+            <v:Quadrante Width="44" Height="44" Angolo="{Binding AngoloPattern}" AutomationProperties.Name="{loc:T effetti.angolo}" Bordo="{DynamicResource SemiColorText2}" Segno="{DynamicResource SemiColorPrimary}" ToolTip.Tip="{loc:T effetti.angolo.pattern}" />
+            <NumericUpDown x:Name="CampoAngolo" Width="76" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.angolo}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="360" Minimum="-360" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.angolo.pattern}" Value="{Binding AngoloPattern}" />
+            <TextBlock VerticalAlignment="Center" Text="°" />
+         </StackPanel>
+
+         <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T effetti.scala}" />
+         <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.scala}" LargeChange="10" Maximum="200" Minimum="1" SmallChange="1" ToolTip.Tip="{loc:T effetti.scala.pattern}" Value="{Binding CursoreScalaPattern}" />
+         <NumericUpDown Grid.Row="1" Grid.Column="2" Width="76" AutomationProperties.Name="{loc:T effetti.scala}" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="1000" Minimum="1" ShowButtonSpinner="False" ToolTip.Tip="{loc:T effetti.scala.pattern}" Value="{Binding ScalaPattern}" />
+         <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+
+         <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Spacing="10">
+            <CheckBox Content="{loc:T effetti.pattern.collega}" IsChecked="{Binding PatternCollegato}" ToolTip.Tip="{loc:T effetti.pattern.collega.descrizione}" />
+            <Button HorizontalAlignment="Left" Command="{Binding AllineaPatternCommand}" Content="{loc:T effetti.pattern.origine}" IsEnabled="{Binding PatternSpostato}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{loc:T effetti.pattern.origine.descrizione}" />
+         </StackPanel>
+      </Grid>
+      <TextBlock Classes="secondario" FontSize="12" Text="{loc:T effetti.trascina.pattern}" TextWrapping="Wrap" />
+   </StackPanel>
+</UserControl>

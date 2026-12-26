@@ -1,21 +1,20 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using ARPhoto.Modello;
 
 namespace ARPhoto.Views;
 
-/// <summary>Chiede il nome di una sfumatura o di un gruppo: quello proposto è già selezionato, e senza un nome non si conferma</summary>
-public partial class NomeSfumaturaWindow : Window
+/// <summary>Chiede il nome di una sfumatura, di un pattern o di un gruppo: quello proposto è già selezionato, e senza un nome non si conferma</summary>
+public partial class NomeVoceWindow : Window
 {
-   public NomeSfumaturaWindow() => InitializeComponent();
+   public NomeVoceWindow() => InitializeComponent();
 
    /// <summary>Il nome scritto; null se si annulla</summary>
-   /// <param name="gradiente">Quello da mostrare; null per un gruppo</param>
-   public static async Task<string?> Chiedi(Window proprietaria, string titolo, string proposto, Gradiente? gradiente = null)
+   /// <param name="miniatura">Il suo disegno; null per un gruppo</param>
+   public static async Task<string?> Chiedi(Window proprietaria, string titolo, string proposto, Control? miniatura = null)
    {
-      NomeSfumaturaWindow finestra = new() { Title = titolo };
-      finestra.Miniatura.Gradiente = gradiente;
-      finestra.Miniatura.IsVisible = gradiente is not null;
+      NomeVoceWindow finestra = new() { Title = titolo };
+      finestra.Miniatura.Content = miniatura;
+      finestra.Miniatura.IsVisible = miniatura is not null;
       finestra.Nome.Text = proposto;
       finestra.Opened += (_, _) =>
       {

@@ -191,6 +191,9 @@ public sealed partial class MainWindowViewModel
          case "gradient.presets.new" or "gradient.presets.edit" or "gradient.presets.importGrd" or "gradient.presets.reset":
             MostraSfumature(funzione.Id);
             return true;
+         case "pattern.presets.new" or "pattern.presets.edit" or "pattern.rename" or "pattern.delete" or "pattern.import" or "pattern.export":
+            MostraPattern(funzione.Id);
+            return true;
          case "layer.setEffectsVisible":
             CommutaEffettiSelezionati();
             return true;

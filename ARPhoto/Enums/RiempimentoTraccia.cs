@@ -4,5 +4,6 @@ namespace ARPhoto.Enums;
 public enum RiempimentoTraccia
 {
    Colore,
-   Sfumatura
+   Sfumatura,
+   Pattern
 }

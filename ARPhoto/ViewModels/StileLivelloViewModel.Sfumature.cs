@@ -45,8 +45,8 @@ public sealed partial class StileLivelloViewModel
       get => (int)Traccia.Riempimento;
       set
       {
-         //L'elenco manda -1 mentre si chiude; il pattern è spento
-         if (value is 0 or 1)
+         //L'elenco manda -1 mentre si chiude
+         if (value >= 0)
          {
             Traccia = Traccia with { Riempimento = (RiempimentoTraccia)value };
          }
@@ -231,7 +231,7 @@ public sealed partial class StileLivelloViewModel
    #endregion
 
    /// <summary>Sul quadro si può trascinare l'effetto della pagina</summary>
-   public bool Trascinabile => PaginaOmbra || SfumaturaTrascinabile;
+   public bool Trascinabile => PaginaOmbra || SfumaturaTrascinabile || PatternTrascinabile;
 
    private void InizioSfumatura()
    {
@@ -250,7 +250,8 @@ public sealed partial class StileLivelloViewModel
    private static EffettoLivello DaRicordare(EffettoLivello effetto) => effetto switch
    {
       SovrapposizioneSfumatura s => s with { Stesura = s.Stesura.AlCentro() },
-      Traccia t => t with { Stesura = t.Stesura.AlCentro() },
+      SovrapposizionePattern p => p with { Stesura = p.Stesura.DaCapo() },
+      Traccia t => t with { Stesura = t.Stesura.AlCentro(), Disegno = t.Disegno.DaCapo() },
       _ => effetto
    };
 

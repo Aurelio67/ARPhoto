@@ -466,7 +466,7 @@ public static partial class CatalogoFunzioni
          .. L("layer.layerStyle", 5, "Finitura lucida…"),
          F("layer.layerStyle.sovrapposizioneColore", "Sovrapposizione colore…", 5, icona: MaterialIconKind.FormatColorFill, stato: StatoFunzione.Completata),
          F("layer.layerStyle.sovrapposizioneSfumatura", "Sovrapposizione sfumatura…", 5, icona: MaterialIconKind.GradientVertical, stato: StatoFunzione.Completata),
-         .. L("layer.layerStyle", 5, "Sovrapposizione pattern…"),
+         F("layer.layerStyle.sovrapposizionePattern", "Sovrapposizione pattern…", 5, icona: MaterialIconKind.Texture, stato: StatoFunzione.Completata),
          F("layer.layerStyle.baglioreEsterno", "Bagliore esterno…", 5, icona: MaterialIconKind.WhiteBalanceIridescent, stato: StatoFunzione.Completata),
          F("layer.layerStyle.ombraEsterna", "Ombra esterna…", 5, icona: MaterialIconKind.BoxShadow, stato: StatoFunzione.Completata), S,
          .. L("layer.layerStyle", 5, "Copia stile livello", "Incolla stile livello", "Cancella stile livello", "-", "Crea livello", "Nascondi tutti gli effetti", "Scala effetti…"),

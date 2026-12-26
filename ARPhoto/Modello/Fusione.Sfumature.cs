@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace ARPhoto.Modello;
 
 /// <summary>
-/// Le sfumature degli effetti: quella che copre il livello, quella che riempie una traccia e i colori di un bagliore. Si calcolano riga per riga, solo per la parte
+/// Le sfumature e i pattern degli effetti: quelli che coprono il livello, quelli che riempiono una traccia e i colori di un bagliore. Si calcolano riga per riga, solo per la parte
 /// che si sta disegnando, e diventano un'immagine che i pennelli degli altri effetti usano al posto della tinta unita
 /// </summary>
 public static partial class Fusione
@@ -12,8 +12,8 @@ public static partial class Fusione
    private const string TrattoUnito = "float4(tinta, 1.0)";
    private const string PuntiniUniti = "pieno * forza > caso(p) ? float4(tinta, 1.0) / max(pieno, 0.00001) : float4(0.0)";
 
-   /// <summary>Una Sovrapposizione sfumatura pronta da disegnare</summary>
-   private sealed record SagomaSfumatura(SovrapposizioneSfumatura Effetto, StesaSfumatura Stesa);
+   /// <summary>Una Sovrapposizione sfumatura o pattern pronta da disegnare</summary>
+   private sealed record Distesa(EffettoLivello Effetto, IStesa Stesa);
 
    /// <summary>Su che cosa si misura una sfumatura: i pixel del livello, senza la sua maschera, o tutto il documento. Un gruppo non ha pixel suoi</summary>
    /// <param name="intorno">Di quanto si allarga, per una traccia</param>
@@ -29,12 +29,30 @@ public static partial class Fusione
       return riquadro;
    }
 
-   private static SagomaSfumatura? Sagoma(Livello livello, SKSizeI grandezza, double scala) =>
-      EffettoDi<SovrapposizioneSfumatura>(livello) is { } effetto ? new(effetto, new(effetto.Stesura, Misurato(livello, effetto.Stesura, grandezza, scala))) : null;
+   private static List<Distesa> Distese(Livello livello, SKSizeI grandezza, double scala)
+   {
+      List<Distesa> distese = [];
+      if (EffettoDi<SovrapposizionePattern>(livello) is { } pattern)
+      {
+         distese.Add(new(pattern, new StesaPattern(pattern.Stesura, scala)));
+      }
+
+      if (EffettoDi<SovrapposizioneSfumatura>(livello) is { } sfumatura)
+      {
+         distese.Add(new(sfumatura, new StesaSfumatura(sfumatura.Stesura, Misurato(livello, sfumatura.Stesura, grandezza, scala))));
+      }
+
+      return distese;
+   }
 
    //La sfumatura di una traccia si misura sul livello allargato quanto lei; quella interna, di un pixel
-   private static StesaSfumatura? Stesa(Contenuto contenuto, Copertura forma, Livello livello, Traccia? traccia, SKSizeI grandezza, double scala, byte intorno)
+   private static IStesa? Stesa(Contenuto contenuto, Copertura forma, Livello livello, Traccia? traccia, SKSizeI grandezza, double scala, byte intorno)
    {
+      if (traccia is { Riempimento: RiempimentoTraccia.Pattern })
+      {
+         return new StesaPattern(traccia.Disegno, scala);
+      }
+
       if (traccia is not { Riempimento: RiempimentoTraccia.Sfumatura })
       {
          return null;
@@ -55,7 +73,7 @@ public static partial class Fusione
          }
       }
 
-      return new(traccia.Stesura, Misurato(livello, traccia.Stesura, grandezza, scala, Largo(traccia, dimensione)), esplosione, traccia.Posizione == PosizioneTraccia.Centrata ? dimensione / 2 : dimensione);
+      return new StesaSfumatura(traccia.Stesura, Misurato(livello, traccia.Stesura, grandezza, scala, Largo(traccia, dimensione)), esplosione, traccia.Posizione == PosizioneTraccia.Centrata ? dimensione / 2 : dimensione);
    }
 
    private static int Largo(Traccia traccia, double dimensione) =>
@@ -66,10 +84,10 @@ public static partial class Fusione
    internal static SKRectI Misurato(Livello livello, StesuraSfumatura stesura, SKSizeI grandezza, Traccia? traccia) =>
       Misurato(livello, stesura, grandezza, 1, traccia is null ? 0 : Largo(traccia, traccia.Dimensione));
 
-   private static void DisegnaSfumatura(Foglio foglio, SagomaSfumatura sagoma, bool ritaglio)
+   private static void DisegnaDistesa(Foglio foglio, Distesa distesa, bool ritaglio)
    {
-      using SKImage immagine = Dipinta(foglio.Tela.DeviceClipBounds, foglio.Tela.TotalMatrix, sagoma.Stesa.Riga);
-      Stendi(foglio, immagine, sagoma.Effetto, ritaglio);
+      using SKImage immagine = Dipinta(foglio.Tela.DeviceClipBounds, foglio.Tela.TotalMatrix, distesa.Stesa.Riga);
+      Stendi(foglio, immagine, distesa.Effetto, ritaglio);
    }
 
    //I colori di un bagliore: dal bordo, dove la sfumatura comincia, fin dove lui finisce. Di un bagliore esterno la parte più lontana svanisce sempre
@@ -173,13 +191,13 @@ public static partial class Fusione
       foglio.Tela.DrawRect(zona, pennello);
    }
 
-   //Il programma di una traccia con i colori di una sfumatura al posto della tinta
+   //Il programma di una traccia con i colori di una sfumatura o di un pattern al posto della tinta
    private static string Programma(string programma, bool conSfumatura, bool conRiempimento) => !conSfumatura ? programma : "uniform shader tinte;\n" + programma
       .Replace(PuntiniUniti, "tratto.a * pieno * forza > caso(p) ? float4(tratto.rgb / tratto.a, 1.0) / max(pieno, 0.00001) : float4(0.0)")
       .Replace("float4 colpo = " + TrattoUnito, "float4 tratto = float4(tinte.eval(p));\n         float4 colpo = " + (conRiempimento ? "float4(tratto.rgb / max(tratto.a, 0.00001), 1.0)" : "tratto"))
       .Replace("mescola(colpo, dietro)", conRiempimento ? "mescola(colpo, dietro, pieno * tratto.a)" : "mescola(colpo, dietro)");
 
-   //Con i metodi in cui l'opacità agisce come riempimento lo fa anche quella della sfumatura, che cambia da un punto all'altro
+   //Con i metodi in cui l'opacità agisce come riempimento lo fa anche quella dei suoi colori, che cambia da un punto all'altro
    private static string MescolaTratti(MetodoFusione metodo, bool ritaglio) => """
       float3 piena(float3 s, float parte) { return 1.0 - parte * (1.0 - s); }
       float3 media(float3 s, float parte) { return 0.5 + parte * (meta(s) - 0.5); }

@@ -52,8 +52,9 @@ public static partial class Fusione
 
    /// <summary>Le forme degli effetti di un livello che si uniscono mentre si compone. Senza <paramref name="Bordo"/> ci sono solo quelli esterni, da disegnare prima di lui</summary>
    /// <param name="Esterne">Quelle che stanno sotto il livello, dalla più bassa</param>
-   /// <param name="Tratto">I colori della traccia, se è riempita con una sfumatura</param>
-   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, SagomaOmbra? OmbraInterna = null, SagomaOmbra? BaglioreInterno = null, SagomaSfumatura? Sfumatura = null, StesaSfumatura? Tratto = null)
+   /// <param name="Distese">La sfumatura e il pattern che coprono il livello</param>
+   /// <param name="Tratto">I colori della traccia, se è riempita con una sfumatura o un pattern</param>
+   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, SagomaOmbra? OmbraInterna = null, SagomaOmbra? BaglioreInterno = null, IReadOnlyList<Distesa>? Distese = null, IStesa? Tratto = null)
    {
       public IEnumerable<SagomaOmbra> Attraverso => Esterne.Where(e => !e.Effetto.Forato);
    }
@@ -74,7 +75,7 @@ public static partial class Fusione
    private static T? EffettoDi<T>(Livello livello) where T : EffettoLivello => livello.Effetti.Vuoto ? null : livello.Effetti.DaDisegnare.OfType<T>().LastOrDefault();
 
    //Ha effetti che non sono solo una tinta: la loro forma si prepara prima di comporre
-   private static bool ConSagome(Livello livello) => !livello.Effetti.Vuoto && livello.Effetti.DaDisegnare.Any(e => e is Traccia or EffettoSfumato or SovrapposizioneSfumatura);
+   private static bool ConSagome(Livello livello) => !livello.Effetti.Vuoto && livello.Effetti.DaDisegnare.Any(e => e is Traccia or EffettoSfumato or SovrapposizioneSfumatura or SovrapposizionePattern);
 
    //Gli effetti che stanno sotto il livello, dal più basso
    private static List<EffettoSfumato> Esterni(Livello livello) => livello.Effetti.Vuoto ? [] : [.. livello.Effetti.DaDisegnare.OfType<EffettoSfumato>().Where(e => e.Esterno).GroupBy(e => e.Tipo).Select(g => g.Last()).OrderByDescending(e => e.Tipo)];
@@ -218,7 +219,7 @@ public static partial class Fusione
    {
       Livello livello = livelli[posto];
       List<EffettoSfumato> esterni = Esterni(livello);
-      if (esterni.Count == 0 || livello.Effetti.DaDisegnare.Any(e => e is Traccia or SovrapposizioneSfumatura or EffettoSfumato { Esterno: false }) || livello.Ritaglio || !OmbraLibera(livello))
+      if (esterni.Count == 0 || livello.Effetti.DaDisegnare.Any(e => e is Traccia or SovrapposizioneSfumatura or SovrapposizionePattern or EffettoSfumato { Esterno: false }) || livello.Ritaglio || !OmbraLibera(livello))
       {
          return false;
       }

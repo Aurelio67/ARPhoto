@@ -44,11 +44,21 @@ internal static partial class FormatoPsd
                d.Percento("Opct", sfumatura.Opacita * 100);
                d.Stesura(sfumatura.Stesura, "gs99");
                break;
+            case SovrapposizionePattern ripetuto:
+               Comune("patternFill", 10);
+               d.Scelta("Md  ", "BlnM", NomeMetodo(ripetuto.Metodo));
+               d.Percento("Opct", ripetuto.Opacita * 100);
+               d.Pattern(ripetuto.Stesura.Pattern);
+               d.Gradi("Angl", ripetuto.Stesura.Angolo);
+               d.Percento("Scl ", ripetuto.Stesura.Scala);
+               d.Vero("Algn", ripetuto.Stesura.Collegato);
+               d.Punto("phase", ripetuto.Stesura.InizioX, ripetuto.Stesura.InizioY, percento: false);
+               break;
             case Traccia traccia:
-               bool conSfumatura = traccia.Riempimento == RiempimentoTraccia.Sfumatura;
-               Comune("FrFX", conSfumatura ? 19 : 10);
+               bool conSfumatura = traccia.Riempimento == RiempimentoTraccia.Sfumatura, conPattern = traccia.Riempimento == RiempimentoTraccia.Pattern;
+               Comune("FrFX", conSfumatura ? 19 : conPattern ? 15 : 10);
                d.Scelta("Styl", "FStl", traccia.Posizione switch { PosizioneTraccia.Interna => "InsF", PosizioneTraccia.Centrata => "CtrF", _ => "OutF" });
-               d.Scelta("PntT", "FrFl", conSfumatura ? "GrFl" : "SClr");
+               d.Scelta("PntT", "FrFl", conSfumatura ? "GrFl" : conPattern ? "Ptrn" : "SClr");
                d.Scelta("Md  ", "BlnM", NomeMetodo(traccia.Metodo));
                d.Percento("Opct", traccia.Opacita * 100);
                d.Pixel("Sz  ", traccia.Dimensione);
@@ -56,6 +66,14 @@ internal static partial class FormatoPsd
                if (conSfumatura)
                {
                   d.Stesura(traccia.Stesura, "gradientsInterpolationMethod");
+               }
+               else if (conPattern)
+               {
+                  d.Pattern(traccia.Disegno.Pattern);
+                  d.Percento("Scl ", traccia.Disegno.Scala);
+                  d.Vero("Lnkd", traccia.Disegno.Collegato);
+                  d.Gradi("Angl", traccia.Disegno.Angolo);
+                  d.Punto("phase", traccia.Disegno.InizioX, traccia.Disegno.InizioY, percento: true);
                }
 
                d.Vero("overprint", traccia.Sovrastampa);
@@ -130,6 +148,38 @@ internal static partial class FormatoPsd
       e.Byte("8BIMlfx2"u8);
       e.U32((uint)dati.Length);
       e.Byte(dati.ToArray());
+   }
+
+   private static string NomeScritto(Pattern pattern) => PatternInclusi.Testo(pattern.Nome)?.Italiano ?? (pattern.Nome.Length == 0 ? "ARPhoto" : pattern.Nome);
+
+   //I pattern usati dagli effetti, ognuno una volta sola; niente se non ce ne sono
+   private static byte[] Pattern(IReadOnlyList<Livello> livelli)
+   {
+      List<Pattern> usati = [.. livelli.SelectMany(l => l.Effetti.Elenco)
+         .Select(e => e switch { SovrapposizionePattern p => p.Stesura.Pattern, Traccia { Riempimento: RiempimentoTraccia.Pattern } t => t.Disegno.Pattern, _ => null }).OfType<Pattern>().Distinct()];
+      if (usati.Count == 0)
+      {
+         return [];
+      }
+
+      using MemoryStream blocco = new(), tutto = new();
+      Scrittore b = new(blocco), s = new(tutto);
+      foreach (Pattern pattern in usati)
+      {
+         using MemoryStream uno = new();
+         FilePattern.Scrivi(uno, pattern, NomeScritto(pattern));
+         b.U32((uint)uno.Length);
+         uno.WriteTo(blocco);
+         while (blocco.Length % 4 != 0)
+         {
+            blocco.WriteByte(0);
+         }
+      }
+
+      s.Byte("8BIMPatt"u8);
+      s.U32((uint)blocco.Length);
+      blocco.WriteTo(tutto);
+      return tutto.ToArray();
    }
 
    //Le voci di un descrittore
@@ -211,9 +261,34 @@ internal static partial class FormatoPsd
          Scelta(metodo, "gradientInterpolationMethodType", NomeMetodo(stesura.Metodo));
          Vero("Algn", stesura.AllineaLivello);
          Percento("Scl ", stesura.Scala);
-         Oggetto("Ofst", "Pnt ", 2);
-         Percento("Hrzn", stesura.SpostamentoX);
-         Percento("Vrtc", stesura.SpostamentoY);
+         Punto("Ofst", stesura.SpostamentoX, stesura.SpostamentoY, percento: true);
+      }
+
+      /// <summary>Quale pattern: i suoi pixel stanno in fondo ai livelli, con la stessa identità</summary>
+      public void Pattern(Pattern pattern)
+      {
+         Oggetto("Ptrn", "Ptrn", 2);
+         Voce("Nm  ", "TEXT"u8);
+         s.Unicode(NomeScritto(pattern) + "\0");
+         Voce("Idnt", "TEXT"u8);
+         s.Unicode(pattern.Id + "\0");
+      }
+
+      public void Punto(string chiave, double x, double y, bool percento)
+      {
+         Oggetto(chiave, "Pnt ", 2);
+         foreach ((string asse, double valore) in new[] { ("Hrzn", x), ("Vrtc", y) })
+         {
+            if (percento)
+            {
+               Percento(asse, valore);
+            }
+            else
+            {
+               Voce(asse, "doub"u8);
+               Virgola(valore);
+            }
+         }
       }
 
       /// <summary>I punti di una sfumatura. Una a disturbo si scrive con i colori che si vedono: il suo caso è solo di questo programma</summary>

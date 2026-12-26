@@ -11,7 +11,7 @@ using ARPhoto.Views.Documenti;
 namespace ARPhoto.Views;
 
 /// <summary>
-/// Mentre la finestra Stile livello è aperta il resto del programma non risponde, come con ogni altra finestra di scelte, tranne il quadro: lì si trascinano l'ombra e la sfumatura,
+/// Mentre la finestra Stile livello è aperta il resto del programma non risponde, come con ogni altra finestra di scelte, tranne il quadro: lì si trascinano l'ombra, la sfumatura e il pattern,
 /// e rotellina e tasto centrale spostano la vista. Un velo trasparente sopra ogni finestra riceve il mouse al posto dei controlli; un clic altrove riporta davanti la finestra dello stile
 /// </summary>
 internal sealed class SoloQuadro : IDisposable

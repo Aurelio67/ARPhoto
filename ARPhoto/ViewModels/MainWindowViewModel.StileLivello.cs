@@ -102,10 +102,12 @@ public sealed partial class MainWindowViewModel
 
    private void MostraContorni(string comando) => _ = RichiestaContorni?.Invoke(new ElencoContorniViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), comando);
 
-   /// <summary>La finestra mostra l'elenco delle sfumature e comincia dal comando indicato</summary>
-   public event Func<ElencoSfumatureViewModel, string, Task>? RichiestaSfumature;
+   /// <summary>La finestra mostra l'elenco delle sfumature, o dei pattern, e comincia dal comando indicato</summary>
+   public event Func<ElencoGruppiViewModel, string, Task>? RichiestaElenco;
 
-   private void MostraSfumature(string comando) => _ = RichiestaSfumature?.Invoke(new ElencoSfumatureViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), comando);
+   private void MostraSfumature(string comando) => _ = RichiestaElenco?.Invoke(new ElencoSfumatureViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), comando);
+
+   private void MostraPattern(string comando) => _ = RichiestaElenco?.Invoke(new ElencoPatternViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), comando);
 
    //Prima i movimenti del mouse già arrivati: su un'immagine grande si compone solo l'ultima scelta, e il cursore non resta indietro
    private static Action<T?> SoloUltima<T>(Action<T?> componi) where T : class

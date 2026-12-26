@@ -230,6 +230,23 @@
             <v:SfumaturaEffettoView />
          </StackPanel>
 
+         <!--  Sovrapposizione pattern  -->
+         <StackPanel IsVisible="{Binding PaginaPattern}" Spacing="14">
+            <TextBlock Classes="titolo" Text="{loc:T effetti.sovrapposizionePattern}" />
+            <Grid ColumnDefinitions="110,*,Auto,20"
+               ColumnSpacing="8"
+               RowDefinitions="Auto,Auto"
+               RowSpacing="10">
+               <TextBlock VerticalAlignment="Center" Text="{loc:T nuovoLivello.metodo}" />
+               <ComboBox x:Name="MetodoPattern" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" MaxDropDownHeight="1000" SelectionChanged="MetodoPattern_SelectionChanged" />
+               <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T nuovoLivello.opacita}" />
+               <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T nuovoLivello.opacita}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" Value="{Binding OpacitaPattern}" />
+               <NumericUpDown x:Name="CampoOpacitaPattern" Grid.Row="1" Grid.Column="2" Width="76" ClipValueToMinMax="True" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaPattern}" />
+               <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Text="%" />
+            </Grid>
+            <v:PatternEffettoView />
+         </StackPanel>
+
          <!--  Traccia  -->
          <StackPanel IsVisible="{Binding PaginaTraccia}" Spacing="14">
             <TextBlock Classes="titolo" Text="{loc:T effetti.traccia}" />
@@ -264,8 +281,9 @@
                      </DataTemplate>
                   </ComboBox.ItemTemplate>
                </ComboBox>
-               <v:ColoreEffettoView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding !TracciaConSfumatura}" />
+               <v:ColoreEffettoView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding TracciaConColore}" />
                <v:SfumaturaEffettoView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding TracciaConSfumatura}" />
+               <v:PatternEffettoView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding TracciaConPattern}" />
             </Grid>
          </StackPanel>
 

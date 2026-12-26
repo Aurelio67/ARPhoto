@@ -25,7 +25,8 @@ public sealed class MiniaturaSfumatura : Control
    private const int Quadretto = 5;
 
    private static readonly ConditionalWeakTable<RampaSfumatura, Bitmap> _strisce = [];
-   private static readonly IBrush _chiaro = new SolidColorBrush(Color.FromRgb(255, 255, 255)), _scuro = new SolidColorBrush(Color.FromRgb(204, 204, 204));
+   private static readonly IBrush _chiaro = new SolidColorBrush(Color.FromRgb(255, 255, 255)), _scuro = new SolidColorBrush(Color.FromRgb(204, 204, 204)),
+      _notteChiaro = new SolidColorBrush(Color.FromRgb(96, 96, 96)), _notteScuro = new SolidColorBrush(Color.FromRgb(70, 70, 70));
 
    static MiniaturaSfumatura() => AffectsRender<MiniaturaSfumatura>(GradienteProperty, MetodoProperty, InvertiProperty, BordoProperty);
 
@@ -81,16 +82,17 @@ public sealed class MiniaturaSfumatura : Control
       }
    }
 
-   private static void Scacchi(DrawingContext context, Rect dentro)
+   /// <param name="notte">Scacchi scuri, perché si veda un disegno chiaro</param>
+   internal static void Scacchi(DrawingContext context, Rect dentro, bool notte = false)
    {
-      context.FillRectangle(_chiaro, dentro);
+      context.FillRectangle(notte ? _notteChiaro : _chiaro, dentro);
       using (context.PushClip(dentro))
       {
          for (int y = 0; y * Quadretto < dentro.Height; y++)
          {
             for (int x = y % 2; x * Quadretto < dentro.Width; x += 2)
             {
-               context.FillRectangle(_scuro, new Rect(dentro.X + (x * Quadretto), dentro.Y + (y * Quadretto), Quadretto, Quadretto));
+               context.FillRectangle(notte ? _notteScuro : _scuro, new Rect(dentro.X + (x * Quadretto), dentro.Y + (y * Quadretto), Quadretto, Quadretto));
             }
          }
       }

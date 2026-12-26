@@ -549,7 +549,7 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    public long Collegamento { get; init; }                //Lo stesso numero dei livelli collegati, 0 = nessuno (§ 9.27)
    public MascheraLivello? Maschera { get; init; }        //Nasconde una parte del livello o del gruppo (§ 9.28)
    public FusioneAvanzata Avanzata { get; init; }         //Canali, foratura, Fondi se e le altre opzioni di fusione (§ 9.31)
-   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.36)
+   public EffettiLivello Effetti { get; init; }           //Sovrapposizione colore e gli altri effetti (§§ 9.32–9.37)
    public long Id { get; init; }                          //Riconosce il livello mentre cambia: resta con with
 }
 
@@ -1838,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.36): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.37): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1943,7 +1943,7 @@ Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLi
 
 **Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
 
-**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.36 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
+**Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.37 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
 
 > [!NOTE]
 > Verificato su 220 documenti PSD e 64 PSB. Nei casi confrontabili punto per punto lo scarto è entro 3 su 255, tranne cinque con un massimo fra 4 e 7: un gruppo che attraversa con effetto, e *Fondi se* con gli effetti uniti ai pixel. Quattordici casi con *Dissolvi*, che è casuale, sono confrontati solo per colore medio. 1200 composizioni senza effetti sono identiche a prima, byte per byte.
@@ -2115,7 +2115,7 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 - Con l'anti-alias `v` è la media di nove letture fra il punto e i suoi vicini a destra e in basso: si interpola `m`, e la curva si applica a ogni lettura. Con la curva lineare e l'intervallo a 100 non c'è niente da ammorbidire e il calcolo si salta.
 - Un'ombra ha sempre l'intervallo a 100.
 
-**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione sfumatura, Sovrapposizione colore, Bagliore interno, Ombra interna, Traccia.
+**La composizione.** Dal basso: Ombra esterna, Bagliore esterno, livello, Sovrapposizione pattern, Sovrapposizione sfumatura, Sovrapposizione colore, Bagliore interno, Ombra interna, Traccia.
 
 - Il Bagliore esterno è sempre forato dal livello; quello interno si vede solo dentro.
 - *Fondi effetti interni come gruppo* comprende il Bagliore interno.
@@ -2125,7 +2125,7 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 
 **Un altro effetto con un contorno** deriva da `EffettoSfumato`: la riga *Contorno* della pagina è `<v:ContornoEffettoView />`, e nel PSD basta `d.Contorno("TrnS", …)`.
 
-**Un menu dentro una tendina** è un `MenuComparsa`, non un `MenuFlyout`: con quello normale <kbd>Esc</kbd> arriva fino al pulsante Annulla della finestra, e per l'arrotondamento dell'altezza possono comparire le frecce per scorrere.
+**Un menu dentro una tendina** è un `MenuComparsa`, non un `MenuFlyout`: con quello normale <kbd>Esc</kbd> arriva fino al pulsante Annulla della finestra (chiudendosi, `MenuComparsa` ridà i tasti a chi l'ha aperto, così anche un secondo <kbd>Esc</kbd> chiude solo la tendina), e per l'arrotondamento dell'altezza possono comparire le frecce per scorrere.
 
 **Nel PSD** `OrGl` e `IrGl` hanno `enab`, `Md  `, `Clr `, `Opct`, `GlwT` (`SfBL` o `PrBL`), `Ckmt`, `blur`, `Nose`, `ShdN`, `AntA`, `TrnS` (`ShpC`) e `Inpr`; `glwS` (`SrcE` o `SrcC`) c'è solo nel secondo.
 
@@ -2136,7 +2136,7 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 
 ### 9.36 Le sfumature (fase 5)
 
-**ID:** `layer.layerStyle.sovrapposizioneSfumatura` (menu, pulsante Stile, finestra, filtro); `gradient.presets.new`, `.edit`, `.importGrd`, `.reset` (nel menu ☰ dell'elenco; come comandi aprono la finestra Sfumature, che avrà un ingresso proprio con *Cerca comando*).
+**ID:** `layer.layerStyle.sovrapposizioneSfumatura` (menu, pulsante Stile, finestra, filtro); `gradient.presets.new`, `.edit`, `.importGrd`, `.reset` (nel menu ☰ dell'elenco; come comandi aprono la finestra dell'elenco, che avrà un ingresso proprio con *Cerca comando*).
 
 **File:**
 
@@ -2150,7 +2150,7 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 | `Modello/FormaTraccia.cs` (`Esplosione`) | Quanto si è avanti lungo la larghezza di una traccia |
 | `Servizi/FileSfumature.cs` | I file `.grd` |
 | `ViewModels/StileLivelloViewModel.Sfumature.cs`, `Views/SfumaturaEffettoView` | I comandi di una sfumatura, uguali nella sua pagina e in quella della Traccia |
-| `ViewModels/ElencoSfumatureViewModel.cs`, `Views/ElencoSfumatureView`, `Views/SfumatureWindow` | L'elenco a gruppi |
+| `ViewModels/ElencoSfumatureViewModel.cs`, `Views/ElencoSfumatureView.cs` | L'elenco: quello che cambia rispetto all'elenco a gruppi del § 9.37 |
 | `ViewModels/ModificaSfumaturaViewModel.cs`, `Views/ModificaSfumaturaWindow`, `Views/BarraSfumatura.cs` | La finestra che ne modifica una |
 
 ```csharp
@@ -2188,6 +2188,60 @@ La media vale per i colori se i punti di colore sono più di due, e per l'opacit
 
 > [!NOTE]
 > 910 casi confrontati, in PSD e in PSB, con un programma esterno: tutti gli stili, i passaggi, i metodi, angoli, scale, posizioni e misure, contorni, gruppi, ritagli, trasparenze. 872 entro 5 livelli su 255. Gli altri: *Percettivo*, *Lineare* e *Uniforme* fra colori molto diversi (fino a 16, in media meno di 1); un solo pixel accanto al centro dello stile *Ad angolo*; *Colore più scuro* e *più chiaro* dove due colori hanno la stessa luminosità (al massimo l'1% dei pixel). Con *Dissolvi* cambia la grana, e una sfumatura mezza trasparente dà meno puntini. Tempi a 21 megapixel, pila intera: sovrapposizione da 39 a 58 ms secondo lo stile, 92 in *Moltiplica*; traccia 31, esplosione 33; bagliori 34 e 37; senza effetti 10. Senza una sfumatura l'immagine e i file sono identici, byte per byte, a prima.
+
+<div style="page-break-after: always;"></div>
+
+### 9.37 I pattern (fase 5)
+
+**ID:** `layer.layerStyle.sovrapposizionePattern` (menu, pulsante Stile, finestra, filtro); `pattern.presets.new`, `.edit`, `pattern.rename`, `.delete`, `.import`, `.export` (nel menu ☰ dell'elenco; come comandi aprono la finestra dell'elenco, che avrà un ingresso proprio con *Cerca comando*).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/Pattern.cs` | `Pattern` (nome, disegno, identità) e `Mattonella` (i pixel) |
+| `Modello/PatternInclusi.cs` | I pattern inclusi, disegnati dal codice la prima volta che servono |
+| `Modello/StesuraPattern.cs` | Come si stende: angolo, scala, inizio, collegamento |
+| `Modello/StesaPattern.cs`, `Modello/IStesa.cs` | Il colore di ogni punto; `IStesa` è ciò che ha in comune con `StesaSfumatura` |
+| `Servizi/FilePattern.cs`, `Servizi/Descrittori.cs` | I file `.pat`, e i descrittori che usano con PSD e `.grd` |
+| `Servizi/ArchivioPattern.cs` | I pattern nelle impostazioni, con i disegni in file PNG |
+| `ViewModels/StileLivelloViewModel.Pattern.cs`, `Views/PatternEffettoView` | I comandi di un pattern, uguali nella sua pagina e in quella della Traccia |
+| `ViewModels/ElencoGruppiViewModel.cs`, `Views/ElencoGruppiView`, `Views/ElencoGruppiWindow` | L'elenco a gruppi, in comune con le sfumature |
+| `ViewModels/ElencoPatternViewModel.cs`, `Views/ElencoPatternView.cs` | Quello che l'elenco dei pattern ha di suo |
+
+```csharp
+Pattern puntini = new("Puntini", 8, 8, colori);      //BGRA non premoltiplicati, riga per riga
+StesuraPattern stesa = new() { Pattern = puntini, Scala = 200, Angolo = 45 };
+Modifica(documento, nome, "layer.layerStyle.sovrapposizionePattern",
+   s => StileLivello.ImpostaEffetti(s, indice, s.Livelli[indice].Effetti.Con(new SovrapposizionePattern { Stesura = stesa })));
+```
+
+**Il pattern** è immutabile, e due con gli stessi pixel sono uguali anche con nomi diversi. La sua identità (`Id`, un Guid) viene dai pixel: lo stesso disegno ha sempre la stessa, in ogni file. I colori **non sono premoltiplicati**, perché opacità e colori si mescolano per conto loro; per questo un punto trasparente prende il colore dei vicini (`SenzaAloni`), altrimenti ingrandendo comparirebbe un bordo scuro.
+
+**La scala.** Finché è al 50% o meno il disegno si dimezza, fino a tre volte (ogni punto è la media di quattro); quello che resta mescola i quattro punti più vicini. Una misura dispari prima si raddoppia, altrimenti la ripetizione avrebbe un salto. Al 100% senza angolo si copiano i pixel.
+
+```text
+scala 100    pixel copiati                      scala 30    dimezzato una volta, poi al 60%
+scala 250    quattro punti, passo 1 / 2,5       scala 5     dimezzato tre volte, poi al 40%
+```
+
+**L'angolo** gira il disegno attorno al suo inizio, in senso antiorario, con il passo esatto: non ci sono righe di giunta.
+
+**L'inizio** (`InizioX`, `InizioY`) è in pixel del documento, e si arrotonda. Il trascinamento sul quadro lo sposta. Ruotando o riflettendo il documento (`Girata`) gira anche il disegno: un pattern incluso perde così il suo nome, perché non è più lui.
+
+**La composizione.** La sovrapposizione sta sopra i pixel e sotto la Sovrapposizione sfumatura, e fa parte degli effetti interni come gruppo. La traccia usa lo stesso programma di quella con una sfumatura.
+
+**L'elenco a gruppi** (`ElencoGruppiViewModel`, `ElencoGruppiView`) fa ricerca, gruppi, viste, tastiera, menu, nomi liberi e *Ripristina*. Un elenco nuovo ne deriva: nel ViewModel dice quali voci sono incluse, come si registrano e che cosa fa una scelta; nella View disegna la miniatura e crea, legge e salva. I testi hanno le stesse chiavi con un prefisso diverso (`sfumature.`, `patterns.`).
+
+> [!WARNING]
+> Aprendo una finestra, la tendina con l'elenco si chiude e perde il suo contesto: i metodi della View ricevono l'elenco come parametro, e non leggono `DataContext`.
+
+**Nelle impostazioni** `Pattern` (`null` finché l'elenco è quello incluso) ha solo nomi e identità. I disegni stanno in `Pattern/<identità>.png` accanto alle impostazioni, si leggono quando servono, e si cancellano quando nessuna voce e nessun valore predefinito li usa più. I nomi di quelli inclusi cominciano con `PatternInclusi.Segno`.
+
+**Nei file.** Nel PSD la sovrapposizione è l'oggetto `patternFill` (`enab`, `Md  `, `Opct`, `Ptrn` con nome e identità, `Angl`, `Scl `, `Algn`, `phase`), e la traccia ha `PntT` = `Ptrn`. I disegni stanno una volta sola, tutti insieme, nel blocco `Patt` in fondo ai livelli. Un `.pat` (`8BPT`) contiene gli stessi blocchi, e i gruppi in coda (`8BIMphry`). Si leggono in RGB, a tavolozza, in grigi, in quadricromia e in Lab, a 8 e 16 bit; si scrivono in RGB a 8 bit, con l'opacità se serve.
+
+> [!NOTE]
+> 554 casi confrontati, in PSD e in PSB (gli stessi pixel), con un programma esterno: metodi, scale da 1 a 1000, angoli, posizioni, trasparenze, tracce, gruppi, ritagli, forature, soglie. Senza rotazione tutti entro 6 livelli su 255, tranne 0,3% dei punti con *Colore più scuro* e *più chiaro* (due colori con la stessa luminosità), 0,1% con *Dividi* e un caso con *Fondi se* (9). Con un angolo il disegno può essere spostato di un pixel o poco più: l'altro programma arrotonda il posto di ogni ripetizione, ARPhoto no. *Dissolvi* è confrontato per colore medio. Tempi a 21 megapixel, pila intera: 42–62 ms al 100%, 59–88 con scala o angolo, 85 in *Moltiplica*; traccia 30, con un angolo 58; sfumatura 48, colore 11, senza effetti 10. Senza un pattern l'immagine e i file sono identici, byte per byte, a prima.
 
 <div style="page-break-after: always;"></div>
 
@@ -2435,7 +2489,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.35) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.37) |
 | `ARPhoto/ViewModels/ElencoContorniViewModel.cs`, `ModificaContornoViewModel.cs` | L'elenco dei contorni e la finestra che ne disegna uno (§ 9.35) |
 | `ARPhoto/ViewModels/LuceGlobaleViewModel.cs` | Finestra Luce globale (§ 9.34) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
@@ -2449,8 +2503,12 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Views/ContornoEffettoView.axaml`, `ElencoContorniView.axaml`, `GraficoContorno.cs`, `MiniaturaContorno.cs`, `MenuComparsa.cs` | I contorni nelle pagine degli effetti (§ 9.35) |
 | `ARPhoto/Servizi/FileContorni.cs` | I file di contorni `.shc` (§ 9.35) |
 | `ARPhoto/ViewModels/ElencoSfumatureViewModel.cs`, `ModificaSfumaturaViewModel.cs` | L'elenco delle sfumature e la finestra che ne modifica una (§ 9.36) |
-| `ARPhoto/Views/SfumaturaEffettoView.axaml`, `ElencoSfumatureView.axaml`, `BarraSfumatura.cs`, `MiniaturaSfumatura.cs`, `ModificaSfumaturaWindow.axaml`, `SfumatureWindow.axaml`, `NomeSfumaturaWindow.axaml` | Le sfumature nelle pagine degli effetti (§ 9.36) |
+| `ARPhoto/Views/SfumaturaEffettoView.axaml`, `ElencoSfumatureView.cs`, `BarraSfumatura.cs`, `MiniaturaSfumatura.cs`, `ModificaSfumaturaWindow.axaml` | Le sfumature nelle pagine degli effetti (§ 9.36) |
 | `ARPhoto/Servizi/FileSfumature.cs` | I file di sfumature `.grd` (§ 9.36) |
+| `ARPhoto/ViewModels/ElencoGruppiViewModel.cs`, `ElencoPatternViewModel.cs` | L'elenco a gruppi, comune a sfumature e pattern, e quello dei pattern (§ 9.37) |
+| `ARPhoto/Views/ElencoGruppiView.axaml`, `ElencoGruppiWindow.axaml`, `NomeVoceWindow.axaml` | L'elenco a gruppi in una tendina o nella sua finestra; il nome di una voce o di un gruppo (§ 9.37) |
+| `ARPhoto/Views/PatternEffettoView.axaml`, `ElencoPatternView.cs`, `MiniaturaPattern.cs` | I pattern nelle pagine degli effetti (§ 9.37) |
+| `ARPhoto/Servizi/FilePattern.cs`, `ArchivioPattern.cs`, `Descrittori.cs` | I file di pattern `.pat`, i pattern nelle impostazioni, i descrittori dei file (§ 9.37) |
 | `ARPhoto/Views/SoloQuadro.cs` | Con la finestra Stile livello aperta risponde solo il quadro (§ 9.34) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
@@ -2491,6 +2549,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `effetti.<chiave>`, `luceGlobale.<chiave>` | Effetti di livello: pagina, righe del pannello, menu; finestra Luce globale |
 | `contorno.<chiave>` | Contorni: nomi di quelli inclusi, elenco, finestra che li modifica |
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
+| `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
@@ -2514,12 +2573,15 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | In un pannello staccato i menu a comparsa mostrano "View non trovata", oppure i tasti non fanno niente. | È un'altra finestra: gli stili vanno in `Styles/Stili.axaml`, non in `MainWindow.axaml`, e i tasti si collegano con `AscoltaTasti` (§ 5.4). |
 | Un elenco (`ComboBox`) di oggetti `ObservableObject` sotto `ViewModels` mostra "View non trovata". | Il `ViewLocator` li prende per ViewModel: serve `DisplayMemberBinding` o un `ItemTemplate`. |
 | Sostituendo le voci di un `ComboBox` la scelta resta vuota, anche se la proprietà è giusta. | Mentre le voci cambiano la proprietà deve valere `null`, poi si avvisa di nuovo (`_aggiornaFiltro` in `LivelliViewModel.Filtro.cs`, `RifaiVociMetodo` al cambio di lingua). |
+| Aprendo una finestra da una tendina (`Flyout`) la tendina si chiude, e il suo `DataContext` diventa `null`. | Prendere il ViewModel prima, e passarlo come parametro ai metodi che continuano dopo la finestra (`ElencoGruppiView`). |
+| Un suggerimento di più righe aperto da una tendina perde l'ultima. | Una `TextBlock` con `TextWrapping="NoWrap"` per ogni riga (`ElencoGruppiView`). |
 | Il trattino basso in un titolo di menu diventa tasto di accesso. | Raddoppiarlo (`__`). |
 
 ## Appendice D — Cronologia delle edizioni
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Sovrapposizione pattern e pattern: § 9.37, elenco a gruppi in comune con le sfumature, riempimento Pattern della Traccia, §§ 9.31, 9.35 e 9.36 aggiornati, mappa dei file, prefissi `patternIncluso.` e `patterns.`, due insidie nuove. |
 | Dicembre 2026 | Sovrapposizione sfumatura e sfumature: § 9.36, riempimento Sfumatura di Traccia e bagliori, § 9.35 aggiornato, mappa dei file, prefissi `sfumatura.` e `sfumature.`. |
 | Dicembre 2026 | Bagliori e contorni: § 9.35, `EffettoSfumato`, §§ 9.31–9.34 aggiornati, mappa dei file, prefisso `contorno.`. |
 | Dicembre 2026 | Ombre e luce globale: § 9.34, `StatoDocumento.Luce`, finestra Stile livello non modale (`SoloQuadro`), §§ 9.31–9.33 aggiornati, mappa dei file, prefisso `luceGlobale.`. |

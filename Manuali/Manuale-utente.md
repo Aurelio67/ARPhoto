@@ -1936,7 +1936,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29). Gli altri effetti (pattern, finitura lucida, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30). Gli altri effetti (finitura lucida, rilievo) si vedono già nell'elenco a sinistra, grigi: arrivano uno per volta.
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -2121,7 +2121,7 @@ Si mette come la Sovrapposizione colore: *Traccia…* dal pulsante **Stile** in 
 | **Metodo** | Come il bordo si mescola con ciò che ha sotto, con i 27 metodi del § 15.17 |
 | **Opacità** | Quella del bordo, dallo 0 al 100% |
 | **Sovrastampa** | Conta con un'opacità sotto il 100% o un metodo diverso da *Normale*, dove il bordo copre il livello. Accesa: attraverso il bordo si vede il livello. Spenta: si vede ciò che c'è sotto il livello, come se lì fosse bucato |
-| **Riempimento** | *Colore* o *Sfumatura* (§ 15.29). *Pattern* è grigio: arriva con la sovrapposizione omonima |
+| **Riempimento** | *Colore*, *Sfumatura* (§ 15.29) o *Pattern* (§ 15.30) |
 | **Colore**, **Recenti** | Come nella Sovrapposizione colore; i colori recenti sono gli stessi |
 | **Imposta come predefinito**, **Ripristina predefinito** | Come nella Sovrapposizione colore. I valori originali, con <kbd>Alt</kbd>+clic, sono 3 pixel, *Esterna*, *Normale*, 100%, nero |
 
@@ -2331,10 +2331,71 @@ Un clic sul disegno apre *Modifica sfumatura*. Il quadro cambia mentre lavori; c
 **Da sapere**
 
 - L'**opacità** del livello attenua anche la sfumatura, il **riempimento** no.
-- Sta sotto la Sovrapposizione colore e sopra i pixel. Con un colore pieno sopra non si vede.
+- Sta sotto la Sovrapposizione colore e sopra la Sovrapposizione pattern e i pixel. Con un colore pieno sopra non si vede.
 - La sfumatura di un gruppo si stende sempre su tutto il documento.
 - *Primo piano* e *Sfondo*, fra le origini di un colore, sono grigi: seguiranno i colori degli strumenti. Per ora valgono nero e bianco.
 - In **PSD** e **PSB** la sfumatura resta modificabile. Una sfumatura a disturbo si salva come sfumatura a punti, con gli stessi colori.
+
+<div style="page-break-after: always;"></div>
+
+### 15.30 La sovrapposizione pattern e i pattern
+
+Un **pattern** è un disegno che si ripete in tutte le direzioni: una stoffa, dei mattoni, dei puntini. La **Sovrapposizione pattern** ci copre il contenuto del livello. È un effetto (§ 15.25): i pixel non cambiano, e il disegno si può cambiare in ogni momento. Gli stessi pattern riempiono anche la **Traccia** (§ 15.26).
+
+<p align="center">
+  <img src="immagini/pattern.png" width="95%" alt="La casa coperta di mattoni, con un pattern girato e ingrandito, e con una traccia a righe">
+  <br><em>Figura 15.59 — La casa coperta di mattoni, con un pattern girato e ingrandito, e con una traccia a strisce.</em>
+</p>
+
+Si mette come gli altri effetti: *Sovrapposizione pattern…* dal pulsante **Stile** in fondo al pannello, dal menu *Livello › Stile livello*, o con un clic sul nome nella finestra Stile livello.
+
+<p align="center">
+  <img src="immagini/stile-livello-pattern.png" width="80%" alt="La pagina Sovrapposizione pattern della finestra Stile livello">
+  <br><em>Figura 15.60 — La pagina Sovrapposizione pattern.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Metodo**, **Opacità** | Come nella Sovrapposizione colore. Con *Moltiplica* o *Luce soffusa* il disegno si unisce ai colori del livello invece di coprirli |
+| **Pattern** | Un clic sul disegno apre l'elenco. Accanto ci sono il nome e le misure |
+| **+** | Aggiunge all'elenco il pattern in uso, con un nome tuo |
+| **Angolo** | Di quanto gira il disegno: si trascina la linea o si scrivono i gradi |
+| **Scala** | Quanto è grande, da 1 a 1000%. Al 100% ogni pixel del pattern è un pixel del documento, ed è il più nitido |
+| **Collega al livello** | Acceso: il disegno segue il livello quando si sposta. Spento: resta fermo rispetto al documento |
+| **Allinea all'origine** | Il disegno comincia dall'angolo in alto a sinistra del livello o, se non è collegato, del documento |
+| **Imposta come predefinito**, **Ripristina predefinito** | Come negli altri effetti |
+
+Con la pagina aperta il pattern si **trascina sul quadro**.
+
+**Nella Traccia** scegli *Pattern* in **Riempimento**: compaiono gli stessi comandi. Un bordo stretto fa vedere poco del disegno: conviene una *Dimensione* di almeno 10 pixel, o una scala più piccola.
+
+**L'elenco**
+
+<p align="center">
+  <img src="immagini/elenco-pattern.png" width="95%" alt="L'elenco dei pattern con il suo menu">
+  <br><em>Figura 15.61 — L'elenco dei pattern, con le miniature e con i nomi, e il suo menu.</em>
+</p>
+
+Ce ne sono 39 già pronti, in cinque gruppi: *Tessuti*, *Geometrici*, *Superfici*, *Natura* e *Trasparenti*. Quelli dell'ultimo gruppo hanno parti vuote, dove si vede il livello. Si cercano, si scelgono e si riordinano come le sfumature (§ 15.29): un clic mette il pattern subito sul quadro, le frecce passano al successivo, doppio clic o <kbd>Esc</kbd> chiudono l'elenco.
+
+| Voce del menu ☰ o del tasto destro | Effetto |
+|---|---|
+| **Nuovo pattern…** | Come il pulsante **+** |
+| **Nuovo pattern da un'immagine…** | Un file intero diventa un pattern. Per non vedere le giunte, il bordo destro deve continuare nel sinistro e quello in basso in quello in alto |
+| **Rinomina pattern…** (<kbd>F2</kbd>), **Elimina pattern** (<kbd>Canc</kbd>) | Gli effetti che lo usano restano come sono |
+| **Sposta nel gruppo**, **Nuovo gruppo…**, **Rinomina gruppo…**, **Elimina gruppo**, **Salva gruppo…** | Per tenere in ordine l'elenco |
+| **Solo testo**, **Miniature**, **Elenco…** | Come si vede l'elenco |
+| **Carica pattern…**, **Salva tutti i pattern…** | Legge e scrive i file `.pat`, con i loro gruppi |
+| **Aggiungi quelli inclusi che mancano**, **Ripristina pattern…** | Rimette quelli eliminati, o riporta l'elenco com'era all'inizio |
+
+**Da sapere**
+
+- L'**opacità** del livello attenua anche il pattern, il **riempimento** no.
+- Sta sopra i pixel e sotto le sovrapposizioni sfumatura e colore: con una di queste a piena opacità non si vede.
+- **Ruotando o riflettendo l'immagine** il pattern gira con lei, e resta com'era.
+- Sotto il 50% le righe sottili si schiariscono, ma non spariscono.
+- In **PSD** e **PSB** il pattern si salva dentro il file e resta modificabile, anche su un altro computer.
+- Un pattern può avere al massimo 67 milioni di pixel.
 
 <div style="page-break-after: always;"></div>
 
@@ -2511,6 +2572,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Risoluzione | da 1 a 10.000 pixel per pollice |
 | Zoom | dall'1% al 6400% |
 | Sfumatura di una maschera | da 0 a 1000 pixel |
+| Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
 | Stati della cronologia per documento | 50 all'inizio, da 1 a 1000 |
@@ -2521,12 +2583,13 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
+| Pattern aggiunti all'elenco | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
 | Lingue aggiunte | cartella `Lingue` accanto a `ARPhoto.exe` |
 | Registro degli eventi (utile per segnalare un problema) | cartella `Logs` accanto a `ARPhoto.exe` |
 
-Su Linux le impostazioni sono in `~/.config/ARPhoto`; `Miniature`, `Aggiornamenti`, `Lingue` e `Logs` sono in `~/.local/share/ARPhoto`.
+Su Linux le impostazioni e i pattern sono in `~/.config/ARPhoto`; `Miniature`, `Aggiornamenti`, `Lingue` e `Logs` sono in `~/.local/share/ARPhoto`.
 
 Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `impostazioni.json`.
 
@@ -2548,6 +2611,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27) o un bagliore (§ 15.28). |
 | **Contorno** | La curva con cui un'ombra o un bagliore svaniscono (§ 15.28). |
 | **Sfumatura (di colori)** | Un passaggio graduale fra due o più colori, per coprire un livello o riempire una traccia o un bagliore (§ 15.29). |
+| **Pattern** | Un disegno che si ripete in tutte le direzioni, per coprire un livello o riempire una traccia (§ 15.30). |
 | **Luce globale** | L'angolo della luce che gli effetti di un documento hanno in comune (§ 15.27). |
 | **Foratura** | Un livello che buca quelli sotto e lascia vedere più giù (§ 15.24). |
 | **Fondi se** | Le soglie di colore che dicono dove si vede un livello (§ 15.24). |
@@ -2575,6 +2639,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentunesima edizione: Sovrapposizione pattern e pattern (§ 15.30, figure 15.59–15.61), riempimento Pattern della Traccia; §§ 15.24, 15.26 e 15.29, appendici C e D e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54 e 15.57 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentesima edizione: Sovrapposizione sfumatura e sfumature (§ 15.29, figure 15.56–15.58), riempimento Sfumatura di Traccia e bagliori; §§ 15.24, 15.26 e 15.28 e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51 e 15.54 rifatte. |
 | Dicembre 2026 | 0.4.0 | Ventinovesima edizione: Bagliore esterno, Bagliore interno e contorni (§ 15.28, figure 15.53–15.55); §§ 15.24, 15.25 e 15.27 e glossario aggiornati; figure 15.41, 15.43, 15.49 e 15.51 rifatte. |
 | Dicembre 2026 | 0.4.0 | Ventottesima edizione: Ombra esterna, Ombra interna e Luce globale (§ 15.27, figure 15.50–15.52); capitolo 14, §§ 15.24 e 15.25, gesti del mouse e glossario aggiornati; figure 15.41, 15.43, 15.45 e 15.49 rifatte. |

@@ -1,14 +1,12 @@
-<UserControl x:Class="ARPhoto.Views.ElencoSfumatureView"
+<UserControl x:Class="ARPhoto.Views.ElencoGruppiView"
    xmlns="https://github.com/avaloniaui"
    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-   xmlns:loc="using:ARPhoto.Localizzazione"
    xmlns:mi="using:Material.Icons.Avalonia"
-   xmlns:v="using:ARPhoto.Views"
    xmlns:vm="using:ARPhoto.ViewModels"
    x:Name="Elenco"
-   x:DataType="vm:ElencoSfumatureViewModel">
+   x:DataType="vm:ElencoGruppiViewModel">
    <UserControl.Styles>
-      <Style Selector="Button.sfumatura">
+      <Style Selector="Button.voce">
          <Setter Property="Padding" Value="3" />
          <Setter Property="MinHeight" Value="0" />
          <Setter Property="MinWidth" Value="0" />
@@ -17,7 +15,7 @@
          <Setter Property="BorderThickness" Value="1.5" />
          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       </Style>
-      <Style Selector="Button.sfumatura.scelta">
+      <Style Selector="Button.voce.scelta">
          <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
       </Style>
       <Style Selector="Button.gruppo">
@@ -30,21 +28,40 @@
          <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
       </Style>
    </UserControl.Styles>
-   <!--  Le sfumature fra cui scegliere, divise in gruppi, con la ricerca e il menu che cambia l'elenco  -->
+   <!--  Le voci fra cui scegliere, divise in gruppi, con la ricerca e il menu che cambia l'elenco. Il disegno di una voce lo mette chi deriva  -->
    <Grid Width="306" RowDefinitions="Auto,*" RowSpacing="6">
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-         <TextBox x:Name="Cerca" AutomationProperties.Name="{loc:T sfumature.cerca}" PlaceholderText="{loc:T sfumature.cerca}" Text="{Binding Ricerca}" />
-         <Button Grid.Column="1" AutomationProperties.Name="{loc:T sfumature.gruppo.nuovo.titolo}" Classes="icona" Click="NuovoGruppo_Click" ToolTip.Tip="{loc:T sfumature.gruppo.nuovo.titolo}"><mi:MaterialIcon Kind="FolderPlusOutline" /></Button>
-         <Button x:Name="Menu" Grid.Column="2" AutomationProperties.Name="{loc:T sfumature.menu}" Classes="icona" Click="Menu_Click" ToolTip.Tip="{loc:T sfumature.menu}"><mi:MaterialIcon Kind="Menu" /></Button>
+         <TextBox x:Name="Cerca" AutomationProperties.Name="{Binding TestoCerca}" PlaceholderText="{Binding TestoCerca}" Text="{Binding Ricerca}" />
+         <Button Grid.Column="1" AutomationProperties.Name="{Binding TestoNuovoGruppo}" Classes="icona" Click="NuovoGruppo_Click">
+            <ToolTip.Tip>
+               <TextBlock Text="{Binding TestoNuovoGruppo}" TextWrapping="NoWrap" />
+            </ToolTip.Tip>
+            <mi:MaterialIcon Kind="FolderPlusOutline" />
+         </Button>
+         <Button x:Name="Menu" Grid.Column="2" AutomationProperties.Name="{Binding TestoMenu}" Classes="icona" Click="Menu_Click">
+            <ToolTip.Tip>
+               <TextBlock Text="{Binding TestoMenu}" TextWrapping="NoWrap" />
+            </ToolTip.Tip>
+            <mi:MaterialIcon Kind="Menu" />
+         </Button>
       </Grid>
       <ScrollViewer x:Name="Scorri" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
          <StackPanel>
-            <TextBlock Margin="4,8" Classes="secondario" IsVisible="{Binding SenzaRisultati}" Text="{loc:T sfumature.nessuna}" />
+            <TextBlock Margin="4,8" Classes="secondario" IsVisible="{Binding SenzaRisultati}" Text="{Binding TestoNessuna}" />
             <ItemsControl x:Name="Gruppi" ItemsSource="{Binding Gruppi}">
                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:CartellaSfumature">
+                  <DataTemplate x:DataType="vm:CartellaElenco">
                      <StackPanel Margin="0,0,12,4" IsVisible="{Binding Mostrata}">
-                        <Button Classes="gruppo" Click="Gruppo_Click" ContextRequested="Gruppo_ContextRequested" ToolTip.Tip="{loc:T sfumature.gruppo.descrizione}">
+                        <Button Classes="gruppo" Click="Gruppo_Click" ContextRequested="Gruppo_ContextRequested">
+                           <ToolTip.Tip>
+                              <ItemsControl ItemsSource="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).TestoGruppo}">
+                                 <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                       <TextBlock Text="{Binding}" TextWrapping="NoWrap" />
+                                    </DataTemplate>
+                                 </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                           </ToolTip.Tip>
                            <StackPanel Orientation="Horizontal" Spacing="6">
                               <mi:MaterialIcon Kind="{Binding Icona}" />
                               <TextBlock FontWeight="SemiBold" Text="{Binding Titolo}" />
@@ -58,27 +75,28 @@
                               </ItemsPanelTemplate>
                            </ItemsControl.ItemsPanel>
                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="vm:VoceSfumatura">
+                              <DataTemplate x:DataType="vm:VoceElenco">
                                  <Button AutomationProperties.Name="{Binding Nome}"
-                                    Classes="sfumatura"
+                                    Classes="voce"
                                     Classes.scelta="{Binding Scelta}"
                                     Click="Voce_Click"
                                     ContextRequested="Voce_ContextRequested"
                                     DoubleTapped="Voce_DoubleTapped"
                                     IsVisible="{Binding Mostrata}">
                                     <ToolTip.Tip>
-                                       <TextBlock Text="{Binding Nome}" TextWrapping="NoWrap" />
+                                       <TextBlock Text="{Binding Suggerimento}" TextWrapping="NoWrap" />
                                     </ToolTip.Tip>
-                                    <Grid Width="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).LarghezzaVoce}" ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                                       <v:MiniaturaSfumatura Width="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).Lato}"
-                                          Height="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).Lato}"
-                                          Bordo="{DynamicResource SemiColorBorder}"
-                                          Gradiente="{Binding Gradiente}"
-                                          IsVisible="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).ConMiniatura}" />
+                                    <Grid Width="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).LarghezzaVoce}" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                       <ContentControl Width="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).Lato}"
+                                          Height="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).Lato}"
+                                          HorizontalContentAlignment="Stretch"
+                                          VerticalContentAlignment="Stretch"
+                                          Content="{Binding}"
+                                          IsVisible="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).ConMiniatura}" />
                                        <TextBlock Grid.Column="1"
                                           VerticalAlignment="Center"
                                           Foreground="{DynamicResource SemiColorText0}"
-                                          IsVisible="{Binding #Elenco.((vm:ElencoSfumatureViewModel)DataContext).ConNome}"
+                                          IsVisible="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).ConNome}"
                                           Text="{Binding Nome}"
                                           TextTrimming="CharacterEllipsis" />
                                     </Grid>

@@ -227,11 +227,13 @@ internal static partial class FormatoPsd
          livelli.WriteByte(0);
       }
 
-      long sezioneLivelli = (grande ? 8 : 4) + livelli.Length + 4;
+      byte[] pattern = Pattern(documento.Livelli);
+      long sezioneLivelli = (grande ? 8 : 4) + livelli.Length + 4 + pattern.Length;
       s.Lunghezza(sezioneLivelli, grande);
       s.Lunghezza(livelli.Length, grande);
       s.Byte(livelli.ToArray());
       s.U32(0);
+      s.Byte(pattern);
 
       //Immagine unita (o bianca, senza la massima compatibilità)
       byte[] unita = compatibile ? immagine.Rgba : Bianca(l, a);

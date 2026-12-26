@@ -36,6 +36,7 @@ public partial class StileLivelloWindow : Window
       Riempi(Metodo, vm.Metodi, vm.PerGruppo);
       Riempi(MetodoColore, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoSfumatura, vm.MetodiEffetto, gruppo: false);
+      Riempi(MetodoPattern, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoTraccia, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoOmbra, vm.MetodiEffetto, gruppo: false);
       Riempi(MetodoBagliore, vm.MetodiEffetto, gruppo: false);
@@ -51,7 +52,7 @@ public partial class StileLivelloWindow : Window
       };
       Aggiorna(vm);
       //Come aprendo il pannello per scriverla: l'opacità è già scelta; per la traccia la dimensione
-      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaSfumatura ? CampoOpacitaSfumatura : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : CampoOpacita);
+      Opened += (_, _) => VaiAlCampo(vm.PaginaTraccia ? CampoDimensione : vm.PaginaColore ? CampoOpacitaColore : vm.PaginaSfumatura ? CampoOpacitaSfumatura : vm.PaginaPattern ? CampoOpacitaPattern : vm.PaginaOmbra ? CampoOpacitaOmbra : vm.PaginaBagliore ? CampoOpacitaBagliore : CampoOpacita);
    }
 
    /// <summary>
@@ -90,6 +91,7 @@ public partial class StileLivelloWindow : Window
       Metodo.SelectedIndex = vm.Metodi.ToList().IndexOf(vm.Metodo);
       MetodoColore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoColore);
       MetodoSfumatura.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoSovrapposta);
+      MetodoPattern.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoRipetuta);
       MetodoTraccia.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoTraccia);
       MetodoOmbra.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoOmbra);
       MetodoBagliore.SelectedIndex = vm.MetodiEffetto.ToList().IndexOf(vm.MetodoBagliore);
@@ -123,6 +125,14 @@ public partial class StileLivelloWindow : Window
       if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoSfumatura.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
       {
          vm.MetodoSovrapposta = metodo;
+      }
+   }
+
+   private void MetodoPattern_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+   {
+      if (!_aggiorna && ViewModel is StileLivelloViewModel vm && (MetodoPattern.SelectedItem as ComboBoxItem)?.Tag is MetodoFusione metodo)
+      {
+         vm.MetodoRipetuta = metodo;
       }
    }
 

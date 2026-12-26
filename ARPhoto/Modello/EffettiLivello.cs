@@ -44,7 +44,18 @@ public sealed record SovrapposizioneSfumatura : EffettoLivello
    public StesuraSfumatura Stesura { get; init; } = new();
 }
 
-/// <summary>Traccia: un bordo di tinta unita, o di una sfumatura, lungo la forma del livello, che può uscire dai suoi pixel (<see cref="FormaTraccia"/>)</summary>
+/// <summary>Sovrapposizione pattern: un disegno che si ripete sopra i pixel del livello</summary>
+public sealed record SovrapposizionePattern : EffettoLivello
+{
+   /// <summary>I valori con cui nasce l'effetto finché l'utente non ne sceglie altri</summary>
+   public static SovrapposizionePattern Iniziale { get; } = new();
+
+   public override TipoEffetto Tipo => TipoEffetto.SovrapposizionePattern;
+
+   public StesuraPattern Stesura { get; init; } = new();
+}
+
+/// <summary>Traccia: un bordo di tinta unita, di una sfumatura o di un pattern, lungo la forma del livello, che può uscire dai suoi pixel (<see cref="FormaTraccia"/>)</summary>
 public sealed record Traccia : EffettoLivello
 {
    public const int DimensioneMassima = 250;
@@ -65,13 +76,16 @@ public sealed record Traccia : EffettoLivello
    /// <summary>La tinta, senza trasparenza: quella è l'opacità dell'effetto</summary>
    public SKColor Colore { get; init; } = SKColors.Black;
 
-   /// <summary>Si vede il <see cref="Colore"/> o la <see cref="Stesura"/>: l'altro resta, per quando si cambia idea</summary>
+   /// <summary>Si vede il <see cref="Colore"/>, la <see cref="Stesura"/> o il <see cref="Disegno"/>: gli altri restano, per quando si cambia idea</summary>
    public RiempimentoTraccia Riempimento { get; init; }
 
    public StesuraSfumatura Stesura { get; init; } = new();
 
-   /// <summary>Copre del tutto: né l'opacità né la sfumatura lasciano vedere quello che c'è sotto</summary>
-   public bool Piena => Opacita >= 1 && !(Riempimento == RiempimentoTraccia.Sfumatura && Stesura.Gradiente.ConTrasparenza);
+   /// <summary>Il pattern e come si stende</summary>
+   public StesuraPattern Disegno { get; init; } = new();
+
+   /// <summary>Copre del tutto: né l'opacità né i suoi colori lasciano vedere quello che c'è sotto</summary>
+   public bool Piena => Opacita >= 1 && Riempimento switch { RiempimentoTraccia.Sfumatura => !Stesura.Gradiente.ConTrasparenza, RiempimentoTraccia.Pattern => !Disegno.Pattern.ConTrasparenza, _ => true };
 }
 
 /// <summary>Quello che hanno in comune le ombre e i bagliori: una forma sfumata di tinta unita (<see cref="FormaOmbra"/>)</summary>

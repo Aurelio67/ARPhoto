@@ -8,7 +8,7 @@ namespace ARPhoto.Modello;
 /// Una sfumatura stesa su un livello: per ogni punto del quadro il suo colore. Si misura su un riquadro (i pixel del livello, coperti almeno per meta, o tutto il
 /// documento) e i suoi estremi cadono su pixel interi. Un'esplosione di forma prende invece i valori da <paramref name="forma"/>
 /// </summary>
-public sealed class StesaSfumatura
+public sealed class StesaSfumatura : IStesa
 {
    private const int CopertoAlmeno = 128;
 
@@ -58,7 +58,14 @@ public sealed class StesaSfumatura
    /// <summary>Il più piccolo riquadro con tutti i punti del livello coperti almeno per meta; null se non ce ne sono</summary>
    public static SKRectI? Riquadro(SKBitmap pixel)
    {
-      SKRectI riquadro = _riquadri.GetValue(pixel, p => new(Cerca(p))).Value;
+      SKRectI riquadro = _riquadri.GetValue(pixel, p => new(Cerca(p, CopertoAlmeno))).Value;
+      return riquadro.IsEmpty ? null : riquadro;
+   }
+
+   /// <summary>Lo stesso, ma con i punti coperti almeno così (da 1 a 255)</summary>
+   public static SKRectI? Riquadro(SKBitmap pixel, int almeno)
+   {
+      SKRectI riquadro = Cerca(pixel, almeno);
       return riquadro.IsEmpty ? null : riquadro;
    }
 
@@ -162,7 +169,7 @@ public sealed class StesaSfumatura
       static int Uno(float valore, uint caso) => Math.Min(255, (int)((valore * 255) + (((caso & 255) + 0.5f) / 256)));
    }
 
-   private static SKRectI Cerca(SKBitmap pixel)
+   private static SKRectI Cerca(SKBitmap pixel, int almeno)
    {
       int larghezza = pixel.Width, altezza = pixel.Height;
       (int Primo, int Ultimo)[] righe = new (int, int)[altezza];
@@ -170,13 +177,13 @@ public sealed class StesaSfumatura
       {
          ReadOnlySpan<byte> riga = pixel.GetPixelSpan().Slice(y * pixel.RowBytes, larghezza * 4);
          int primo = 0;
-         while (primo < larghezza && riga[(primo * 4) + 3] < CopertoAlmeno)
+         while (primo < larghezza && riga[(primo * 4) + 3] < almeno)
          {
             primo++;
          }
 
          int ultimo = larghezza - 1;
-         while (ultimo > primo && riga[(ultimo * 4) + 3] < CopertoAlmeno)
+         while (ultimo > primo && riga[(ultimo * 4) + 3] < almeno)
          {
             ultimo--;
          }
