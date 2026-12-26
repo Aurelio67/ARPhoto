@@ -153,10 +153,10 @@ public static partial class Fusione
    //Quello con cui si mescola il livello: senza gli effetti esterni che lui fora
    private static SKImage Dietro(SKImage sotto, Ombrato? ombrato) => ombrato?.Dietro ?? sotto;
 
-   //Un livello che non fora la sua ombra e ha anche una traccia, o un bagliore che invece fora, la lascia vedere due volte: chi riapre un documento deve ritrovare gli stessi colori.
+   //Un livello che non fora la sua ombra e ha anche una traccia che esce dal bordo, o un bagliore che invece fora, la lascia vedere due volte: chi riapre un documento deve ritrovare gli stessi colori.
    //Lo stile Rilievo non conta: dentro e fuori è una cosa sola, che sta sopra il livello
    private static SKImage? ConOmbraDoppia(Foglio foglio, Livello livello, Ombrato ombrato, bool ritaglio) =>
-      ombrato.Dietro is SKImage dietro && (EffettoDi<Traccia>(livello) is not null || foglio.Sagome(livello)!.Esterne.Any(e => e.Effetto.Forato && e.Effetto is not ParteSmusso { Smusso.Stile: StileSmusso.Rilievo })) ? foglio.AParte(dietro, t => DisegnaOmbre(t, foglio.Sagome(livello)!.Attraverso, ritaglio)) : null;
+      ombrato.Dietro is SKImage dietro && (EffettoDi<Traccia>(livello) is { Posizione: not PosizioneTraccia.Interna } || foglio.Sagome(livello)!.Esterne.Any(e => e.Effetto.Forato && e.Effetto is not ParteSmusso { Smusso.Stile: StileSmusso.Rilievo })) ? foglio.AParte(dietro, t => DisegnaOmbre(t, foglio.Sagome(livello)!.Attraverso, ritaglio)) : null;
 
    //L'ombra che il livello non fora si vede anche dove lui buca quelli sotto
    private static void OmbreNelBuco(Foglio foglio, Livello livello, bool ritaglio) => DisegnaOmbre(foglio, foglio.Sagome(livello)?.Attraverso ?? [], ritaglio);

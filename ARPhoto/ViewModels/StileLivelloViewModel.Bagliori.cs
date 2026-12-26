@@ -132,10 +132,13 @@ public sealed partial class StileLivelloViewModel
    /// <summary>Il contorno dell'effetto della pagina</summary>
    public Contorno Contorno
    {
-      get => PaginaSmusso ? Smusso.Contorno : Sfumato?.Contorno ?? Contorno.Lineare;
+      get => PaginaProfilo ? Profilo.Contorno : PaginaSmusso ? Smusso.Contorno : Sfumato?.Contorno ?? Contorno.Lineare;
       set
       {
-         if ((PaginaSmusso ? Smusso with { Contorno = value } : (EffettoLivello?)(Sfumato is EffettoSfumato effetto ? effetto with { Contorno = value } : null)) is EffettoLivello nuovo)
+         EffettoLivello? cambiato = PaginaProfilo ? Smusso with { Profilo = Profilo with { Contorno = value } }
+            : PaginaSmusso ? Smusso with { Contorno = value }
+            : Sfumato is EffettoSfumato effetto ? effetto with { Contorno = value } : null;
+         if (cambiato is EffettoLivello nuovo)
          {
             Cambia(nuovo);
             if (Contorno.Nome != value.Nome)
@@ -150,7 +153,9 @@ public sealed partial class StileLivelloViewModel
 
    public string EtichettaContorno => PaginaSmusso ? Lingua.Istanza.T("effetti.smusso.lucentezza", "Lucentezza:") : Lingua.Istanza.T("effetti.contorno", "Contorno:");
 
-   public string SuggerimentoContorno => PaginaSmusso
+   public string SuggerimentoContorno => PaginaProfilo
+      ? Lingua.Istanza.T("effetti.smusso.profilo.descrizione", "La forma dello spigolo, dal bordo alla cima del rilievo: una curva che sale e scende scava gole e gradini · Clic: modifica la curva, vedendo subito il risultato sul quadro")
+      : PaginaSmusso
       ? Lingua.Istanza.T("effetti.smusso.lucentezza.descrizione", "Il contorno della lucentezza: quanta luce si vede per ogni inclinazione del rilievo. Con una curva a onde la superficie sembra di metallo · Clic: modifica la curva, vedendo subito il risultato sul quadro")
       : Lingua.Istanza.T("effetti.contorno.descrizione", "Dice quanto si vede in ogni punto della sfumatura, da dove finisce a dove è piena · Clic: modifica la curva, vedendo subito il risultato sul quadro");
 
@@ -158,10 +163,14 @@ public sealed partial class StileLivelloViewModel
 
    public bool AntiAlias
    {
-      get => PaginaSmusso ? Smusso.AntiAlias : Sfumato is { AntiAlias: true };
+      get => PaginaProfilo ? Profilo.AntiAlias : PaginaSmusso ? Smusso.AntiAlias : Sfumato is { AntiAlias: true };
       set
       {
-         if (PaginaSmusso)
+         if (PaginaProfilo)
+         {
+            Profilo = Profilo with { AntiAlias = value };
+         }
+         else if (PaginaSmusso)
          {
             Smusso = Smusso with { AntiAlias = value };
          }

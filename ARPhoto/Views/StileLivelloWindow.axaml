@@ -262,13 +262,7 @@
                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                RowSpacing="8">
                <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.smusso.stile}" />
-               <ComboBox Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" Classes="opzioni" ItemsSource="{Binding StiliSmusso}" SelectedIndex="{Binding StileSmussoScelto}" ToolTip.Tip="{loc:T effetti.smusso.stile.descrizione}">
-                  <ComboBox.ItemTemplate>
-                     <DataTemplate x:DataType="vm:OpzioneElenco">
-                        <TextBlock Text="{Binding Testo}" />
-                     </DataTemplate>
-                  </ComboBox.ItemTemplate>
-               </ComboBox>
+               <ComboBox Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" ItemsSource="{Binding StiliSmusso}" SelectedIndex="{Binding StileSmussoScelto}" ToolTip.Tip="{loc:T effetti.smusso.stile.descrizione}" />
                <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T effetti.tecnica}" />
                <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" ItemsSource="{Binding TecnicheSmusso}" SelectedIndex="{Binding TecnicaSmussoScelta}" ToolTip.Tip="{loc:T effetti.smusso.tecnica.descrizione}" />
 
@@ -330,6 +324,20 @@
                <NumericUpDown Grid.Row="11" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" Maximum="100" Minimum="0" ShowButtonSpinner="False" Value="{Binding OpacitaOmbre}" />
                <TextBlock Grid.Row="11" Grid.Column="3" VerticalAlignment="Center" Text="%" />
             </Grid>
+         </StackPanel>
+
+         <!--  Il contorno del rilievo  -->
+         <StackPanel IsVisible="{Binding PaginaProfilo}" Spacing="14">
+            <TextBlock Classes="titolo" Text="{loc:T effetti.smusso.profilo}" />
+            <StackPanel IsEnabled="{Binding ProfiloAcceso}" Spacing="10">
+               <v:ContornoEffettoView />
+               <Grid ColumnDefinitions="110,*,Auto,20" ColumnSpacing="8">
+                  <TextBlock VerticalAlignment="Center" Text="{loc:T effetti.intervallo}" />
+                  <Slider Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:T effetti.intervallo}" IsEnabled="{Binding IntervalloConta}" IsSnapToTickEnabled="True" LargeChange="10" Maximum="100" Minimum="0" SmallChange="1" TickFrequency="1" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoIntervallo}" Value="{Binding IntervalloProfilo}" />
+                  <NumericUpDown x:Name="CampoIntervallo" Grid.Column="2" ClipValueToMinMax="True" Width="76" FormatString="0" Increment="1" IsEnabled="{Binding IntervalloConta}" Maximum="100" Minimum="0" ShowButtonSpinner="False" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoIntervallo}" Value="{Binding IntervalloProfilo}" />
+                  <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="%" />
+               </Grid>
+            </StackPanel>
          </StackPanel>
 
          <!--  Traccia  -->
@@ -526,11 +534,11 @@
             </Grid>
          </StackPanel>
 
-         <StackPanel Margin="0,4,0,0" Orientation="Horizontal" Spacing="8">
+         <StackPanel Margin="0,4,0,0" IsVisible="{Binding ConPredefiniti}" Orientation="Horizontal" Spacing="8">
             <Button Command="{Binding ImpostaPredefinitoCommand}" Content="{loc:T effetti.impostaPredefinito}" ToolTip.Tip="{loc:T effetti.impostaPredefinito.descrizione}" />
             <Button Click="RipristinaPredefinito_Click" Content="{loc:T effetti.ripristinaPredefinito}" ToolTip.Tip="{loc:T effetti.ripristinaPredefinito.descrizione}" />
          </StackPanel>
-         <TextBlock Classes="secondario" Text="{Binding Messaggio}" />
+         <TextBlock Classes="secondario" Text="{Binding Nota}" />
       </StackPanel>
 
       <StackPanel Grid.RowSpan="2" Grid.Column="2" Spacing="8">

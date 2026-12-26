@@ -15,7 +15,8 @@ namespace ARPhoto.ViewModels;
 /// <param name="casella">È un effetto: si accende e si spegne con una casella</param>
 /// <param name="rientro">È una parte dell'effetto sopra di lei</param>
 /// <param name="tipo">L'effetto che accende</param>
-public sealed partial class VoceStile(string idFunzione, string? titolo = null, bool casella = true, bool rientro = false, TipoEffetto? tipo = null) : ObservableObject
+/// <param name="diChi">L'effetto di cui è una parte</param>
+public sealed partial class VoceStile(string idFunzione, string? titolo = null, bool casella = true, bool rientro = false, TipoEffetto? tipo = null, TipoEffetto? diChi = null) : ObservableObject
 {
    private static readonly Dictionary<TipoEffetto, string> _funzioni = new()
    {
@@ -47,6 +48,9 @@ public sealed partial class VoceStile(string idFunzione, string? titolo = null, 
    public static VoceStile Di(TipoEffetto tipo) => new(tipo);
 
    public TipoEffetto? Tipo { get; } = tipo;
+
+   /// <summary>L'effetto che la pagina cambia: il suo o, per una parte, quello sopra di lei</summary>
+   public TipoEffetto? Cambia { get; } = tipo ?? diChi;
 
    /// <summary>La casella: l'effetto si vede. La cambia l'utente, e la finestra quando le scelte tornano com'erano</summary>
    [ObservableProperty]
@@ -112,6 +116,14 @@ public sealed partial class StileLivelloViewModel : ObservableObject
          };
       }
 
+      VoceProfilo.PropertyChanged += (_, e) =>
+      {
+         if (e.PropertyName == nameof(VoceStile.Accesa) && !_aggiornaCaselle)
+         {
+            AccendiProfilo(VoceProfilo.Accesa);
+         }
+      };
+
       AggiornaEsempio();
       if (pagina is TipoEffetto tipo)
       {
@@ -125,7 +137,7 @@ public sealed partial class StileLivelloViewModel : ObservableObject
       new("window.panel.stili", casella: false),
       new("layer.layerStyle.opzioniDiFusione", casella: false),
       VoceStile.Di(TipoEffetto.SmussoRilievo),
-      new("layer.layerStyle.bevel.contour", Lingua.Istanza.T("stileLivello.contorno", "Contorno"), rientro: true),
+      new("layer.layerStyle.bevel.contour", Lingua.Istanza.T("stileLivello.contorno", "Contorno"), rientro: true, diChi: TipoEffetto.SmussoRilievo),
       new("layer.layerStyle.bevel.texture", Lingua.Istanza.T("stileLivello.texture", "Texture"), rientro: true),
       .. Enum.GetValues<TipoEffetto>().Where(t => t != TipoEffetto.SmussoRilievo).Select(VoceStile.Di)
    ];
@@ -148,10 +160,14 @@ public sealed partial class StileLivelloViewModel : ObservableObject
          {
             Accendi(tipo, true);
          }
+         else if (PaginaProfilo)
+         {
+            AccendiProfilo(true);
+         }
       }
    }
 
-   public TipoEffetto? PaginaEffetto => Pagina?.Tipo;
+   public TipoEffetto? PaginaEffetto => Pagina?.Cambia;
 
    public bool PaginaFusione => PaginaEffetto is null;
 

@@ -182,6 +182,12 @@ public sealed partial class MainWindowViewModel
          case "layer.layerStyle.opzioniDiFusione":
             _ = MostraStileLivello();
             return true;
+         case "layer.layerStyle.bevel.contour":
+            _ = MostraStileLivello(scegli: finestra => finestra.MostraProfilo());
+            return true;
+         case "layer.layerStyle.bevel.stroke":
+            _ = MostraStileLivello(scegli: finestra => finestra.ScegliRilievoTraccia());
+            return true;
          case "layer.layerStyle.globalLight":
             _ = MostraLuceGlobale();
             return true;

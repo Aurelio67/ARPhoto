@@ -11,7 +11,7 @@ namespace ARPhoto.Modello;
 /// </summary>
 public static partial class Fusione
 {
-   private static readonly ConcurrentDictionary<(bool ConTraccia, MetodoFusione Metodo, bool ConRiempimento, bool Ritaglio, bool ConOmbra, bool ConSfumatura), SKRuntimeEffect> _tracce = new();
+   private static readonly ConcurrentDictionary<(bool ConTraccia, MetodoFusione Metodo, bool ConRiempimento, bool Ritaglio, bool ConOmbra, bool ConSfumatura, bool Accesa), SKRuntimeEffect> _tracce = new();
    private static readonly ConditionalWeakTable<SKBitmap, List<Contenuto>> _contenuti = [];
 
    private const int MemoriePerBitmap = 3;
@@ -31,7 +31,7 @@ public static partial class Fusione
 
    //Il livello ristretto, la traccia e quello che c'era si dividono il punto. "sopra" è il livello con gli altri effetti, come se non avesse bordi; "fondo" quello da cui parte.
    //Sotto la traccia si vede quello che c'era o, con la sovrastampa, anche il livello che lei copre: lì una foratura non arriva. "pieno" qui è l'opacità della traccia, "velo" il riempimento del livello.
-   //"parte" 1 è solo quello che si vede dove c'è il livello, come se lui fosse pieno, 2 solo quello fuori
+   //"parte" 1 è solo quello che si vede dove c'è il livello, come se lui fosse pieno, 2 solo quello fuori, 3 la traccia come se coprisse tutto quello che c'era, 4 come se coprisse tutto il livello
    private const string ConTraccia = """
       half4 main(float2 p) {
          float4 d = float4(sotto.eval(p)), r = float4(sopra.eval(p)), k = float4(fondo.eval(p));
@@ -39,10 +39,11 @@ public static partial class Fusione
          if (parte == 1.0) { e = f > 0.0 ? min(e / f, 1.0) : 1.0; f = 1.0; u = 1.0; }
          if (parte == 2.0) { u = f < 1.0 ? clamp((u - f) / (1.0 - f), 0.0, 1.0) : 0.0; e = 0.0; f = 0.0; }
          float t = u - e;
-         if (u <= 0.0) { return half4(d); }
+         if (u <= 0.0 && parte < 3.0) { return half4(d); }
          if (totale > 0.0) { r = mix(k, r, velo * visibile(float4(pixel.eval(p)), d, false)); }
          float4 dietro = d;
          float w = sovrastampa > 0.0 && t > 0.0 ? clamp((f - e) / t, 0.0, 1.0) : 0.0;
+         if (parte >= 3.0) { w = sovrastampa > 0.0 && parte > 3.5 ? 1.0 : 0.0; e = 0.0; u = 1.0; t = 1.0; }
          dietro = mix(d, r, w);
          //Con la sovrastampa per la traccia "sotto" comprende il livello: anche per la maschera che la nasconde e per le soglie
          float maschera = float(velina.eval(p).a), tutto = maschera * (coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0);
@@ -68,6 +69,7 @@ public static partial class Fusione
          float t = u - e;
          if (totale > 0.0) { r = mix(k, r, velo * visibile(float4(pixel.eval(p)), d, false)); }
          float w = sovrastampa > 0.0 && t > 0.0 ? clamp((f - e) / t, 0.0, 1.0) : 0.0;
+         if (parte >= 3.0) { w = sovrastampa > 0.0 && parte > 3.5 ? 1.0 : 0.0; e = 0.0; u = 1.0; t = 1.0; }
          //Con la sovrastampa la traccia si mescola con quello che copre davvero, ombra compresa
          float4 dietro = sovrastampa > 0.0 ? mix(o, r, w) : float4(base.eval(p));
          float maschera = float(velina.eval(p).a), tutto = maschera * (coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0);
@@ -421,10 +423,27 @@ public static partial class Fusione
       float quantoVelo = (float)(velo?.Opacita ?? 0), pieno = (float)livello.Riempimento * (1 - quantoVelo);
       float forza = (float)((traccia?.Opacita ?? 0) * (traccia is { Sovrastampa: true } ? livello.Opacita : 1)), resta = traccia is { Sovrastampa: true } ? 1 - forza : 0;
       SKColor sopra = velo?.Colore ?? SKColors.Black, colore = traccia?.Colore ?? SKColors.Black;
-      _ = Parallel.For(0, pixel.Height, () => tratti is null ? [] : new uint[pixel.Width], (y, _, riga) =>
+      //Un rilievo che sta solo sulla traccia: si illumina la traccia come se coprisse tutto il livello, e poi se ne prende quanta ce n'è in ogni punto
+      if (rilievo.Exists(r => r.Effetto is ParteSmusso { SuTraccia: true }))
       {
-         ReadOnlySpan<byte> da = pixel.GetPixelSpan().Slice(y * pixel.RowBytes, pixel.Width * 4), f = forma.Forma.Riga(y), u = forma.Unione.Riga(y), e = forma.Resto.Riga(y);
-         Span<byte> a = risultato.GetPixelSpan().Slice(y * risultato.RowBytes, pixel.Width * 4);
+         using SKBitmap accesa = StatoDocumento.NuovaBitmap(pixel.Width, pixel.Height);
+         Copertura niente = new(pixel.Width, pixel.Height);
+         niente.Valori.AsSpan().Clear();
+         Dipingi(accesa, niente);
+         DisegnaRilievo(accesa, rilievo);
+         Dipingi(risultato, forma.Unione);
+         Accosta(risultato, accesa, forma);
+         rilievo = [];
+      }
+      else
+      {
+         Dipingi(risultato, forma.Resto);
+      }
+
+      void Dipingi(SKBitmap dove, Copertura resto) => Parallel.For(0, pixel.Height, () => tratti is null ? [] : new uint[pixel.Width], (y, _, riga) =>
+      {
+         ReadOnlySpan<byte> da = pixel.GetPixelSpan().Slice(y * pixel.RowBytes, pixel.Width * 4), f = forma.Forma.Riga(y), u = forma.Unione.Riga(y), e = resto.Riga(y);
+         Span<byte> a = dove.GetPixelSpan().Slice(y * dove.RowBytes, pixel.Width * 4);
          bool uguale = pieno >= 1 && quantoVelo <= 0, preparata = false;
          for (int x = 0, i = 0; x < f.Length; x++, i += 4)
          {
@@ -480,6 +499,27 @@ public static partial class Fusione
       static byte Byte(float valore) => (byte)Math.Min(255, valore + 0.5f);
    }
 
+   //La traccia con il suo rilievo al posto del livello, per la parte che le tocca in ogni punto
+   private static void Accosta(SKBitmap livello, SKBitmap accesa, FormaTraccia forma) => Parallel.For(0, livello.Height, y =>
+   {
+      ReadOnlySpan<byte> da = accesa.GetPixelSpan().Slice(y * accesa.RowBytes, livello.Width * 4), u = forma.Unione.Riga(y), e = forma.Resto.Riga(y);
+      Span<byte> a = livello.GetPixelSpan().Slice(y * livello.RowBytes, livello.Width * 4);
+      for (int x = 0, i = 0; x < u.Length; x++, i += 4)
+      {
+         int bordo = u[x] - Math.Min(e[x], u[x]);
+         if (bordo == 0)
+         {
+            continue;
+         }
+
+         float parte = bordo / (float)u[x];
+         for (int c = i; c < i + 4; c++)
+         {
+            a[c] = (byte)(a[c] + ((da[c] - a[c]) * parte) + 0.5f);
+         }
+      }
+   });
+
    private static void Tingi(SKBitmap pixel, SKBitmap risultato, SKColorFilter? filtro, Livello livello, List<Distesa> distese, List<SagomaOmbra> interne)
    {
       int passo = risultato.RowBytes;
@@ -525,10 +565,16 @@ public static partial class Fusione
    {
       Tutta,
       Dentro,
-      Fuori
+      Fuori,
+
+      /// <summary>La traccia da sola, come se coprisse ogni punto di quello che c'è sotto</summary>
+      SulFondo,
+
+      /// <summary>La traccia da sola, come se coprisse ogni punto del livello: con la sovrastampa si mescola con lui</summary>
+      SulLivello
    }
 
-   private static void UnisciTraccia(Foglio foglio, Livello livello, FormaTraccia bordo, SKImage sotto, SKImage sopra, SKImage? scoperto, SKRect? destinazione, bool ritaglio, SKImage? pixel, bool dissolvi, bool totale, int coperto, Ombrato? ombrato, ParteTraccia? parte = null)
+   private static void UnisciTraccia(Foglio foglio, Livello livello, FormaTraccia bordo, SKImage sotto, SKImage sopra, SKImage? scoperto, SKRect? destinazione, bool ritaglio, SKImage? pixel, bool dissolvi, bool totale, int coperto, Ombrato? ombrato, ParteTraccia? parte = null, (SKImage SulFondo, SKImage SulLivello)? accesa = null)
    {
       //Con le sole ombre la traccia non c'è: livello allargato e ristretto sono uguali
       Traccia traccia = EffettoDi<Traccia>(livello) ?? Traccia.Iniziale;
@@ -537,15 +583,16 @@ public static partial class Fusione
       double forza = traccia.Opacita * (traccia.Sovrastampa ? livello.Opacita : 1);
       IStesa? tratti = foglio.Sagome(livello)?.Tratto;
       bool conTraccia = !ReferenceEquals(bordo.Unione, bordo.Resto);
-      if (!conTraccia)
+      //Una traccia "accesa" è già mescolata, con il suo rilievo: qui prende solo il suo posto
+      if (!conTraccia || accesa is not null)
       {
          metodo = MetodoFusione.Normale;
          tratti = null;
       }
 
-      SKRuntimeEffect effetto = _tracce.GetOrAdd((conTraccia, metodo, (forza < 1 || tratti is { ConTrasparenza: true }) && _conRiempimento.Contains(metodo), ritaglio, ombrato is not null, tratti is not null),
+      SKRuntimeEffect effetto = _tracce.GetOrAdd((conTraccia, metodo, (forza < 1 || tratti is { ConTrasparenza: true }) && _conRiempimento.Contains(metodo), ritaglio, ombrato is not null, tratti is not null, conTraccia && accesa is not null),
          c => !c.ConTraccia ? CompilaAvanzato(InizioTraccia + Mescola(c.Metodo, false, false) + (c.ConOmbra ? "uniform shader ombrato;\nuniform shader base;\n" : string.Empty) + SenzaTraccia.Replace("UNISCI", c.ConOmbra ? "float4 o = float4(ombrato.eval(p)); r = u > 0.0 ? mix(o, r * u / u, u) : o;" : "if (u <= 0.0) { return half4(d); } r = r * u / u; quanto = u * opacita;"))
-            : CompilaAvanzato(InizioTraccia + (c.ConSfumatura && c.ConRiempimento ? MescolaTratti(c.Metodo, c.Ritaglio) : Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio)) + Programma(c.ConOmbra ? ConTracciaEOmbra : ConTraccia, c.ConSfumatura, c.ConRiempimento)));
+            : CompilaAvanzato(InizioTraccia + (c.ConSfumatura && c.ConRiempimento ? MescolaTratti(c.Metodo, c.Ritaglio) : Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio)) + Accendi(Programma(c.ConOmbra ? ConTracciaEOmbra : ConTraccia, c.ConSfumatura, c.ConRiempimento), c.Accesa)));
       SKMatrix matrice = foglio.Tela.TotalMatrix;
       using SKImage livelloIntero = bordo.Forma.Immagine(), allargato = bordo.Unione.Immagine(), ristretto = bordo.Resto.Immagine();
       using SKShader forma = Posto(livelloIntero), unione = Posto(allargato), resto = Posto(ristretto),
@@ -572,6 +619,13 @@ public static partial class Fusione
          figli["tinte"] = tinte;
       }
 
+      using SKShader? sulFondo = conTraccia ? accesa?.SulFondo.ToShader() : null, sulLivello = conTraccia ? accesa?.SulLivello.ToShader() : null;
+      if (sulFondo is not null)
+      {
+         figli["sulFondo"] = sulFondo;
+         figli["sulLivello"] = sulLivello;
+      }
+
       using SKShader? conOmbra = ombrato?.Tutto.ToShader(), base_ = ombrato is null ? null : Dietro(sotto, ombrato).ToShader();
       if (ombrato is not null)
       {
@@ -581,6 +635,8 @@ public static partial class Fusione
 
       Esegui(foglio, effetto, valori, figli, sotto, sopra, scoperto, pixel);
       GC.KeepAlive(bordo);
+
+      static string Accendi(string programma, bool accesa) => accesa ? "uniform shader sulFondo;\nuniform shader sulLivello;\n" + programma.Replace("mescola(colpo, dietro)", "mix(float4(sulFondo.eval(p)), float4(sulLivello.eval(p)), w)") : programma;
 
       SKShader Posto(SKImage immagine) => immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default, matrice);
    }

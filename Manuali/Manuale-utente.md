@@ -2096,7 +2096,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
-> Il *Contorno* e la *Texture* dello smusso, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
+> La *Texture* dello smusso, le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
 
 ### 15.26 La Traccia
 
@@ -2120,7 +2120,7 @@ Si mette come la Sovrapposizione colore: *Traccia…* dal pulsante **Stile** in 
 | **Posizione** | *Esterna*: il bordo sta tutto fuori dal contenuto. *Interna*: tutto dentro, e lo copre. *Centrata*: metà fuori e metà dentro |
 | **Metodo** | Come il bordo si mescola con ciò che ha sotto, con i 27 metodi del § 15.17 |
 | **Opacità** | Quella del bordo, dallo 0 al 100% |
-| **Sovrastampa** | Conta con un'opacità sotto il 100% o un metodo diverso da *Normale*, dove il bordo copre il livello. Accesa: attraverso il bordo si vede il livello. Spenta: si vede ciò che c'è sotto il livello, come se lì fosse bucato |
+| **Sovrastampa** | Conta con un'opacità sotto il 100% o un metodo diverso da *Normale*, dove il bordo copre il livello. Accesa: attraverso il bordo si vede il livello. Spenta: si vede ciò che c'è sotto il livello, come se lì fosse bucato. Vale anche con l'opacità a 0: una traccia *Interna* trasparente assottiglia il livello senza toccarne i pixel |
 | **Riempimento** | *Colore*, *Sfumatura* (§ 15.29) o *Pattern* (§ 15.30) |
 | **Colore**, **Recenti** | Come nella Sovrapposizione colore; i colori recenti sono gli stessi |
 | **Imposta come predefinito**, **Ripristina predefinito** | Come nella Sovrapposizione colore. I valori originali, con <kbd>Alt</kbd>+clic, sono 3 pixel, *Esterna*, *Normale*, 100%, nero |
@@ -2223,7 +2223,7 @@ Si mettono come gli altri effetti: *Bagliore esterno…* e *Bagliore interno…*
 
 **I contorni**
 
-Un effetto sfumato di solito svanisce in modo regolare. Il **contorno** cambia questo andamento con una curva: da sinistra, dove l'effetto finisce, a destra, dove è pieno, dice quanto si vede. Con una curva che sale e scende più volte la luce diventa ad anelli. C'è anche nelle pagine delle ombre (§ 15.27), in quella della Finitura lucida (§ 15.31) e, con il nome *Lucentezza*, in quella dello Smusso (§ 15.32).
+Un effetto sfumato di solito svanisce in modo regolare. Il **contorno** cambia questo andamento con una curva: da sinistra, dove l'effetto finisce, a destra, dove è pieno, dice quanto si vede. Con una curva che sale e scende più volte la luce diventa ad anelli. C'è anche nelle pagine delle ombre (§ 15.27), in quella della Finitura lucida (§ 15.31) e, con il nome *Lucentezza*, in quella dello Smusso (§ 15.32), dove una seconda curva cambia la forma del rilievo.
 
 <p align="center">
   <img src="immagini/contorni.png" width="95%" alt="L'elenco dei contorni e la finestra Modifica contorno">
@@ -2458,7 +2458,7 @@ Si mette come gli altri effetti: *Smusso ed effetto rilievo…* dal pulsante **S
 
 | Comando | Effetto |
 |---|---|
-| **Stile** | *Smusso esterno*: il rilievo sta attorno al livello. *Smusso interno*: sui suoi pixel. *Rilievo*: metà per parte, e il livello sembra staccarsi dal fondo. *Rilievo a cuscinetto*: metà per parte, con il bordo che sembra premuto dentro il fondo |
+| **Stile** | *Smusso esterno*: il rilievo sta attorno al livello. *Smusso interno*: sui suoi pixel. *Rilievo*: metà per parte, e il livello sembra staccarsi dal fondo. *Rilievo a cuscinetto*: metà per parte, con il bordo che sembra premuto dentro il fondo. *Rilievo traccia*: solo sulla **Traccia** del livello (più sotto) |
 | **Tecnica** | *Morbida*: spigoli arrotondati. *Scalpello netto*: spigoli vivi, per scritte e forme nette. *Scalpello morbido*: come il netto, ma segue meglio i bordi sfumati |
 | **Profondità** | Quanto sono ripide le pendenze, dall'1 al 1000%: più sono ripide, più luci e ombre sono forti |
 | **Direzione** | *Su*: il livello sporge. *Giù*: è scavato, e luci e ombre si scambiano |
@@ -2478,6 +2478,40 @@ Si mette come gli altri effetti: *Smusso ed effetto rilievo…* dal pulsante **S
 > [!TIP]
 > Per una scritta scolpita: *Smusso interno*, *Scalpello netto* e una **Dimensione** abbastanza grande da far incontrare le pendenze al centro delle lettere. Se resta solo l'effetto che ti serve, porta a 0 il **Riempimento** del livello (§ 15.18).
 
+**Il contorno del rilievo**
+
+Le pendenze di uno smusso salgono sempre allo stesso modo, dal bordo alla cima. La voce **Contorno**, nell'elenco sotto *Smusso ed effetto rilievo*, cambia la loro forma con una curva (§ 15.28): lo spigolo diventa una gola, un gradino, una cornice con più modanature.
+
+<p align="center">
+  <img src="immagini/rilievo-contorno.png" width="95%" alt="La casa con uno smusso interno senza contorno, con un contorno ad anello doppio e con il rilievo traccia">
+  <br><em>Figura 15.66 — La casa con uno smusso interno senza contorno, con un contorno ad anello doppio e con il rilievo traccia.</em>
+</p>
+
+Un clic sul nome apre la pagina e accende il contorno, e anche lo smusso se era spento. La casella lo spegne senza perdere le scelte. Con lo smusso spento la pagina è grigia, ma il contorno resta: riaccendendolo torna.
+
+<p align="center">
+  <img src="immagini/stile-livello-contorno.png" width="80%" alt="La pagina Contorno del rilievo della finestra Stile livello">
+  <br><em>Figura 15.67 — La pagina Contorno del rilievo.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Contorno** | La curva: da sinistra, il bordo del rilievo, a destra, la sua cima. Un clic sul disegno la modifica, la freccia apre l'elenco |
+| **Anti-alias** | Ammorbidisce i salti di una curva ripida |
+| **Intervallo** | La parte del rilievo su cui si stende la curva, da 0 a 100%: più è piccola, più la curva si raccoglie vicino al bordo. All'inizio è 50%. Con *Rilievo*, *Rilievo a cuscinetto* e la traccia centrata la curva copre sempre tutto, e il comando è grigio |
+
+> [!TIP]
+> Non è la **Lucentezza** della pagina dello smusso: quella cambia la luce su una superficie che resta uguale, questa cambia la superficie. Si possono usare insieme.
+
+**Il rilievo traccia**
+
+Con lo stile *Rilievo traccia* luci e ombre stanno solo sulla **Traccia** (§ 15.26), che sembra una cornice o un tubo attorno al livello. Il rilievo sta dalla parte del bordo in cui è la traccia: fuori se è *Esterna*, dentro se è *Interna*, metà e metà se è *Centrata*. Funziona con ogni riempimento della traccia: colore, sfumatura e pattern. Con la traccia a opacità 0 resta il solo rilievo; se però è accesa *Sovrastampa* non si vede niente.
+
+Senza una traccia accesa non si vede niente: la finestra lo dice in basso, e basta accendere *Traccia* nell'elenco.
+
+> [!TIP]
+> Perché il rilievo riempia tutta la traccia, dai alla **Dimensione** dello smusso lo stesso valore di quella della traccia.
+
 **Da sapere**
 
 - L'**opacità** del livello attenua anche il rilievo, il **riempimento** no.
@@ -2487,7 +2521,7 @@ Si mette come gli altri effetti: *Smusso ed effetto rilievo…* dal pulsante **S
 - **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB** funzionano come per gli altri effetti (§ 15.25).
 
 > [!NOTE]
-> Lo stile *Rilievo traccia* e le due voci *Contorno* e *Texture*, sotto il nome dell'effetto, si vedono già, grigi: arriveranno con le prossime versioni.
+> La voce *Texture*, sotto il nome dell'effetto, si vede già, grigia: arriverà con le prossime versioni.
 
 <div style="page-break-after: always;"></div>
 
@@ -2735,6 +2769,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentaquattresima edizione: contorno del rilievo e rilievo traccia (§ 15.32, figure 15.66 e 15.67); §§ 15.25 e 15.28 aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63 e 15.65 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentatreesima edizione: Smusso ed effetto rilievo (§ 15.32, figure 15.64 e 15.65); §§ 15.24, 15.25, 15.27 e 15.28, gesti del mouse e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54, 15.57, 15.60 e 15.63 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentaduesima edizione: Finitura lucida (§ 15.31, figure 15.62 e 15.63); §§ 15.24, 15.25 e 15.28, gesti del mouse e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54, 15.57 e 15.60 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentunesima edizione: Sovrapposizione pattern e pattern (§ 15.30, figure 15.59–15.61), riempimento Pattern della Traccia; §§ 15.24, 15.26 e 15.29, appendici C e D e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54 e 15.57 rifatte. |

@@ -17,7 +17,8 @@ public sealed partial class MainWindowViewModel
    public event Func<StileLivelloViewModel, DocumentoViewModel, Task<bool>>? RichiestaStileLivello;
 
    /// <summary>Apre la finestra per il livello attivo, sulla pagina di un effetto (che si accende) o sulle opzioni di fusione</summary>
-   private async Task MostraStileLivello(TipoEffetto? pagina = null)
+   /// <param name="scegli">Che cosa scegliere nella finestra prima di mostrarla</param>
+   private async Task MostraStileLivello(TipoEffetto? pagina = null, Action<StileLivelloViewModel>? scegli = null)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento || RichiestaStileLivello is null)
       {
@@ -36,6 +37,7 @@ public sealed partial class MainWindowViewModel
       try
       {
          StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce, new SkiaSharp.SKSizeI(stato.Larghezza, stato.Altezza));
+         scegli?.Invoke(finestra);
          if (await RichiestaStileLivello(finestra, documento))
          {
             OpzioniFusione scelte = finestra.Conferma();

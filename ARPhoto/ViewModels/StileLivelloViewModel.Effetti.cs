@@ -310,7 +310,11 @@ public sealed partial class StileLivelloViewModel
 
    /// <summary>Che cosa è successo premendo i pulsanti dei valori predefiniti; al primo cambio sparisce</summary>
    [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(Nota))]
    public partial string? Messaggio { get; private set; }
+
+   /// <summary>La riga sotto la pagina: quello che è appena successo o quello che manca all'effetto per vedersi</summary>
+   public string? Nota => Messaggio ?? NotaSmusso;
 
    #endregion
 
@@ -345,6 +349,8 @@ public sealed partial class StileLivelloViewModel
          voce.Accesa = voce.Tipo is TipoEffetto tipo && _opzioni.Effetti.Di(tipo) is { Acceso: true } && _opzioni.Effetti.Visibili;
       }
 
+      //Resta com'è anche quando si spegne lo smusso: riaccendendolo il suo contorno torna
+      VoceProfilo.Accesa = _opzioni.Effetti.Di(TipoEffetto.SmussoRilievo) is SmussoRilievo { Profilo.Acceso: true };
       _aggiornaCaselle = false;
    }
 

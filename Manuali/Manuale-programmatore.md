@@ -1920,7 +1920,7 @@ EffettiLivello effetti = livello.Effetti.Con(blu);          //al posto di quello
 Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLivello.ImpostaEffetti(s, indice, effetti));
 ```
 
-`Vuoto` dice se ce ne sono, `SiVedono` se almeno uno cambia l'immagine: il filtro usa il primo, la composizione il secondo.
+`Vuoto` dice se ce ne sono, `SiVedono` se almeno uno cambia l'immagine: il filtro usa il primo, la composizione il secondo. Un effetto con opacità 0 non conta, tranne una Traccia senza *Sovrastampa*: prende comunque il posto del livello, e lì si vede quello che c'è sotto.
 
 **La composizione** ha due strade:
 
@@ -2119,11 +2119,11 @@ Con una sfumatura `v` sceglie un colore: § 9.36.
 
 - Il Bagliore esterno è sempre forato dal livello; quello interno si vede solo dentro.
 - *Fondi effetti interni come gruppo* comprende il Bagliore interno.
-- Un'ombra che il livello non fora, insieme a un Bagliore esterno, si applica due volte (`ConOmbraDoppia`), come con la Traccia.
+- Un'ombra che il livello non fora, insieme a un Bagliore esterno, si applica due volte (`ConOmbraDoppia`), come con una Traccia esterna o centrata. Con la Traccia interna, che sta tutta dentro il livello, si applica una volta sola.
 
 **L'elenco dei contorni** è uno per tutto il programma, nelle impostazioni: `Contorni` (`null` finché è quello incluso) e `VistaContorni`. I valori predefiniti sono `BaglioreEsterno` e `BaglioreInterno`.
 
-**Un altro effetto con un contorno** deriva da `EffettoSfumato`: la riga *Contorno* della pagina è `<v:ContornoEffettoView />`, e nel PSD basta `d.Contorno("TrnS", …)` (la Finitura lucida usa `MpgS`). Lo smusso ha un contorno senza essere un `EffettoSfumato`: `ContornoEffettoView` cambia solo il nome della riga.
+**Un altro effetto con un contorno** deriva da `EffettoSfumato`: la riga *Contorno* della pagina è `<v:ContornoEffettoView />`, e nel PSD basta `d.Contorno("TrnS", …)` (la Finitura lucida usa `MpgS`). Lo smusso ha un contorno senza essere un `EffettoSfumato`: `ContornoEffettoView` cambia solo il nome della riga. Anche il contorno del rilievo (`ProfiloRilievo`) si sceglie da lì.
 
 **Un menu dentro una tendina** è un `MenuComparsa`, non un `MenuFlyout`: con quello normale <kbd>Esc</kbd> arriva fino al pulsante Annulla della finestra (chiudendosi, `MenuComparsa` ridà i tasti a chi l'ha aperto, così anche un secondo <kbd>Esc</kbd> chiude solo la tendina), e per l'arrotondamento dell'altezza possono comparire le frecce per scorrere.
 
@@ -2291,18 +2291,19 @@ v = 255 − v                                      con Inverti; poi si tronca al
 
 ### 9.39 Lo Smusso ed effetto rilievo (fase 5)
 
-**ID:** `layer.layerStyle.smussoEdEffettoRilievo` (menu, pulsante Stile, finestra, filtro). Non ancora pronti: `layer.layerStyle.bevel.contour` (sottovoce Contorno), `.stroke` (stile Rilievo traccia) e `.texture` (sottovoce Texture).
+**ID:** `layer.layerStyle.smussoEdEffettoRilievo` (menu, pulsante Stile, finestra, filtro), `layer.layerStyle.bevel.contour` (sottovoce Contorno) e `.stroke` (stile Rilievo traccia). Non ancora pronta: `layer.layerStyle.bevel.texture` (sottovoce Texture).
 
 **File:**
 
 | File | Cosa fa |
 |---|---|
-| `Modello/EffettiLivello.cs` | `SmussoRilievo`; `ParteSmusso`, le luci o le ombre da una parte del bordo |
+| `Modello/EffettiLivello.cs` | `SmussoRilievo` e il suo contorno, `ProfiloRilievo`; `ParteSmusso`, le luci o le ombre da una parte del bordo |
 | `Enums/StileSmusso.cs`, `Enums/TecnicaSmusso.cs` | Le scelte |
-| `Modello/FormaRilievo.cs` | `Altezze`, il rilievo, e `Illumina`, quanta luce prende |
+| `Modello/FormaRilievo.cs` | `Altezze`, il rilievo, `Contorna`, la forma delle pendenze, `Illumina`, quanta luce prende, e `Su`, il rilievo sulla sola traccia |
 | `Modello/Fusione.Rilievi.cs` | Le parti da disegnare, ciò che si tiene in memoria, il rilievo sopra la Traccia |
 | `Modello/LuceGlobale.cs` | `Su` tiene aggiornata anche la copia dello smusso, angolo e altezza |
 | `ViewModels/StileLivelloViewModel.Smusso.cs` | La pagina e il predefinito |
+| `ViewModels/StileLivelloViewModel.Profilo.cs` | La pagina Contorno |
 | `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | L'oggetto `ebbl` |
 
 ```csharp
@@ -2336,7 +2337,27 @@ ombre = 255 · (Lz − v) / Lz
 - Fuori dal livello, con un contorno o con un'altezza diversa da 30°, luci e ombre non superano `H · 25 / 3`: dove il rilievo finisce un contorno che non parte da zero lascerebbe un gradino.
 - Le altezze continuano fuori dal quadro per 18 punti: servono alla pendenza e ad *Attenua*.
 
-**In memoria** (`MemoriaRilievo`, accanto alla bitmap) restano le altezze e l'ultimo rilievo illuminato: cambiando luce, profondità, contorno o *Attenua* si rifà solo il secondo; cambiando colori, metodi e opacità niente.
+**Il contorno del rilievo** (`ProfiloRilievo`: acceso, curva, anti-alias, intervallo) cambia le altezze prima della luce. La curva si legge con 255 passi e valori con la virgola (`Contorno.Uscita`); `H` va da 0 a 1:
+
+```text
+R = max(1, ⌊(intervallo · 255 + 50) / 100⌋)
+Smusso esterno               x = min(1, H · 255 / R)
+Smusso interno               x = 1 − (1 − H) · 255 / R      sotto 0 la curva continua in linea retta
+Rilievo, Rilievo a cuscinetto  x = H                          l'intervallo non conta
+```
+
+- Con l'anti-alias la luce di ogni punto è la media di nove, lette a distanza di un terzo di pixel: è la media delle luci, non delle altezze.
+- Se la curva non parte da zero, fuori dal livello vale il limite qui sopra.
+
+```csharp
+SmussoRilievo cornice = SmussoRilievo.Iniziale with { Dimensione = 40, Profilo = new ProfiloRilievo(Acceso: true, ContorniInclusi.Tutti[5], AntiAlias: true, Intervallo: 80) };
+```
+
+**Il rilievo traccia** (`StileSmusso.Traccia`) usa le altezze dello stile che sta dalla parte della traccia: *Smusso esterno* se è esterna, *Smusso interno* se è interna, *Rilievo* se è centrata. Lo traduce `ParteSmusso.Di`, che senza una traccia non dà nessuna parte; ogni parte è segnata con `SuTraccia`. Una traccia con opacità 0 vale lo stesso: si vede il solo rilievo; con *Sovrastampa* invece non c'è, e il rilievo nemmeno.
+
+La traccia si prepara a parte come se coprisse ogni punto, le si disegna sopra il rilievo, e solo dopo se ne prende quanta ce n'è (`Fusione.ApplicaConRilievo`, l'immagine `accesa` di `UnisciTraccia`). Limitare invece il rilievo alla forma della traccia lo farebbe contare due volte sui bordi sfumati. Con *Sovrastampa* e la traccia centrata le immagini sono due: una mescolata con quello che c'è sotto, una con il livello. Quando tutto è in Normale lo stesso lavoro si fa prima, in `Unito` (`Accosta`). Qui il rilievo non ha un limite dove finisce la pendenza: un contorno di lucentezza copre tutta la traccia.
+
+**In memoria** (`MemoriaRilievo`, accanto alla bitmap) restano le altezze, le stesse passate dal contorno, l'ultimo rilievo illuminato e quello limitato alla traccia: cambiando luce, profondità, lucentezza o *Attenua* si rifà solo da lì in poi; cambiando colori, metodi e opacità niente.
 
 **La composizione.** Lo smusso si disegna come quattro ombre: luci e ombre, dentro e fuori. Quelle dentro stanno sopra gli altri effetti interni, quelle fuori sopra Ombra esterna e Bagliore esterno.
 
@@ -2348,12 +2369,16 @@ ombre = 255 · (Lz − v) / Lz
 
 **Nelle impostazioni:** `Smusso`, i valori predefiniti (`null` se sono quelli originali).
 
-**Nel PSD** `ebbl` ha 22 voci: i tre valori di luci e ombre (`hglM`, `hglC`, `hglO`, `sdwM`, `sdwC`, `sdwO`), `bvlT` (tecnica), `bvlS` (stile), `uglg`, `lagl`, `Lald`, `srgR` (profondità), `blur`, `bvlD` (direzione), `TrnS`, `antialiasGloss`, `Sftn`, e `useShape` e `useTexture`, sempre spenti finché le due sottovoci non arrivano.
+**Nella finestra** una sottovoce è una `VoceStile` con `diChi`: la sua casella non accende un effetto ma una parte dello smusso (`AccendiProfilo`), e la pagina cambia lo smusso. `ContornoEffettoView` è la stessa delle altre pagine. `Nota` è la riga sotto la pagina: dice che manca la traccia.
+
+**Nel PSD** `ebbl` ha 22 voci: i tre valori di luci e ombre (`hglM`, `hglC`, `hglO`, `sdwM`, `sdwC`, `sdwO`), `bvlT` (tecnica), `bvlS` (stile), `uglg`, `lagl`, `Lald`, `srgR` (profondità), `blur`, `bvlD` (direzione), `TrnS`, `antialiasGloss`, `Sftn`, `useShape` e `useTexture`, sempre spento finché la sottovoce non arriva. Con il contorno acceso ne ha altre tre dopo `useShape`: `MpgS` (la curva), `AntA` e `Inpr` (l'intervallo). Il rilievo traccia è `strokeEmboss`.
 
 > [!NOTE]
-> 2327 casi confrontati, in PSD e in PSB (gli stessi pixel), di cui 2280 punto per punto: 2198 entro 6 su 255. Gli altri: contorni ripidi (fino a 22, quasi sempre su meno dell'1% dei punti, al massimo sul 10% con scarti fino a 9), *Colore più scuro* e *Colore più chiaro* (soglia, fino a 74 sullo 0,5% dei punti), altezze sopra 70° (10), Traccia centrata con *Sovrastampa* (8). Con *Dissolvi* si confronta il colore medio. Un livello senza smusso dà gli stessi byte di prima.
+> 2327 casi del rilievo semplice, in PSD e in PSB (gli stessi pixel), di cui 2280 punto per punto: 2198 entro 6 su 255. Gli altri: contorni di lucentezza ripidi (fino a 22, quasi sempre su meno dell'1% dei punti, al massimo sul 10% con scarti fino a 9), *Colore più scuro* e *Colore più chiaro* (soglia, fino a 74 sullo 0,5% dei punti), altezze sopra 70° (10), Traccia centrata con *Sovrastampa* (8).
 >
-> A 21 megapixel: circa 145 ms con i valori iniziali e trascinando un cursore, 270 con *Rilievo* e *Rilievo a cuscinetto*, 570 con il livello in *Moltiplica* (520 con la sola Ombra interna). La strada più lunga è una Traccia esterna o centrata con un rilievo che esce dal livello: poco più di un secondo. `SenzaTraccia` è l'ultimo passo di chi non ha una traccia: ripete gli stessi arrotondamenti di `ConTraccia` con meno calcoli.
+> 3374 casi con il contorno del rilievo o con il rilievo traccia, in PSD (136, scelti in ogni gruppo, anche in PSB: gli stessi pixel), di cui 3290 punto per punto: 3196 entro 6. Gli altri: contorni ripidi, soprattutto con un intervallo di 0 o 1 e con curve a gradini (fino a 74, su meno del 2% dei punti; con scarti fino a 11 al massimo sul 5%), *Colore più scuro* e *Colore più chiaro* nella traccia (soglia, fino a 159 sullo 0,1% dei punti). Con *Dissolvi* si confronta il colore medio: con il livello in *Dissolvi*, un effetto fuori dal bordo e niente sotto, è più trasparente fino a 9 su 255. Un livello senza contorno né rilievo traccia dà gli stessi byte di prima.
+>
+> A 21 megapixel: circa 140 ms con i valori iniziali, trascinando un cursore e con il contorno acceso (240 cambiando l'intervallo con l'anti-alias), 265 con *Rilievo* e *Rilievo a cuscinetto*, 515 con il livello in *Moltiplica*. Il rilievo traccia: 160 con la traccia interna, poco meno di un secondo con quella esterna o centrata, come ogni rilievo che esce dal livello insieme a una traccia. `SenzaTraccia` è l'ultimo passo di chi non ha una traccia: ripete gli stessi arrotondamenti di `ConTraccia` con meno calcoli.
 
 <div style="page-break-after: always;"></div>
 
@@ -2693,6 +2718,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Contorno del rilievo e rilievo traccia: § 9.39, `ProfiloRilievo`, `FormaRilievo.Contorna` e `Su`, `StileLivelloViewModel.Profilo`, § 9.35 aggiornato. |
 | Dicembre 2026 | Smusso ed effetto rilievo: § 9.39, `FormaRilievo`, `Fusione.Rilievi`, `StileSmusso` e `TecnicaSmusso`, §§ 9.31, 9.32 e 9.35 aggiornati. |
 | Dicembre 2026 | Finitura lucida: § 9.38, `FormaOmbra.Passata` e `Lucida`, §§ 9.31, 9.32 e 9.35 aggiornati. |
 | Dicembre 2026 | Sovrapposizione pattern e pattern: § 9.37, elenco a gruppi in comune con le sfumature, riempimento Pattern della Traccia, §§ 9.31, 9.35 e 9.36 aggiornati, mappa dei file, prefissi `patternIncluso.` e `patterns.`, due insidie nuove. |

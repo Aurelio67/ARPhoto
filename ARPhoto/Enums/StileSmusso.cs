@@ -13,5 +13,8 @@ public enum StileSmusso
    Rilievo,
 
    /// <summary>Metà fuori e metà dentro, con la parte fuori al contrario: il bordo è premuto dentro quello che c'è sotto</summary>
-   Cuscinetto
+   Cuscinetto,
+
+   /// <summary>Solo sulla traccia del livello, dalla parte del bordo in cui sta lei: senza una traccia non si vede</summary>
+   Traccia
 }

@@ -99,7 +99,7 @@ internal static partial class FormatoPsd
 
                break;
             case SmussoRilievo smusso:
-               Comune("ebbl", 22);
+               Comune("ebbl", smusso.Profilo.Acceso ? 25 : 22);
                d.Scelta("hglM", "BlnM", NomeMetodo(smusso.Metodo));
                d.Colore("hglC", smusso.ColoreLuci);
                d.Percento("hglO", smusso.Opacita * 100);
@@ -107,7 +107,7 @@ internal static partial class FormatoPsd
                d.Colore("sdwC", smusso.ColoreOmbre);
                d.Percento("sdwO", smusso.OpacitaOmbre * 100);
                d.Scelta("bvlT", "bvlT", smusso.Tecnica switch { TecnicaSmusso.ScalpelloNetto => "PrBL", TecnicaSmusso.ScalpelloMorbido => "Slmt", _ => "SfBL" });
-               d.Scelta("bvlS", "BESl", smusso.Stile switch { StileSmusso.Esterno => "OtrB", StileSmusso.Rilievo => "Embs", StileSmusso.Cuscinetto => "PlEb", _ => "InrB" });
+               d.Scelta("bvlS", "BESl", smusso.Stile switch { StileSmusso.Esterno => "OtrB", StileSmusso.Rilievo => "Embs", StileSmusso.Cuscinetto => "PlEb", StileSmusso.Traccia => "strokeEmboss", _ => "InrB" });
                d.Vero("uglg", smusso.UsaLuceGlobale);
                d.Gradi("lagl", smusso.Luce.Angolo);
                d.Gradi("Lald", smusso.Luce.Altezza);
@@ -117,8 +117,15 @@ internal static partial class FormatoPsd
                d.Contorno("TrnS", smusso.Contorno);
                d.Vero("antialiasGloss", smusso.AntiAlias);
                d.Pixel("Sftn", smusso.Attenua);
-               //Il contorno del rilievo e la sua texture
-               d.Vero("useShape", false);
+               d.Vero("useShape", smusso.Profilo.Acceso);
+               if (smusso.Profilo.Acceso)
+               {
+                  d.Contorno("MpgS", smusso.Profilo.Contorno);
+                  d.Vero("AntA", smusso.Profilo.AntiAlias);
+                  d.Percento("Inpr", smusso.Profilo.Intervallo);
+               }
+
+               //La texture arriva con la sua funzione
                d.Vero("useTexture", false);
                break;
             case Finitura finitura:

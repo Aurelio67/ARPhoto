@@ -282,6 +282,9 @@ public sealed record SmussoRilievo : EffettoLivello
    /// <summary>Ammorbidisce i salti che un contorno ripido lascia da un pixel all'altro</summary>
    public bool AntiAlias { get; init; }
 
+   /// <summary>La forma delle pendenze</summary>
+   public ProfiloRilievo Profilo { get; init; } = ProfiloRilievo.Nessuno;
+
    /// <summary>La tinta delle parti in luce</summary>
    public SKColor ColoreLuci { get; init; } = SKColors.White;
 
@@ -300,20 +303,57 @@ public sealed record SmussoRilievo : EffettoLivello
    public bool Fuori => Stile != StileSmusso.Interno;
 }
 
+/// <summary>
+/// Il contorno di un rilievo: la curva con cui sale dal bordo del livello, al posto di una pendenza sempre uguale. Quello di <see cref="SmussoRilievo.Contorno"/> cambia invece la luce
+/// </summary>
+/// <param name="Acceso">Spento, il rilievo sale in linea retta e il resto non conta</param>
+/// <param name="AntiAlias">Ammorbidisce i salti che un contorno ripido lascia da un pixel all'altro</param>
+/// <param name="Intervallo">La parte del rilievo su cui si stende la curva, in percento: con meno di 100 finisce prima, vicino al bordo. Vale per uno smusso da una parte sola del bordo</param>
+public sealed record ProfiloRilievo(bool Acceso, Contorno Contorno, bool AntiAlias = false, int Intervallo = ProfiloRilievo.IntervalloIniziale)
+{
+   public const int IntervalloIniziale = 50;
+   public const int IntervalloMassimo = 100;
+
+   /// <summary>Quello con cui nasce un rilievo: spento, e pronto da accendere</summary>
+   public static ProfiloRilievo Nessuno { get; } = new(false, Contorno.Lineare);
+}
+
 /// <summary>Una delle parti con cui si disegna un <see cref="SmussoRilievo"/>: le luci o le ombre, sui pixel del livello o fuori</summary>
 /// <param name="ConForma">La sua forma è già limitata a quella del livello</param>
-internal sealed record ParteSmusso(SmussoRilievo Smusso, bool Ombre, bool Fuori, bool ConForma) : EffettoSfumato
+/// <param name="Sopra">La traccia sopra la quale si vede soltanto, con <see cref="StileSmusso.Traccia"/>; <paramref name="Smusso"/> ha allora lo stile che le corrisponde</param>
+internal sealed record ParteSmusso(SmussoRilievo Smusso, bool Ombre, bool Fuori, bool ConForma, bool SuTraccia = false) : EffettoSfumato
 {
    public override TipoEffetto Tipo => TipoEffetto.SmussoRilievo;
 
    public override bool Esterno => Fuori;
 
    /// <summary>Le parti che si vedono, luci e ombre, da una parte del bordo.</summary>
-   public static IEnumerable<ParteSmusso> Di(SmussoRilievo smusso, bool fuori, bool conForma) => (fuori ? smusso.Fuori : smusso.Dentro) ? new ParteSmusso[]
+   /// <param name="traccia">Quella del livello, se si vede</param>
+   public static IEnumerable<ParteSmusso> Di(SmussoRilievo smusso, bool fuori, bool conForma, Traccia? traccia)
    {
-      new(smusso, false, fuori, conForma) { Metodo = smusso.Metodo, Opacita = smusso.Opacita, Colore = smusso.ColoreLuci },
-      new(smusso, true, fuori, conForma) { Metodo = smusso.MetodoOmbre, Opacita = smusso.OpacitaOmbre, Colore = smusso.ColoreOmbre }
-   }.Where(p => p.Opacita > 0) : [];
+      if (smusso.Stile == StileSmusso.Traccia)
+      {
+         //Con la sovrastampa una traccia trasparente non c'è; senza, prende comunque il posto del livello
+         if (traccia is null or { Sovrastampa: true, Opacita: <= 0 })
+         {
+            return [];
+         }
+
+         //Le pendenze sono quelle del bordo del livello, anche dove la traccia è più stretta o più larga di loro
+         smusso = smusso with { Stile = traccia.Posizione switch { PosizioneTraccia.Esterna => StileSmusso.Esterno, PosizioneTraccia.Interna => StileSmusso.Interno, _ => StileSmusso.Rilievo } };
+      }
+      else
+      {
+         traccia = null;
+      }
+
+      bool suTraccia = traccia is not null;
+      return (fuori ? smusso.Fuori : smusso.Dentro) ? new ParteSmusso[]
+      {
+         new(smusso, false, fuori, conForma, suTraccia) { Metodo = smusso.Metodo, Opacita = smusso.Opacita, Colore = smusso.ColoreLuci },
+         new(smusso, true, fuori, conForma, suTraccia) { Metodo = smusso.MetodoOmbre, Opacita = smusso.OpacitaOmbre, Colore = smusso.ColoreOmbre }
+      }.Where(p => p.Opacita > 0) : [];
+   }
 }
 
 /// <summary>Gli effetti di un livello, dal più alto al più basso, e l'interruttore che li mostra o li nasconde tutti</summary>
@@ -363,5 +403,13 @@ public sealed record EffettiLivello
 
    public override int GetHashCode() => HashCode.Combine(Visibili, Elenco.Count, Elenco.FirstOrDefault());
 
-   private static bool SiVede(EffettoLivello effetto) => effetto is { Acceso: true, Opacita: > 0 } or SmussoRilievo { Acceso: true, OpacitaOmbre: > 0 };
+   //Un rilievo sulla traccia ha bisogno di lei, e si vede anche se lei è trasparente
+   private bool SiVede(EffettoLivello effetto) => effetto switch
+   {
+      SmussoRilievo { Stile: StileSmusso.Traccia } smusso => Presente(smusso) && Elenco.Any(e => e is Traccia { Acceso: true }),
+      Traccia { Acceso: true, Opacita: <= 0 } traccia => !traccia.Sovrastampa,
+      _ => Presente(effetto)
+   };
+
+   private static bool Presente(EffettoLivello effetto) => effetto is { Acceso: true, Opacita: > 0 } or SmussoRilievo { Acceso: true, OpacitaOmbre: > 0 };
 }

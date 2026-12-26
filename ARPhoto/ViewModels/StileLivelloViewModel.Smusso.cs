@@ -13,7 +13,7 @@ namespace ARPhoto.ViewModels;
 /// </summary>
 public sealed partial class StileLivelloViewModel
 {
-   public bool PaginaSmusso => PaginaEffetto == TipoEffetto.SmussoRilievo;
+   public bool PaginaSmusso => Pagina?.Tipo == TipoEffetto.SmussoRilievo;
 
    /// <summary>Lo smusso del livello, o i valori che avrebbe accendendolo</summary>
    public SmussoRilievo Smusso
@@ -22,15 +22,29 @@ public sealed partial class StileLivelloViewModel
       private set => Cambia(value);
    }
 
-   /// <summary>Gli stili, nell'ordine dell'enum; l'ultimo lavora sulla traccia, e arriva con la sua funzione</summary>
-   public IReadOnlyList<OpzioneElenco> StiliSmusso { get; } =
+   /// <summary>Gli stili, nell'ordine dell'enum; l'ultimo lavora sulla traccia del livello</summary>
+   public IReadOnlyList<string> StiliSmusso { get; } =
    [
-      new(Lingua.Istanza.T("effetti.smusso.esterno", "Smusso esterno")),
-      new(Lingua.Istanza.T("effetti.smusso.interno", "Smusso interno")),
-      new(Lingua.Istanza.T("effetti.smusso.rilievo", "Rilievo")),
-      new(Lingua.Istanza.T("effetti.smusso.cuscinetto", "Rilievo a cuscinetto")),
-      new(Lingua.Istanza.T("effetti.smusso.traccia", "Rilievo traccia"), "layer.layerStyle.bevel.stroke")
+      Lingua.Istanza.T("effetti.smusso.esterno", "Smusso esterno"),
+      Lingua.Istanza.T("effetti.smusso.interno", "Smusso interno"),
+      Lingua.Istanza.T("effetti.smusso.rilievo", "Rilievo"),
+      Lingua.Istanza.T("effetti.smusso.cuscinetto", "Rilievo a cuscinetto"),
+      Lingua.Istanza.T("effetti.smusso.traccia", "Rilievo traccia")
    ];
+
+   /// <summary>Il rilievo della traccia, senza una traccia accesa, non ha dove stare: si dice, invece di lasciare un quadro che non cambia</summary>
+   private string? NotaSmusso => PaginaEffetto == TipoEffetto.SmussoRilievo && Smusso is { Acceso: true, Stile: StileSmusso.Traccia } && !ConTraccia
+      ? Lingua.Istanza.T("effetti.smusso.senzaTraccia", "Per vedere il rilievo accendi la Traccia nell'elenco a sinistra")
+      : null;
+
+   private bool ConTraccia => _opzioni.Effetti.Di(TipoEffetto.Traccia) is { Acceso: true };
+
+   /// <summary>Accende lo smusso con lo stile Rilievo traccia, come scegliendolo dall'elenco</summary>
+   public void ScegliRilievoTraccia()
+   {
+      Pagina = Voci.First(v => v.Tipo == TipoEffetto.SmussoRilievo);
+      Smusso = Smusso with { Stile = StileSmusso.Traccia };
+   }
 
    public int StileSmussoScelto
    {
@@ -38,7 +52,7 @@ public sealed partial class StileLivelloViewModel
       set
       {
          //L'elenco manda -1 mentre si chiude
-         if (value >= 0 && StiliSmusso[value].Disponibile)
+         if (value >= 0)
          {
             Smusso = Smusso with { Stile = (StileSmusso)value };
          }
@@ -206,6 +220,7 @@ public sealed partial class StileLivelloViewModel
    {
       Stile = Smusso.Stile, Tecnica = Smusso.Tecnica, Profondita = Smusso.Profondita, Giu = Smusso.Giu, Dimensione = Smusso.Dimensione, Attenua = Smusso.Attenua,
       Angolo = Smusso.Luce.Angolo, Altezza = Smusso.Luce.Altezza, UsaLuceGlobale = Smusso.UsaLuceGlobale, Contorno = Smusso.Contorno.SenzaCambiamenti ? null : Smusso.Contorno, AntiAlias = Smusso.AntiAlias,
+      Profilo = Smusso.Profilo == ProfiloRilievo.Nessuno ? null : Smusso.Profilo,
       MetodoLuci = Smusso.Metodo, ColoreLuci = Codice(Smusso.ColoreLuci), OpacitaLuci = (int)OpacitaLuci,
       MetodoOmbre = Smusso.MetodoOmbre, ColoreOmbre = Codice(Smusso.ColoreOmbre), OpacitaOmbre = (int)OpacitaOmbre
    };
@@ -216,6 +231,7 @@ public sealed partial class StileLivelloViewModel
       {
          Stile = v.Stile, Tecnica = v.Tecnica, Profondita = Profonda(v.Profondita), Giu = v.Giu, Dimensione = Intero(v.Dimensione, SmussoRilievo.DimensioneMassima), Attenua = Intero(v.Attenua, SmussoRilievo.AttenuaMassima),
          Luce = new(LuceGlobale.Giro(v.Angolo), Intero(v.Altezza, LuceGlobale.AltezzaMassima)), UsaLuceGlobale = v.UsaLuceGlobale, Contorno = v.Contorno ?? Contorno.Lineare, AntiAlias = v.AntiAlias,
+         Profilo = v.Profilo is { } p ? p with { Contorno = p.Contorno ?? Contorno.Lineare, Intervallo = Intero(p.Intervallo, ProfiloRilievo.IntervalloMassimo) } : ProfiloRilievo.Nessuno,
          Metodo = v.MetodoLuci, ColoreLuci = luci.WithAlpha(255), Opacita = Frazione(v.OpacitaLuci),
          MetodoOmbre = v.MetodoOmbre, ColoreOmbre = ombre.WithAlpha(255), OpacitaOmbre = Frazione(v.OpacitaOmbre)
       };

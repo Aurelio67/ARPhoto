@@ -336,6 +336,10 @@ public sealed class ValoriSmusso
 
    public bool AntiAlias { get; set; }
 
+   /// <summary>Il contorno del rilievo; null = quello di partenza, spento</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public ProfiloRilievo? Profilo { get; set; }
+
    public MetodoFusione MetodoLuci { get; set; }
 
    /// <summary>#RRGGBB</summary>
