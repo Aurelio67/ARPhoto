@@ -144,6 +144,6 @@ public static partial class Fusione
          DisegnaOmbre(t, rilievo ?? [], ritaglio);
       });
 
-      void Unisci(Foglio dove, ParteTraccia parte) => UnisciTraccia(dove, livello, bordo, sotto, sopra, scoperto, destinazione, ritaglio, pixel, dissolvi: false, totale, coperto, ombrato, parte);
+      void Unisci(Foglio dove, ParteTraccia parte) => UnisciTraccia(dove, livello, bordo, sotto, sopra, scoperto, destinazione, ritaglio, pixel, dissolvi: false, totale, coperto, ombrato, parte, aPuntini: dissolvi);
    }
 }

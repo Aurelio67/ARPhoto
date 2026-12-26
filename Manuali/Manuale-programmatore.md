@@ -1992,6 +1992,10 @@ risultato = d·(1 - U·op) + op·(e·P + c·mix(q, metodo(S, q), o))      c = U 
 q = d senza Sovrastampa, fra d e P con Sovrastampa
 ```
 
+- Con *Sovrastampa* la traccia segue anche l'opacità del livello, come opacità e non come riempimento: `mix(q, metodo(S, q), o)` conta per `op`. Con *Differenza*, *Lineare scherma* e gli altri metodi in cui `o` agisce come riempimento le due cose danno colori diversi. In `UnisciTraccia` il valore arriva al programma in `sovrastampa`.
+- Se il livello è in *Dissolvi* `op` decide solo quali punti si vedono, alla fine: `sovrastampa` vale 1, altrimenti l'opacità conterebbe due volte. Per una parte preparata prima, con il rilievo, lo dice `aPuntini`. Fa eccezione una traccia anche lei in *Dissolvi*: i suoi puntini si scelgono con gli stessi numeri del livello, e l'opacità deve restare.
+- Una *Centrata* con *Sovrastampa* e `op` sotto 100 si mescola a parte con `d` e con `P`, e solo dopo si uniscono i due colori (`Dividi`, che toglie anche i calcoli inutili in quel caso, comprese le soglie se non c'è *Fondi se*). Con `op` a 100 i due sfondi si uniscono prima: sul bordo sfumato di un livello semitrasparente resta una piccola differenza.
+
 - `d` è ciò che sta sotto anche se il livello buca: la foratura vale per il livello, non per il suo bordo.
 - Con *La maschera di livello nasconde gli effetti* la forma si calcola senza maschera, e la maschera moltiplica tutto alla fine.
 - Le forme restano in memoria accanto alla bitmap del livello (`ContenutoDi`): cambiando colore o opacità non si rifanno. Spariscono con la bitmap.
@@ -2444,7 +2448,7 @@ Se tutto è in *Normale* la pila diventa un livello solo, come con una traccia (
 > [!NOTE]
 > 1785 casi con più copie, in PSD (135, scelti in ogni gruppo, anche in PSB: gli stessi pixel), di cui 1749 punto per punto: 1674 entro 6 su 255. Gli altri: *Colore più scuro* e *Colore più chiaro* (soglia, fino a 140 su poco più dell'1% dei punti), *Saturazione* (fino a 35, sotto l'1%), la traccia di un gruppo che attraversa e ha contenuto sfumato (una colonna di punti, 0,7%), sfumature ad angolo sul taglio (quattro punti), dieci ombre o dieci sfumature insieme (arrotondamenti); negli altri casi fino a 12. Con *Dissolvi* si confronta il colore medio: entro 4. Un livello senza copie dà gli stessi byte di prima, su 4800 composizioni.
 >
-> Una differenza che non dipende dalle copie: una traccia sola con *Sovrastampa*, un metodo come *Differenza*, *Lineare scherma* o *Lineare brucia* e l'opacità del livello sotto 100 (fino a 48). Con più tracce il calcolo è già quello giusto.
+> Una traccia sola con *Sovrastampa* e l'opacità del livello sotto 100 segue la stessa regola (§ 9.33). 630 casi: 370 punto per punto, 362 entro 4 su 255; gli altri 8 (fino a 21) sono una *Centrata* insieme a uno *Smusso interno*, e un gruppo che attraversa. 260 con *Dissolvi*, per colore medio. Su 15.983 composizioni cambiano solo quelle con *Sovrastampa* e opacità sotto 100. A 21 megapixel una *Centrata* in *Differenza* al 70% passa da 747 a 437 ms.
 >
 > A 21 megapixel, con una, due, tre e dieci copie: tracce esterne in *Normale* 34, 81, 73 e 162 ms; ombre esterne 67, 125, 184 e 590; ombre interne 80, 131, 182 e 530; colori 11, 12, 14 e 21; sfumature 38, 49, 61 e 140. Tracce in *Moltiplica* 517 con una, 895 con due, 1107 con tre. *Rilievo traccia* con due tracce: 2,2 secondi. Cambiando una traccia su tre 75, trascinando un'ombra su tre 187.
 
@@ -2786,6 +2790,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Traccia con *Sovrastampa* su un livello con opacità sotto 100: §§ 9.33 e 9.40, `UnisciTraccia`. |
 | Dicembre 2026 | Più copie dello stesso effetto: § 9.40, `Fusione.Copie`, `StileLivelloViewModel.Elenco`, blocco `lmfx`, §§ 9.31 e 9.32 aggiornati. |
 | Dicembre 2026 | Texture del rilievo: § 9.39, `TramaRilievo`, `FormaRilievo.Chiari` e `ConTrama`, `Pattern.Grigio`, `StileLivelloViewModel.Trama`, § 9.37 aggiornato. |
 | Dicembre 2026 | Contorno del rilievo e rilievo traccia: § 9.39, `ProfiloRilievo`, `FormaRilievo.Contorna` e `Su`, `StileLivelloViewModel.Profilo`, § 9.35 aggiornato. |
