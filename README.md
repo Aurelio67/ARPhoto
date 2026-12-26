@@ -7,7 +7,7 @@
 **Un editor di immagini a livelli per Windows e Linux, scritto in C# con Avalonia.**<br>
 Tutto resta sul tuo computer: nessun account, nessuna immagine inviata in rete.
 
-![Versione](https://img.shields.io/badge/versione-0.3.0-4FB3FF)
+![Versione](https://img.shields.io/badge/versione-0.4.0-4FB3FF)
 ![Stato](https://img.shields.io/badge/stato-in%20sviluppo-F2A33A)
 ![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
@@ -27,7 +27,7 @@ Tutto resta sul tuo computer: nessun account, nessuna immagine inviata in rete.
 ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte le sue opzioni prima di passare alla successiva. L'obiettivo è un editor completo che possa ospitare anche funzioni personali, create su misura.
 
 > [!NOTE]
-> ARPhoto è alla versione 0.3.0. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
+> ARPhoto è alla versione 0.4.0. Oggi gestisce documenti, livelli, cronologia e salvataggio; **selezioni, pennelli, testo, regolazioni e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
 
 ## Cosa sa fare
 

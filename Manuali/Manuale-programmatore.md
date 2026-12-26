@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.3.0** · Edizione di dicembre 2026<br>
+**Versione 0.4.0** · Edizione di dicembre 2026<br>
 Avalonia 12 · .NET 10 · C# 14
 
 <br><br>
@@ -25,7 +25,7 @@ Avalonia 12 · .NET 10 · C# 14
 
 *ARPhoto — Manuale del programmatore*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.3.0 dell'applicazione
+Riferita alla versione 0.4.0 dell'applicazione
 
 </div>
 

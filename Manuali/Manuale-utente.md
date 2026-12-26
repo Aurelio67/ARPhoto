@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.3.0** · Edizione di dicembre 2026
+**Versione 0.4.0** · Edizione di dicembre 2026
 
 <br><br>
 
@@ -24,7 +24,7 @@
 
 *ARPhoto — Manuale dell'utente*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.3.0 dell'applicazione
+Riferita alla versione 0.4.0 dell'applicazione
 
 </div>
 
