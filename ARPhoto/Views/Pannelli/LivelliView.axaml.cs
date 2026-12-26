@@ -875,8 +875,18 @@ public partial class LivelliView : UserControl
       else if (tasti.IsLeftButtonPressed && e.ClickCount == 2)
       {
          //Dopo il clic: la finestra non deve aprirsi con il tasto ancora premuto
-         string id = effetto.Tipo is TipoEffetto tipo ? VoceStile.IdFunzione(tipo) : "layer.layerStyle.opzioniDiFusione";
-         Dispatcher.UIThread.Post(() => vm.Comando?.Invoke(id), DispatcherPriority.Background);
+         (int indice, int posto) = (effetto.Riga.Indice, effetto.Posto);
+         Dispatcher.UIThread.Post(() =>
+         {
+            if (posto < 0)
+            {
+               vm.Comando?.Invoke("layer.layerStyle.opzioniDiFusione");
+            }
+            else
+            {
+               vm.ApriEffetto?.Invoke(indice, posto);
+            }
+         }, DispatcherPriority.Background);
       }
       else if (tasti.IsLeftButtonPressed)
       {

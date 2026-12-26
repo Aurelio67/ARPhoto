@@ -52,11 +52,12 @@ public static partial class Fusione
 
    /// <summary>Le forme degli effetti di un livello che si uniscono mentre si compone. Senza <paramref name="Bordo"/> ci sono solo quelli esterni, da disegnare prima di lui</summary>
    /// <param name="Esterne">Quelle che stanno sotto il livello, dalla più bassa</param>
-   /// <param name="Distese">La sfumatura e il pattern che coprono il livello</param>
+   /// <param name="Distese">Le sfumature e il pattern che coprono il livello</param>
    /// <param name="Tratto">I colori della traccia, se è riempita con una sfumatura o un pattern</param>
    /// <param name="Rilievo">Quello dello smusso sui pixel del livello</param>
    /// <param name="RilievoFuori">Quello fuori dal livello, se si disegna dopo la traccia</param>
-   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, SagomaOmbra? OmbraInterna = null, SagomaOmbra? BaglioreInterno = null, SagomaOmbra? Finitura = null, IReadOnlyList<Distesa>? Distese = null, IStesa? Tratto = null, IReadOnlyList<SagomaOmbra>? Rilievo = null, IReadOnlyList<SagomaOmbra>? RilievoFuori = null)
+   /// <param name="Tratti">Le tracce, dalla più bassa, se sono più di una; allora <paramref name="Bordo"/> è la sola forma del livello</param>
+   private sealed record Sagome(FormaTraccia? Bordo, IReadOnlyList<SagomaOmbra> Esterne, IReadOnlyList<SagomaOmbra>? OmbreInterne = null, SagomaOmbra? BaglioreInterno = null, SagomaOmbra? Finitura = null, IReadOnlyList<Distesa>? Distese = null, IStesa? Tratto = null, IReadOnlyList<SagomaOmbra>? Rilievo = null, IReadOnlyList<SagomaOmbra>? RilievoFuori = null, IReadOnlyList<Tratto>? Tratti = null)
    {
       public IEnumerable<SagomaOmbra> Attraverso => Esterne.Where(e => !e.Effetto.Forato);
    }
@@ -74,13 +75,14 @@ public static partial class Fusione
       }
    }
 
+   //Di un tipo che non ammette copie
    private static T? EffettoDi<T>(Livello livello) where T : EffettoLivello => livello.Effetti.Vuoto ? null : livello.Effetti.DaDisegnare.OfType<T>().LastOrDefault();
 
    //Ha effetti che non sono solo una tinta: la loro forma si prepara prima di comporre
    private static bool ConSagome(Livello livello) => !livello.Effetti.Vuoto && livello.Effetti.DaDisegnare.Any(e => e is Traccia or EffettoSfumato or SmussoRilievo or SovrapposizioneSfumatura or SovrapposizionePattern);
 
-   //Gli effetti che stanno sotto il livello, dal più basso. Il rilievo fuori dal livello può doversi disegnare dopo, sopra la traccia
-   private static List<EffettoSfumato> Esterni(Livello livello) => livello.Effetti.Vuoto ? [] : [.. livello.Effetti.DaDisegnare.OfType<EffettoSfumato>().Where(e => e.Esterno).GroupBy(e => e.Tipo).Select(g => g.Last()).OrderByDescending(e => e.Tipo), .. RilievoSopra(livello, fuori: true) ? [] : Parti(livello, fuori: true, conForma: false)];
+   //Gli effetti che stanno sotto il livello, dal più basso; di più ombre, quelle che si vedono attraverso di lui stanno sotto quelle che lui fora. Il rilievo fuori dal livello può doversi disegnare dopo, sopra la traccia
+   private static List<EffettoSfumato> Esterni(Livello livello) => livello.Effetti.Vuoto ? [] : [.. livello.Effetti.DaDisegnare.OfType<EffettoSfumato>().Where(e => e.Esterno).OrderByDescending(e => e.Tipo).ThenBy(e => e.Forato), .. RilievoSopra(livello, fuori: true) ? [] : Parti(livello, fuori: true, conForma: false)];
 
    private static Livello SenzaEsterni(Livello livello) => livello with { Effetti = livello.Effetti with { Elenco = [.. livello.Effetti.Elenco.Where(e => e is not (EffettoSfumato { Esterno: true } or SmussoRilievo { Dentro: false }))] } };
 
@@ -156,12 +158,35 @@ public static partial class Fusione
    //Un livello che non fora la sua ombra e ha anche una traccia che esce dal bordo, o un bagliore che invece fora, la lascia vedere due volte: chi riapre un documento deve ritrovare gli stessi colori.
    //Lo stile Rilievo non conta: dentro e fuori è una cosa sola, che sta sopra il livello
    private static SKImage? ConOmbraDoppia(Foglio foglio, Livello livello, Ombrato ombrato, bool ritaglio) =>
-      ombrato.Dietro is SKImage dietro && (EffettoDi<Traccia>(livello) is { Posizione: not PosizioneTraccia.Interna } || foglio.Sagome(livello)!.Esterne.Any(e => e.Effetto.Forato && e.Effetto is not ParteSmusso { Smusso.Stile: StileSmusso.Rilievo })) ? foglio.AParte(dietro, t => DisegnaOmbre(t, foglio.Sagome(livello)!.Attraverso, ritaglio)) : null;
+      ombrato.Dietro is SKImage dietro && (Tracce(livello).Exists(t => t.Posizione != PosizioneTraccia.Interna) || foglio.Sagome(livello)!.Esterne.Any(e => e.Effetto.Forato && e.Effetto is not ParteSmusso { Smusso.Stile: StileSmusso.Rilievo })) ? foglio.AParte(dietro, t => DisegnaOmbre(t, foglio.Sagome(livello)!.Attraverso, ritaglio)) : null;
 
    //L'ombra che il livello non fora si vede anche dove lui buca quelli sotto
    private static void OmbreNelBuco(Foglio foglio, Livello livello, bool ritaglio) => DisegnaOmbre(foglio, foglio.Sagome(livello)?.Attraverso ?? [], ritaglio);
 
-   private static SagomaOmbra? Sagoma(Contenuto contenuto, Copertura forma, EffettoSfumato? effetto, double scala, byte intorno)
+   //Più effetti insieme, dal più basso: ogni copia ha la sua memoria, e quelle delle copie che non ci sono più si lasciano andare
+   private static List<SagomaOmbra> SagomeDi(Contenuto contenuto, Copertura forma, IEnumerable<EffettoSfumato> effetti, double scala, byte intorno)
+   {
+      Dictionary<TipoEffetto, int> quante = [];
+      List<SagomaOmbra> sagome = [];
+      foreach (EffettoSfumato effetto in effetti)
+      {
+         int copia = quante.GetValueOrDefault(effetto.Tipo);
+         quante[effetto.Tipo] = copia + 1;
+         sagome.Add(Sagoma(contenuto, forma, effetto, scala, intorno, copia)!);
+      }
+
+      lock (contenuto)
+      {
+         foreach ((TipoEffetto Tipo, int Copia) chiave in contenuto.Sfumature.Keys.Where(k => quante.TryGetValue(k.Tipo, out int n) && k.Copia >= n).ToList())
+         {
+            _ = contenuto.Sfumature.Remove(chiave);
+         }
+      }
+
+      return sagome;
+   }
+
+   private static SagomaOmbra? Sagoma(Contenuto contenuto, Copertura forma, EffettoSfumato? effetto, double scala, byte intorno, int copia = 0)
    {
       if (effetto is null)
       {
@@ -191,9 +216,9 @@ public static partial class Fusione
       Misure misure = new(forma, dimensione, estensione, intorno, tecnica);
       lock (contenuto)
       {
-         if (!contenuto.Sfumature.TryGetValue(effetto.Tipo, out Sfumatura? sfumatura) || sfumatura.Misure != misure)
+         if (!contenuto.Sfumature.TryGetValue((effetto.Tipo, copia), out Sfumatura? sfumatura) || sfumatura.Misure != misure)
          {
-            contenuto.Sfumature[effetto.Tipo] = sfumatura = new(misure);
+            contenuto.Sfumature[(effetto.Tipo, copia)] = sfumatura = new(misure);
          }
 
          if (semplice)
@@ -219,9 +244,9 @@ public static partial class Fusione
       (int x, int y) = LuceGlobale.Spostamento(finitura.Angolo, Math.Max(Finitura.DistanzaMinima, finitura.Distanza * scala));
       lock (contenuto)
       {
-         if (!contenuto.Sfumature.TryGetValue(finitura.Tipo, out Sfumatura? sfumatura) || sfumatura.Misure != misure)
+         if (!contenuto.Sfumature.TryGetValue((finitura.Tipo, 0), out Sfumatura? sfumatura) || sfumatura.Misure != misure)
          {
-            contenuto.Sfumature[finitura.Tipo] = sfumatura = new(misure);
+            contenuto.Sfumature[(finitura.Tipo, 0)] = sfumatura = new(misure);
          }
 
          if (sfumatura.Passata is not { } passata || passata.Contorno != finitura.Contorno || passata.AntiAlias != finitura.AntiAlias)

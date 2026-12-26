@@ -18,7 +18,8 @@ public sealed partial class MainWindowViewModel
 
    /// <summary>Apre la finestra per il livello attivo, sulla pagina di un effetto (che si accende) o sulle opzioni di fusione</summary>
    /// <param name="scegli">Che cosa scegliere nella finestra prima di mostrarla</param>
-   private async Task MostraStileLivello(TipoEffetto? pagina = null, Action<StileLivelloViewModel>? scegli = null)
+   /// <param name="posto">Quale degli effetti del livello, se ne ha più copie</param>
+   private async Task MostraStileLivello(TipoEffetto? pagina = null, Action<StileLivelloViewModel>? scegli = null, int posto = -1)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento || RichiestaStileLivello is null)
       {
@@ -36,7 +37,7 @@ public sealed partial class MainWindowViewModel
       bool finita = false;
       try
       {
-         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce, new SkiaSharp.SKSizeI(stato.Larghezza, stato.Altezza));
+         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce, new SkiaSharp.SKSizeI(stato.Larghezza, stato.Altezza), posto);
          scegli?.Invoke(finestra);
          if (await RichiestaStileLivello(finestra, documento))
          {
@@ -62,6 +63,23 @@ public sealed partial class MainWindowViewModel
             _factory.Livelli.ProvaEffetti(indice, ultima?.Effetti);
          }
       }
+   }
+
+   //Doppio clic nel pannello: il livello è già quello attivo
+   private void ApriEffetto(int indice, int posto)
+   {
+      if (DocumentoPerCronologia?.Documento.Stato is StatoDocumento stato && indice == stato.IndiceAttivo && stato.Livelli[indice].Effetti.Elenco.ElementAtOrDefault(posto) is EffettoLivello effetto)
+      {
+         _ = MostraStileLivello(effetto.Tipo, posto: posto);
+      }
+   }
+
+   //Lo stile che il livello ha già: la finestra si apre sul suo effetto più alto fra quelli accesi o, se non ne ha, sulle opzioni di fusione
+   private void ModificaStile()
+   {
+      EffettiLivello? effetti = DocumentoPerCronologia?.Documento.Stato.LivelloAttivo?.Effetti;
+      int posto = effetti is null ? -1 : effetti.Elenco.ToList().FindIndex(e => e.Acceso);
+      _ = MostraStileLivello(posto < 0 ? null : effetti!.Elenco[posto].Tipo, posto: posto);
    }
 
    /// <summary>La finestra mostra Luce globale: vero se si conferma</summary>

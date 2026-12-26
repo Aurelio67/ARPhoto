@@ -27,11 +27,11 @@ public static partial class Fusione
    }
 
    //Le luci e le ombre del rilievo di un livello, da una parte del suo bordo
-   private static List<ParteSmusso> Parti(Livello livello, bool fuori, bool conForma) => EffettoDi<SmussoRilievo>(livello) is SmussoRilievo smusso ? [.. ParteSmusso.Di(smusso, fuori, conForma, EffettoDi<Traccia>(livello))] : [];
+   private static List<ParteSmusso> Parti(Livello livello, bool fuori, bool conForma) => EffettoDi<SmussoRilievo>(livello) is SmussoRilievo smusso ? [.. ParteSmusso.Di(smusso, fuori, conForma, TracceInsieme(livello), TracceMiste(livello))] : [];
 
    //Il rilievo da una parte del bordo aspetta che la traccia, o tutto il livello, sia già unita a quello che c'è sotto. Con lo stile Rilievo senza traccia sarebbe sempre così:
    //con i metodi che cambiano in proporzione al colore di sotto il risultato è lo stesso, e il modo di sempre è più veloce
-   private static bool RilievoSopra(Livello livello, bool fuori) => EffettoDi<SmussoRilievo>(livello) is SmussoRilievo smusso && EffettoDi<Traccia>(livello)?.Posizione switch
+   private static bool RilievoSopra(Livello livello, bool fuori) => EffettoDi<SmussoRilievo>(livello) is SmussoRilievo smusso && TracceInsieme(livello)?.Posizione switch
    {
       PosizioneTraccia.Esterna => fuori,
       PosizioneTraccia.Interna => !fuori,

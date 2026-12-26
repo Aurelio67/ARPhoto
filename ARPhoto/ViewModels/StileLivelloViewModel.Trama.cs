@@ -12,8 +12,6 @@ public sealed partial class StileLivelloViewModel
    //Il cursore della profondità: a metà strada da ogni parte c'è il 100%, dove si lavora di solito
    private const double MetaTrama = 100;
 
-   private VoceStile VoceTrama => Voci[4];
-
    public bool PaginaTrama => Pagina == VoceTrama;
 
    /// <summary>Con lo smusso o la texture spenti le scelte della pagina non si vedrebbero</summary>
@@ -66,7 +64,11 @@ public sealed partial class StileLivelloViewModel
    }
 
    /// <summary>Apre la pagina, che accende la texture e lo smusso</summary>
-   public void MostraTrama() => Pagina = VoceTrama;
+   public void MostraTrama()
+   {
+      _ = Rimetti(TipoEffetto.SmussoRilievo);
+      Pagina = VoceTrama;
+   }
 
    //La texture sta sullo smusso: accendendola si accende anche lui
    private void AccendiTrama(bool accesa)
@@ -76,7 +78,7 @@ public sealed partial class StileLivelloViewModel
          SmussoRilievo smusso = Smusso;
          Opzioni = _opzioni with
          {
-            Effetti = _opzioni.Effetti.Con(smusso with { Acceso = accesa || smusso.Acceso, Trama = smusso.Trama with { Accesa = accesa } }) with { Visibili = accesa || _opzioni.Effetti.Visibili }
+            Effetti = Con(smusso with { Acceso = accesa || smusso.Acceso, Trama = smusso.Trama with { Accesa = accesa } }) with { Visibili = accesa || _opzioni.Effetti.Visibili }
          };
       }
    }

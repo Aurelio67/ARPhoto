@@ -100,6 +100,7 @@ public sealed partial class MainWindowViewModel
       pannello.SelezionaCollegati = SelezionaCollegati;
       pannello.CommutaRitaglio = CommutaRitaglio;
       pannello.CommutaEffetto = CommutaEffetto;
+      pannello.ApriEffetto = ApriEffetto;
       pannello.EliminaEffetto = EliminaEffetto;
       pannello.EspandiEffetti = EspandiEffetti;
       pannello.ImpostaColore = ImpostaColore;
@@ -181,6 +182,9 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.layerStyle.opzioniDiFusione":
             _ = MostraStileLivello();
+            return true;
+         case "layer.layerStyle.replace":
+            ModificaStile();
             return true;
          case "layer.layerStyle.bevel.contour":
             _ = MostraStileLivello(scegli: finestra => finestra.MostraProfilo());

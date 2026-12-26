@@ -25,10 +25,13 @@ internal static partial class FormatoPsd
       s.U32(0);
       s.U32(16);
       Descrittore d = new(s);
-      d.Inizio("null", 3 + effetti.Elenco.Count);
+      //Con più copie di un effetto il blocco ha un altro nome, e i tipi che le ammettono diventano elenchi
+      bool conCopie = effetti.ConCopie;
+      d.Inizio("null", 3 + (conCopie ? effetti.Elenco.Select(x => x.Tipo).Distinct().Count() : effetti.Elenco.Count));
       d.Percento("Scl ", 100);
       d.Vero("masterFXSwitch", effetti.Visibili);
-      foreach (EffettoLivello effetto in effetti.Elenco)
+      TipoEffetto? aperto = null;
+      foreach (EffettoLivello effetto in conCopie ? [.. effetti.Elenco.OrderBy(x => x.Tipo)] : effetti.Elenco)
       {
          switch (effetto)
          {
@@ -183,7 +186,21 @@ internal static partial class FormatoPsd
 
          void Comune(string chiave, int voci)
          {
-            d.Oggetto(chiave, chiave, voci);
+            if (conCopie && EffettiLivello.AmmetteCopie(effetto.Tipo))
+            {
+               if (aperto != effetto.Tipo)
+               {
+                  aperto = effetto.Tipo;
+                  d.Elenco(ChiaveCopie(effetto.Tipo), effetti.Elenco.Count(x => x.Tipo == effetto.Tipo));
+               }
+
+               d.Copia(chiave, voci);
+            }
+            else
+            {
+               d.Oggetto(chiave, chiave, voci);
+            }
+
             d.Vero("enab", effetto.Acceso);
             d.Vero("present", true);
             d.Vero("showInDialog", true);
@@ -197,10 +214,19 @@ internal static partial class FormatoPsd
          dati.WriteByte(0);
       }
 
-      e.Byte("8BIMlfx2"u8);
+      e.Byte(conCopie ? "8BIMlmfx"u8 : "8BIMlfx2"u8);
       e.U32((uint)dati.Length);
       e.Byte(dati.ToArray());
    }
+
+   private static string ChiaveCopie(TipoEffetto tipo) => tipo switch
+   {
+      TipoEffetto.Traccia => "frameFXMulti",
+      TipoEffetto.OmbraInterna => "innerShadowMulti",
+      TipoEffetto.SovrapposizioneColore => "solidFillMulti",
+      TipoEffetto.SovrapposizioneSfumatura => "gradientFillMulti",
+      _ => "dropShadowMulti"
+   };
 
    private static string NomeScritto(Pattern pattern) => PatternInclusi.Testo(pattern.Nome)?.Italiano ?? (pattern.Nome.Length == 0 ? "ARPhoto" : pattern.Nome);
 
@@ -247,6 +273,20 @@ internal static partial class FormatoPsd
       public void Oggetto(string chiave, string classe, int voci)
       {
          Voce(chiave, "Objc"u8);
+         Inizio(classe, voci);
+      }
+
+      /// <summary>Un elenco: seguono <paramref name="quante"/> <see cref="Copia"/></summary>
+      public void Elenco(string chiave, int quante)
+      {
+         Voce(chiave, "VlLs"u8);
+         s.U32((uint)quante);
+      }
+
+      /// <summary>Un oggetto di un elenco: non ha una chiave</summary>
+      public void Copia(string classe, int voci)
+      {
+         s.Byte("Objc"u8);
          Inizio(classe, voci);
       }
 

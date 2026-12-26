@@ -51,7 +51,7 @@ public static partial class CatalogoFunzioni
          F("layer.toggleLink", "Disattiva collegamento", 5, icona: MaterialIconKind.LinkVariantOff, stato: StatoFunzione.Completata),
          F("layer.setEffectsExpanded", "Espandi/comprimi effetti", 5, stato: StatoFunzione.Completata),
          F("layer.setEffectsVisible", "Mostra/nascondi effetti", 5, icona: MaterialIconKind.EyeOutline, stato: StatoFunzione.Completata),
-         F("layer.layerStyle.replace", "Modifica stile livello", 5),
+         F("layer.layerStyle.replace", "Modifica stile livello", 5, stato: StatoFunzione.Completata),
          F("layer.setAdjustment", "Proprietà regolazione", 5),
          F("layer.replaceAdjustment", "Sostituisci regolazione", 5),
          F("layer.xmpMetadata", "Metadati XMP del livello", 9),

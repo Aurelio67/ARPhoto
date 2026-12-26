@@ -37,7 +37,7 @@ public static partial class Fusione
          distese.Add(new(pattern, new StesaPattern(pattern.Stesura, scala)));
       }
 
-      if (EffettoDi<SovrapposizioneSfumatura>(livello) is { } sfumatura)
+      foreach (SovrapposizioneSfumatura sfumatura in livello.Effetti.DaDisegnare.OfType<SovrapposizioneSfumatura>())
       {
          distese.Add(new(sfumatura, new StesaSfumatura(sfumatura.Stesura, Misurato(livello, sfumatura.Stesura, grandezza, scala))));
       }
@@ -46,7 +46,7 @@ public static partial class Fusione
    }
 
    //La sfumatura di una traccia si misura sul livello allargato quanto lei; quella interna, di un pixel
-   private static IStesa? Stesa(Contenuto contenuto, Copertura forma, Livello livello, Traccia? traccia, SKSizeI grandezza, double scala, byte intorno)
+   private static IStesa? Stesa(Contenuto contenuto, Copertura forma, Livello livello, Traccia? traccia, SKSizeI grandezza, double scala, byte intorno, int copia = 0)
    {
       if (traccia is { Riempimento: RiempimentoTraccia.Pattern })
       {
@@ -64,9 +64,9 @@ public static partial class Fusione
       {
          lock (contenuto)
          {
-            if (contenuto.Esplosione is not { } ultima || ultima.Forma != forma || ultima.Dimensione != dimensione || ultima.Intorno != intorno || ultima.Posizione != traccia.Posizione)
+            if (!contenuto.Esplosioni.TryGetValue(copia, out var ultima) || ultima.Forma != forma || ultima.Dimensione != dimensione || ultima.Intorno != intorno || ultima.Posizione != traccia.Posizione)
             {
-               contenuto.Esplosione = ultima = (forma, dimensione, intorno, traccia.Posizione, FormaTraccia.Esplosione(forma, dimensione, traccia.Posizione, intorno));
+               contenuto.Esplosioni[copia] = ultima = (forma, dimensione, intorno, traccia.Posizione, FormaTraccia.Esplosione(forma, dimensione, traccia.Posizione, intorno));
             }
 
             esplosione = ultima.Valori;

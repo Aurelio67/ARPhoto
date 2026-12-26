@@ -194,6 +194,36 @@ public partial class StileLivelloWindow : Window
       }
    }
 
+   //Che cosa si può mettere nell'elenco e togliere: le voci spente dicono che cosa c'è già
+   private void MenuEffetti_Click(object? sender, RoutedEventArgs e)
+   {
+      if (ViewModel is not StileLivelloViewModel vm || sender is not Control pulsante)
+      {
+         return;
+      }
+
+      MenuComparsa menu = new() { Placement = PlacementMode.TopEdgeAlignedLeft };
+      Voce(Lingua.Istanza.T("stileLivello.elenco.tutti", "Mostra tutti gli effetti"), vm.PuoMostrareTutti, vm.MostraTutti);
+      menu.Items.Add(new Separator());
+      foreach (TipoEffetto tipo in Enum.GetValues<TipoEffetto>())
+      {
+         Voce(VoceStile.Nome(tipo), vm.PuoAggiungere(tipo), () => vm.Aggiungi(tipo));
+      }
+
+      menu.Items.Add(new Separator());
+      Voce(Lingua.Istanza.T("stileLivello.elenco.togliSpenti", "Elimina effetti spenti"), vm.PuoTogliereSpenti, vm.TogliSpenti);
+      menu.Items.Add(new Separator());
+      Voce(Lingua.Istanza.T("stileLivello.elenco.ripristina", "Ripristina elenco predefinito"), true, vm.RipristinaElenco);
+      menu.ShowAt(pulsante);
+
+      void Voce(string testo, bool possibile, Action azione)
+      {
+         MenuItem voce = new() { Header = testo, IsEnabled = possibile };
+         voce.Click += (_, _) => azione();
+         menu.Items.Add(voce);
+      }
+   }
+
    private void TintaLuci_Click(object? sender, RoutedEventArgs e) => ScegliTinta(ombre: false, Lingua.Istanza.T("effetti.smusso.tintaLuci", "Colore delle luci"));
 
    private void TintaOmbre_Click(object? sender, RoutedEventArgs e) => ScegliTinta(ombre: true, Lingua.Istanza.T("effetti.smusso.tintaOmbre", "Colore delle ombre"));

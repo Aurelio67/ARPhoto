@@ -120,7 +120,7 @@ public sealed partial class StileLivelloViewModel
          if (nuovo.Tipo == PaginaEffetto && GradienteEffetto.Nome != value.Nome)
          {
             //Gli stessi colori con un altro nome: il quadro non cambia, il nome sì
-            _opzioni = _opzioni with { Effetti = _opzioni.Effetti.Con(nuovo) };
+            _opzioni = _opzioni with { Effetti = Con(nuovo) };
             OnPropertyChanged(nameof(NomeSfumatura));
          }
       }

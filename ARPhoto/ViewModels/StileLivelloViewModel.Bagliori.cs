@@ -144,7 +144,7 @@ public sealed partial class StileLivelloViewModel
             if (Contorno.Nome != value.Nome)
             {
                //La stessa curva con un altro nome: il quadro non cambia, il nome sì
-               _opzioni = _opzioni with { Effetti = _opzioni.Effetti.Con(nuovo) };
+               _opzioni = _opzioni with { Effetti = Con(nuovo) };
                OnPropertyChanged(nameof(NomeContorno));
             }
          }

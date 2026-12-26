@@ -65,7 +65,7 @@
       </Style>
    </Window.Styles>
    <Grid Margin="20"
-      ColumnDefinitions="220,410,Auto"
+      ColumnDefinitions="272,410,Auto"
       ColumnSpacing="20"
       RowDefinitions="Auto,*"
       RowSpacing="14">
@@ -86,19 +86,29 @@
                BorderThickness="0,1,0,0"
                DockPanel.Dock="Bottom">
                <StackPanel Orientation="Horizontal">
-                  <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoEffetti}"><mi:MaterialIcon Kind="AutoFix" /></Button>
-                  <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoEffetti}"><mi:MaterialIcon Kind="ArrowUp" /></Button>
-                  <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoEffetti}"><mi:MaterialIcon Kind="ArrowDown" /></Button>
-                  <Button Classes="icona" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoEffetti}"><mi:MaterialIcon Kind="DeleteOutline" /></Button>
+                  <Button Classes="icona" AutomationProperties.Name="{loc:T stileLivello.elenco.menu}" Click="MenuEffetti_Click" ToolTip.Tip="{loc:T stileLivello.elenco.menu}"><mi:MaterialIcon Kind="AutoFix" /></Button>
+                  <Button Classes="icona" AutomationProperties.Name="{loc:T stileLivello.elenco.su}" Command="{Binding SpostaCommand}" CommandParameter="su" IsEnabled="{Binding PuoSalire}" ToolTip.Tip="{loc:T stileLivello.elenco.su}"><mi:MaterialIcon Kind="ArrowUp" /></Button>
+                  <Button Classes="icona" AutomationProperties.Name="{loc:T stileLivello.elenco.giu}" Command="{Binding SpostaCommand}" CommandParameter="giu" IsEnabled="{Binding PuoScendere}" ToolTip.Tip="{loc:T stileLivello.elenco.giu}"><mi:MaterialIcon Kind="ArrowDown" /></Button>
+                  <Button Classes="icona" AutomationProperties.Name="{loc:T stileLivello.elenco.togli}" Command="{Binding TogliCommand}" IsEnabled="{Binding PuoTogliere}" ToolTip.Tip="{loc:T stileLivello.elenco.togli}"><mi:MaterialIcon Kind="DeleteOutline" /></Button>
                </StackPanel>
             </Border>
-            <ListBox Classes="pagine" ItemsSource="{Binding Voci}" SelectedItem="{Binding Pagina}">
+            <!--  Con molte copie l'elenco scorre: la finestra non cresce  -->
+            <ListBox x:Name="Pagine" MaxHeight="520" VerticalAlignment="Top" Classes="pagine" ItemsSource="{Binding Voci}" SelectedItem="{Binding Pagina}">
                <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:VoceStile">
-                     <StackPanel Margin="{Binding Margine}" Orientation="Horizontal" Spacing="8">
-                        <CheckBox MinHeight="0" AutomationProperties.Name="{Binding Testo}" IsChecked="{Binding Accesa}" IsVisible="{Binding ConCasella}" />
-                        <TextBlock VerticalAlignment="Center" Text="{Binding Testo}" />
-                     </StackPanel>
+                     <Grid Margin="{Binding Margine}" ColumnDefinitions="Auto,*,Auto">
+                        <CheckBox MinHeight="0" Margin="0,0,8,0" AutomationProperties.Name="{Binding Testo}" IsChecked="{Binding Accesa}" IsVisible="{Binding ConCasella}" />
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Testo}" TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="2"
+                           Margin="4,-6,-4,-6"
+                           AutomationProperties.Name="{Binding SuggerimentoCopia}"
+                           Classes="icona"
+                           Command="{Binding $parent[ListBox].((vm:StileLivelloViewModel)DataContext).DuplicaCommand}"
+                           CommandParameter="{Binding}"
+                           IsEnabled="{Binding PuoCopiare}"
+                           IsVisible="{Binding ConCopie}"
+                           ToolTip.Tip="{Binding SuggerimentoCopia}"><mi:MaterialIcon Kind="PlusBoxOutline" /></Button>
+                     </Grid>
                   </DataTemplate>
                </ListBox.ItemTemplate>
             </ListBox>

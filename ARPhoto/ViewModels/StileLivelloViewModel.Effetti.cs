@@ -21,10 +21,18 @@ public sealed partial class StileLivelloViewModel
    /// <summary>Le scelte come valgono per il livello, premendo OK: senza gli effetti spenti da qui. I valori nuovi si ricordano per il prossimo effetto</summary>
    public OpzioniFusione Conferma()
    {
-      EffettoLivello[] restano = [.. _opzioni.Effetti.Elenco.Where(e => e.Acceso || _iniziali.Effetti.Elenco.Contains(e))];
-      foreach (EffettoLivello effetto in restano.Where(e => e.Acceso && e != _iniziali.Effetti.Di(e.Tipo)))
+      EffettoLivello[] restano = [.. Voci.Where(v => v.Valore is { } e && (e.Acceso || (v.Iniziale is { } prima && e == _opzioni.Luce.Su(prima)))).Select(v => v.Valore!)];
+      //Di più copie si ricorda la più alta
+      foreach (EffettoLivello effetto in restano.Reverse().Where(e => e.Acceso && !_iniziali.Effetti.Elenco.Contains(e)))
       {
          _ultimi[effetto.Tipo] = DaRicordare(effetto);
+      }
+
+      List<TipoEffetto>? elenco = DaRicordareElenco();
+      if (!(elenco ?? []).SequenceEqual(_impostazioni.ElencoEffetti ?? []))
+      {
+         _impostazioni.ElencoEffetti = elenco;
+         _salva?.Invoke();
       }
 
       return _opzioni with { Effetti = restano.Length == 0 ? EffettiLivello.Nessuno : _opzioni.Effetti with { Elenco = restano } };
@@ -319,25 +327,28 @@ public sealed partial class StileLivelloViewModel
    #endregion
 
    //L'effetto del livello, o i valori che avrebbe accendendolo
-   private EffettoLivello Valori(TipoEffetto tipo) => _opzioni.Luce.Su(_opzioni.Effetti.Di(tipo) ?? _ultimi.GetValueOrDefault(tipo) ?? Predefinito(tipo));
+   private EffettoLivello Valori(TipoEffetto tipo) => ValoriDi(RigaDi(tipo), tipo);
+
+   private EffettoLivello ValoriDi(VoceStile? riga, TipoEffetto tipo) => _opzioni.Luce.Su(riga?.Valore ?? _ultimi.GetValueOrDefault(tipo) ?? Predefinito(tipo));
 
    //Solo l'effetto della pagina che si vede: i campi delle altre non ne accendono uno per conto loro
    private void Cambia(EffettoLivello effetto)
    {
       if (effetto.Tipo == PaginaEffetto)
       {
-         Opzioni = _opzioni with { Effetti = _opzioni.Effetti.Con(_opzioni.Luce.Su(effetto)) };
+         Opzioni = _opzioni with { Effetti = Con(_opzioni.Luce.Su(effetto)) };
       }
    }
 
    private static double Frazione(double percento) => Math.Round(Math.Clamp(percento, 0, 100)) / 100;
 
-   private void Accendi(TipoEffetto tipo, bool acceso)
+   private void Accendi(VoceStile voce, bool acceso)
    {
-      if (acceso || _opzioni.Effetti.Di(tipo) is not null)
+      if (acceso || voce.Valore is not null)
       {
          //Accendere un effetto quando sono tutti nascosti li mostra: altrimenti non si vedrebbe niente
-         Opzioni = _opzioni with { Effetti = _opzioni.Effetti.Con(Valori(tipo) with { Acceso = acceso }) with { Visibili = acceso || _opzioni.Effetti.Visibili } };
+         voce.Valore = ValoriDi(voce, voce.Tipo!.Value) with { Acceso = acceso };
+         Opzioni = _opzioni with { Effetti = DalleRighe(acceso || _opzioni.Effetti.Visibili) };
       }
    }
 
@@ -346,7 +357,8 @@ public sealed partial class StileLivelloViewModel
       _aggiornaCaselle = true;
       foreach (VoceStile voce in Voci)
       {
-         voce.Accesa = voce.Tipo is TipoEffetto tipo && _opzioni.Effetti.Di(tipo) is { Acceso: true } && _opzioni.Effetti.Visibili;
+         voce.Accesa = voce.Valore is { Acceso: true } && _opzioni.Effetti.Visibili;
+         voce.PuoCopiare = voce is { ConCopie: true, Tipo: TipoEffetto tipo } && PuoAggiungere(tipo);
       }
 
       //Restano com'erano anche quando si spegne lo smusso: riaccendendolo il suo contorno e la sua texture tornano

@@ -114,6 +114,9 @@ public sealed class Impostazioni
    /// <summary>Gli ultimi colori scelti per gli effetti, dal più recente (#RRGGBB)</summary>
    public List<string> ColoriRecenti { get; set; } = [];
 
+   /// <summary>Le righe dell'elenco della finestra Stile livello, con le copie; null = una per effetto</summary>
+   public List<TipoEffetto>? ElencoEffetti { get; set; }
+
    /// <summary>Che cosa fare all'avvio se c'è una versione nuova di ARPhoto</summary>
    public ControlloAggiornamenti Aggiornamenti { get; set; } = ControlloAggiornamenti.Scarica;
 

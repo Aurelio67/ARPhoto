@@ -52,6 +52,24 @@ public sealed partial class VoceStile(string idFunzione, string? titolo = null, 
    /// <summary>L'effetto che la pagina cambia: il suo o, per una parte, quello sopra di lei</summary>
    public TipoEffetto? Cambia { get; } = tipo ?? diChi;
 
+   /// <summary>L'effetto di questa riga, acceso o spento; null se non è mai stato acceso</summary>
+   internal EffettoLivello? Valore { get; set; }
+
+   /// <summary>Com'era nel livello aprendo la finestra</summary>
+   internal EffettoLivello? Iniziale { get; set; }
+
+   /// <summary>Un livello può averne più copie: la riga ha il pulsante +</summary>
+   public bool ConCopie { get; } = tipo is TipoEffetto suo && EffettiLivello.AmmetteCopie(suo);
+
+   /// <summary>Falso quando le copie sono già tutte quelle possibili</summary>
+   [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(SuggerimentoCopia))]
+   public partial bool PuoCopiare { get; set; }
+
+   public string SuggerimentoCopia => PuoCopiare
+      ? Lingua.Istanza.T("stileLivello.copia.descrizione", "Aggiungi una copia dell'effetto sopra questa, con gli stessi valori")
+      : Lingua.Istanza.F("stileLivello.copia.troppe", EffettiLivello.CopieMassime);
+
    /// <summary>La casella: l'effetto si vede. La cambia l'utente, e la finestra quando le scelte tornano com'erano</summary>
    [ObservableProperty]
    public partial bool Accesa { get; set; }
@@ -86,12 +104,13 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
    /// <param name="livello">Il livello da cambiare</param>
    /// <param name="pagina">L'effetto da accendere e mostrare; null = le opzioni di fusione</param>
+   /// <param name="posto">Quale degli effetti del livello, se è una sua copia; -1 = la prima accesa</param>
    /// <param name="impostazioni">I valori predefiniti degli effetti e i colori recenti</param>
    /// <param name="salva">Salva le impostazioni</param>
    /// <param name="prova">Mostra le scelte sul quadro; con null torna com'era</param>
    /// <param name="luce">La luce globale del documento</param>
    /// <param name="grandezza">Quella del documento, se il livello non la dice</param>
-   public StileLivelloViewModel(Livello livello, TipoEffetto? pagina = null, Impostazioni? impostazioni = null, Action? salva = null, Action<OpzioniFusione?>? prova = null, LuceGlobale? luce = null, SKSizeI? grandezza = null)
+   public StileLivelloViewModel(Livello livello, TipoEffetto? pagina = null, Impostazioni? impostazioni = null, Action? salva = null, Action<OpzioniFusione?>? prova = null, LuceGlobale? luce = null, SKSizeI? grandezza = null, int posto = -1)
    {
       _livello = livello;
       _grandezza = grandezza ?? new SKSizeI(livello.Pixel.Width, livello.Pixel.Height);
@@ -103,18 +122,8 @@ public sealed partial class StileLivelloViewModel : ObservableObject
       Metodi = _gruppo ? AspettoLivelli.MetodiGruppo : AspettoLivelli.Metodi;
       SoglieLivello = new SoglieViewModel(this, sotto: false);
       SoglieSotto = new SoglieViewModel(this, sotto: true);
-      Pagina = Voci[1];
+      Disponi(_impostazioni.ElencoEffetti ?? [], _opzioni.Effetti);
       AggiornaCaselle();
-      foreach (VoceStile voce in Voci.Where(v => v.Tipo is not null))
-      {
-         voce.PropertyChanged += (_, e) =>
-         {
-            if (e.PropertyName == nameof(VoceStile.Accesa) && !_aggiornaCaselle)
-            {
-               Accendi(voce.Tipo!.Value, voce.Accesa);
-            }
-         };
-      }
 
       VoceProfilo.PropertyChanged += (_, e) =>
       {
@@ -134,20 +143,9 @@ public sealed partial class StileLivelloViewModel : ObservableObject
       AggiornaEsempio();
       if (pagina is TipoEffetto tipo)
       {
-         Pagina = Voci.First(v => v.Tipo == tipo);
+         Pagina = Voci.Where(v => v.Valore is not null).ElementAtOrDefault(posto) ?? Effetti.FirstOrDefault(v => v.Tipo == tipo && v.Valore is { Acceso: true }) ?? Rimetti(tipo);
       }
    }
-
-   /// <summary>Le pagine e gli effetti, nell'ordine in cui si disegnano: il primo sta sopra a tutti</summary>
-   public IReadOnlyList<VoceStile> Voci { get; } =
-   [
-      new("window.panel.stili", casella: false),
-      new("layer.layerStyle.opzioniDiFusione", casella: false),
-      VoceStile.Di(TipoEffetto.SmussoRilievo),
-      new("layer.layerStyle.bevel.contour", Lingua.Istanza.T("stileLivello.contorno", "Contorno"), rientro: true, diChi: TipoEffetto.SmussoRilievo),
-      new("layer.layerStyle.bevel.texture", Lingua.Istanza.T("stileLivello.texture", "Texture"), rientro: true, diChi: TipoEffetto.SmussoRilievo),
-      .. Enum.GetValues<TipoEffetto>().Where(t => t != TipoEffetto.SmussoRilievo).Select(VoceStile.Di)
-   ];
 
    /// <summary>La riga scelta nell'elenco. Scegliere un effetto lo accende anche</summary>
    public VoceStile? Pagina
@@ -163,9 +161,14 @@ public sealed partial class StileLivelloViewModel : ObservableObject
          Messaggio = null;
          //Cambia tutto quello che dipende dalla pagina, anche il colore dell'effetto
          OnPropertyChanged(string.Empty);
-         if (value.Tipo is TipoEffetto tipo)
+         if (_senzaAccendere)
          {
-            Accendi(tipo, true);
+            return;
+         }
+
+         if (value.Tipo is not null)
+         {
+            Accendi(value, true);
          }
          else if (PaginaProfilo)
          {
@@ -196,9 +199,6 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
    public bool PaginaBaglioreInterno => PaginaEffetto == TipoEffetto.BaglioreInterno;
 
-   //I pulsanti delle copie arrivano dopo l'ultimo effetto
-   public string? SuggerimentoEffetti { get; } = OpzioneElenco.NonRealizzata("layer.layerStyle.replace");
-
    public string? SuggerimentoStili { get; } = OpzioneElenco.NonRealizzata("window.panel.stili");
 
    public string? SuggerimentoVettoriale { get; } = OpzioneElenco.NonRealizzata("layer.vectorMask.add");
@@ -219,6 +219,7 @@ public sealed partial class StileLivelloViewModel : ObservableObject
          }
 
          _opzioni = value;
+         RiprendiRighe();
          Messaggio = null;
          OnPropertyChanged(string.Empty);
          SoglieLivello.Aggiorna();
@@ -379,7 +380,18 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
    /// <summary>Tutto torna com'era aprendo la finestra</summary>
    [RelayCommand]
-   private void Ripristina() => Opzioni = _iniziali;
+   private void Ripristina()
+   {
+      TipoEffetto? pagina = Pagina?.Tipo;
+      Disponi([.. Effetti.Select(v => v.Tipo!.Value)], _iniziali.Effetti);
+      Opzioni = _iniziali;
+      if (pagina is TipoEffetto tipo)
+      {
+         Scegli(Rimetti(tipo));
+      }
+
+      AggiornaCaselle();
+   }
 
    /// <summary>Le opzioni di fusione di un livello nuovo; il nome e gli effetti restano</summary>
    [RelayCommand]

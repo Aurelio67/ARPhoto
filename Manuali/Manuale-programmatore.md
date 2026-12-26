@@ -1838,7 +1838,7 @@ Modifica(documento, nome, id, s => RitaglioLivelli.Crea(s, s.Selezionati));
 
 ### 9.31 Stile livello: Opzioni di fusione (fase 5)
 
-**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.39): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
+**ID:** `layer.layerStyle.opzioniDiFusione` (Livello › Stile livello, ☰, tasto destro sulla riga, pulsante Stile, doppio clic sulla riga). Gli altri `layer.layerStyle.*` sono gli effetti (§§ 9.32–9.39) e le loro copie (§ 9.40): nella finestra e nel menu del pulsante si vedono spenti e si accendono da soli quando il catalogo li dà per `Completata`.
 
 **File:**
 
@@ -1912,7 +1912,7 @@ Modifica(documento, nome, "layer.layerStyle.opzioniDiFusione", s => StileLivello
 | `Views/SceltaColoreWindow` | Il colore, con la prova sul quadro |
 | `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | Il blocco `lfx2` |
 
-**Il dato** è `Livello.Effetti`: un elenco immutabile, dal più alto al più basso, più l'interruttore di tutti (`Visibili`). Ogni effetto è un `record` con `Acceso`, `Metodo`, `Opacita` e i valori suoi. L'elenco accetta già più copie dello stesso tipo.
+**Il dato** è `Livello.Effetti`: un elenco immutabile, dal più alto al più basso, più l'interruttore di tutti (`Visibili`). Ogni effetto è un `record` con `Acceso`, `Metodo`, `Opacita` e i valori suoi. L'elenco accetta più copie dello stesso tipo (§ 9.40): `Con` sostituisce la prima.
 
 ```csharp
 SovrapposizioneColore blu = SovrapposizioneColore.Iniziale with { Colore = new SKColor(30, 90, 220), Opacita = 0.6 };
@@ -1941,7 +1941,7 @@ Modifica(documento, nome, "layer.layerStyle.sovrapposizioneColore", s => StileLi
 
 **Nelle impostazioni:** `SovrapposizioneColore` (i valori predefiniti, `null` se sono quelli originali) e `ColoriRecenti` (dieci).
 
-**Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`.
+**Nel PSD** il blocco `lfx2` è un descrittore: `masterFXSwitch` per l'interruttore di tutti e un oggetto `SoFi` con `enab`, `Md  `, `Clr ` e `Opct`. Con più copie il blocco è `lmfx` (§ 9.40).
 
 **Aggiungere un effetto:** i tipi ci sono già tutti in `TipoEffetto`; servono un record derivato da `EffettoLivello`; il disegno in `Fusione.Effetti` (e che cosa ne pensa `SoloTinta`), o come ai §§ 9.33–9.39 se esce dal bordo; la pagina nella finestra; l'oggetto in `FormatoPsd.Effetti`; lo stato `Completata` nel catalogo, che accende voci di menu, elenco della finestra e filtro.
 
@@ -2400,6 +2400,54 @@ La traccia si prepara a parte come se coprisse ogni punto, le si disegna sopra i
 >
 > A 21 megapixel: circa 140 ms con i valori iniziali, trascinando un cursore e con il contorno acceso (240 cambiando l'intervallo con l'anti-alias), 265 con *Rilievo* e *Rilievo a cuscinetto*, 515 con il livello in *Moltiplica*. Con la texture i tempi sono gli stessi; cambiandone la profondità 150, trascinandola 155, cambiandone la scala 180. Il rilievo traccia: 160 con la traccia interna, poco meno di un secondo con quella esterna o centrata, come ogni rilievo che esce dal livello insieme a una traccia. `SenzaTraccia` è l'ultimo passo di chi non ha una traccia: ripete gli stessi arrotondamenti di `ConTraccia` con meno calcoli.
 
+### 9.40 Più copie dello stesso effetto (fase 5)
+
+**ID:** `layer.layerStyle.replace` (apre la finestra sugli effetti che il livello ha già). Le copie non hanno un comando loro: si fanno nella finestra.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/EffettiLivello.cs` | `AmmetteCopie`, `CopieMassime` (dieci), `ConCopie` |
+| `Modello/Fusione.Copie.cs` | Più tracce sullo stesso livello |
+| `ViewModels/StileLivelloViewModel.Elenco.cs` | L'elenco: aggiungere, spostare, togliere, menu, righe ricordate |
+| `Servizi/Salvataggio/FormatoPsd.Effetti.cs` | Il blocco `lmfx` |
+
+**Il dato** è lo stesso di prima: `EffettiLivello` è un elenco dal più alto al più basso, e due effetti dello stesso tipo stanno vicini. `Di(tipo)` e `Con(effetto)` guardano **solo la prima copia**: chi lavora su una riga precisa ne usa il posto nell'elenco, e chi disegna li scorre tutti.
+
+**Nella finestra** una riga è una `VoceStile` che tiene il suo effetto in `Valore` (e quello con cui è partita in `Iniziale`). Le pagine non scrivono nel livello: chiamano `Con(effetto)`, che mette l'effetto nella riga scelta e rifà l'elenco da tutte le righe accese (`DalleRighe`).
+
+| Metodo | Cosa fa |
+|---|---|
+| `Duplica` | Una riga nuova sopra questa, con lo stesso `Valore` |
+| `Sposta` | Scambia i **valori** di due righe vicine dello stesso tipo. Le righe restano dove sono: spostandole, l'elenco perderebbe la selezione |
+| `Togli`, `TogliSpenti`, `MostraTutti`, `RipristinaElenco` | Il cestino e il menu |
+| `DaRicordareElenco` | I tipi delle righe, da scrivere in `Impostazioni.ElencoEffetti` (`null` = una riga per effetto) |
+
+**Le tracce.** Con una sola non cambia niente: la strada è quella del § 9.33. Con più di una, `Fusione.Copie` tiene separate le due parti di ogni punto, quella dove c'è il livello e quella fuori (`ParteTraccia`):
+
+1. in ognuna le tracce si stendono dalla più bassa, come se coprissero l'intero punto;
+2. alla fine le due parti si uniscono secondo la forma del livello.
+
+| Caso | Regola |
+|---|---|
+| Nessuna ha *Sovrastampa* | Ogni traccia si mescola con ciò che c'è **sotto il livello** e prende il posto delle altre |
+| Almeno una ce l'ha | Vale per tutte: ognuna si mescola con quelle sotto di lei. Conta la traccia che da quella parte arriva più lontano (`PiuLarga`): il suo bordo dà la forma di tutta la pila, e l'opacità del livello si applica solo a lei |
+| *Rilievo traccia* | Per il rilievo le tracce sono una sola (`TracceInsieme`). Una esterna insieme a una interna o centrata: `TracceMiste` |
+
+Se tutto è in *Normale* la pila diventa un livello solo, come con una traccia (`ConPiuTracce`).
+
+**Ombre, colori e sfumature** si disegnano una dopo l'altra, dalla più bassa. Le forme restano in memoria una per copia: la chiave comprende il posto, e quelle delle copie tolte si buttano.
+
+**Nel PSD** un livello con copie ha il blocco `lmfx` al posto di `lfx2`: gli effetti ripetibili sono in liste (`frameFXMulti`, `dropShadowMulti`, `innerShadowMulti`, `solidFillMulti`, `gradientFillMulti`), dalla copia più alta. Un livello senza copie si scrive come prima.
+
+> [!NOTE]
+> 1785 casi con più copie, in PSD (135, scelti in ogni gruppo, anche in PSB: gli stessi pixel), di cui 1749 punto per punto: 1674 entro 6 su 255. Gli altri: *Colore più scuro* e *Colore più chiaro* (soglia, fino a 140 su poco più dell'1% dei punti), *Saturazione* (fino a 35, sotto l'1%), la traccia di un gruppo che attraversa e ha contenuto sfumato (una colonna di punti, 0,7%), sfumature ad angolo sul taglio (quattro punti), dieci ombre o dieci sfumature insieme (arrotondamenti); negli altri casi fino a 12. Con *Dissolvi* si confronta il colore medio: entro 4. Un livello senza copie dà gli stessi byte di prima, su 4800 composizioni.
+>
+> Una differenza che non dipende dalle copie: una traccia sola con *Sovrastampa*, un metodo come *Differenza*, *Lineare scherma* o *Lineare brucia* e l'opacità del livello sotto 100 (fino a 48). Con più tracce il calcolo è già quello giusto.
+>
+> A 21 megapixel, con una, due, tre e dieci copie: tracce esterne in *Normale* 34, 81, 73 e 162 ms; ombre esterne 67, 125, 184 e 590; ombre interne 80, 131, 182 e 530; colori 11, 12, 14 e 21; sfumature 38, 49, 61 e 140. Tracce in *Moltiplica* 517 con una, 895 con due, 1107 con tre. *Rilievo traccia* con due tracce: 2,2 secondi. Cambiando una traccia su tre 75, trascinando un'ombra su tre 187.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -2646,7 +2694,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.39) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.40) |
 | `ARPhoto/ViewModels/ElencoContorniViewModel.cs`, `ModificaContornoViewModel.cs` | L'elenco dei contorni e la finestra che ne disegna uno (§ 9.35) |
 | `ARPhoto/ViewModels/LuceGlobaleViewModel.cs` | Finestra Luce globale (§ 9.34) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
@@ -2738,6 +2786,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Più copie dello stesso effetto: § 9.40, `Fusione.Copie`, `StileLivelloViewModel.Elenco`, blocco `lmfx`, §§ 9.31 e 9.32 aggiornati. |
 | Dicembre 2026 | Texture del rilievo: § 9.39, `TramaRilievo`, `FormaRilievo.Chiari` e `ConTrama`, `Pattern.Grigio`, `StileLivelloViewModel.Trama`, § 9.37 aggiornato. |
 | Dicembre 2026 | Contorno del rilievo e rilievo traccia: § 9.39, `ProfiloRilievo`, `FormaRilievo.Contorna` e `Su`, `StileLivelloViewModel.Profilo`, § 9.35 aggiornato. |
 | Dicembre 2026 | Smusso ed effetto rilievo: § 9.39, `FormaRilievo`, `Fusione.Rilievi`, `StileSmusso` e `TecnicaSmusso`, §§ 9.31, 9.32 e 9.35 aggiornati. |

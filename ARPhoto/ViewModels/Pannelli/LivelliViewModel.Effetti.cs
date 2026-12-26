@@ -66,7 +66,7 @@ public sealed partial class RigaLivello
    public string SuggerimentoFrecciaEffetti => (EffettiAperti ? Lingua.Istanza.T("effetti.freccia.chiudi", "Chiudi gli effetti") : Lingua.Istanza.T("effetti.freccia.apri", "Mostra gli effetti nel pannello"))
       + Environment.NewLine + Lingua.Istanza.T("effetti.freccia", "Alt+clic: di tutti i livelli");
 
-   public string SuggerimentoEffetti => Lingua.Istanza.F("effetti.segno", string.Join(", ", _effettiMostrati.Elenco.Select(e => VoceStile.Nome(e.Tipo))));
+   public string SuggerimentoEffetti => Lingua.Istanza.F("effetti.segno", string.Join(", ", _effettiMostrati.Elenco.GroupBy(e => e.Tipo).Select(g => VoceStile.Nome(g.Key) + (g.Count() > 1 ? $" ×{g.Count()}" : string.Empty))));
 
    public IReadOnlyList<RigaEffetto> RigheEffetti { get; private set; } = [];
 
@@ -96,6 +96,9 @@ public sealed partial class LivelliViewModel
 {
    /// <summary>L'occhio di un effetto (posto del livello, posto dell'effetto; -1 = tutti)</summary>
    public Action<int, int>? CommutaEffetto { get; set; }
+
+   /// <summary>Doppio clic su un effetto (posto del livello, posto dell'effetto): la sua pagina, anche se è una copia</summary>
+   public Action<int, int>? ApriEffetto { get; set; }
 
    /// <summary>Un effetto (o tutti, con -1) trascinato sul cestino</summary>
    public Action<int, int>? EliminaEffetto { get; set; }
@@ -171,5 +174,5 @@ public sealed partial class LivelliViewModel
 
    /// <summary>Il solo livello selezionato ha l'effetto, acceso</summary>
    public static bool HaEffettoAcceso(StatoDocumento? stato, TipoEffetto tipo) =>
-      stato is { Selezionati.Count: 1, LivelloAttivo: Livello livello } && livello.Effetti.Di(tipo) is { Acceso: true };
+      stato is { Selezionati.Count: 1, LivelloAttivo: Livello livello } && livello.Effetti.Elenco.Any(e => e.Tipo == tipo && e.Acceso);
 }

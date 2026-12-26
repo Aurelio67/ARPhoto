@@ -10,8 +10,6 @@ namespace ARPhoto.ViewModels;
 /// </summary>
 public sealed partial class StileLivelloViewModel
 {
-   private VoceStile VoceProfilo => Voci[3];
-
    public bool PaginaProfilo => Pagina == VoceProfilo;
 
    /// <summary>Con lo smusso o il contorno spenti le scelte della pagina non si vedrebbero</summary>
@@ -36,7 +34,7 @@ public sealed partial class StileLivelloViewModel
    public bool IntervalloConta => Smusso.Stile switch
    {
       StileSmusso.Rilievo or StileSmusso.Cuscinetto => false,
-      StileSmusso.Traccia => _opzioni.Effetti.Di(TipoEffetto.Traccia) is not Traccia { Posizione: PosizioneTraccia.Centrata },
+      StileSmusso.Traccia => _opzioni.Effetti.DaDisegnare.OfType<Traccia>().Select(t => t.Posizione).Distinct().ToList() is [] or [not PosizioneTraccia.Centrata],
       _ => true
    };
 
@@ -45,7 +43,11 @@ public sealed partial class StileLivelloViewModel
       : Lingua.Istanza.T("effetti.smusso.intervallo.nonConta", "Il rilievo sta metà dentro e metà fuori dal bordo: il contorno lo copre sempre tutto, e l'intervallo non cambia niente");
 
    /// <summary>Apre la pagina, che accende il contorno e lo smusso</summary>
-   public void MostraProfilo() => Pagina = VoceProfilo;
+   public void MostraProfilo()
+   {
+      _ = Rimetti(TipoEffetto.SmussoRilievo);
+      Pagina = VoceProfilo;
+   }
 
    //Il contorno sta sullo smusso: accendendolo si accende anche lui
    private void AccendiProfilo(bool acceso)
@@ -55,7 +57,7 @@ public sealed partial class StileLivelloViewModel
          SmussoRilievo smusso = Smusso;
          Opzioni = _opzioni with
          {
-            Effetti = _opzioni.Effetti.Con(smusso with { Acceso = acceso || smusso.Acceso, Profilo = smusso.Profilo with { Acceso = acceso } }) with { Visibili = acceso || _opzioni.Effetti.Visibili }
+            Effetti = Con(smusso with { Acceso = acceso || smusso.Acceso, Profilo = smusso.Profilo with { Acceso = acceso } }) with { Visibili = acceso || _opzioni.Effetti.Visibili }
          };
       }
    }

@@ -178,7 +178,7 @@ public sealed partial class StileLivelloViewModel
 
       //La luce è una sola: la seguono anche le altre ombre di questo livello
       LuceGlobale luce = _opzioni.Luce with { Angolo = angolo };
-      EffettiLivello effetti = _opzioni.Effetti.Con(ombra);
+      EffettiLivello effetti = Con(ombra);
       Opzioni = _opzioni with { Luce = luce, Effetti = effetti with { Elenco = [.. effetti.Elenco.Select(luce.Su)] } };
    }
 

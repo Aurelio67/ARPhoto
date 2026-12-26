@@ -173,7 +173,7 @@ public static partial class Fusione
       bool attraversa = fondo is { Gruppo: true, Metodo: MetodoFusione.Attraversa }, insieme = fondo.Avanzata.RitagliatiInsieme || ritagliati.Count == 0;
       SKImage? scoperto = fondo.Avanzata.Foratura == Foratura.Nessuna ? null : fori.Di(fondo.Avanzata.Foratura);
       Sagome? sagome = foglio.Sagome(fondo);
-      bool effettiSopra = fondo.Effetti.SiVedono && (!fondo.Avanzata.EffettiInsieme || sagome is { OmbraInterna: not null } or { Rilievo.Count: > 0 });
+      bool effettiSopra = fondo.Effetti.SiVedono && (!fondo.Avanzata.EffettiInsieme || sagome is { OmbreInterne.Count: > 0 } or { Rilievo.Count: > 0 });
       //La trasparenza che non dà la forma conta solo per la foratura, per gli effetti e per i ritagliati che si mescolano da soli
       bool daiPixel = fondo.Avanzata.TrasparenzaForma || (insieme && fondo.Avanzata.Foratura == Foratura.Nessuna && !effettiSopra && sagome is null);
       int coperto = effettiSopra ? 1 : 0;

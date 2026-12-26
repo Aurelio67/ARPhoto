@@ -351,7 +351,8 @@ internal sealed record ParteSmusso(SmussoRilievo Smusso, bool Ombre, bool Fuori,
 
    /// <summary>Le parti che si vedono, luci e ombre, da una parte del bordo.</summary>
    /// <param name="traccia">Quella del livello, se si vede</param>
-   public static IEnumerable<ParteSmusso> Di(SmussoRilievo smusso, bool fuori, bool conForma, Traccia? traccia)
+   /// <param name="miste">Le tracce sono più di una, e solo qualcuna sta tutta fuori</param>
+   public static IEnumerable<ParteSmusso> Di(SmussoRilievo smusso, bool fuori, bool conForma, Traccia? traccia, bool miste = false)
    {
       if (smusso.Stile == StileSmusso.Traccia)
       {
@@ -363,14 +364,19 @@ internal sealed record ParteSmusso(SmussoRilievo Smusso, bool Ombre, bool Fuori,
 
          //Le pendenze sono quelle del bordo del livello, anche dove la traccia è più stretta o più larga di loro
          smusso = smusso with { Stile = traccia.Posizione switch { PosizioneTraccia.Esterna => StileSmusso.Esterno, PosizioneTraccia.Interna => StileSmusso.Interno, _ => StileSmusso.Rilievo } };
+            if (miste)
+            {
+               //Il rilievo di una traccia esterna, visto anche dentro il livello
+               smusso = smusso with { Stile = StileSmusso.Esterno };
+            }
       }
       else
       {
-         traccia = null;
+         (traccia, miste) = (null, false);
       }
 
       bool suTraccia = traccia is not null;
-      return (fuori ? smusso.Fuori : smusso.Dentro) ? new ParteSmusso[]
+      return miste || (fuori ? smusso.Fuori : smusso.Dentro) ? new ParteSmusso[]
       {
          new(smusso, false, fuori, conForma, suTraccia) { Metodo = smusso.Metodo, Opacita = smusso.Opacita, Colore = smusso.ColoreLuci },
          new(smusso, true, fuori, conForma, suTraccia) { Metodo = smusso.MetodoOmbre, Opacita = smusso.OpacitaOmbre, Colore = smusso.ColoreOmbre }
@@ -381,6 +387,9 @@ internal sealed record ParteSmusso(SmussoRilievo Smusso, bool Ombre, bool Fuori,
 /// <summary>Gli effetti di un livello, dal più alto al più basso, e l'interruttore che li mostra o li nasconde tutti</summary>
 public sealed record EffettiLivello
 {
+   /// <summary>Quante copie di uno stesso effetto può avere un livello</summary>
+   public const int CopieMassime = 10;
+
    /// <summary>Un livello senza effetti</summary>
    public static EffettiLivello Nessuno { get; } = new();
 
@@ -392,6 +401,9 @@ public sealed record EffettiLivello
 
    public bool Vuoto => Elenco.Count == 0;
 
+   /// <summary>C'è almeno un effetto in più di una copia, accesa o spenta</summary>
+   public bool ConCopie => Elenco.Select(e => e.Tipo).Distinct().Count() < Elenco.Count;
+
    /// <summary>Almeno un effetto cambia l'immagine</summary>
    public bool SiVedono => Visibili && Elenco.Any(SiVede);
 
@@ -399,6 +411,9 @@ public sealed record EffettiLivello
    public IEnumerable<EffettoLivello> DaDisegnare => Visibili ? Elenco.Reverse().Where(SiVede) : [];
 
    public EffettoLivello? Di(TipoEffetto tipo) => Elenco.FirstOrDefault(e => e.Tipo == tipo);
+
+   /// <summary>Un livello può avere questo effetto più di una volta, fino a <see cref="CopieMassime"/></summary>
+   public static bool AmmetteCopie(TipoEffetto tipo) => tipo is TipoEffetto.Traccia or TipoEffetto.OmbraInterna or TipoEffetto.SovrapposizioneColore or TipoEffetto.SovrapposizioneSfumatura or TipoEffetto.OmbraEsterna;
 
    /// <summary>Con l'effetto indicato al posto di quello dello stesso tipo o, se non c'era, al posto che gli spetta</summary>
    public EffettiLivello Con(EffettoLivello effetto)

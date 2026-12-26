@@ -1936,7 +1936,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30), **Finitura lucida** (§ 15.31), **Smusso ed effetto rilievo** (§ 15.32).
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30), **Finitura lucida** (§ 15.31), **Smusso ed effetto rilievo** (§ 15.32). Alcuni effetti si possono mettere più volte (§ 15.33).
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -2080,6 +2080,7 @@ Un livello con effetti ha a destra il segno ***fx***, grigio se sono tutti nasco
 | Nascondere un effetto | L'**occhio** della sua riga: i valori restano |
 | Nasconderli tutti insieme | L'occhio della riga *Effetti*, o tasto destro › *Disattiva effetti di livello*, che vale per tutti i livelli selezionati |
 | Cambiare un effetto | **Doppio clic** sulla sua riga |
+| Metterne un altro uguale | Il **+** nella finestra Stile livello (§ 15.33): ogni copia ha la sua riga |
 | Eliminare un effetto | Trascinare la sua riga sul **cestino**; trascinando *fx* o la riga *Effetti* si eliminano tutti |
 | Aprire le opzioni di fusione | Doppio clic su *fx* o sulla riga *Effetti* |
 
@@ -2096,7 +2097,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
-> Le copie dello stesso effetto e il loro ordine, copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
+> Copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
 
 ### 15.26 La Traccia
 
@@ -2549,6 +2550,53 @@ Senza una traccia accesa non si vede niente: la finestra lo dice in basso, e bas
 - **Ruotando o riflettendo l'immagine** girano anche la luce e la texture.
 - **Unisci sotto**, occhio, cestino, filtro e salvataggio in **PSD** e **PSB** funzionano come per gli altri effetti (§ 15.25).
 
+### 15.33 Più copie dello stesso effetto
+
+Un livello può avere più volte lo stesso effetto, con valori diversi: tre tracce una dentro l'altra, un'ombra vicina e scura con una larga e leggera, due sfumature sovrapposte.
+
+<p align="center">
+  <img src="immagini/effetti-copie.png" width="95%" alt="La casa con una traccia, con tre tracce di colori diversi e con due ombre esterne">
+  <br><em>Figura 15.70 — La casa con una traccia sola, con tre tracce una dentro l'altra e con due ombre dello stesso colore ma di direzione diversa.</em>
+</p>
+
+Le copie si fanno nella finestra **Stile livello** (§ 15.24), con il pulsante **+** a destra del nome. Ce l'hanno cinque effetti: **Traccia**, **Ombra interna**, **Sovrapposizione colore**, **Sovrapposizione sfumatura** e **Ombra esterna**. Ognuno può averne fino a dieci.
+
+<p align="center">
+  <img src="immagini/stile-livello-copie.png" width="80%" alt="La finestra Stile livello con tre tracce nell'elenco">
+  <br><em>Figura 15.71 — Tre tracce nell'elenco. In basso, i pulsanti per aggiungere, spostare e togliere.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **+** accanto al nome | Mette una copia **sopra** questa, accesa e con gli stessi valori, e ne apre la pagina. Con dieci copie è grigio |
+| Bacchetta in fondo all'elenco | Apre il menu dell'elenco (qui sotto) |
+| **Freccia su**, **Freccia giù** | Scambia la copia scelta con quella accanto. Si spostano solo le copie dello stesso effetto: l'ordine fra effetti diversi è fisso |
+| **Cestino** | Toglie dall'elenco l'effetto scelto, e dal livello. Vale per tutti gli effetti, anche per l'ultima copia: si riprende dal menu |
+
+Il menu della bacchetta:
+
+| Voce | Effetto |
+|---|---|
+| Nome di un effetto | Lo aggiunge con i suoi valori predefiniti, sopra le copie che ci sono già. È grigio se l'effetto c'è e non ammette copie, o se ne ha già dieci |
+| **Mostra tutti gli effetti** | Rimette nell'elenco, spenti, gli effetti tolti |
+| **Elimina effetti spenti** | Toglie dall'elenco tutte le righe senza spunta |
+| **Ripristina elenco predefinito** | Una riga per effetto, tutte spente. Gli effetti del livello si tolgono |
+
+**L'ordine conta**: la copia più in alto copre le altre. Una copia appena fatta è uguale a quella di sotto e la nasconde: per vederle tutte e due va cambiata, per esempio dando a quella di sotto una dimensione più grande.
+
+> [!TIP]
+> Per una cornice a più colori: accendi *Traccia* larga 30, premi **+** e porta la nuova a 20 con un altro colore, poi ancora **+** e 10.
+
+**Nel pannello Livelli** ogni copia ha la sua riga, con il suo **occhio**; il **doppio clic** apre proprio quella, e trascinandola sul **cestino** si elimina solo lei.
+
+**Da sapere**
+
+- ARPhoto ricorda quali righe ci sono nell'elenco, copie comprese, e le ripropone spente la volta dopo, anche su un altro livello e dopo aver chiuso il programma. *Ripristina elenco predefinito* lo riporta all'inizio.
+- Con più tracce, *Sovrastampa* vale per tutte se è accesa in una: ognuna si mescola con quelle che ha sotto. Se è spenta in tutte, dove due tracce si incrociano resta quella più in alto.
+- *Rilievo traccia* (§ 15.32) dà rilievo a tutte le tracce insieme.
+- Trascinando un'ombra o una sfumatura sul quadro si sposta la copia della pagina aperta. Le ombre che usano la luce globale girano comunque insieme (§ 15.27): per averne due in direzioni diverse, togli *Usa luce globale* a una.
+- Le copie si salvano ancora modificabili in **PSD** e **PSB**.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -2796,6 +2844,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentaseiesima edizione: più copie dello stesso effetto (§ 15.33, figure 15.70 e 15.71); §§ 15.24 e 15.25 aggiornati; figure 15.41, 15.42, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63, 15.65, 15.67 e 15.69 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentacinquesima edizione: texture del rilievo (§ 15.32, figure 15.68 e 15.69); §§ 15.25 e 15.30 e gesti del mouse aggiornati; figure 15.41, 15.42, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63, 15.65 e 15.67 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentaquattresima edizione: contorno del rilievo e rilievo traccia (§ 15.32, figure 15.66 e 15.67); §§ 15.25 e 15.28 aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63 e 15.65 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentatreesima edizione: Smusso ed effetto rilievo (§ 15.32, figure 15.64 e 15.65); §§ 15.24, 15.25, 15.27 e 15.28, gesti del mouse e glossario aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.47, 15.49, 15.51, 15.54, 15.57, 15.60 e 15.63 rifatte. |

@@ -37,12 +37,12 @@ public sealed partial class StileLivelloViewModel
       ? Lingua.Istanza.T("effetti.smusso.senzaTraccia", "Per vedere il rilievo accendi la Traccia nell'elenco a sinistra")
       : null;
 
-   private bool ConTraccia => _opzioni.Effetti.Di(TipoEffetto.Traccia) is { Acceso: true };
+   private bool ConTraccia => _opzioni.Effetti.Elenco.Any(e => e is Traccia { Acceso: true });
 
    /// <summary>Accende lo smusso con lo stile Rilievo traccia, come scegliendolo dall'elenco</summary>
    public void ScegliRilievoTraccia()
    {
-      Pagina = Voci.First(v => v.Tipo == TipoEffetto.SmussoRilievo);
+      Pagina = Rimetti(TipoEffetto.SmussoRilievo);
       Smusso = Smusso with { Stile = StileSmusso.Traccia };
    }
 
@@ -212,7 +212,7 @@ public sealed partial class StileLivelloViewModel
       }
 
       //La luce è una sola: la seguono anche le ombre di questo livello
-      EffettiLivello effetti = _opzioni.Effetti.Con(Smusso);
+      EffettiLivello effetti = Con(Smusso);
       Opzioni = _opzioni with { Luce = luce, Effetti = effetti with { Elenco = [.. effetti.Elenco.Select(luce.Su)] } };
    }
 

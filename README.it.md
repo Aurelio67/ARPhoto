@@ -49,6 +49,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Dare spessore a un livello con **Smusso ed effetto rilievo**: sporgente, scavato o premuto nel fondo, morbido o scolpito, con la luce da trascinare in un cerchio. Il **contorno del rilievo** è una curva che dà allo spigolo gole e modanature, il **rilievo traccia** fa di una traccia una cornice in rilievo, e la **texture** segna la superficie con un pattern, come cuoio o muro.
 - Coprire un livello con una **sfumatura** (**Sovrapposizione sfumatura**), o usarla per riempire una traccia o un bagliore: lineare, radiale, ad angolo, riflessa o a rombo, da trascinare direttamente sul quadro. Ce ne sono 46 fra cui scegliere, se ne fanno di nuove con colori, opacità o disturbo, e si scambiano con i file `.grd`.
 - Coprire un livello con un **pattern** (**Sovrapposizione pattern**), o usarlo per riempire una traccia: girato, ingrandito e trascinato direttamente sul quadro. Ce ne sono 39 fra cui scegliere (stoffe, mattoni, legno, puntini), se ne fanno di nuovi dalle proprie immagini, e si scambiano con i file `.pat`.
+- Mettere **più volte lo stesso effetto** su un livello: fino a dieci tracce, ombre, colori o sfumature, ognuna con i suoi valori, da spostare su e giù finché stanno nell'ordine giusto.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
 - Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
@@ -130,7 +131,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1337 funzioni, e a dicembre 2026 ne sono pronte 188. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1337 funzioni, e a dicembre 2026 ne sono pronte 189. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -139,14 +140,14 @@ Il catalogo contiene 1337 funzioni, e a dicembre 2026 ne sono pronte 188. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 107 |
-| 5 | Livelli avanzati | 64 / 182 |
+| 5 | Livelli avanzati | 65 / 182 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Gli effetti di livello ci sono tutti; il prossimo passo è usarne più copie sullo stesso livello, riordinarli, copiarli e raccoglierli in stili.
+Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello; il prossimo passo è copiarli da un livello all'altro e raccoglierli in stili.
 
 ## Manuali
 
