@@ -23,7 +23,7 @@ public static partial class Fusione
          if (t <= 0.0) { return half4(r); }
          float forza = sovrastampa > 0.0 ? sovrastampa * float(velina.eval(p).a) * (coperto > 0.0 ? dietroVisibile(parte == 1.0 ? r : d, coperto > 1.0) : 1.0) : 1.0;
          float4 colpo = float4(tinta, 1.0) * forza;
-         if (tracciaPuntini > 0.0) { colpo = pieno * forza > caso(p) ? float4(tinta, 1.0) / max(pieno, 0.00001) : float4(0.0); }
+         if (tracciaPuntini > 0.0) { colpo = pieno > casi(p).y ? float4(tinta, 1.0) * forza / max(pieno, 0.00001) : float4(0.0); }
          return half4(mix(r, mescola(colpo, dietro), t));
       }
       """;
@@ -103,7 +103,7 @@ public static partial class Fusione
       Concludi(foglio, acceso, accesoFuori, null);
 
       void Concludi(Foglio dove, SKImage dentro, Ombrato fuori, ParteTraccia? parte) =>
-         UnisciTraccia(dove, livello, bordo, sotto, dentro, null, destinazione, ritaglio, null, dissolvi && parte is null, totale: false, coperto, fuori, parte);
+         UnisciTraccia(dove, livello, bordo, sotto, dentro, null, destinazione, ritaglio, null, dissolvi && parte is null, totale: false, coperto, fuori, parte, aPuntini: dissolvi);
 
       SKImage Stese(ParteTraccia parte, Func<SKImage> inizio)
       {

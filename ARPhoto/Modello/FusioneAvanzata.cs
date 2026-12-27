@@ -48,6 +48,12 @@ public sealed record FusioneAvanzata
    /// <summary>Una soglia nasconde qualche colore, del livello o di quello che c'è sotto</summary>
    public bool ConSoglie => Enum.GetValues<CanaleFondiSe>().Any(c => Soglie(c, sotto: false) != SoglieFusione.Piene || Soglie(c, sotto: true) != SoglieFusione.Piene);
 
+   /// <summary>Una soglia nasconde qualche colore del livello</summary>
+   public bool ConSoglieLivello => Enum.GetValues<CanaleFondiSe>().Any(c => Soglie(c, sotto: false) != SoglieFusione.Piene);
+
+   /// <summary>Le stesse opzioni, ma senza le soglie sui colori di quello che c'è sotto</summary>
+   public FusioneAvanzata SenzaSoglieSotto => this with { GrigioSotto = SoglieFusione.Piene, RossoSotto = SoglieFusione.Piene, VerdeSotto = SoglieFusione.Piene, BluSotto = SoglieFusione.Piene };
+
    public SoglieFusione Soglie(CanaleFondiSe canale, bool sotto) => (canale, sotto) switch
    {
       (CanaleFondiSe.Rosso, false) => RossoLivello,

@@ -593,7 +593,20 @@ MetodoFusione.Moltiplica => "b * s",
 MetodoFusione.LuceLineare => "b + 2.0 * meta(s) - 1.0",   //meta() porta il grigio 128 esattamente a metà
 ```
 
-*Dissolvi* non è una formula sui colori: uno shader sceglie quali punti restano, sempre gli stessi nello stesso posto.
+*Dissolvi* non è una formula sui colori: uno shader sceglie quali punti restano, sempre gli stessi nello stesso posto. I sorteggi sono quattro, che `casi` ricava da un calcolo solo, e un punto si vede se passa tutti quelli che lo riguardano:
+
+| Numero | Che cosa sceglie |
+| --- | --- |
+| `x` | l'opacità dei livelli |
+| `y` | il riempimento, gli effetti in *Dissolvi* (anche su un livello con un altro metodo) e la trasparenza che non dà la forma |
+| `z` | la trasparenza e la maschera dei livelli |
+| `w` | l'opacità, la trasparenza e la maschera di un gruppo, insieme |
+
+Con un sorteggio solo un livello sparirebbe sotto un altro in *Dissolvi*: i suoi puntini cadrebbero tutti negli stessi posti. Un gruppo usa `w` solo se non ha effetti, ritagliati, foratura o soglie e il riempimento è a 100 (`ConSorteggioSuo`); altrimenti fa come un livello. Chi disegna a puntini passa a `Puntini` un `Sorteggio`; nei programmi della fusione avanzata `minimo` dice quanto deve valere la forma perché il punto si veda. Le soglie di *Fondi se* non partecipano ai sorteggi: velano i puntini già scelti (§ 9.31).
+
+> Verificato su 932 documenti di prova con forme vere, per colore medio: tutti entro 4 su 255. Nei riquadri di colore pieno le quote dei puntini sono entro il 2,5% in 674 casi su 689; gli altri sono una traccia con una sfumatura semitrasparente e gruppi con canali esclusi o con la trasparenza che non dà la forma. A 21 megapixel tre livelli in *Dissolvi* costano 57 ms.
+>
+> Con *Fondi se* o una foratura, altri 816 documenti con forme vere (colore medio entro 2,1) e 1401 riquadri di colore pieno (quote e colori tutti giusti).
 
 > [!IMPORTANT]
 > Le formule sono state verificate con un documento di prova con i 27 metodi, liberi e ritagliati, con trasparenze diverse: lo scarto massimo dai valori attesi è di 3 su 255 (*Dissolvi* escluso, i puntini sono casuali). Dieci metodi sono stati verificati anche su tutte le coppie di grigi: massimo 1. Chi tocca una formula ripete la verifica.
@@ -1871,8 +1884,11 @@ Modifica(documento, nome, "layer.layerStyle.opzioniDiFusione", s => StileLivello
 |---|---|
 | Canali esclusi | Resta il valore premoltiplicato di sotto; l'alfa è il massimo dei due |
 | Soglie | Nero `(v − da + 1) / (a − da + 1)`, bianco `(a − v + 1) / (a − da + 1)`, tenuti fra 0 e 1 e arrotondati in basso a 1/255. Si prende il minore dei due; il maggiore, se il nero supera il bianco. Grigio = `(4915 R + 9667 G + 1802 B + 8192) / 16384` |
-| Soglie del livello sottostante | Dove sotto è trasparente non contano; dentro una maschera di ritaglio contano per intero |
-| Foratura | Il livello si mescola con ciò che si scopre, e il risultato prende il posto di ciò che c'era, secondo forma × opacità. Le soglie nascondono i pixel, non il buco |
+| Soglie del livello sottostante | Dove sotto è trasparente non contano; dentro una maschera di ritaglio contano per intero. Con i ritagliati non insieme velano anche loro: `coperto` le porta alla fine, in `ConForma`. Per un gruppo che attraversa il suo contenuto si prepara con `SenzaSoglieSotto`, altrimenti conterebbero due volte |
+| Soglie del livello con gli otto metodi del § 9.25 | Agiscono come il riempimento, punto per punto: `pieno · mostrato(s)` ammorbidisce il colore (`ElementoConSoglie`, `LivelloPienoConSoglie`, con `MescolaTratti`). Quelle di sotto agiscono sempre come l'opacità |
+| *La trasparenza dà forma al livello* spenta, con gli otto metodi del § 9.25 | La trasparenza del livello non è più un bordo: agisce come il riempimento, anche al 100%, e ammorbidisce il colore. La forma è tutta la maschera, o tutto il quadro, e `min(s.a / f, 1)` si moltiplica con riempimento e soglie nello stesso `ElementoConSoglie`. Con gli altri metodi, senza foratura, effetti o ritagliati separati, il risultato non cambia |
+| Soglie di un livello in *Dissolvi* | Velano i puntini, non li scelgono: quali punti si vedono lo dicono opacità, riempimento e trasparenza, e le soglie dicono quanto |
+| Foratura | Il livello si mescola con ciò che si scopre, e il risultato prende il posto di ciò che c'era, secondo forma × opacità. Le soglie nascondono i pixel, non il buco. In *Dissolvi* anche il buco è a puntini, gli stessi della forma |
 | Che cosa si scopre | `Fori`: lo Sfondo visibile, o la trasparenza. In un gruppo che attraversa la superficiale si ferma sotto il gruppo; un gruppo che si unisce da solo ferma tutte e due |
 | Ritagliati non insieme | Il fondo si mescola come se non avesse bordi, sopra vanno i ritagliati, e la forma del fondo si applica alla fine |
 | Gruppo che attraversa, con ritagliati, soglie, foratura o riempimento sotto 100 | Il contenuto si mescola con ciò che c'è sotto e poi si tolgono i bordi (`GruppoPieno`) |
@@ -1993,8 +2009,11 @@ q = d senza Sovrastampa, fra d e P con Sovrastampa
 ```
 
 - Con *Sovrastampa* la traccia segue anche l'opacità del livello, come opacità e non come riempimento: `mix(q, metodo(S, q), o)` conta per `op`. Con *Differenza*, *Lineare scherma* e gli altri metodi in cui `o` agisce come riempimento le due cose danno colori diversi. In `UnisciTraccia` il valore arriva al programma in `sovrastampa`.
-- Se il livello è in *Dissolvi* `op` decide solo quali punti si vedono, alla fine: `sovrastampa` vale 1, altrimenti l'opacità conterebbe due volte. Per una parte preparata prima, con il rilievo, lo dice `aPuntini`. Fa eccezione una traccia anche lei in *Dissolvi*: i suoi puntini si scelgono con gli stessi numeri del livello, e l'opacità deve restare.
-- Una *Centrata* con *Sovrastampa* e `op` sotto 100 si mescola a parte con `d` e con `P`, e solo dopo si uniscono i due colori (`Dividi`, che toglie anche i calcoli inutili in quel caso, comprese le soglie se non c'è *Fondi se*). Con `op` a 100 i due sfondi si uniscono prima: sul bordo sfumato di un livello semitrasparente resta una piccola differenza.
+- Se il livello è in *Dissolvi* `op` decide solo quali punti si vedono, alla fine: `sovrastampa` vale 1, altrimenti l'opacità conterebbe due volte. Per una parte preparata prima, con il rilievo, lo dice `aPuntini`.
+- Una traccia in *Dissolvi* sceglie i puntini con la sua opacità soltanto. Con *Sovrastampa* l'opacità del livello vela poi i puntini scelti: non ne toglie.
+- In *Dissolvi* la forma sceglie fra il livello e quello che ha intorno, ombra compresa: velare anche i colori conterebbe due volte la trasparenza del livello.
+- Se il livello in *Dissolvi* ha *Fondi livelli ritagliati come gruppo* spento, i puntini dell'opacità e della trasparenza valgono per lui e per i ritagliati insieme e li sceglie `ConForma`, alla fine; quelli del riempimento valgono solo per i suoi pixel e li sceglie prima `PienoAPuntini`. Lo stesso programma serve a ogni livello in *Dissolvi* con effetti.
+- Una *Centrata* con *Sovrastampa* e un metodo diverso da *Normale* si mescola a parte con `d` e con `P`, e solo dopo si uniscono i due colori (`Dividi`, che toglie anche i calcoli inutili in quel caso, comprese le soglie se non c'è *Fondi se*). Vale a ogni opacità: unendo prima i due sfondi, dove il livello è semitrasparente il colore sarebbe un altro.
 
 - `d` è ciò che sta sotto anche se il livello buca: la foratura vale per il livello, non per il suo bordo.
 - Con *La maschera di livello nasconde gli effetti* la forma si calcola senza maschera, e la maschera moltiplica tutto alla fine.
@@ -2450,6 +2469,8 @@ Se tutto è in *Normale* la pila diventa un livello solo, come con una traccia (
 >
 > Una traccia sola con *Sovrastampa* e l'opacità del livello sotto 100 segue la stessa regola (§ 9.33). 630 casi: 370 punto per punto, 362 entro 4 su 255; gli altri 8 (fino a 21) sono una *Centrata* insieme a uno *Smusso interno*, e un gruppo che attraversa. 260 con *Dissolvi*, per colore medio. Su 15.983 composizioni cambiano solo quelle con *Sovrastampa* e opacità sotto 100. A 21 megapixel una *Centrata* in *Differenza* al 70% passa da 747 a 437 ms.
 >
+> La stessa *Centrata* con l'opacità a 100: 320 casi punto per punto, 288 entro 6 (prima 145). Gli altri: con uno *Smusso* interno o esterno (fino a 28), *Colore più scuro* e *Colore più chiaro* (soglia, fino a 135 su poco più dell'1% dei punti), un gruppo che attraversa (12), *Fondi se* (8). A 21 megapixel, in *Differenza*, da 714 a 420 ms.
+>
 > A 21 megapixel, con una, due, tre e dieci copie: tracce esterne in *Normale* 34, 81, 73 e 162 ms; ombre esterne 67, 125, 184 e 590; ombre interne 80, 131, 182 e 530; colori 11, 12, 14 e 21; sfumature 38, 49, 61 e 140. Tracce in *Moltiplica* 517 con una, 895 con due, 1107 con tre. *Rilievo traccia* con due tracce: 2,2 secondi. Cambiando una traccia su tre 75, trascinando un'ombra su tre 187.
 
 <div style="page-break-after: always;"></div>
@@ -2790,7 +2811,13 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | *Fondi se* su un livello in *Dissolvi*: le soglie velano i puntini invece di sceglierli, capitolo dei metodi di fusione e § 9.31. |
+| Dicembre 2026 | Soglie del livello sottostante con i ritagliati che si mescolano da soli: § 9.31, `SenzaSoglieSotto`. |
+| Dicembre 2026 | Soglie del livello con i metodi in cui il riempimento ammorbidisce il colore: § 9.31, `ElementoConSoglie`. |
+| Dicembre 2026 | Trasparenza che non dà la forma, con gli stessi metodi: § 9.31, `ElementoConSoglie`. |
 | Dicembre 2026 | Traccia con *Sovrastampa* su un livello con opacità sotto 100: §§ 9.33 e 9.40, `UnisciTraccia`. |
+| Dicembre 2026 | Livello in *Dissolvi* con i ritagliati che si mescolano da soli, e *Centrata* con *Sovrastampa* a opacità 100: §§ 9.33 e 9.40. |
+| Dicembre 2026 | *Dissolvi*: quattro sorteggi al posto di uno (`casi`, `Sorteggio`, `minimo`), e la trasparenza contata una volta sola: capitolo dei metodi di fusione e § 9.33. |
 | Dicembre 2026 | Più copie dello stesso effetto: § 9.40, `Fusione.Copie`, `StileLivelloViewModel.Elenco`, blocco `lmfx`, §§ 9.31 e 9.32 aggiornati. |
 | Dicembre 2026 | Texture del rilievo: § 9.39, `TramaRilievo`, `FormaRilievo.Chiari` e `ConTrama`, `Pattern.Grigio`, `StileLivelloViewModel.Trama`, § 9.37 aggiornato. |
 | Dicembre 2026 | Contorno del rilievo e rilievo traccia: § 9.39, `ProfiloRilievo`, `FormaRilievo.Contorna` e `Su`, `StileLivelloViewModel.Profilo`, § 9.35 aggiornato. |

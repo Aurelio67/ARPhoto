@@ -131,7 +131,7 @@ public static partial class Fusione
       if (effetto.Metodo == MetodoFusione.Dissolvi)
       {
          using SKShader tinta = SKShader.CreateColor(effetto.Colore);
-         Puntini(foglio.Tela, tinta, zona, effetto.Opacita, ritaglio);
+         Puntini(foglio.Tela, tinta, zona, effetto.Opacita, ritaglio, Sorteggio.Effetto);
          return;
       }
 

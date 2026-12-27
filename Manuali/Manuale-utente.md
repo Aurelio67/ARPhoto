@@ -1977,7 +1977,7 @@ Mentre si cambia, il quadro mostra subito il risultato. **OK** o <kbd>Invio</kbd
 | **Foratura** | Il livello **buca** quelli sotto. *Superficiale*: fino a sotto il suo gruppo, o al fondo se è ritagliato. *Profonda*: fino allo *Sfondo*, o alla trasparenza se non c'è. Si vede abbassando il **riempimento**, o con un metodo diverso da *Normale* |
 | **Fondi effetti interni come gruppo** | Accesa, gli effetti si uniscono ai pixel del livello prima di mescolarsi con quello che c'è sotto, e ne seguono metodo e riempimento (§ 15.25) |
 | **Fondi livelli ritagliati come gruppo** | Accesa, i livelli ritagliati su questo si uniscono a lui e prendono il suo metodo. Spenta, ognuno si mescola con quello che c'è sotto, con il proprio metodo |
-| **La trasparenza dà forma al livello** | Accesa, foratura e livelli ritagliati valgono solo dove il livello ha dei pixel. Spenta, valgono su tutta la maschera, o su tutto il quadro |
+| **La trasparenza dà forma al livello** | Accesa, foratura e livelli ritagliati valgono solo dove il livello ha dei pixel. Spenta, valgono su tutta la maschera, o su tutto il quadro. Con gli otto metodi in cui il riempimento ha un effetto diverso dall'opacità (§ 15.18), spenta cambia anche i colori dove il livello è semitrasparente: la sua trasparenza agisce come il riempimento |
 | **La maschera di livello nasconde gli effetti** | Accesa, la maschera nasconde anche gli effetti; spenta, dà loro la forma |
 | **La maschera vettoriale nasconde gli effetti** | Si salva, ma si vedrà quando ci saranno le maschere vettoriali |
 
@@ -1989,6 +1989,10 @@ Un esempio di foratura: un livello con una scritta, sopra una foto e uno *Sfondo
 
 - **Questo livello**: guarda i colori del livello stesso. Per esempio toglie un fondo bianco abbassando il cursore bianco.
 - **Livello sottostante**: guarda i colori che ci sono sotto. Dove sono fuori dai cursori, si vedono attraverso il livello.
+
+Con un cursore diviso in due il passaggio è graduale. Vale anche per un livello in **Dissolvi**: i puntini restano gli stessi e diventano via via più trasparenti.
+
+Con gli otto metodi in cui il riempimento ha un effetto diverso dall'opacità (§ 15.18), la sfumatura di **Questo livello** agisce come il riempimento, quella di **Livello sottostante** come l'opacità.
 
 <p align="center">
   <img src="immagini/stile-livello-fondi-se.png" width="95%" alt="Fondi se sul canale blu del livello sottostante, con il quadro in anteprima">

@@ -10,7 +10,7 @@ namespace ARPhoto.Modello;
 public static partial class Fusione
 {
    private const string TrattoUnito = "float4(tinta, 1.0)";
-   private const string PuntiniUniti = "pieno * forza > caso(p) ? float4(tinta, 1.0) / max(pieno, 0.00001) : float4(0.0)";
+   private const string PuntiniUniti = "pieno > casi(p).y ? float4(tinta, 1.0) * forza / max(pieno, 0.00001) : float4(0.0)";
 
    /// <summary>Una Sovrapposizione sfumatura o pattern pronta da disegnare</summary>
    private sealed record Distesa(EffettoLivello Effetto, IStesa Stesa);
@@ -182,7 +182,7 @@ public static partial class Fusione
       SKRect zona = foglio.Tela.LocalClipBounds;
       if (effetto.Metodo == MetodoFusione.Dissolvi)
       {
-         Puntini(foglio.Tela, colori, zona, effetto.Opacita, ritaglio);
+         Puntini(foglio.Tela, colori, zona, effetto.Opacita, ritaglio, Sorteggio.Effetto);
          return;
       }
 
@@ -193,7 +193,7 @@ public static partial class Fusione
 
    //Il programma di una traccia con i colori di una sfumatura o di un pattern al posto della tinta
    private static string Programma(string programma, bool conSfumatura, bool conRiempimento) => !conSfumatura ? programma : "uniform shader tinte;\n" + programma
-      .Replace(PuntiniUniti, "tratto.a * pieno * forza > caso(p) ? float4(tratto.rgb / tratto.a, 1.0) / max(pieno, 0.00001) : float4(0.0)")
+      .Replace(PuntiniUniti, "tratto.a * pieno > casi(p).y ? float4(tratto.rgb / tratto.a, 1.0) * forza / max(pieno, 0.00001) : float4(0.0)")
       .Replace("float4 colpo = " + TrattoUnito, "float4 tratto = float4(tinte.eval(p));\n         float4 colpo = " + (conRiempimento ? "float4(tratto.rgb / max(tratto.a, 0.00001), 1.0)" : "tratto"))
       .Replace("mescola(colpo, dietro)", conRiempimento ? "mescola(colpo, dietro, pieno * tratto.a)" : "mescola(colpo, dietro)");
 

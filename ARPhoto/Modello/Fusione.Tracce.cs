@@ -47,13 +47,14 @@ public static partial class Fusione
          if (parte >= 3.0) { w = sovrastampa > 0.0 && parte > 3.5 ? 1.0 : 0.0; e = 0.0; u = 1.0; t = 1.0; }
          dietro = mix(d, r, w);
          //Con la sovrastampa per la traccia "sotto" comprende il livello: anche per la maschera che la nasconde e per le soglie
-         float maschera = float(velina.eval(p).a), tutto = maschera * (coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0);
-         float forza = sovrastampa > 0.0 ? sovrastampa * maschera * (coperto > 0.0 ? mix(dietroVisibile(d, coperto > 1.0), dietroVisibile(r, coperto > 1.0), w) : 1.0) : 1.0;
+         float maschera = float(velina.eval(p).a), sfondo = coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0, tutto = maschera * sfondo;
+         float forza = sovrastampa > 0.0 ? sovrastampa * maschera * (coperto > 0.0 ? mix(sfondo, dietroVisibile(r, coperto > 1.0), w) : 1.0) : 1.0;
          float4 colpo = float4(tinta, 1.0) * forza;
-         if (tracciaPuntini > 0.0) { colpo = pieno * forza > caso(p) ? float4(tinta, 1.0) / max(pieno, 0.00001) : float4(0.0); }
+         if (tracciaPuntini > 0.0) { colpo = pieno > casi(p).y ? float4(tinta, 1.0) * forza / max(pieno, 0.00001) : float4(0.0); }
          float4 x = (r * e + mescola(colpo, dietro) * t) / u;
-         float quanto = u * opacita * (intero > 0.0 ? 1.0 : tutto);
-         if (puntini > 0.0) { quanto = quanto > caso(p) ? 1.0 : 0.0; }
+         float visto = intero > 0.0 ? 1.0 : tutto;
+         //In Dissolvi la forma e la maschera scelgono i puntini, le soglie li velano
+         float quanto = puntini > 0.0 ? (u * (intero > 0.0 ? 1.0 : maschera) > minimo(casi(p)) ? (intero > 0.0 ? 1.0 : sfondo) : 0.0) : u * opacita * visto;
          return half4(finale(d, mix(d, x, quanto)));
       }
       """;
@@ -73,13 +74,20 @@ public static partial class Fusione
          if (parte >= 3.0) { w = sovrastampa > 0.0 && parte > 3.5 ? 1.0 : 0.0; e = 0.0; u = 1.0; t = 1.0; }
          //Con la sovrastampa la traccia si mescola con quello che copre davvero, ombra compresa
          float4 dietro = sovrastampa > 0.0 ? mix(o, r, w) : float4(base.eval(p));
-         float maschera = float(velina.eval(p).a), tutto = maschera * (coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0);
-         float forza = sovrastampa > 0.0 ? sovrastampa * maschera * (coperto > 0.0 ? mix(dietroVisibile(d, coperto > 1.0), dietroVisibile(r, coperto > 1.0), w) : 1.0) : 1.0;
+         float maschera = float(velina.eval(p).a), sfondo = coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0, tutto = maschera * sfondo;
+         float forza = sovrastampa > 0.0 ? sovrastampa * maschera * (coperto > 0.0 ? mix(sfondo, dietroVisibile(r, coperto > 1.0), w) : 1.0) : 1.0;
          float4 colpo = float4(tinta, 1.0) * forza;
-         if (tracciaPuntini > 0.0) { colpo = pieno * forza > caso(p) ? float4(tinta, 1.0) / max(pieno, 0.00001) : float4(0.0); }
-         float4 x = u > 0.0 ? mix(o, (r * e + mescola(colpo, dietro) * t) / u, u) : o;
-         float quanto = opacita * (intero > 0.0 ? 1.0 : tutto);
-         if (puntini > 0.0) { quanto = quanto > caso(p) ? 1.0 : 0.0; }
+         if (tracciaPuntini > 0.0) { colpo = pieno > casi(p).y ? float4(tinta, 1.0) * forza / max(pieno, 0.00001) : float4(0.0); }
+         float quanto = intero > 0.0 ? 1.0 : tutto, copre = u;
+         if (puntini > 0.0) {
+            //La forma sceglie fra il livello e quello che ha intorno: velarlo anche conterebbe due volte i suoi bordi
+            float serve = minimo(casi(p)), scelta = intero > 0.0 ? 1.0 : maschera;
+            copre = u * scelta > serve ? 1.0 : 0.0;
+            quanto = scelta > serve ? (intero > 0.0 ? 1.0 : sfondo) : 0.0;
+         } else {
+            quanto *= opacita;
+         }
+         float4 x = u > 0.0 ? mix(o, (r * e + mescola(colpo, dietro) * t) / u, copre) : o;
          return half4(finale(d, mix(d, x, quanto)));
       }
       """;
@@ -90,10 +98,11 @@ public static partial class Fusione
          float4 d = float4(sotto.eval(p)), r = float4(sopra.eval(p));
          float u = parte == 1.0 ? 1.0 : parte == 2.0 ? 0.0 : float(forma.eval(p).a);
          if (totale > 0.0) { r = mix(float4(fondo.eval(p)), r, velo * visibile(float4(pixel.eval(p)), d, false)); }
-         float quanto = opacita;
+         float maschera = 1.0, sfondo = 1.0, copre = 1.0, serve = puntini > 0.0 ? minimo(casi(p)) : 0.0;
+         if (intero <= 0.0) { maschera = float(velina.eval(p).a); sfondo = coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0; }
+         float visto = maschera * sfondo;
          UNISCI
-         if (intero <= 0.0) { quanto *= float(velina.eval(p).a) * (coperto > 0.0 ? dietroVisibile(d, coperto > 1.0) : 1.0); }
-         if (puntini > 0.0) { quanto = quanto > caso(p) ? 1.0 : 0.0; }
+         float quanto = puntini > 0.0 ? (copre * maschera > serve ? sfondo : 0.0) : copre * opacita * visto;
          return half4(finale(d, mix(d, r, quanto)));
       }
       """;
@@ -609,22 +618,20 @@ public static partial class Fusione
       }
 
       //Una traccia centrata sta in parte sul livello e in parte fuori: con la sovrastampa si mescola a parte con l'uno e con l'altro, come fanno più tracce.
-      //Solo con il livello velato: a opacità piena i due si uniscono prima, e il risultato deve restare quello di sempre
-      bool divisa = conTraccia && accesa is null && (parte is null or ParteTraccia.Tutta) && traccia is { Sovrastampa: true, Posizione: PosizioneTraccia.Centrata } && livello.Opacita < 1 && metodo != MetodoFusione.Normale;
+      bool divisa = conTraccia && accesa is null && (parte is null or ParteTraccia.Tutta) && traccia is { Sovrastampa: true, Posizione: PosizioneTraccia.Centrata } && metodo != MetodoFusione.Normale;
       SKRuntimeEffect effetto = _tracce.GetOrAdd((conTraccia, metodo, (forza < 1 || tratti is { ConTrasparenza: true }) && _conRiempimento.Contains(metodo), ritaglio, ombrato is not null, tratti is not null, conTraccia && accesa is not null, divisa, divisa && livello.Avanzata.ConSoglie),
-         c => !c.ConTraccia ? CompilaAvanzato(InizioTraccia + Mescola(c.Metodo, false, false) + (c.ConOmbra ? "uniform shader ombrato;\nuniform shader base;\n" : string.Empty) + SenzaTraccia.Replace("UNISCI", c.ConOmbra ? "float4 o = float4(ombrato.eval(p)); r = u > 0.0 ? mix(o, r * u / u, u) : o;" : "if (u <= 0.0) { return half4(d); } r = r * u / u; quanto = u * opacita;"))
+         c => !c.ConTraccia ? CompilaAvanzato(InizioTraccia + Mescola(c.Metodo, false, false) + (c.ConOmbra ? "uniform shader ombrato;\nuniform shader base;\n" : string.Empty) + SenzaTraccia.Replace("UNISCI", c.ConOmbra ? "float4 o = float4(ombrato.eval(p)); r = u > 0.0 ? mix(o, r * u / u, puntini > 0.0 ? (u * maschera > serve ? 1.0 : 0.0) : u) : o;" : "if (u <= 0.0) { return half4(d); } r = r * u / u; copre = u;"))
             : CompilaAvanzato(InizioTraccia + (c.ConSfumatura && c.ConRiempimento ? MescolaTratti(c.Metodo, c.Ritaglio) : Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio)) + Dividi(Accendi(Programma(c.ConOmbra ? ConTracciaEOmbra : ConTraccia, c.ConSfumatura, c.ConRiempimento), c.Accesa), c.Divisa, c.ConSoglie, c.ConOmbra ? "o" : "d")));
       SKMatrix matrice = foglio.Tela.TotalMatrix;
       using SKImage livelloIntero = bordo.Forma.Immagine(), allargato = bordo.Unione.Immagine(), ristretto = bordo.Resto.Immagine();
       using SKShader forma = Posto(livelloIntero), unione = Posto(allargato), resto = Posto(ristretto),
          velina = MascheraSopra(livello) ? Grigi(livello.Maschera!, destinazione, matrice) : SKShader.CreateColor(SKColors.Black);
-      using SKRuntimeEffectUniforms valori = Valori(effetto, livello, matrice, dissolvi, totale, incontro: false, coperto);
+      using SKRuntimeEffectUniforms valori = Valori(effetto, livello, matrice, dissolvi || (aPuntini && parte == ParteTraccia.Tutta), totale, incontro: false, coperto);
       valori["pieno"] = (float)forza;
       valori["velo"] = (float)livello.Riempimento;
       valori["tinta"] = new[] { traccia.Colore.Red / 255f, traccia.Colore.Green / 255f, traccia.Colore.Blue / 255f };
-      //Con il livello in Dissolvi l'opacità decide solo quali punti si vedono, alla fine: "aPuntini" lo dice per una parte preparata prima.
-      //Se anche la traccia è in Dissolvi i puntini sono scelti con gli stessi numeri: senza l'opacità cadrebbero tutti sui punti che restano
-      valori["sovrastampa"] = !traccia.Sovrastampa ? 0f : (dissolvi || aPuntini) && !puntini ? 1f : (float)livello.Opacita;
+      //Con il livello in Dissolvi l'opacità decide solo quali punti si vedono, alla fine: "aPuntini" lo dice per una parte preparata prima
+      valori["sovrastampa"] = !traccia.Sovrastampa ? 0f : dissolvi || aPuntini ? 1f : (float)livello.Opacita;
       valori["tracciaPuntini"] = puntini ? 1f : 0f;
       valori["intero"] = parte is null ? 0f : 1f;
       valori["parte"] = (float)(parte ?? ParteTraccia.Tutta);

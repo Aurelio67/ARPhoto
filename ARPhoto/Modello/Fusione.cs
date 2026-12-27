@@ -23,8 +23,7 @@ public static partial class Fusione
    ];
 
    private static readonly ConcurrentDictionary<(MetodoFusione Metodo, bool Ritaglio), SKRuntimeEffect> _fusoriRiempimento = new();
-   private static readonly Lazy<SKRuntimeEffect> _dissolvi = new(() =>
-      SKRuntimeEffect.CreateShader(Dissolvenza, out string errori) ?? throw new InvalidOperationException(errori));
+   private static readonly ConcurrentDictionary<Sorteggio, SKRuntimeEffect> _dissolvi = new();
 
    //Funzioni comuni. meta() porta il grigio 128 esattamente a metà: riempire con il grigio neutro non cambia niente
    private const string Comuni = """
@@ -57,16 +56,26 @@ public static partial class Fusione
 
       """;
 
-   //Puntini a caso ma sempre uguali nello stesso punto: quanti ne restano lo decide l'opacità
+   //Puntini a caso ma sempre uguali nello stesso punto. I sorteggi sono quattro, che escono da un calcolo solo: con uno solo i puntini di un livello cadrebbero tutti sotto quelli di un altro.
+   //x è per l'opacità dei livelli, y per il riempimento e per gli effetti, z per la trasparenza e la maschera dei livelli, w per i gruppi semplici: opacità, trasparenza e maschera insieme
+   private const string Sorteggi = """
+      float4 casi(float2 p) {
+         float3 q = fract(float3((floor(p) + origine).xyx) * 0.1031);
+         q += dot(q, q.yzx + 33.33);
+         return fract(float4((q.x + q.y) * q.z, 2.0 * q.x * q.y, 2.0 * q.y * q.y, (q.y + 7.31) * q.x * 1.618));
+      }
+
+      """;
    private const string Dissolvenza = """
       uniform shader immagine;
       uniform float opacita;
+      uniform float pieno;
+      uniform float2 origine;
+
+      """ + Sorteggi + """
       half4 main(float2 p) {
-         half4 c = immagine.eval(p);
-         float3 q = fract(float3(floor(p).xyx) * 0.1031);
-         q += dot(q, q.yzx + 33.33);
-         float caso = fract((q.x + q.y) * q.z);
-         return c.a > 0.0 && c.a * opacita > caso ? half4(c.rgb / c.a, 1.0) : half4(0.0);
+         float4 c = float4(immagine.eval(p)), n = casi(p);
+         return SCELTA ? half4(half3(c.rgb / c.a), 1.0) : half4(0.0);
       }
       """;
 
@@ -282,7 +291,7 @@ public static partial class Fusione
          {
             if (livello.Gruppo)
             {
-               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione, tinta);
+               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione, tinta, ConSorteggioSuo(livello, ritagliati.Count > 0));
             }
             else
             {
@@ -307,7 +316,7 @@ public static partial class Fusione
    /// Un gruppo che attraversa mescola i suoi livelli direttamente con quello che c'è sotto; con meno del 100% si vede una via di mezzo fra prima e dopo.
    /// Con gli altri metodi il contenuto si unisce da solo, e poi entra nell'immagine come un livello. La maschera del gruppo vale per tutto l'insieme
    /// </summary>
-   private static void Gruppo(Foglio foglio, Action<Foglio> contenuto, MetodoFusione metodo, double opacita, double riempimento, MascheraLivello? maschera, SKRect? destinazione, SKColorFilter? tinta = null)
+   private static void Gruppo(Foglio foglio, Action<Foglio> contenuto, MetodoFusione metodo, double opacita, double riempimento, MascheraLivello? maschera, SKRect? destinazione, SKColorFilter? tinta = null, bool sorteggioSuo = false)
    {
       double insieme = opacita * riempimento;
       if (metodo == MetodoFusione.Attraversa && maschera is not null)
@@ -348,7 +357,7 @@ public static partial class Fusione
       SKMatrix inversa = foglio.Tela.TotalMatrix.Invert();
       using SKImage unito = foglio.AParte(null, Mascherato);
       using SKShader originale = unito.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default, inversa);
-      Puntini(foglio.Tela, originale, inversa.MapRect(SKRect.Create(unito.Width, unito.Height)), insieme, ritaglio: false);
+      Puntini(foglio.Tela, originale, inversa.MapRect(SKRect.Create(unito.Width, unito.Height)), opacita, ritaglio: false, sorteggioSuo ? Sorteggio.Gruppo : Sorteggio.Livello, riempimento);
 
       void Mascherato(Foglio dove)
       {
@@ -412,7 +421,7 @@ public static partial class Fusione
       using SKShader? mascherato = grigi is null ? null : SKShader.CreateCompose(originale, grigi, SKBlendMode.DstIn);
       if (metodo == MetodoFusione.Dissolvi)
       {
-         Puntini(tela, mascherato ?? originale, rettangolo, opacita * riempimento, ritaglio);
+         Puntini(tela, mascherato ?? originale, rettangolo, opacita, ritaglio, Sorteggio.Livello, riempimento);
          return;
       }
 
@@ -422,11 +431,28 @@ public static partial class Fusione
       tela.DrawRect(rettangolo, aRiempire);
    }
 
-   private static void Puntini(SKCanvas tela, SKShader originale, SKRect rettangolo, double opacita, bool ritaglio)
+   //Un gruppo in Dissolvi sceglie i puntini con numeri suoi; con il riempimento sotto 100, gli effetti, i ritagliati, una foratura o le soglie fa invece come un livello
+   private static bool ConSorteggioSuo(Livello livello, bool conRitagliati) => !conRitagliati && livello is { Gruppo: true, Riempimento: >= 1, Effetti.SiVedono: false, Avanzata: { Foratura: Foratura.Nessuna, ConSoglie: false } };
+
+   /// <summary>Che cosa si disegna a puntini, e quindi con quali numeri</summary>
+   private enum Sorteggio
    {
-      using SKRuntimeEffectUniforms valori = new(_dissolvi.Value) { ["opacita"] = (float)opacita };
-      using SKRuntimeEffectChildren figli = new(_dissolvi.Value) { ["immagine"] = originale };
-      using SKShader puntini = _dissolvi.Value.ToShader(valori, figli);
+      Livello,
+      Gruppo,
+      Effetto
+   }
+
+   private static void Puntini(SKCanvas tela, SKShader originale, SKRect rettangolo, double opacita, bool ritaglio, Sorteggio sorteggio, double riempimento = 1)
+   {
+      SKRuntimeEffect dissolvi = _dissolvi.GetOrAdd(sorteggio, s => SKRuntimeEffect.CreateShader(Dissolvenza.Replace("SCELTA", s switch
+      {
+         Sorteggio.Livello => "c.a > n.z && opacita > n.x && pieno > n.y",
+         Sorteggio.Gruppo => "c.a * opacita > n.w && pieno > n.y",
+         _ => "c.a * opacita > n.y"
+      }), out string errori) ?? throw new InvalidOperationException(errori));
+      using SKRuntimeEffectUniforms valori = new(dissolvi) { ["opacita"] = (float)opacita, ["pieno"] = (float)riempimento, ["origine"] = new[] { 0f, 0f } };
+      using SKRuntimeEffectChildren figli = new(dissolvi) { ["immagine"] = originale };
+      using SKShader puntini = dissolvi.ToShader(valori, figli);
       using SKPaint aPuntini = Pennello(MetodoFusione.Normale, 1, 1, ritaglio);
       aPuntini.Shader = puntini;
       tela.DrawRect(rettangolo, aPuntini);
