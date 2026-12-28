@@ -1034,6 +1034,7 @@ Dal menu ☰, **Opzioni pannello…**. Valgono per tutti i documenti e vengono r
 | **Chiedi conferma prima di eliminare un livello** | Accesa all'inizio. Spenta, il cestino e il menu eliminano subito. |
 | **Chiedi conferma prima di eliminare i livelli nascosti** | Lo stesso per *Livelli nascosti*. |
 | **Chiedi conferma prima di unire l'immagine, se ci sono livelli nascosti** | Accesa all'inizio. Spenta, *Unisci immagine* elimina i livelli nascosti senza chiederlo (§ 15.13). |
+| **Avvisa prima di trasformare gli effetti in livelli** | Accesa all'inizio. Spenta, *Crea livello* lavora subito (§ 15.35). |
 | **Chiedi se applicare o eliminare una maschera** | Accesa all'inizio. Spenta, il cestino ripete l'ultima scelta (§ 15.21). |
 | **Chiedi conferma prima di sostituire una maschera** | Accesa all'inizio. Spenta, una maschera trascinata su un livello che ne ha già una la sostituisce subito. |
 | **Aggiungi "copia" ai livelli e ai gruppi copiati** | Accesa all'inizio. Spenta, le copie tengono il nome dell'originale (§ 15.6). |
@@ -2102,7 +2103,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
-> Copiare, nascondere, scalare e spostare gli effetti è spiegato nel § 15.34. *Crea livello*, che trasforma gli effetti in livelli, e gli stili già pronti si vedono ma non sono ancora attivi.
+> Copiare, nascondere, scalare e spostare gli effetti è spiegato nel § 15.34. Trasformarli in livelli è nel § 15.35. Gli stili già pronti si vedono ma non sono ancora attivi.
 
 ### 15.26 La Traccia
 
@@ -2688,6 +2689,61 @@ Le misure si arrotondano al pixel e non superano il massimo del loro campo: se s
 - Ogni comando, su quanti livelli sia, è una riga sola della Cronologia. *Copia stile livello* non ne crea.
 - Lo stile copiato resta fino alla copia successiva o alla chiusura di ARPhoto.
 
+### 15.35 Trasformare gli effetti in livelli
+
+**Crea livello** trasforma gli effetti di un livello in livelli normali: un'ombra può avere la sua maschera, stare sotto un altro livello, cambiare opacità e metodo o sparire da sola. In cambio non si regolano più dalla finestra Stile livello.
+
+Il comando è in **Livello › Stile livello** e nel menu del tasto destro sulle righe degli effetti. Con più effetti accesi si chiama **Crea livelli**. È grigio se sono selezionati più livelli o nessuno, se il livello non ha effetti accesi, o se lui o il suo gruppo hanno il blocco *Tutto*.
+
+<p align="center">
+  <img src="immagini/crea-livelli.png" width="85%" alt="Il pannello Livelli prima e dopo Crea livelli">
+  <br><em>Figura 15.76 — La Casa con quattro effetti, e i livelli che prendono il loro posto. L'immagine sul quadro è la stessa.</em>
+</p>
+
+**Dove vanno i livelli**
+
+| Effetto | Livelli creati | Dove |
+|---|---|---|
+| Smusso *Rilievo* | Ombre e luci del rilievo | Sopra tutto, non ritagliati |
+| Smusso *interno* | Ombre e luci dello smusso interno | Ritagliati sul livello |
+| Smusso *esterno* | Ombre e luci dello smusso esterno | Sotto il livello |
+| Smusso *Rilievo a cuscinetto* e *Rilievo traccia* | Ombre e luci del rilievo interno, e quelle del rilievo esterno | Ritagliati sul livello, e sotto |
+| Traccia *Interna*, *Esterna*, *Centrata* | Traccia interna, traccia esterna, tutte e due | Ritagliata sul livello, sotto, una e una |
+| Ombra interna, bagliore interno, finitura, colore, sfumatura, pattern | Uno per effetto | Ritagliati sul livello |
+| Bagliore esterno, ombra esterna | Uno per effetto | Sotto il livello |
+
+- Ogni livello prende il nome dal livello e dall'effetto: *Casa - ombra esterna*. Le copie dello stesso effetto (§ 15.33) hanno un numero.
+- Il metodo di fusione è quello dell'effetto, e la sua opacità diventa il **riempimento**. Se il livello è semitrasparente, i livelli che non sono ritagliati hanno anche la sua opacità.
+- Tengono l'etichetta di colore, e restano nello stesso gruppo. Resta selezionato il livello di partenza.
+- Gli effetti con l'occhio chiuso si perdono.
+- I livelli sono grandi come il quadro: la parte di un'ombra o di un bagliore che ne esce non entra nel livello.
+- Se gli effetti non si vedevano (livello nascosto, occhio della riga *Effetti* chiuso, *Nascondi tutti gli effetti*) i livelli nascono nascosti, e l'immagine non cambia.
+
+**L'avviso**
+
+<p align="center">
+  <img src="immagini/crea-livelli-avviso.png" width="60%" alt="L'avviso di Crea livelli">
+  <br><em>Figura 15.77 — L'avviso prima di creare i livelli.</em>
+</p>
+
+*Non chiedere più* lo spegne; si riaccende da **Opzioni pannello…** (§ 15.4).
+
+**Quando l'immagine può cambiare un po'**
+
+Con un livello normale l'immagine resta quella di prima. Alcuni effetti però si mescolano con il loro livello in un modo che livelli separati non possono ripetere del tutto:
+
+| Caso | Che cosa cambia |
+|---|---|
+| Livello con un metodo diverso da *Normale* e bordi sfumati | I colori lungo il bordo, dove c'è un effetto esterno |
+| Livello **ritagliato** su un altro, o con altri ritagliati e un metodo suo | I colori dove è semitrasparente |
+| Traccia interna o centrata con una sfumatura o un pattern trasparenti | I colori della traccia lungo il bordo |
+| *Dissolvi*, del livello o dell'effetto | I puntini sono in altri posti |
+| *Fondi effetti interni come gruppo* con un metodo o un riempimento | I colori degli effetti interni |
+| Ombra con *Il livello fora l'ombra esterna* spento, sotto un livello con la foratura | L'ombra non si vede più attraverso il livello |
+
+> [!TIP]
+> Se il risultato non convince, **Annulla** riporta gli effetti com'erano: tutto il comando è una riga sola della Cronologia. Per continuare a regolarli tenendo anche i livelli, prima duplica il livello (§ 15.6) e nascondi la copia.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -2937,6 +2993,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentottesima edizione: trasformare gli effetti in livelli (§ 15.35, figure 15.76 e 15.77); §§ 15.4 e 15.25 aggiornati; figura 15.4 rifatta. |
 | Dicembre 2026 | 0.4.0 | Trentasettesima edizione: copiare, spostare, nascondere e scalare gli stili (§ 15.34, figure 15.72–15.75); § 15.25, gesti del mouse e glossario aggiornati; figura 15.47 rifatta. |
 | Dicembre 2026 | 0.4.0 | Trentaseiesima edizione: più copie dello stesso effetto (§ 15.33, figure 15.70 e 15.71); §§ 15.24 e 15.25 aggiornati; figure 15.41, 15.42, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63, 15.65, 15.67 e 15.69 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentacinquesima edizione: texture del rilievo (§ 15.32, figure 15.68 e 15.69); §§ 15.25 e 15.30 e gesti del mouse aggiornati; figure 15.41, 15.42, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63, 15.65 e 15.67 rifatte. |

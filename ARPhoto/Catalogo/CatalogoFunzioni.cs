@@ -474,7 +474,7 @@ public static partial class CatalogoFunzioni
          F("layer.layerStyle.cancellaStileLivello", "Cancella stile livello", 5, icona: MaterialIconKind.Eraser, stato: StatoFunzione.Completata),
          F("layer.layerStyle.clearDisabled", "Cancella stili di livello disattivati", 5, icona: MaterialIconKind.EyeRemoveOutline, stato: StatoFunzione.Completata),
          F("layer.layerStyle.clearAllDisabled", "Cancella stili disattivati di tutti i livelli", 5, icona: MaterialIconKind.LayersRemove, stato: StatoFunzione.Completata), S,
-         F("layer.layerStyle.creaLivello", "Crea livello", 5),
+         F("layer.layerStyle.creaLivello", "Crea livello", 5, icona: MaterialIconKind.LayersPlus, stato: StatoFunzione.Completata),
          F("layer.layerStyle.nascondiTuttiGliEffetti", "Nascondi tutti gli effetti", 5, icona: MaterialIconKind.EyeOffOutline, stato: StatoFunzione.Completata),
          F("layer.layerStyle.showAllEffects", "Mostra tutti gli effetti", 5, icona: MaterialIconKind.EyeOutline, stato: StatoFunzione.Completata),
          F("layer.layerStyle.scalaEffetti", "Scala effetti…", 5, icona: MaterialIconKind.Resize, stato: StatoFunzione.Completata),

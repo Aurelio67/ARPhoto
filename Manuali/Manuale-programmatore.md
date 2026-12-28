@@ -2485,7 +2485,7 @@ Se tutto è in *Normale* la pila diventa un livello solo, come con una traccia (
 
 ### 9.41 Copiare, spostare, nascondere e scalare gli stili (fase 5)
 
-**ID:** `layer.layerStyle.copiaStileLivello`, `incollaStileLivello`, `cancellaStileLivello`, `clearDisabled`, `clearAllDisabled`, `nascondiTuttiGliEffetti`, `showAllEffects`, `scalaEffetti`, `transferEffects`. `creaLivello` resta da fare.
+**ID:** `layer.layerStyle.copiaStileLivello`, `incollaStileLivello`, `cancellaStileLivello`, `clearDisabled`, `clearAllDisabled`, `nascondiTuttiGliEffetti`, `showAllEffects`, `scalaEffetti`, `transferEffects`. `creaLivello` è nel § 9.42.
 
 **File:**
 
@@ -2533,6 +2533,53 @@ Chi può cambiare lo dice `GestioneStile.Modificabile`: non lo Sfondo, non un li
 > Confronto con un programma esterno attraverso i PSD: 28 stili incollati su 12 livelli e gruppi, 16 percentuali da 1 a 1000 per ogni stile, cancella, togli gli spenti (dei selezionati e di tutti) e nascondi. Valori: 917 livelli, 859 uguali in tutto. Le altre 58 sono limiti dei campi (*Attenua* fermo a 16, distanza della finitura almeno 1), la densità della maschera su livelli che non ne hanno una, e il metodo dei passaggi di un bagliore con sfumatura, che l'altro programma perde incollando su un livello con effetti e ARPhoto conserva. Pixel: 888 immagini, 811 entro 4 su 255. Le altre hanno quelle stesse cause o un pattern ruotato (§ 9.37); una sola è diversa per la composizione, che questa funzione non cambia: un gruppo con foratura superficiale, soglie, canali esclusi e una traccia.
 >
 > Con gli effetti visibili 4800 composizioni, miniature e file sono identici, byte per byte, a prima.
+
+### 9.42 Trasformare gli effetti in livelli (fase 5)
+
+**ID:** `layer.layerStyle.creaLivello`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/CreaLivelli.cs` | Quando si può (`Possibile`), quanti effetti sono accesi, e la pila nuova (`Applica`) |
+| `Modello/Fusione.Livelli.cs` | `Fusione.Dipingi`: ogni effetto diventa un'immagine grande come il documento |
+| `Enums/ParteEffetto.cs` | Le venti parti che possono diventare un livello: ombre e luci di ogni smusso, traccia interna ed esterna, gli altri effetti |
+| `ViewModels/MainWindowViewModel.GestioneStile.cs` | `CreaDagliEffetti`: avviso, operazione, messaggio; `NomeCreato` |
+
+`Applica` è una funzione pura. I nomi li dà chi chiama, perché dipendono dalla lingua:
+
+```csharp
+Modifica(documento, titolo, id, s => CreaLivelli.Applica(s, (parte, copia) => NomeCreato(livello.Nome, parte, copia)));
+```
+
+**L'ordine dei livelli** (dall'alto): `Sopra`, il rilievo che copre insieme il livello e quello che ha intorno; `Dentro`, ritagliati sul livello, sopra i ritagliati che ha già; il livello senza effetti; `Fuori`. Si inseriscono con `AlberoLivelli`, quindi valgono anche dentro i gruppi e per i gruppi.
+
+**Perché l'immagine resta la stessa.** Componendo, un effetto interno si mescola con il livello già unito a quello che ha sotto, e la forma vale alla fine per tutto (§ 9.31). È quello che fa un livello ritagliato quando *Fondi livelli ritagliati come gruppo* è spento, perciò `Applica` lo spegne sul livello. Resta acceso solo se tutti gli effetti interni facevano già parte dei suoi pixel (`EffettiInsieme`).
+
+| Dato del livello creato | Valore |
+|---|---|
+| `Riempimento` | L'opacità dell'effetto |
+| `Opacita` | Quella del livello di partenza se non è ritagliato su di lui, altrimenti 1 |
+| `TrasparenzaForma` | Spenta, tranne nelle tracce: con i metodi che trattano il riempimento a modo loro la trasparenza di un'ombra agisce così |
+| `Avanzata` | Canali e soglie del livello sottostante, copiati ai livelli non ritagliati |
+| `Visibile` | Falso se gli effetti non si vedevano |
+
+**Gli effetti esterni si alleggeriscono.** Un effetto non si vede sotto il suo livello, neppure se questo è trasparente; un livello sì. `Alleggerisci` scorre gli effetti esterni dall'alto e tiene, punto per punto, `resta` (la parte che spetta agli effetti più bassi) e `passa` (quanto si vede attraverso i livelli sopra): ogni immagine si moltiplica per `resta / passa`. Con *Normale* il risultato è esatto; con gli altri metodi lo è dove il livello è opaco, e quasi sui bordi sfumati. `Attraversato` dice quanto passa attraverso il livello.
+
+**Una traccia interna trasparente** o con un metodo suo, senza *Sovrastampa*, prende il posto dei pixel del livello. Il livello creato ha per questo la foratura superficiale (`Fora`). Se anche i suoi colori sono trasparenti serve una maschera con la forma della traccia, e in `Fusione.Avanzata.Ritagliati` un ritagliato con la foratura e *La trasparenza dà forma al livello* spenta buca con tutta la maschera, non solo dove ha dei pixel.
+
+**Il rilievo** è una coppia sola di livelli sopra tutto; si divide in interno ed esterno (`diviso`) se il livello è semitrasparente in *Normale*, se la maschera nasconde gli effetti o se ci sono soglie sul livello sottostante. *Rilievo traccia* con una traccia esterna si ritaglia su quella traccia.
+
+> [!IMPORTANT]
+> Un effetto nuovo va aggiunto a `ParteEffetto` (le luci subito dopo le loro ombre), a `ParteDi` e a `Dipingi`, e i nomi in `creaLivelli.parte.<parte>` nelle due lingue. Le immagini si disegnano con metodo *Normale* e opacità 1: metodo e opacità vanno nel livello.
+
+> [!NOTE]
+> Confronto con un programma esterno attraverso i PSD: 1099 documenti, con ogni tipo di effetto e le sue varianti in 35 contesti (opacità, metodi, maschere, ritagli, gruppi, canali, soglie, foratura). Livelli, nomi, ordine e metodi sono uguali in 978; negli altri 121 la differenza è voluta: i ritagliati nuovi vanno sopra quelli che c'erano, e il rilievo si divide. L'immagine cambia di più di 3 su 255 in 368 documenti; nell'altro programma in 618, e di solito molto di più. In 32 ARPhoto è più lontano dall'originale, quasi sempre di quattro o cinque livelli su 255, oppure in *Dissolvi*, dove i puntini sono casuali.
+>
+> Riaprendo nell'altro programma i 1099 PSD con i livelli creati, 1065 sono uguali entro 4 a quello che mostra ARPhoto. Tolti quelli in *Dissolvi*, la differenza più grande è 14. Un campione di 19 PSB dà gli stessi pixel dei PSD.
+>
+> Per chi non usa il comando 10.995 composizioni sono identiche a prima, byte per byte. A 21 megapixel un'ombra diventa un livello in 0,4 secondi, dodici effetti insieme in 0,6.
 
 <div style="page-break-after: always;"></div>
 
@@ -2757,10 +2804,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Catalogo/Funzione.cs` | `Funzione`, `FaseRoadmap`, `GruppoCatalogo`, `StatoFunzione` |
 | `ARPhoto/Catalogo/CatalogoFunzioni.cs` | Fasi, menu, strumenti |
 | `ARPhoto/Catalogo/CatalogoComandi.cs` | Comandi fuori dai menu |
-| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia` |
+| `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia`, `ParteEffetto` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs` e `Fusione.Rilievi.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `ScalaEffetti`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2839,6 +2886,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `livelli.ritaglio.<chiave>` | Maschera di ritaglio: motivi per cui non si può e suggerimenti delle righe |
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
 | `scalaEffetti.<chiave>` | Finestra Scala effetti |
+| `creaLivelli.<chiave>`, `creaLivelli.parte.<parte>` | Crea livello: avviso, messaggi, nomi dei livelli |
 | `effetti.<chiave>`, `luceGlobale.<chiave>` | Effetti di livello: pagina, righe del pannello, menu; finestra Luce globale |
 | `contorno.<chiave>` | Contorni: nomi di quelli inclusi, elenco, finestra che li modifica |
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
@@ -2874,6 +2922,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Trasformare gli effetti in livelli: § 9.42, `CreaLivelli`, `Fusione.Dipingi`, `ParteEffetto`, foratura dei ritagliati con la maschera, prefisso `creaLivelli.`. |
 | Dicembre 2026 | Copiare, spostare, nascondere e scalare gli stili: § 9.41, `StileCopiato`, `GestioneStile`, `ScalaEffetti`, `StatoDocumento.EffettiNascosti`, risorsa `0x0412` del PSD, prefisso `scalaEffetti.`. |
 | Dicembre 2026 | *Fondi se* su un livello in *Dissolvi*: le soglie velano i puntini invece di sceglierli, capitolo dei metodi di fusione e § 9.31. |
 | Dicembre 2026 | Soglie del livello sottostante con i ritagliati che si mescolano da soli: § 9.31, `SenzaSoglieSotto`. |

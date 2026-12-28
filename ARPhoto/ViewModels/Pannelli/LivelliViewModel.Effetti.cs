@@ -174,7 +174,7 @@ public sealed partial class LivelliViewModel
       VoceGestione("layer.layerStyle.clearAllDisabled"),
       VoceMenu.Separatore,
       Voce("layer.layerStyle.globalLight"),
-      Voce("layer.layerStyle.creaLivello"),
+      Voce("layer.layerStyle.creaLivello", Stato is StatoDocumento c && CreaLivelli.Possibile(c), TitoloCreaLivelli(Stato)),
       VoceGestione(Stato?.EffettiNascosti == true ? "layer.layerStyle.showAllEffects" : "layer.layerStyle.nascondiTuttiGliEffetti"),
       VoceGestione("layer.layerStyle.scalaEffetti")
    ];
@@ -192,6 +192,7 @@ public sealed partial class LivelliViewModel
       "layer.layerStyle.nascondiTuttiGliEffetti" => !stato.EffettiNascosti && GestioneStile.Nascondibili(stato),
       "layer.layerStyle.showAllEffects" => stato.EffettiNascosti,
       "layer.layerStyle.scalaEffetti" => ScalaEffetti.Possibile(stato),
+      "layer.layerStyle.creaLivello" => CreaLivelli.Possibile(stato),
       _ => false
    };
 
@@ -203,6 +204,11 @@ public sealed partial class LivelliViewModel
    public static string TitoloMostraEffetti(StatoDocumento? stato) => stato?.HaSelezionato(l => !l.Effetti.Vuoto) == true && !stato.HaSelezionato(l => !l.Effetti.Vuoto && l.Effetti.Visibili)
       ? Lingua.Istanza.T("effetti.attiva", "Attiva effetti di livello")
       : Lingua.Istanza.T("effetti.disattiva", "Disattiva effetti di livello");
+
+   /// <summary>"Crea livello" o, se il livello selezionato ha più effetti accesi, "Crea livelli"</summary>
+   public static string TitoloCreaLivelli(StatoDocumento? stato) => stato is { Selezionati.Count: 1, LivelloAttivo: Livello livello } && CreaLivelli.Accesi(livello) > 1
+      ? Lingua.Istanza.T("creaLivelli.titolo", "Crea livelli")
+      : CatalogoFunzioni.Trova("layer.layerStyle.creaLivello")?.Titolo ?? string.Empty;
 
    /// <summary>Il solo livello selezionato ha l'effetto, acceso</summary>
    public static bool HaEffettoAcceso(StatoDocumento? stato, TipoEffetto tipo) =>

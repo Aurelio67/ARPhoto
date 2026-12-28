@@ -635,7 +635,7 @@ public static partial class Fusione
                }
             });
             SKImage? buco = livello.Avanzata.Foratura == Foratura.Nessuna ? null : insieme ? base_ : livello.Avanzata.Foratura == Foratura.Profonda ? fori.Profondo : partenzaInsieme;
-            using SKImage? tutta = livello.Avanzata.TrasparenzaForma || (livello.Metodo != MetodoFusione.Dissolvi && !_conRiempimento.Contains(livello.Metodo) && (livello.Avanzata.EffettiInsieme || !livello.Effetti.SiVedono) && foglio.Sagome(livello) is null) ? null : TuttaLaForma(foglio, MascheraLivelli.Attiva(livello), destinazione);
+            using SKImage? tutta = livello.Avanzata.TrasparenzaForma || (livello.Metodo != MetodoFusione.Dissolvi && livello.Avanzata.Foratura == Foratura.Nessuna && !_conRiempimento.Contains(livello.Metodo) && (livello.Avanzata.EffettiInsieme || !livello.Effetti.SiVedono) && foglio.Sagome(livello) is null) ? null : TuttaLaForma(foglio, MascheraLivelli.Attiva(livello), destinazione);
             Unisci(dove, livello, sotto, pixel, buco, tutta ?? pixel, destinazione, ritaglio: insieme);
          }
       }

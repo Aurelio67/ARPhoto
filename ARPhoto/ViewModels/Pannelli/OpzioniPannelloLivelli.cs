@@ -19,6 +19,9 @@ public sealed class OpzioniPannelloLivelli
    /// <summary>Unisci immagine chiede conferma se ci sono livelli nascosti, che andrebbero persi</summary>
    public bool ChiediUnisciImmagine { get; set; } = true;
 
+   /// <summary>Avvisa che gli effetti diventati livelli non si regolano più</summary>
+   public bool ChiediCreaLivelli { get; set; } = true;
+
    /// <summary>Togliendo una maschera dal cestino si chiede se applicarla o eliminarla</summary>
    public bool ChiediEliminaMaschera { get; set; } = true;
 

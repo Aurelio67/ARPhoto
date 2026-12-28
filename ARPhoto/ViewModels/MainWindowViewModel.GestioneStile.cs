@@ -1,4 +1,5 @@
 using ARPhoto.Catalogo;
+using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 using ARPhoto.ViewModels.Documenti;
@@ -51,6 +52,9 @@ public sealed partial class MainWindowViewModel
          case "layer.layerStyle.scalaEffetti":
             _ = MostraScalaEffetti(documento);
             break;
+         case "layer.layerStyle.creaLivello":
+            _ = CreaDagliEffetti(documento);
+            break;
          default:
             break;
       }
@@ -98,11 +102,17 @@ public sealed partial class MainWindowViewModel
          return MotivoNoStile(stato);
       }
 
+      if (id == "layer.layerStyle.creaLivello" && stato.Selezionati.Count > 1)
+      {
+         return Lingua.Istanza.T("creaLivelli.unoSolo", "Seleziona un livello solo: gli effetti si trasformano un livello per volta");
+      }
+
       return !copia && !stato.Selezionati.Any(i => GestioneStile.Modificabile(stato, i)) ? MotivoNoStile(stato.ConSelezionati([stato.IndiceAttivo]))
          : id switch
          {
             "layer.layerStyle.clearDisabled" => Lingua.Istanza.T("stileLivello.nessunoSpento", "Non ci sono effetti disattivati da togliere"),
             "layer.layerStyle.scalaEffetti" => Lingua.Istanza.T("stileLivello.nessunoAcceso", "I livelli selezionati non hanno effetti accesi"),
+            "layer.layerStyle.creaLivello" => Lingua.Istanza.T("creaLivelli.nessunoAcceso", "Il livello selezionato non ha effetti accesi"),
             _ => Lingua.Istanza.T("stileLivello.senzaStile", "I livelli selezionati non hanno effetti né opzioni di fusione cambiate")
          };
    }
@@ -136,6 +146,48 @@ public sealed partial class MainWindowViewModel
          _ => Lingua.Istanza.T("effetti.duplica", "Duplica effetto di livello")
       };
       Modifica(documento, nome, "layer.layerStyle.transferEffects", s => ConEffettiNuovi(s, GestioneStile.Sposta(s, da, posto, a, copia)!));
+   }
+
+   //Gli effetti del livello selezionato diventano livelli, dopo un avviso che si può spegnere
+   private async Task CreaDagliEffetti(DocumentoViewModel documento)
+   {
+      StatoDocumento prima = documento.Documento.Stato;
+      Livello livello = prima.LivelloAttivo!;
+      string titolo = LivelliViewModel.TitoloCreaLivelli(prima);
+      OpzioniPannelloLivelli opzioni = _impostazioni.Impostazioni.PannelloLivelli;
+      if (opzioni.ChiediCreaLivelli && RichiestaConfermaElimina is not null)
+      {
+         RispostaConferma risposta = await RichiestaConfermaElimina(titolo, Lingua.Istanza.F("creaLivelli.avviso", livello.Nome));
+         if (!risposta.Conferma)
+         {
+            return;
+         }
+
+         if (risposta.NonChiederePiu)
+         {
+            opzioni.ChiediCreaLivelli = false;
+            _impostazioni.Salva();
+         }
+      }
+
+      Modifica(documento, titolo, "layer.layerStyle.creaLivello", s => CreaLivelli.Applica(s, (parte, copia) => NomeCreato(livello.Nome, parte, copia)));
+      StatoDocumento dopo = documento.Documento.Stato;
+      if (dopo == prima)
+      {
+         return;
+      }
+
+      int quanti = dopo.Livelli.Count - prima.Livelli.Count;
+      Messaggio = quanti == 0 ? Lingua.Istanza.F("creaLivelli.niente", livello.Nome)
+         : !livello.Visibile || !livello.Effetti.Visibili || prima.EffettiNascosti ? Lingua.Istanza.F("creaLivelli.nascosti", quanti, livello.Nome)
+         : quanti == 1 ? Lingua.Istanza.F("creaLivelli.uno", livello.Nome) : Lingua.Istanza.F("creaLivelli.fatti", quanti, livello.Nome);
+   }
+
+   //La copia più alta di un effetto non ha un numero, le altre hanno il loro posto
+   private static string NomeCreato(string livello, ParteEffetto parte, int copia)
+   {
+      string chiave = parte.ToString(), nome = Lingua.Istanza.F("creaLivelli.nome", livello, Lingua.Istanza.T($"creaLivelli.parte.{char.ToLowerInvariant(chiave[0])}{chiave[1..]}"));
+      return copia == 0 ? nome : $"{nome} {copia}";
    }
 
    /// <summary>La finestra mostra Scala effetti: vero se si conferma</summary>

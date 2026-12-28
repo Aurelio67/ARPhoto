@@ -31,6 +31,7 @@ public partial class OpzioniLivelliWindow : Window
       finestra.ChiediElimina.IsChecked = attuali.ChiediElimina;
       finestra.ChiediEliminaNascosti.IsChecked = attuali.ChiediEliminaNascosti;
       finestra.ChiediUnisciImmagine.IsChecked = attuali.ChiediUnisciImmagine;
+      finestra.ChiediCreaLivelli.IsChecked = attuali.ChiediCreaLivelli;
       finestra.ChiediEliminaMaschera.IsChecked = attuali.ChiediEliminaMaschera;
       finestra.ChiediSostituisciMaschera.IsChecked = attuali.ChiediSostituisciMaschera;
       finestra.AggiungiCopia.IsChecked = attuali.AggiungiCopia;
@@ -64,6 +65,7 @@ public partial class OpzioniLivelliWindow : Window
       ChiediElimina = ChiediElimina.IsChecked == true,
       ChiediEliminaNascosti = ChiediEliminaNascosti.IsChecked == true,
       ChiediUnisciImmagine = ChiediUnisciImmagine.IsChecked == true,
+      ChiediCreaLivelli = ChiediCreaLivelli.IsChecked == true,
       ChiediEliminaMaschera = ChiediEliminaMaschera.IsChecked == true,
       ApplicaMascheraTolta = attuali.ApplicaMascheraTolta,
       ChiediSostituisciMaschera = ChiediSostituisciMaschera.IsChecked == true,

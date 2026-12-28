@@ -209,7 +209,7 @@ public sealed partial class MainWindowViewModel
             MostraPattern(funzione.Id);
             return true;
          case "layer.layerStyle.copiaStileLivello" or "layer.layerStyle.incollaStileLivello" or "layer.layerStyle.cancellaStileLivello" or "layer.layerStyle.clearDisabled" or "layer.layerStyle.clearAllDisabled"
-            or "layer.layerStyle.nascondiTuttiGliEffetti" or "layer.layerStyle.showAllEffects" or "layer.layerStyle.scalaEffetti":
+            or "layer.layerStyle.nascondiTuttiGliEffetti" or "layer.layerStyle.showAllEffects" or "layer.layerStyle.scalaEffetti" or "layer.layerStyle.creaLivello":
             GestisciStile(funzione);
             return true;
          case "layer.layerStyle.transferEffects":
@@ -1492,6 +1492,10 @@ public sealed partial class MainWindowViewModel
          case "layer.layerStyle.copiaStileLivello" or "layer.layerStyle.incollaStileLivello" or "layer.layerStyle.cancellaStileLivello" or "layer.layerStyle.clearDisabled" or "layer.layerStyle.clearAllDisabled"
             or "layer.layerStyle.nascondiTuttiGliEffetti" or "layer.layerStyle.showAllEffects" or "layer.layerStyle.scalaEffetti":
             voce.Attiva = stato is not null && LivelliViewModel.PossibileGestione(funzione.Id, stato, _factory.Livelli.StileCopiato);
+            break;
+         case "layer.layerStyle.creaLivello":
+            voce.Attiva = stato is not null && CreaLivelli.Possibile(stato);
+            voce.Titolo = LivelliViewModel.TitoloCreaLivelli(stato);
             break;
          case "layer.layerStyle.transferEffects":
             voce.Attiva = stato is not null && stato.Livelli.Any(l => !l.Effetti.Vuoto);
