@@ -351,7 +351,7 @@ internal sealed record ParteSmusso(SmussoRilievo Smusso, bool Ombre, bool Fuori,
 
    /// <summary>Le parti che si vedono, luci e ombre, da una parte del bordo.</summary>
    /// <param name="traccia">Quella del livello, se si vede</param>
-   /// <param name="miste">Le tracce sono più di una, e solo qualcuna sta tutta fuori</param>
+   /// <param name="miste">Le tracce sono più di una, e quella che esce di più è esterna ma non tutte lo sono</param>
    public static IEnumerable<ParteSmusso> Di(SmussoRilievo smusso, bool fuori, bool conForma, Traccia? traccia, bool miste = false)
    {
       if (smusso.Stile == StileSmusso.Traccia)

@@ -104,7 +104,7 @@ public static partial class Fusione
       int alto = n * RigheStriscia;
       using SKSurface striscia = SKSurface.Create(new SKImageInfo(pixel.Width, Math.Min(RigheStriscia, pixel.Height - alto), pixel.ColorType, pixel.AlphaType), pixel.GetPixels() + ((nint)alto * pixel.RowBytes), pixel.RowBytes);
       striscia.Canvas.Translate(0, -alto);
-      DisegnaOmbre(new Foglio(striscia, false, []), parti, ritaglio: true);
+      DisegnaOmbre(new Foglio(striscia, false, [], []), parti, ritaglio: true);
    });
 
    //L'ultimo passo di un livello con un rilievo che aspetta la traccia: quello che si vede dove c'è il livello e quello che si vede fuori si preparano a parte, ognuno con la sua luce,

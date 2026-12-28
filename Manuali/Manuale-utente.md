@@ -2597,7 +2597,7 @@ Il menu della bacchetta:
 
 - ARPhoto ricorda quali righe ci sono nell'elenco, copie comprese, e le ripropone spente la volta dopo, anche su un altro livello e dopo aver chiuso il programma. *Ripristina elenco predefinito* lo riporta all'inizio.
 - Con più tracce, *Sovrastampa* vale per tutte se è accesa in una: ognuna si mescola con quelle che ha sotto. Se è spenta in tutte, dove due tracce si incrociano resta quella più in alto.
-- *Rilievo traccia* (§ 15.32) dà rilievo a tutte le tracce insieme.
+- *Rilievo traccia* (§ 15.32) dà rilievo a tutte le tracce insieme. Se una è *Esterna* e una *Centrata*, segue quella che esce di più dal livello (una centrata esce per metà della sua dimensione) o, a parità, quella più in alto nell'elenco.
 - Trascinando un'ombra o una sfumatura sul quadro si sposta la copia della pagina aperta. Le ombre che usano la luce globale girano comunque insieme (§ 15.27): per averne due in direzioni diverse, togli *Usa luce globale* a una.
 - Le copie si salvano ancora modificabili in **PSD** e **PSB**.
 

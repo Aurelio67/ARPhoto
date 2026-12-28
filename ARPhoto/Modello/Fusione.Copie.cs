@@ -12,7 +12,7 @@ namespace ARPhoto.Modello;
 public static partial class Fusione
 {
    //"sopra" è quello che c'è già, da una parte del bordo, "fondo" quello con cui si mescola la traccia. "parte" dice da che parte si è; con "tutta" lei copre ogni punto, per illuminarla a parte.
-   //Solo alla più larga, con la sovrastampa ("sovrastampa"), la maschera che nasconde gli effetti e le soglie tolgono qualcosa già qui, come fa l'opacità del livello, che è in "sovrastampa"
+   //Solo alla più larga, con la sovrastampa ("sovrastampa"), la maschera che nasconde gli effetti e le soglie tolgono qualcosa già qui, come fa l'opacità del livello, che è in "sovrastampa". Le soglie guardano quello che lei copre davvero, con le tracce sotto di lei e l'ombra
    private const string UnaTraccia = """
       uniform float tutta;
       half4 main(float2 p) {
@@ -21,14 +21,14 @@ public static partial class Fusione
          float t = parte == 1.0 ? (f > 0.0 ? 1.0 - min(e / f, 1.0) : 0.0) : (f < 1.0 ? clamp((u - f) / (1.0 - f), 0.0, 1.0) : 0.0);
          if (tutta > 0.0) { t = 1.0; }
          if (t <= 0.0) { return half4(r); }
-         float forza = sovrastampa > 0.0 ? sovrastampa * float(velina.eval(p).a) * (coperto > 0.0 ? dietroVisibile(parte == 1.0 ? r : d, coperto > 1.0) : 1.0) : 1.0;
+         float forza = sovrastampa > 0.0 ? sovrastampa * float(velina.eval(p).a) * (coperto > 0.0 ? dietroVisibile(r, coperto > 1.0) : 1.0) : 1.0;
          float4 colpo = float4(tinta, 1.0) * forza;
          if (tracciaPuntini > 0.0) { colpo = pieno > casi(p).y ? float4(tinta, 1.0) * forza / max(pieno, 0.00001) : float4(0.0); }
          return half4(mix(r, mescola(colpo, dietro), t));
       }
       """;
 
-   private static readonly ConcurrentDictionary<(MetodoFusione Metodo, bool ConRiempimento, bool Ritaglio, bool ConSfumatura, bool Accesa), SKRuntimeEffect> _unaTraccia = new();
+   private static readonly ConcurrentDictionary<(MetodoFusione Metodo, bool ConRiempimento, bool Ritaglio, bool ConSfumatura, bool Accesa, bool Velata, bool SulFoglio), SKRuntimeEffect> _unaTraccia = new();
 
    /// <summary>Una traccia pronta: la forma e, se non è di tinta unita, i suoi colori</summary>
    private sealed record Tratto(Traccia Traccia, FormaTraccia Forma, IStesa? Colori);
@@ -47,11 +47,14 @@ public static partial class Fusione
       };
    }
 
-   //Una traccia tutta fuori insieme a una che sta anche dentro: il rilievo che le segue è quello di una esterna, ma si vede anche dentro il livello
+   //Una traccia tutta fuori insieme a una che sta anche dentro: il rilievo che le segue è quello della traccia che esce di più dal livello o, fra quelle uguali, della più alta.
+   //Se è quella esterna si vede anche dentro il livello, se è una centrata le tracce sono come una centrata sola
    private static bool TracceMiste(Livello livello)
    {
       List<Traccia> tracce = Tracce(livello);
-      return tracce.Exists(t => t.Posizione == PosizioneTraccia.Esterna) && tracce.Exists(t => t.Posizione != PosizioneTraccia.Esterna);
+      return tracce.Exists(t => t.Posizione != PosizioneTraccia.Esterna) && tracce.Aggregate((Traccia?)null, (prima, t) => prima is null || Fuori(t) >= Fuori(prima) ? t : prima) is { Posizione: PosizioneTraccia.Esterna };
+
+      static double Fuori(Traccia traccia) => traccia.Posizione switch { PosizioneTraccia.Esterna => traccia.Dimensione, PosizioneTraccia.Centrata => traccia.Dimensione / 2.0, _ => 0 };
    }
 
    //La traccia che da una parte del bordo arriva più lontano o, fra quelle uguali, la più bassa: con la sovrastampa gli orli delle altre si vedono solo dentro di lei, e l'opacità del livello conta solo su di lei. -1 se lì non ce ne sono
@@ -111,6 +114,11 @@ public static partial class Fusione
          SKImage adesso = inizio();
          SKImage? accese = sullaTraccia ? inizio() : null;
          int larga = sovrastampa ? PiuLarga(tratti, parte) : -1;
+         //Sul foglio di un gruppo che attraversa conta quanto coprono già il livello e le tracce più basse
+         ColoriDelGruppo? colori = foglio.Colori(livello);
+         SKImage? copre = colori is null || !sovrastampa ? null : parte == ParteTraccia.Dentro
+            ? foglio.AParte(colori.Gia, t => t.Tela.DrawColor(SKColors.Black.WithAlpha((byte)Math.Round(livello.Riempimento * 255))))
+            : colori.ConOmbra(foglio, livello, ombrato) ?? foglio.AParte(colori.Gia, _ => { });
          SKImage? senza = larga < 0 ? null : inizio(), senzaAccese = larga < 0 || !sullaTraccia ? null : inizio();
          for (int i = 0; i < tratti.Count; i++)
          {
@@ -121,17 +129,23 @@ public static partial class Fusione
             {
                using SKImage una = foglio.AParte(null, t =>
                {
-                  Stendi(t, tratto, parte, prima, dietro, segue, tutta: true, null);
+                  Stendi(t, tratto, parte, prima, dietro, segue, tutta: true, null, colori, copre);
                   DisegnaOmbre(t, sagome.RilievoFuori is { Count: > 0 } ? sagome.RilievoFuori : sagome.Rilievo ?? [], ritaglio);
                });
                using SKImage spente = accese;
                accese = foglio.AParte(null, t => Stendi(t, tratto, parte, spente, dietro, segue, tutta: i == larga, una));
             }
 
-            adesso = foglio.AParte(null, t => Stendi(t, tratto, parte, prima, dietro, segue, tutta: i == larga, null));
+            adesso = foglio.AParte(null, t => Stendi(t, tratto, parte, prima, dietro, segue, tutta: i == larga, null, colori, copre));
             prima.Dispose();
+            if (copre is not null)
+            {
+               using SKImage meno = copre;
+               copre = foglio.AParte(null, t => Stendi(t, tratto, parte, meno, meno, segue, tutta: i == larga, null, soloCopertura: true));
+            }
          }
 
+         copre?.Dispose();
          if (senza is not null)
          {
             using SKImage stese = accese ?? adesso, vuote = senzaAccese ?? senza;
@@ -154,16 +168,24 @@ public static partial class Fusione
          return accese;
       }
 
-      void Stendi(Foglio dove, Tratto tratto, ParteTraccia parte, SKImage prima, SKImage dietro, bool segue, bool tutta, SKImage? accesa)
+      void Stendi(Foglio dove, Tratto tratto, ParteTraccia parte, SKImage prima, SKImage dietro, bool segue, bool tutta, SKImage? accesa, ColoriDelGruppo? sulFoglio = null, SKImage? copre = null, bool soloCopertura = false)
       {
          Traccia traccia = tratto.Traccia;
          bool puntini = traccia.Metodo == MetodoFusione.Dissolvi;
-         MetodoFusione metodo = puntini || accesa is not null ? MetodoFusione.Normale : traccia.Metodo;
+         MetodoFusione metodo = puntini || accesa is not null || soloCopertura ? MetodoFusione.Normale : traccia.Metodo;
          double forza = traccia.Opacita;
          IStesa? colori = accesa is null ? tratto.Colori : null;
-         SKRuntimeEffect effetto = _unaTraccia.GetOrAdd((metodo, (forza < 1 || colori is { ConTrasparenza: true }) && _conRiempimento.Contains(metodo), ritaglio, colori is not null, accesa is not null), c =>
-            CompilaAvanzato(InizioTraccia + (c.ConSfumatura && c.ConRiempimento ? MescolaTratti(c.Metodo, c.Ritaglio) : Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio))
-               + (c.Accesa ? "uniform shader accesa;\n" + UnaTraccia.Replace("mescola(colpo, dietro)", "float4(accesa.eval(p))") : Programma(UnaTraccia, c.ConSfumatura, c.ConRiempimento))));
+         VelaturaTraccia? velatura = soloCopertura ? null : dove.Velatura(livello);
+         SKShader[]? strati = velatura?.Strati(sotto, prima, dietro, null);
+         if (velatura is { Passo: PassoVelatura.SulFoglio })
+         {
+            velatura = null;
+         }
+
+         sulFoglio = ConMetodo(metodo) ? sulFoglio : null;
+         SKRuntimeEffect effetto = _unaTraccia.GetOrAdd((metodo, (forza < 1 || colori is { ConTrasparenza: true }) && _conRiempimento.Contains(metodo), ritaglio, colori is not null, accesa is not null, velatura is not null, sulFoglio is not null), c =>
+            CompilaAvanzato(InizioTraccia + (c.Velata ? InizioVelatura : string.Empty) + (c.SulFoglio ? MescolaNelGruppo(c.Metodo) + Colpito : c.ConSfumatura && c.ConRiempimento ? MescolaTratti(c.Metodo, c.Ritaglio) : Mescola(c.Metodo, c.ConRiempimento, c.Ritaglio))
+               + (c.Accesa ? "uniform shader accesa;\n" + Vela(UnaTraccia, c.Velata).Replace("mescola(colpo, dietro)", "float4(accesa.eval(p))") : Colpisci(Programma(Vela(UnaTraccia, c.Velata), c.ConSfumatura, c.ConRiempimento || c.SulFoglio), c.SulFoglio))));
          SKMatrix matrice = dove.Tela.TotalMatrix;
          using SKImage intero = tratto.Forma.Forma.Immagine(), allargato = tratto.Forma.Unione.Immagine(), ristretto = tratto.Forma.Resto.Immagine();
          using SKShader forma = Posto(intero), unione = Posto(allargato), resto = Posto(ristretto),
@@ -180,7 +202,7 @@ public static partial class Fusione
          valori["tutta"] = tutta ? 1f : 0f;
          using SKRuntimeEffectChildren figli = new(effetto) { ["forma"] = forma, ["unione"] = unione, ["resto"] = resto, ["velina"] = velina };
          using SKImage? dipinto = colori is null ? null : Dipinta(dove.Tela.DeviceClipBounds, matrice, colori.Riga);
-         using SKShader? tinte = dipinto?.ToShader(), gia = accesa?.ToShader();
+         using SKShader? tinte = dipinto?.ToShader(), gia = accesa?.ToShader(), quantoCopre = sulFoglio is null ? null : copre?.ToShader();
          if (tinte is not null)
          {
             figli["tinte"] = tinte;
@@ -191,8 +213,16 @@ public static partial class Fusione
             figli["accesa"] = gia;
          }
 
+         velatura?.Prepara(strati!, valori, figli);
+         sulFoglio?.Prepara(figli, quantoCopre);
          Esegui(dove, effetto, valori, figli, sotto, prima, dietro, null);
+         velatura?.Libera(strati!);
          GC.KeepAlive(tratto);
+
+         static string Colpisci(string programma, bool sulFoglio) => !sulFoglio ? programma : programma
+            .Replace("mescola(colpo, dietro)", "mescola(colpo, dietro, pieno)").Replace("mescola(colpo, dietro, ", "colpito(p, colpo, dietro, float(giaCoperto.eval(p).a), ");
+
+         static string Vela(string programma, bool velata) => velata ? programma.Replace("(coperto > 0.0 ? dietroVisibile(r, coperto > 1.0) : 1.0)", VelataSopra) : programma;
 
          SKShader Posto(SKImage immagine) => immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default, matrice);
       }

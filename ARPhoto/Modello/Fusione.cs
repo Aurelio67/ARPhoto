@@ -117,7 +117,8 @@ public static partial class Fusione
          using SKSurface striscia = SKSurface.Create(info, pixel + ((nint)alto * passo), passo);
          striscia.Canvas.Clear(SKColors.Transparent);
          striscia.Canvas.Translate(0, -alto);
-         DisegnaTutto(new Foglio(striscia, conSuperfici, pronti.Sagome), pronti.Livelli, null);
+         using Mescolati mescolati = [];
+         DisegnaTutto(new Foglio(striscia, conSuperfici, pronti.Sagome, mescolati), pronti.Livelli, null);
       });
    }
 
@@ -127,7 +128,8 @@ public static partial class Fusione
       using Pronti pronti = Prepara(livelli, risultato.Info.Size, inPiccolo: true);
       using SKSurface superficie = SKSurface.Create(risultato.Info, risultato.GetPixels(), risultato.RowBytes);
       superficie.Canvas.Clear(SKColors.Transparent);
-      DisegnaTutto(new Foglio(superficie, ConSuperfici(pronti), pronti.Sagome), pronti.Livelli, SKRect.Create(risultato.Width, risultato.Height));
+      using Mescolati mescolati = [];
+      DisegnaTutto(new Foglio(superficie, ConSuperfici(pronti), pronti.Sagome, mescolati), pronti.Livelli, SKRect.Create(risultato.Width, risultato.Height));
    }
 
    //Per la maschera di un gruppo che attraversa, e per le opzioni di fusione avanzate, bisogna rileggere quello che c'era prima: gli strati della tela non lo permettono
@@ -140,10 +142,19 @@ public static partial class Fusione
    }
 
    /// <summary>Dove si disegna: la tela e, sotto, la sua superficie. Uno strato si disegna a parte e poi entra nell'immagine con un pennello</summary>
-   private sealed class Foglio(SKSurface superficie, bool conSuperfici, Dictionary<Livello, Sagome> sagome)
+   private sealed class Foglio(SKSurface superficie, bool conSuperfici, Dictionary<Livello, Sagome> sagome, Mescolati mescolati, VelaturaTraccia? velatura = null, ColoriDelGruppo? colori = null)
    {
+      /// <summary>Sul foglio di un gruppo che attraversa, le soglie di sotto che velano la traccia del livello che si sta disegnando</summary>
+      public VelaturaTraccia? Velatura(Livello livello) => velatura is not null && _originali.TryGetValue(livello, out Livello? originale) && ReferenceEquals(originale, velatura.Livello) ? velatura : null;
+
+      /// <summary>Sul foglio di un gruppo che attraversa, quello che serve per mescolare la traccia e il livello che si sta disegnando</summary>
+      public ColoriDelGruppo? Colori(Livello livello) => colori is not null && _originali.TryGetValue(livello, out Livello? originale) && ReferenceEquals(originale, colori.Livello) ? colori : null;
+
+      /// <summary>I colori dei gruppi che attraversano già mescolati con quello che c'è sotto</summary>
+      public Mescolati Mescolati => mescolati;
+
       /// <summary>Le forme della traccia e delle ombre del livello, se ne ha da unire qui</summary>
-      public Sagome? Sagome(Livello livello) => sagome.GetValueOrDefault(livello);
+      public Sagome? Sagome(Livello livello) => sagome.GetValueOrDefault(_originali.TryGetValue(livello, out Livello? originale) ? originale : livello);
 
       public SKCanvas Tela => superficie.Canvas;
 
@@ -164,7 +175,7 @@ public static partial class Fusione
       }
 
       /// <summary>Quello che si disegna su una superficie nuova, grande come questa e con la stessa matrice, vuota o con un'immagine già sotto</summary>
-      public SKImage AParte(SKImage? sotto, Action<Foglio> contenuto)
+      public SKImage AParte(SKImage? sotto, Action<Foglio> contenuto, VelaturaTraccia? conVelatura = null, ColoriDelGruppo? conColori = null)
       {
          SKRectI zona = Tela.DeviceClipBounds;
          using SKSurface nuova = SKSurface.Create(new SKImageInfo(zona.Right, zona.Bottom, SKColorType.Bgra8888, SKAlphaType.Premul));
@@ -175,7 +186,7 @@ public static partial class Fusione
          }
 
          nuova.Canvas.SetMatrix(Tela.TotalMatrix);
-         contenuto(new Foglio(nuova, conSuperfici, sagome));
+         contenuto(new Foglio(nuova, conSuperfici, sagome, mescolati, conVelatura ?? velatura, conColori ?? colori));
          return nuova.Snapshot();
       }
 
@@ -203,6 +214,8 @@ public static partial class Fusione
    //a quel rettangolo. Un livello ritagliato si vede solo dov'è il primo livello, o gruppo, non ritagliato sotto di lui, e sparisce se quello è nascosto
    private static void Disegna(Foglio tela, IReadOnlyList<Livello> livelli, int da, int a, int profondita, SKRect? destinazione, Fori fori)
    {
+      SKImage? gia = null;
+      int fino = da;
       for (int i = da; i < a;)
       {
          int inizio = i, posto = Prossimo(i);
@@ -224,30 +237,57 @@ public static partial class Fusione
             continue;
          }
 
-         if (tela.Sagome(fondo) is not { Bordo: null } sagome)
+         if (fori.Base is not null && GuardaIlFoglio(fondo))
          {
-            Insieme(tela, fondo);
+            bool comeSeAttraversasse = ComeSeAttraversasse(livelli, posto);
+            SulFoglio(tela, fondo, fori.Base, GiaDisegnato(tela), destinazione, diretto: !comeSeAttraversasse && (ritagliati.Count == 0 || fondo.Avanzata.RitagliatiInsieme), (t, libero, nelGruppo) => Tutto(t, libero, nelGruppo || comeSeAttraversasse ? fori : Fori.Nessuno));
+            continue;
          }
-         else if (fondo.Opacita >= 1)
+
+         Tutto(tela, fondo, fori);
+
+         //Quello che il gruppo ha già, da solo: i livelli prima di questo, aggiunti a quelli dell'ultima volta
+         SKImage GiaDisegnato(Foglio dove)
          {
-            ConOmbra(tela);
+            if (gia is null || fino < inizio)
+            {
+               SKImage piu = dove.AParte(gia ?? fori.Dentro, t => Disegna(t, livelli, fino, inizio, profondita, destinazione, Fori.Nessuno));
+               gia?.Dispose();
+               (gia, fino) = (piu, inizio);
+            }
+
+            return gia;
          }
-         else
+
+         //Il fondo con i suoi ritagliati e i suoi effetti
+         void Tutto(Foglio tela, Livello fondo, Fori fori)
          {
+            if (tela.Sagome(fondo) is not { Bordo: null } sagome)
+            {
+               Insieme(tela, fondo, fori);
+               return;
+            }
+
+            if (fondo.Opacita >= 1)
+            {
+               ConOmbra(tela);
+               return;
+            }
+
             //L'opacità vale per il livello con la sua ombra: una via di mezzo fra prima e dopo
             using SKBlender mescola = SKBlender.CreateArithmetic(0, (float)fondo.Opacita, (float)(1 - fondo.Opacita), 0, true);
             using SKPaint via = new() { Blender = mescola };
             tela.Strato(via, conSotto: true, ConOmbra);
-         }
 
-         void ConOmbra(Foglio dove)
-         {
-            DisegnaOmbre(dove, sagome.Esterne, ritaglio: false);
-            Insieme(dove, SenzaEsterni(fondo) with { Opacita = 1 });
+            void ConOmbra(Foglio dove)
+            {
+               DisegnaOmbre(dove, sagome.Esterne, ritaglio: false);
+               Insieme(dove, SenzaEsterni(fondo) with { Opacita = 1 }, fori);
+            }
          }
 
          //Il fondo con i suoi ritagliati
-         void Insieme(Foglio tela, Livello fondo)
+         void Insieme(Foglio tela, Livello fondo, Fori fori)
          {
             //Attraversare conta solo se un metodo guarda quello che c'è sotto il gruppo: con tutto in Normale unirsi da solo dà lo stesso risultato, molto più in fretta.
             //Riempimento e opacità del gruppo allora sono la stessa cosa
@@ -256,8 +296,14 @@ public static partial class Fusione
                fondo = fondo with { Metodo = MetodoFusione.Normale, Opacita = fondo.Opacita * fondo.Riempimento, Riempimento = 1 };
             }
 
+            if (fori.Base is SKImage sotto && ComeSeAttraversasse(livelli, posto) && !TuttoNormale(livelli, inizio, posto - 1, []))
+            {
+               SullaBase(tela, livelli, fondo, inizio, posto, destinazione, fori, sotto);
+               return;
+            }
+
             //Con un gruppo che attraversa non c'è un'unione a parte: anche i ritagliati si mescolano con quello che c'è sotto
-            if (!Semplice(fondo) || VelaGruppo(fondo) || (fondo.Metodo == MetodoFusione.Attraversa && fondo.Effetti.SiVedono) || (ritagliati.Count > 0 && (fondo.Metodo == MetodoFusione.Attraversa || !fondo.Avanzata.RitagliatiInsieme || ritagliati.Exists(l => !Semplice(l)))))
+            if (!Semplice(fondo) || VelaGruppo(fondo) || (fondo.Metodo == MetodoFusione.Attraversa && (fondo.Effetti.SiVedono || ((HaRitagliati(livelli, posto) || livelli[posto].Avanzata.ConSoglie) && !TuttoNormale(livelli, inizio, posto, ritagliati)))) || (ritagliati.Count > 0 && (fondo.Metodo == MetodoFusione.Attraversa || !fondo.Avanzata.RitagliatiInsieme || ritagliati.Exists(l => !Semplice(l)))))
             {
                Avanzato(tela, livelli, fondo, inizio, posto, ritagliati, destinazione, fori);
                return;
@@ -266,7 +312,7 @@ public static partial class Fusione
             if (ritagliati.Count == 0)
             {
                using SKColorFilter? tinta = Tinta(fondo);
-               Elemento(tela, fondo, fondo.Metodo, fondo.Opacita, fondo.Riempimento, tinta);
+               Elemento(tela, fondo, fondo.Metodo, fondo.Opacita, fondo.Riempimento, tinta, fori);
                return;
             }
 
@@ -278,7 +324,7 @@ public static partial class Fusione
             insieme.ColorFilter = tintaInsieme;
             tela.Strato(insieme, conSotto: false, t =>
             {
-               Elemento(t, fondo, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1, null);
+               Elemento(t, fondo, dissolvi ? MetodoFusione.Dissolvi : MetodoFusione.Normale, dissolvi ? fondo.Opacita : 1, dissolvi ? fondo.Riempimento : 1, null, fori);
                foreach (Livello livello in ritagliati)
                {
                   using SKColorFilter? tinta = Tinta(livello);
@@ -287,11 +333,13 @@ public static partial class Fusione
             });
          }
 
-         void Elemento(Foglio dove, Livello livello, MetodoFusione metodo, double opacita, double riempimento, SKColorFilter? tinta)
+         void Elemento(Foglio dove, Livello livello, MetodoFusione metodo, double opacita, double riempimento, SKColorFilter? tinta, Fori fori)
          {
             if (livello.Gruppo)
             {
-               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione, tinta, ConSorteggioSuo(livello, ritagliati.Count > 0));
+               //Il contenuto di un gruppo che attraversa continua sullo stesso foglio
+               SKImage? dentro = metodo == MetodoFusione.Attraversa && fori.Base is not null && livelli.Skip(inizio).Take(posto - inizio).Any(GuardaIlFoglio) ? GiaDisegnato(dove) : null;
+               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori with { Dentro = dentro } : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione, tinta, ConSorteggioSuo(livello, ritagliati.Count > 0));
             }
             else
             {
@@ -299,6 +347,8 @@ public static partial class Fusione
             }
          }
       }
+
+      gia?.Dispose();
 
       //Il livello o il gruppo di questa profondità che comincia qui: il contenuto di un gruppo viene prima di lui
       int Prossimo(int i)
