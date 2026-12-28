@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using ARPhoto.Modello;
 using ARPhoto.ViewModels;
 using ARPhoto.ViewModels.Documenti;
 
@@ -50,6 +51,9 @@ public partial class DocumentoView : UserControl
       Tavolo.PointerMoved += Tavolo_PointerMoved;
       Tavolo.PointerReleased += Tavolo_PointerReleased;
       Tavolo.PointerCaptureLost += (_, _) => FineOperazione();
+      DragDrop.SetAllowDrop(Tavolo, true);
+      Tavolo.AddHandler(DragDrop.DragOverEvent, Stile_DragOver);
+      Tavolo.AddHandler(DragDrop.DropEvent, Stile_Drop);
    }
 
    protected override void OnDataContextChanged(EventArgs e)
@@ -151,6 +155,38 @@ public partial class DocumentoView : UserControl
    //(RenderOptions non è una proprietà che si possa legare o impostare con uno stile)
    private void AggiornaInterpolazione() =>
       RenderOptions.SetBitmapInterpolationMode(Immagine, _documento?.PixelNitidi == true ? BitmapInterpolationMode.None : BitmapInterpolationMode.HighQuality);
+
+   #region Uno stile trascinato dal suo elenco
+
+   private static VociTrascinate? Portate(DragEventArgs e) => e.DataTransfer.TryGetValue(ElencoGruppiView.Portato);
+
+   private void Stile_DragOver(object? sender, DragEventArgs e)
+   {
+      //I file sono della finestra, che li apre
+      if (Portate(e) is not VociTrascinate portate || _documento is null)
+      {
+         return;
+      }
+
+      e.Handled = true;
+      Point punto = _documento.PuntoDocumento(e.GetPosition(Tavolo));
+      StatoDocumento stato = _documento.Documento.Stato;
+      e.DragEffects = portate.Voci is [VoceStilePronto] && GestioneStile.SottoPunto(stato, (int)Math.Floor(punto.X), (int)Math.Floor(punto.Y)) is int indice && GestioneStile.Modificabile(stato, indice)
+         ? DragDropEffects.Copy : DragDropEffects.None;
+   }
+
+   /// <summary>Lo stile va al livello che si vede in quel punto; con Shift gli effetti si aggiungono ai suoi</summary>
+   private void Stile_Drop(object? sender, DragEventArgs e)
+   {
+      if (Portate(e) is { Voci: [VoceStilePronto voce] } && _documento is not null)
+      {
+         e.Handled = true;
+         Point punto = _documento.PuntoDocumento(e.GetPosition(Tavolo));
+         _ = _finestra?.ApplicaStileNelPunto(_documento, voce.Stile, punto.X, punto.Y, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+      }
+   }
+
+   #endregion
 
    #region Rotellina
 

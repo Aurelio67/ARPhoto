@@ -27,6 +27,38 @@ public static class GestioneStile
 
    public static StatoDocumento Incolla(StatoDocumento stato, StileCopiato stile) => Cambia(stato, stato.Selezionati, stile.Su);
 
+   /// <summary>
+   /// I livelli indicati prendono uno stile dell'elenco, con le misure per la risoluzione del documento. Un gruppo lo prende lui, e il suo contenuto resta com'era
+   /// </summary>
+   /// <param name="unisci">Gli effetti si aggiungono a quelli che ci sono, invece di prenderne il posto</param>
+   public static StatoDocumento Applica(StatoDocumento stato, IEnumerable<int> quali, StilePronto stile, bool unisci) =>
+      Cambia(stato, quali, l => stile.Su(l, stato.Risoluzione, unisci));
+
+   /// <summary>Il livello che si vede in un punto del documento: il più alto con un pixel lì, contando maschere e ritagli. I gruppi non contano, lo Sfondo sì; null se non ce n'è uno</summary>
+   public static int? SottoPunto(StatoDocumento stato, int x, int y)
+   {
+      if (x < 0 || y < 0 || x >= stato.Larghezza || y >= stato.Altezza)
+      {
+         return null;
+      }
+
+      for (int i = stato.Livelli.Count - 1; i >= 0; i--)
+      {
+         if (!stato.Livelli[i].Gruppo && GruppiLivelli.Visibile(stato, i) && Coperto(i) && Coperto(VisibilitaLivelli.Fondo(stato, i))
+             && GruppiLivelli.Contenitori(stato, i).All(g => NonMascherato(stato.Livelli[g])))
+         {
+            return i;
+         }
+      }
+
+      return null;
+
+      //Il fondo di un ritaglio può essere un gruppo: basta che la sua maschera non lo nasconda
+      bool Coperto(int indice) => NonMascherato(stato.Livelli[indice]) && (stato.Livelli[indice].Gruppo || stato.Livelli[indice].Pixel.GetPixel(x, y).Alpha > 0);
+
+      bool NonMascherato(Livello livello) => MascheraLivelli.Attiva(livello) is not MascheraLivello maschera || maschera.Densita < 100 || maschera.Visti.GetPixel(x, y).Red > 0;
+   }
+
    /// <summary>I livelli selezionati tornano con le opzioni di un livello nuovo e senza effetti</summary>
    public static StatoDocumento Cancella(StatoDocumento stato) => Cambia(stato, stato.Selezionati, l => l with
    {

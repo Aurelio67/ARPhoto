@@ -183,7 +183,9 @@ public sealed partial class StileLivelloViewModel : ObservableObject
 
    public TipoEffetto? PaginaEffetto => Pagina?.Cambia;
 
-   public bool PaginaFusione => PaginaEffetto is null;
+   public bool PaginaFusione => PaginaEffetto is null && !PaginaStili;
+
+   public bool PaginaDiEffetto => PaginaEffetto is not null;
 
    public bool PaginaTraccia => PaginaEffetto == TipoEffetto.Traccia;
 
@@ -198,8 +200,6 @@ public sealed partial class StileLivelloViewModel : ObservableObject
    public bool PaginaBagliore => PaginaEffetto is TipoEffetto.BaglioreEsterno or TipoEffetto.BaglioreInterno;
 
    public bool PaginaBaglioreInterno => PaginaEffetto == TipoEffetto.BaglioreInterno;
-
-   public string? SuggerimentoStili { get; } = OpzioneElenco.NonRealizzata("window.panel.stili");
 
    public string? SuggerimentoVettoriale { get; } = OpzioneElenco.NonRealizzata("layer.vectorMask.add");
 

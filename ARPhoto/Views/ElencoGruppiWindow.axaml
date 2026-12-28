@@ -8,7 +8,7 @@
    ShowInTaskbar="False"
    SizeToContent="WidthAndHeight"
    WindowStartupLocation="CenterOwner">
-   <!--  L'elenco delle sfumature o dei pattern fuori da un effetto: per metterlo in ordine  -->
+   <!--  L'elenco delle sfumature, dei pattern o degli stili fuori da un effetto: per metterlo in ordine  -->
    <StackPanel Margin="20" Spacing="14">
       <ContentControl x:Name="Posto" Height="440" />
       <Button MinWidth="90" HorizontalAlignment="Right" Click="Chiudi_Click" Content="{loc:T contorno.chiudi}" IsCancel="True" IsDefault="True" />

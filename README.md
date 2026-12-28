@@ -54,6 +54,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - Use the same effect **more than once** on a layer: up to ten strokes, shadows, colors or gradients, each with its own settings, moved up and down until they stack the way you want.
 - **Copy a layer's style** onto other layers, even in another document, or drag a single effect from one layer to another. Hide all the effects of a document at once, and **scale** them after resizing an image.
 - **Turn effects into layers**, one for each shadow, stroke or glow, to reorder, mask and adjust like any other, while the picture on the canvas stays the same, or very nearly.
+- Give a layer a **ready-made style** with one click, or by dropping it on the canvas: gold, glass, wood, neon signs, buttons. There are 34 of them: hover over one to preview it on the canvas, search them by name, make new ones from your own layers, and exchange them through `.asl` files.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
 - Hide part of a layer without deleting it, using masks: white, black or from transparency. You can disable them, move or copy them between layers, and view them on their own or as an overlay.
@@ -135,7 +136,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1338 features, and as of December 2026, 199 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1338 features, and as of December 2026, 208 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -144,14 +145,14 @@ The catalog lists 1338 features, and as of December 2026, 199 are ready. The app
 | 2 | Document and workspace — **in progress** | 90 / 171 |
 | 3 | Selections and transformations | 5 / 104 |
 | 4 | Painting and color | 0 / 107 |
-| 5 | Advanced layers | 75 / 183 |
+| 5 | Advanced layers | 84 / 183 |
 | 6 | Adjustments and filters | 0 / 191 |
 | 7 | Retouching and smart features, with local models | 0 / 59 |
 | 8 | Text, paths and shapes | 0 / 212 |
 | 9 | Formats, color and printing | 0 / 130 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled and turned into layers. Next comes collecting them into styles.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Next come fill layers.
 
 ## Manuals
 

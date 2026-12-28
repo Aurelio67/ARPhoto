@@ -43,6 +43,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
       _factory.ChiusuraDaConfermare += d => _ = ChiudiDocumenti([d]);
       InizializzaCronologia();
       InizializzaLivelli();
+      InizializzaStili();
 
       Lingua.Istanza.Cambiata += AggiornaTesti;
       _recenti.Cambiato += AggiornaRecenti;
@@ -131,7 +132,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
       Log.Debug("Comando {Comando}", funzione.Id);
       ConfermaPannelli();
-      if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiMaschere(funzione) || EseguiLivelli(funzione))
+      if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiMaschere(funzione) || EseguiLivelli(funzione) || EseguiStili(funzione))
       {
          return;
       }
@@ -515,6 +516,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
       _factory.Cronologia.Documento = attivo;
       _factory.Livelli.Documento = attivo;
       _factory.Proprieta.Documento = attivo;
+      _factory.Stili.Documento = attivo;
       AggiornaTestoZoom();
       TestoDimensioni = attivo?.TestoDimensioni ?? string.Empty;
       HaDocumenti = _factory.NumeroDocumenti > 0;

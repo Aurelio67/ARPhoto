@@ -53,7 +53,7 @@ public sealed partial class CartellaElenco(string nome, string titolo, IEnumerab
 }
 
 /// <summary>
-/// Un elenco diviso in gruppi, uno per tutto il programma (le sfumature, i pattern): scegliere una voce, aggiungerne, rinominarle, spostarle, eliminarle, leggerle da un file.
+/// Un elenco diviso in gruppi, uno per tutto il programma (le sfumature, i pattern, gli stili): scegliere una voce, aggiungerne, rinominarle, spostarle, eliminarle, leggerle da un file.
 /// Le modifiche restano nelle impostazioni; finché non se ne fanno l'elenco è quello incluso
 /// </summary>
 /// <param name="testi">Come cominciano le chiavi dei suoi testi</param>
@@ -77,9 +77,9 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
             return;
          }
 
-         if (field is not null)
+         foreach (VoceElenco voce in Voci.Where(v => v.Scelta))
          {
-            field.Scelta = false;
+            voce.Scelta = false;
          }
 
          field = value;
@@ -92,6 +92,24 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
       }
    }
 
+   /// <summary>Le voci si trascinano, e se ne possono selezionare più di una senza usarle: Shift+clic e Ctrl+clic</summary>
+   public virtual bool Trascinabile => false;
+
+   /// <summary>Quelle evidenziate, nell'ordine dell'elenco</summary>
+   public IReadOnlyList<VoceElenco> Selezionate => [.. Voci.Where(v => v.Scelta)];
+
+   /// <summary>C'è qualcosa da aggiungere con "Nuova"</summary>
+   public virtual bool PuoCreare => true;
+
+   /// <summary>Le ultime usate, in cima all'elenco; vuoto se l'elenco non le tiene</summary>
+   public ObservableCollection<VoceElenco> Recenti { get; } = [];
+
+   public virtual bool ConRecenti => false;
+
+   public virtual bool ConRicerca => true;
+
+   public string TestoRecenti => Testo("recenti");
+
    /// <summary>Una parte del nome: si vedono solo le voci che ce l'hanno</summary>
    public string Ricerca
    {
@@ -101,6 +119,7 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
          if (SetProperty(ref field, value ?? string.Empty))
          {
             Filtra();
+            TogliNascoste();
          }
       }
    } = string.Empty;
@@ -127,9 +146,6 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
 
    /// <summary>Il lato delle miniature</summary>
    public double Lato => Vista is VistaContorni.MiniatureGrandi or VistaContorni.ElencoGrande ? 56 : 30;
-
-   /// <summary>Con il nome le voci stanno una per riga, altrimenti affiancate</summary>
-   public double LarghezzaVoce => ConNome ? 262 : Lato;
 
    /// <summary>Quelle incluse e nient'altro</summary>
    public abstract bool Originale { get; }
@@ -162,9 +178,68 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
    /// <summary>L'utente sceglie una voce: vale anche se è quella di prima</summary>
    public void Scegli(VoceElenco voce)
    {
-      Voce = voce;
+      Voce = Vera(voce);
       Usa(voce);
    }
+
+   /// <summary>Evidenzia una voce senza usarla; se è fra quelle già evidenziate restano tutte</summary>
+   public void Seleziona(VoceElenco? voce)
+   {
+      if (voce is not { Scelta: true })
+      {
+         Voce = voce;
+      }
+   }
+
+   //Da dove parte un intervallo: l'ultima scelta o aggiunta da sola
+   private VoceElenco? _ancora;
+
+   /// <summary>Evidenzia tutte le voci che si vedono dall'ultima toccata da sola a questa</summary>
+   public void SelezionaFino(VoceElenco voce)
+   {
+      List<VoceElenco> viste = [.. Gruppi.Where(g => g.Aperta).SelectMany(g => g.Voci).Where(v => v.Mostrata)];
+      VoceElenco? partenza = _ancora is { Scelta: true } ? _ancora : Voce;
+      int da = partenza is null ? -1 : viste.IndexOf(partenza), a = viste.IndexOf(voce);
+      if (da < 0 || a < 0)
+      {
+         Voce = voce;
+         return;
+      }
+
+      Voce = partenza;
+      foreach (VoceElenco una in Voci)
+      {
+         int posto = viste.IndexOf(una);
+         una.Scelta = posto >= Math.Min(da, a) && posto <= Math.Max(da, a);
+      }
+
+      OnPropertyChanged(nameof(Selezionate));
+   }
+
+   /// <summary>Aggiunge una voce a quelle evidenziate, o la toglie</summary>
+   public void Commuta(VoceElenco voce)
+   {
+      _ancora = voce;
+      if (Voce is null)
+      {
+         Voce = voce;
+      }
+      else if (voce == Voce)
+      {
+         List<VoceElenco> altre = [.. Selezionate.Where(v => v != voce)];
+         Voce = altre.FirstOrDefault();
+         altre.ForEach(v => v.Scelta = true);
+      }
+      else
+      {
+         voce.Scelta = !voce.Scelta;
+      }
+
+      OnPropertyChanged(nameof(Selezionate));
+   }
+
+   /// <summary>La voce dell'elenco che corrisponde a una di quelle recenti; null se non c'è più</summary>
+   public virtual VoceElenco? Vera(VoceElenco voce) => voce;
 
    public CartellaElenco? GruppoDi(VoceElenco? voce) => voce is null ? null : Gruppi.FirstOrDefault(g => g.Voci.Contains(voce));
 
@@ -207,13 +282,17 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
       Ricorda();
    }
 
-   /// <summary>Toglie una voce. Gli effetti che la usano la tengono</summary>
-   public void Elimina(VoceElenco voce)
+   /// <summary>Toglie delle voci. Chi le usa le tiene</summary>
+   public void Elimina(IReadOnlyList<VoceElenco> voci)
    {
-      _ = GruppoDi(voce)?.Voci.Remove(voce);
-      if (Voce == voce)
+      if (Voce is not null && voci.Contains(Voce))
       {
          Voce = null;
+      }
+
+      foreach (VoceElenco voce in voci)
+      {
+         _ = GruppoDi(voce)?.Voci.Remove(voce);
       }
 
       Ricorda();
@@ -230,13 +309,38 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
       Ricorda();
    }
 
-   public void Sposta(VoceElenco voce, CartellaElenco gruppo)
+   /// <summary>Porta delle voci in un gruppo, prima di quella al posto indicato o, senza, in fondo</summary>
+   public void Sposta(IReadOnlyList<VoceElenco> voci, CartellaElenco gruppo, int posto = int.MaxValue)
    {
-      if (GruppoDi(voce) is CartellaElenco prima && prima != gruppo)
+      List<VoceElenco> tutte = [.. gruppo.Voci], restano = [.. tutte.Except(voci)];
+      int dove = tutte.Take(posto).Count(v => !voci.Contains(v));
+      restano.InsertRange(dove, voci);
+      if (restano.SequenceEqual(tutte))
       {
-         _ = prima.Voci.Remove(voce);
-         gruppo.Voci.Add(voce);
-         gruppo.Aperta = true;
+         return;
+      }
+
+      foreach (VoceElenco voce in voci)
+      {
+         _ = GruppoDi(voce)?.Voci.Remove(voce);
+      }
+
+      for (int i = 0; i < voci.Count; i++)
+      {
+         gruppo.Voci.Insert(dove + i, voci[i]);
+      }
+
+      gruppo.Aperta = true;
+      Ricorda();
+   }
+
+   /// <summary>Porta un gruppo prima di quello al posto indicato, o in fondo</summary>
+   public void Sposta(CartellaElenco gruppo, int posto)
+   {
+      int da = Gruppi.IndexOf(gruppo), a = Math.Clamp(posto > da ? posto - 1 : posto, 0, Gruppi.Count - 1);
+      if (da >= 0 && a != da)
+      {
+         Gruppi.Move(da, a);
          Ricorda();
       }
    }
@@ -248,6 +352,13 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
       salva?.Invoke();
       Riempi();
       OnPropertyChanged(nameof(Originale));
+   }
+
+   /// <summary>La lingua è cambiata: i nomi delle voci e dei gruppi inclusi si rileggono</summary>
+   public void AggiornaTesti()
+   {
+      Riempi();
+      OnPropertyChanged(string.Empty);
    }
 
    /// <summary>Rimette le voci incluse che mancano, ognuna nel suo gruppo; restituisce quante erano</summary>
@@ -322,7 +433,7 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
       Ricorda();
    }
 
-   protected void Riempi()
+   protected virtual void Riempi()
    {
       Voce = null;
       Gruppi.Clear();
@@ -334,6 +445,9 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
 
       Filtra();
    }
+
+   /// <summary>Le impostazioni sono cambiate</summary>
+   protected void Salva() => salva?.Invoke();
 
    private void Ricorda()
    {
@@ -358,6 +472,30 @@ public abstract partial class ElencoGruppiViewModel(string testi, Impostazioni i
       }
 
       OnPropertyChanged(nameof(SenzaRisultati));
+      OnPropertyChanged(nameof(ConRecenti));
+   }
+
+   //Una voce che la ricerca nasconde non resta evidenziata: si sposterebbe o si eliminerebbe con le altre senza vederla
+   private void TogliNascoste()
+   {
+      if (!Trascinabile || Selezionate.All(v => v.Mostrata))
+      {
+         return;
+      }
+
+      List<VoceElenco> viste = [.. Selezionate.Where(v => v.Mostrata)];
+      foreach (VoceElenco nascosta in Selezionate.Where(v => !v.Mostrata))
+      {
+         nascosta.Scelta = false;
+      }
+
+      if (Voce is { Mostrata: false })
+      {
+         Voce = viste.FirstOrDefault();
+         viste.ForEach(v => v.Scelta = true);
+      }
+
+      OnPropertyChanged(nameof(Selezionate));
    }
 
    private static bool Contiene(string testo, string cercata) => testo.Contains(cercata, StringComparison.CurrentCultureIgnoreCase);

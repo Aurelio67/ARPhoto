@@ -66,6 +66,9 @@ public sealed class ARPhotoDockFactory : Factory
    /// <summary>Il pannello Proprietà, che segue il documento attivo</summary>
    public ProprietaViewModel Proprieta { get; private set; } = new() { Id = "proprieta", TitoloBase = "Proprietà", Icona = MaterialIconKind.TuneVariant };
 
+   /// <summary>Il pannello Stili, che segue il documento attivo</summary>
+   public StiliViewModel Stili { get; private set; } = new() { Id = "stili", TitoloBase = "Stili", Icona = MaterialIconKind.AutoFix };
+
    public DocumentoViewModel? DocumentoAttivo => _documenti?.ActiveDockable as DocumentoViewModel;
 
    public int NumeroDocumenti => _documenti?.VisibleDockables?.OfType<DocumentoViewModel>().Count() ?? 0;
@@ -113,9 +116,18 @@ public sealed class ARPhotoDockFactory : Factory
       PannelloViewModel regolazioni = Pannello("regolazioni", "Regolazioni", MaterialIconKind.CircleHalfFull, ZonaMedio, 5,
          "Pulsanti per aggiungere livelli di regolazione non distruttivi.",
          "Livelli, Curve, Tonalità/saturazione, Bilanciamento colore...", "Predefiniti di regolazione con anteprima al passaggio del mouse");
-      PannelloViewModel stili = Pannello("stili", "Stili", MaterialIconKind.AutoFix, ZonaMedio, 5,
-         "Stili di livello salvati (ombre, bagliori, tracce) da applicare con un clic.",
-         "Gruppi di stili", "Nuovo stile dal livello selezionato", "Importa stili ASL");
+      StiliViewModel stili = new()
+      {
+         Id = "stili",
+         TitoloBase = "Stili",
+         Title = "Stili",
+         Icona = MaterialIconKind.AutoFix,
+         Fase = 5,
+         CanClose = true,
+         CanFloat = true
+      };
+      _pannelli[stili.Id] = (stili, ZonaMedio);
+      Stili = stili;
 
       LivelliViewModel livelli = new()
       {

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -13,21 +14,50 @@ using Serilog;
 
 namespace ARPhoto.Views;
 
+/// <summary>Le voci di un elenco, o un suo gruppo, mentre si trascinano</summary>
+public sealed record VociTrascinate(IReadOnlyList<VoceElenco> Voci, CartellaElenco? Gruppo);
+
 /// <summary>
-/// Un elenco in gruppi, delle sfumature o dei pattern: un clic o le frecce ne scelgono una; dal menu e con il tasto destro si aggiungono, si rinominano, si spostano, si eliminano,
-/// si leggono da un file e si salvano. Sta nella tendina di un effetto e nella finestra dove si mette in ordine.
+/// Un elenco in gruppi, delle sfumature, dei pattern o degli stili: un clic o le frecce ne scelgono una; dal menu e con il tasto destro si aggiungono, si rinominano, si spostano, si eliminano,
+/// si leggono da un file e si salvano. In quello degli stili le voci si trascinano (<see cref="Portato"/>) e se ne seleziona più di una. Sta nella tendina di un effetto e nella finestra dove si mette in ordine.
 /// Chi deriva sa disegnare una voce, farne una nuova e leggere e scrivere i suoi file
 /// </summary>
 public abstract partial class ElencoGruppiView : UserControl
 {
+   //Quanto ci si sposta perché un clic diventi un trascinamento
+   private const double SogliaTrascinamento = 6;
+
+   //Vicino ai bordi, trascinando, l'elenco scorre
+   private const double Bordo = 18;
+
+   /// <summary>Quello che si sta trascinando: solo dentro il programma</summary>
+   public static DataFormat<VociTrascinate> Portato { get; } = DataFormat.CreateInProcessFormat<VociTrascinate>("arphoto-voci");
+
+   public static readonly StyledProperty<double> LarghezzaVoceProperty = AvaloniaProperty.Register<ElencoGruppiView, double>(nameof(LarghezzaVoce));
+
+   public static readonly StyledProperty<bool> AdattabileProperty = AvaloniaProperty.Register<ElencoGruppiView, bool>(nameof(Adattabile));
+
    private bool _conAlt;
+   private KeyModifiers _modificatori;
+   private (PointerPressedEventArgs Evento, Point Dove, object Cosa)? _premuta;
+   private ElencoGruppiViewModel? _ascoltato;
 
    public ElencoGruppiView()
    {
       InitializeComponent();
       DataTemplates.Add(new FuncDataTemplate<VoceElenco>((voce, _) => Miniatura(voce)));
       AddHandler(KeyDownEvent, Tasti, RoutingStrategies.Tunnel);
-      AddHandler(PointerPressedEvent, (_, e) => _conAlt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel, handledEventsToo: true);
+      AddHandler(PointerPressedEvent, Premuto, RoutingStrategies.Tunnel, handledEventsToo: true);
+      AddHandler(PointerMovedEvent, Mosso, RoutingStrategies.Tunnel, handledEventsToo: true);
+      AddHandler(PointerReleasedEvent, (_, _) => _premuta = null, RoutingStrategies.Tunnel, handledEventsToo: true);
+      AddHandler(DragDrop.DragOverEvent, Trascinato);
+      AddHandler(DragDrop.DragLeaveEvent, (_, _) => Segno.IsVisible = false);
+      AddHandler(DragDrop.DropEvent, Lasciato);
+      SizeChanged += (_, _) => AggiornaLarghezza();
+      //L'elenco degli stili è uno solo e vive quanto il programma: chi non si vede più non lo ascolta
+      AttachedToVisualTree += (_, _) => Ascolta(Elencate);
+      DetachedFromVisualTree += (_, _) => Ascolta(null);
+      DataContextChanged += (_, _) => Ascolta(this.IsAttachedToVisualTree() ? Elencate : null);
    }
 
    /// <summary>Doppio clic su una voce: la scelta è finita</summary>
@@ -38,6 +68,24 @@ public abstract partial class ElencoGruppiView : UserControl
 
    /// <summary>La finestra a cui appartengono quelle aperte da qui</summary>
    public Window? Proprietaria { get; set; }
+
+   /// <summary>Con il nome le voci stanno una per riga, altrimenti affiancate</summary>
+   public double LarghezzaVoce
+   {
+      get => GetValue(LarghezzaVoceProperty);
+      private set => SetValue(LarghezzaVoceProperty, value);
+   }
+
+   /// <summary>L'elenco è largo quanto il suo posto, invece di averne una larghezza sua</summary>
+   public bool Adattabile
+   {
+      get => GetValue(AdattabileProperty);
+      set
+      {
+         SetValue(AdattabileProperty, value);
+         Tutto.Width = value ? double.NaN : 306;
+      }
+   }
 
    private ElencoGruppiViewModel? Elencate => DataContext as ElencoGruppiViewModel;
 
@@ -54,7 +102,7 @@ public abstract partial class ElencoGruppiView : UserControl
    /// <summary>Quello che si sta usando, o uno nuovo, entra nell'elenco con il nome scelto</summary>
    public Task Nuova() => Con(async (elenco, finestra) =>
    {
-      if (await Crea(elenco, finestra) is VoceElenco nuova)
+      if (elenco.PuoCreare && await Crea(elenco, finestra) is VoceElenco nuova)
       {
          await Aggiungi(elenco, finestra, nuova);
       }
@@ -97,8 +145,18 @@ public abstract partial class ElencoGruppiView : UserControl
    {
    }
 
+   /// <summary>Altre voci del menu, sotto quelle che cambiano la vista</summary>
+   protected virtual void AltreViste(MenuFlyout menu)
+   {
+   }
+
+   /// <summary>Il puntatore, o le frecce, sono su una voce; null = su nessuna</summary>
+   protected virtual void Sopra(VoceElenco? voce)
+   {
+   }
+
    /// <summary>Chiede il nome e la aggiunge</summary>
-   protected async Task Aggiungi(ElencoGruppiViewModel elenco, Window finestra, VoceElenco nuova)
+   protected virtual async Task Aggiungi(ElencoGruppiViewModel elenco, Window finestra, VoceElenco nuova)
    {
       if (await NomeVoceWindow.Chiedi(finestra, elenco.Testo("nuova.titolo"), nuova.Nome, Miniatura(nuova)) is string nome)
       {
@@ -143,11 +201,33 @@ public abstract partial class ElencoGruppiView : UserControl
 
    private void Voce_Click(object? sender, RoutedEventArgs e)
    {
-      if ((sender as Control)?.DataContext is VoceElenco voce)
+      if ((sender as Control)?.DataContext is not VoceElenco voce || Elencate is not ElencoGruppiViewModel elenco)
       {
-         Elencate?.Scegli(voce);
+         return;
       }
+
+      KeyModifiers tasti = _modificatori;
+      _modificatori = KeyModifiers.None;
+      if (elenco.Trascinabile && (tasti & (KeyModifiers.Shift | KeyModifiers.Control)) != 0 && elenco.Vera(voce) is VoceElenco vera)
+      {
+         if (tasti.HasFlag(KeyModifiers.Shift))
+         {
+            elenco.SelezionaFino(vera);
+         }
+         else
+         {
+            elenco.Commuta(vera);
+         }
+
+         return;
+      }
+
+      elenco.Scegli(voce);
    }
+
+   private void Voce_PointerEntered(object? sender, PointerEventArgs e) => Sopra((sender as Control)?.DataContext as VoceElenco);
+
+   private void Voce_PointerExited(object? sender, PointerEventArgs e) => Sopra(null);
 
    private void Voce_DoubleTapped(object? sender, TappedEventArgs e) => Scelta?.Invoke();
 
@@ -169,10 +249,15 @@ public abstract partial class ElencoGruppiView : UserControl
       }
 
       MenuComparsa menu = new() { Placement = PlacementMode.BottomEdgeAlignedRight };
-      Voce(menu, elenco.Testo("nuova.voce"), Nuova);
+      Voce(menu, elenco.Testo("nuova.voce"), Nuova, elenco.PuoCreare);
+      if (elenco.Trascinabile)
+      {
+         Voce(menu, elenco.Testo("gruppo.nuovo.voce"), NuovoGruppo);
+      }
+
       AltreNuove(menu);
-      Voce(menu, elenco.Testo("rinomina"), () => Rinomina(elenco.Voce), elenco.Voce is not null);
-      Voce(menu, elenco.Testo("elimina"), () => Elimina(elenco.Voce), elenco.Voce is not null);
+      Voce(menu, elenco.Testo("rinomina"), () => Rinomina(elenco.Voce), elenco.Selezionate.Count == 1);
+      Voce(menu, elenco.Testo("elimina"), EliminaSelezionate, elenco.Voce is not null);
       menu.Items.Add(new Separator());
       foreach ((VistaContorni vista, string testo) in new[]
       {
@@ -188,8 +273,14 @@ public abstract partial class ElencoGruppiView : UserControl
          menu.Items.Add(voce);
       }
 
+      AltreViste(menu);
       menu.Items.Add(new Separator());
       Voce(menu, elenco.Testo("carica.voce"), Carica);
+      if (elenco.Trascinabile)
+      {
+         Voce(menu, elenco.Testo("salvaUna"), () => SalvaVoci(elenco.Selezionate), elenco.Voce is not null);
+      }
+
       Voce(menu, elenco.Testo("salva.voce"), SalvaTutto, elenco.Voci.Any());
       menu.Items.Add(new Separator());
       Voce(menu, elenco.Testo("incluse"), () =>
@@ -208,23 +299,37 @@ public abstract partial class ElencoGruppiView : UserControl
       menu.Items.Add(voce);
    }
 
+   protected static void Interruttore(MenuFlyout menu, string testo, bool acceso, Action<bool> cambia)
+   {
+      MenuItem voce = new() { Header = testo, ToggleType = MenuItemToggleType.CheckBox, IsChecked = acceso };
+      voce.Click += (_, _) => cambia(!acceso);
+      menu.Items.Add(voce);
+   }
+
    private void Voce_ContextRequested(object? sender, ContextRequestedEventArgs e)
    {
-      if (sender is not Control { DataContext: VoceElenco voce } posto || Elencate is not ElencoGruppiViewModel elenco)
+      if (sender is not Control { DataContext: VoceElenco premuta } posto || Elencate is not ElencoGruppiViewModel elenco || elenco.Vera(premuta) is not VoceElenco voce)
       {
          return;
       }
 
+      IReadOnlyList<VoceElenco> voci = [voce];
+      if (elenco.Trascinabile)
+      {
+         elenco.Seleziona(voce);
+         voci = elenco.Selezionate;
+      }
+
       MenuComparsa menu = new() { Placement = PlacementMode.Pointer };
-      Voce(menu, elenco.Testo("rinomina"), () => Rinomina(voce));
-      Voce(menu, elenco.Testo("elimina"), () => Elimina(voce));
+      Voce(menu, elenco.Testo("rinomina"), () => Rinomina(voce), voci.Count == 1);
+      Voce(menu, elenco.Testo("elimina"), () => Elimina(voci));
       MenuItem sposta = new() { Header = elenco.Testo("sposta"), IsEnabled = elenco.Gruppi.Count > 1 };
-      foreach (CartellaElenco gruppo in elenco.Gruppi.Where(g => g != elenco.GruppoDi(voce)))
+      foreach (CartellaElenco gruppo in elenco.Gruppi.Where(g => voci.Any(v => elenco.GruppoDi(v) != g)))
       {
          MenuItem dove = new() { Header = gruppo.Titolo };
          dove.Click += (_, _) =>
          {
-            elenco.Sposta(voce, gruppo);
+            elenco.Sposta(voci, gruppo);
             VaiAllaScelta();
          };
          sposta.Items.Add(dove);
@@ -232,7 +337,14 @@ public abstract partial class ElencoGruppiView : UserControl
 
       menu.Items.Add(sposta);
       menu.Items.Add(new Separator());
-      Voce(menu, elenco.Testo("salvaUna"), () => Con((_, finestra) => SalvaFile(finestra, [new CartellaElenco(string.Empty, string.Empty, [voce])], voce.Nome)));
+      Voce(menu, elenco.Testo("salvaUna"), () => SalvaVoci(voci));
+      if (elenco.Trascinabile)
+      {
+         menu.Items.Add(new Separator());
+         Voce(menu, elenco.Testo("nuova.voce"), Nuova, elenco.PuoCreare);
+         Voce(menu, elenco.Testo("gruppo.nuovo.voce"), NuovoGruppo);
+      }
+
       menu.ShowAt(posto, showAtPointer: true);
       e.Handled = true;
    }
@@ -270,10 +382,11 @@ public abstract partial class ElencoGruppiView : UserControl
    private void Tasti(object? sender, KeyEventArgs e)
    {
       _conAlt = false;
+      _modificatori = KeyModifiers.None;
       if (e.Key == Key.Down && Cerca.IsKeyboardFocusWithin && Bottoni().FirstOrDefault() is Button { DataContext: VoceElenco trovata } primo)
       {
          _ = primo.Focus(NavigationMethod.Directional);
-         Elencate?.Scegli(trovata);
+         Raggiunta(trovata);
          e.Handled = true;
          return;
       }
@@ -285,7 +398,8 @@ public abstract partial class ElencoGruppiView : UserControl
 
       if (e.Key is Key.Delete or Key.F2)
       {
-         _ = e.Key == Key.F2 ? Rinomina(voce) : Elimina(voce);
+         voce = Elencate?.Vera(voce) ?? voce;
+         _ = e.Key == Key.F2 ? Rinomina(voce) : voce.Scelta ? EliminaSelezionate() : Elimina([voce]);
          e.Handled = true;
          return;
       }
@@ -309,10 +423,23 @@ public abstract partial class ElencoGruppiView : UserControl
       {
          _ = nuovo.Focus(NavigationMethod.Directional);
          nuovo.BringIntoView();
-         Elencate?.Scegli(scelta);
+         Raggiunta(scelta);
       }
 
       e.Handled = true;
+   }
+
+   //Dare uno stile cambia il documento: con le frecce si prova soltanto, e lo si dà con Invio o la barra spaziatrice
+   private void Raggiunta(VoceElenco voce)
+   {
+      if (Elencate is { Trascinabile: true })
+      {
+         Sopra(voce);
+      }
+      else
+      {
+         Elencate?.Scegli(voce);
+      }
    }
 
    private Button? Accanto(List<Button> tutti, Button qui, bool sotto)
@@ -340,29 +467,203 @@ public abstract partial class ElencoGruppiView : UserControl
       }
    });
 
+   /// <summary>Toglie quelle evidenziate</summary>
+   public Task EliminaSelezionate() => Elimina(Elencate?.Selezionate ?? []);
+
+   private Task SalvaVoci(IReadOnlyList<VoceElenco> voci) => Con((elenco, finestra) =>
+      SalvaFile(finestra, [new CartellaElenco(string.Empty, string.Empty, voci)], voci.Count == 1 ? voci[0].Nome : elenco.Testo("elenco")));
+
    //Una inclusa si riprende dal menu; una fatta dall'utente no, quindi si chiede
-   private Task Elimina(VoceElenco? voce) => voce is null ? Task.CompletedTask : Con(async (elenco, finestra) =>
+   private Task Elimina(IReadOnlyList<VoceElenco> voci) => voci.Count == 0 ? Task.CompletedTask : Con(async (elenco, finestra) =>
    {
-      if (voce.Inclusa
-         || await ConfermaWindow.Chiedi(finestra, elenco.Testo("elimina"), elenco.Testo("elimina.domanda", voce.Nome)))
+      if (voci.All(v => v.Inclusa)
+         || await ConfermaWindow.Chiedi(finestra, elenco.Testo("elimina"), voci.Count == 1 ? elenco.Testo("elimina.domanda", voci[0].Nome) : elenco.Testo("elimina.domande", voci.Count)))
       {
          //Chi usa la tastiera va avanti da quella accanto
          List<Button> tutti = Bottoni();
-         int posto = tutti.FindIndex(b => b.DataContext == voce);
-         VoceElenco? accanto = (tutti.ElementAtOrDefault(posto + 1) ?? tutti.ElementAtOrDefault(posto - 1))?.DataContext as VoceElenco;
-         elenco.Elimina(voce);
+         int posto = tutti.FindLastIndex(b => b.DataContext is VoceElenco v && voci.Contains(v));
+         VoceElenco? accanto = (tutti.ElementAtOrDefault(posto + 1) ?? tutti.Take(Math.Max(posto, 0)).LastOrDefault(b => b.DataContext is VoceElenco v && !voci.Contains(v)))?.DataContext as VoceElenco;
+         elenco.Elimina(voci);
          Dispatcher.UIThread.Post(() => Bottoni().Find(b => b.DataContext == accanto)?.Focus(), DispatcherPriority.Loaded);
       }
    });
 
+   //Con più voci evidenziate il gruppo nasce con loro
    private Task NuovoGruppo() => Con(async (elenco, finestra) =>
    {
+      IReadOnlyList<VoceElenco> insieme = elenco.Selezionate.Count > 1 ? elenco.Selezionate : [];
       if (await NomeVoceWindow.Chiedi(finestra, elenco.Testo("gruppo.nuovo.titolo"), elenco.Testo("gruppo.nuovo")) is string nome)
       {
-         _ = elenco.NuovoGruppo(nome);
+         CartellaElenco nuovo = elenco.NuovoGruppo(nome);
+         if (insieme.Count > 0)
+         {
+            elenco.Sposta(insieme, nuovo);
+         }
+
          Dispatcher.UIThread.Post(Scorri.ScrollToEnd, DispatcherPriority.Loaded);
       }
    });
+
+   #region Trascinamento
+
+   private void Premuto(object? sender, PointerPressedEventArgs e)
+   {
+      _modificatori = e.KeyModifiers;
+      _conAlt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+      _premuta = Elencate is { Trascinabile: true } && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+         && (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true)?.DataContext is object cosa and (VoceElenco or CartellaElenco) ? (e, e.GetPosition(this), cosa) : null;
+   }
+
+   private void Mosso(object? sender, PointerEventArgs e)
+   {
+      if (_premuta is not { } premuta || Elencate is not ElencoGruppiViewModel elenco)
+      {
+         return;
+      }
+
+      Point spostamento = e.GetPosition(this) - premuta.Dove;
+      if (Math.Max(Math.Abs(spostamento.X), Math.Abs(spostamento.Y)) < SogliaTrascinamento)
+      {
+         return;
+      }
+
+      _premuta = null;
+      Sopra(null);
+      VociTrascinate portate = premuta.Cosa is VoceElenco voce
+         ? new(voce.Scelta ? elenco.Selezionate : [voce], null)
+         : new([], (CartellaElenco)premuta.Cosa);
+      //Il pulsante lascia il puntatore, così il clic non arriva
+      e.Pointer.Capture(null);
+      DataTransfer dati = new();
+      dati.Add(DataTransferItem.Create(Portato, portate));
+      _ = DragDrop.DoDragDropAsync(premuta.Evento, dati, DragDropEffects.Copy | DragDropEffects.Move);
+   }
+
+   private void Trascinato(object? sender, DragEventArgs e)
+   {
+      if (Elencate is not { Trascinabile: true } || e.DataTransfer.TryGetValue(Portato) is not VociTrascinate portate)
+      {
+         return;
+      }
+
+      e.Handled = true;
+      double y = e.GetPosition(Scorri).Y;
+      if (y < Bordo)
+      {
+         Scorri.LineUp();
+      }
+      else if (y > Scorri.Bounds.Height - Bordo)
+      {
+         Scorri.LineDown();
+      }
+
+      Arrivo? arrivo = Dove(portate, e);
+      e.DragEffects = arrivo is null ? DragDropEffects.None : DragDropEffects.Move;
+      Segno.IsVisible = arrivo is not null;
+      if (arrivo is not null)
+      {
+         (Segno.Width, Segno.Height) = (Math.Max(2, arrivo.Segno.Width), Math.Max(2, arrivo.Segno.Height));
+         Canvas.SetLeft(Segno, arrivo.Segno.X);
+         Canvas.SetTop(Segno, arrivo.Segno.Y);
+      }
+   }
+
+   private void Lasciato(object? sender, DragEventArgs e)
+   {
+      Segno.IsVisible = false;
+      if (Elencate is not { Trascinabile: true } elenco || e.DataTransfer.TryGetValue(Portato) is not VociTrascinate portate)
+      {
+         return;
+      }
+
+      e.Handled = true;
+      if (Dove(portate, e) is not Arrivo arrivo)
+      {
+         return;
+      }
+
+      if (portate.Gruppo is CartellaElenco gruppo)
+      {
+         elenco.Sposta(gruppo, arrivo.Posto);
+      }
+      else
+      {
+         //Una dei recenti sposta la sua voce nell'elenco
+         elenco.Sposta([.. portate.Voci.Select(elenco.Vera).OfType<VoceElenco>()], arrivo.Gruppo!, arrivo.Posto);
+      }
+   }
+
+   //Dove finirebbe quello che si trascina, e la riga che lo mostra
+   private sealed record Arrivo(CartellaElenco? Gruppo, int Posto, Rect Segno);
+
+   //Una voce va prima o dopo quella sotto il puntatore, o in fondo al gruppo di cui si tocca il nome; un gruppo va prima o dopo un altro
+   private Arrivo? Dove(VociTrascinate portate, DragEventArgs e)
+   {
+      if (Elencate is not ElencoGruppiViewModel elenco)
+      {
+         return null;
+      }
+
+      Point qui = e.GetPosition(Scorri);
+      List<(Button Bottone, Rect Posto)> visti =
+      [
+         .. Gruppi.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.DataContext is VoceElenco or CartellaElenco)
+            .Select(b => (b, new Rect(b.TranslatePoint(default, Scorri) ?? default, b.Bounds.Size)))
+      ];
+      if (portate.Gruppo is not null)
+      {
+         List<(Button Bottone, Rect Posto)> nomi = [.. visti.Where(v => v.Bottone.DataContext is CartellaElenco)];
+         int prima = nomi.FindIndex(n => qui.Y < n.Posto.Center.Y);
+         return nomi.Count == 0 ? null
+            : prima >= 0 ? new(null, elenco.Gruppi.IndexOf((CartellaElenco)nomi[prima].Bottone.DataContext!), new Rect(0, nomi[prima].Posto.Y, nomi[prima].Posto.Width, 2))
+            : new(null, elenco.Gruppi.Count, new Rect(0, visti.Max(v => v.Posto.Bottom), nomi[0].Posto.Width, 2));
+      }
+
+      //Nello spazio fra due voci vale quella più vicina della stessa riga
+      (Button Bottone, Rect Posto) sotto = visti.Where(v => qui.Y >= v.Posto.Y && qui.Y < v.Posto.Bottom).OrderBy(v => Math.Max(0, Math.Max(v.Posto.X - qui.X, qui.X - v.Posto.Right))).FirstOrDefault();
+      if (sotto.Bottone?.DataContext is CartellaElenco gruppo)
+      {
+         return new(gruppo, int.MaxValue, new Rect(0, sotto.Posto.Bottom - 2, sotto.Posto.Width, 2));
+      }
+
+      if (sotto.Bottone?.DataContext is not VoceElenco voce || elenco.GruppoDi(voce) is not CartellaElenco suo)
+      {
+         return null;
+      }
+
+      bool dopo = elenco.ConNome ? qui.Y > sotto.Posto.Center.Y : qui.X > sotto.Posto.Center.X;
+      return new(suo, suo.Voci.IndexOf(voce) + (dopo ? 1 : 0),
+         elenco.ConNome ? new Rect(sotto.Posto.X, dopo ? sotto.Posto.Bottom - 1 : sotto.Posto.Y - 1, sotto.Posto.Width, 2) : new Rect(dopo ? sotto.Posto.Right - 1 : sotto.Posto.X - 1, sotto.Posto.Y, 2, sotto.Posto.Height));
+   }
+
+   #endregion
+
+   private void Ascolta(ElencoGruppiViewModel? elenco)
+   {
+      if (_ascoltato is not null)
+      {
+         _ascoltato.PropertyChanged -= Elenco_PropertyChanged;
+      }
+
+      _ascoltato = elenco;
+      if (elenco is not null)
+      {
+         elenco.PropertyChanged += Elenco_PropertyChanged;
+         DragDrop.SetAllowDrop(this, elenco.Trascinabile);
+      }
+
+      AggiornaLarghezza();
+   }
+
+   private void Elenco_PropertyChanged(object? sender, PropertyChangedEventArgs e) => AggiornaLarghezza();
+
+   private void AggiornaLarghezza()
+   {
+      if (Elencate is ElencoGruppiViewModel elenco)
+      {
+         LarghezzaVoce = !elenco.ConNome ? elenco.Lato : Adattabile ? Math.Max(elenco.Lato, Bounds.Width - 44) : 262;
+      }
+   }
 
    protected async Task Con(Func<ElencoGruppiViewModel, Window, Task> azione)
    {

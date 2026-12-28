@@ -210,8 +210,13 @@
          </Border>
       </StackPanel>
 
+      <!--  L'elenco degli stili: un clic cambia le scelte di tutta la finestra  -->
+      <Panel Grid.Row="1" Grid.Column="1" IsVisible="{Binding PaginaStili}">
+         <v:ElencoStiliView x:Name="Stili" Height="540" VerticalAlignment="Top" Adattabile="True" DataContext="{Binding Stili}" />
+      </Panel>
+
       <!--  Gli effetti: una pagina per ognuno, e in fondo i pulsanti dei valori predefiniti  -->
-      <StackPanel Grid.Row="1" Grid.Column="1" MinHeight="560" IsVisible="{Binding !PaginaFusione}" Spacing="14">
+      <StackPanel Grid.Row="1" Grid.Column="1" MinHeight="560" IsVisible="{Binding PaginaDiEffetto}" Spacing="14">
          <!--  Sovrapposizione colore  -->
          <StackPanel IsVisible="{Binding PaginaColore}" Spacing="14">
             <TextBlock Classes="titolo" Text="{loc:T effetti.colore}" />
@@ -571,7 +576,7 @@
          <Button HorizontalAlignment="Stretch" Click="Annulla_Click" Content="{loc:T colore.annulla}" IsCancel="True" />
          <Button HorizontalAlignment="Stretch" Command="{Binding RipristinaCommand}" Content="{loc:T stileLivello.ripristina}" IsEnabled="{Binding Cambiate}" ToolTip.Tip="{loc:T stileLivello.ripristina.descrizione}" />
          <Button HorizontalAlignment="Stretch" Command="{Binding PredefiniteCommand}" Content="{loc:T stileLivello.predefinite}" IsEnabled="{Binding NonPredefinite}" ToolTip.Tip="{loc:T stileLivello.predefinite.descrizione}" />
-         <Button HorizontalAlignment="Stretch" Content="{loc:T stileLivello.nuovoStile}" IsEnabled="False" ToolTip.Tip="{Binding SuggerimentoStili}" />
+         <Button HorizontalAlignment="Stretch" Click="NuovoStile_Click" Content="{loc:T stileLivello.nuovoStile}" IsEnabled="{Binding PuoCreareStile}" ToolTip.Tip="{loc:T stili.nuova.descrizione}" />
          <CheckBox Margin="0,8,0,0" Content="{loc:T stileLivello.anteprima}" IsChecked="{Binding Anteprima}" ToolTip.Tip="{loc:T stileLivello.anteprima.descrizione}" />
          <Border Width="98"
             Height="98"

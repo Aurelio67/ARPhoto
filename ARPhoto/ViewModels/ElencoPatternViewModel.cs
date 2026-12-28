@@ -62,20 +62,8 @@ public sealed class ElencoPatternViewModel : ElencoGruppiViewModel
 
    protected override void Usa(VoceElenco voce) => Scelta?.Invoke(((VocePattern)voce).Pattern);
 
-   //I disegni che nessuno usa più, neppure i valori predefiniti, si cancellano
-   protected override void Registra(IReadOnlyList<CartellaElenco>? gruppi)
-   {
-      List<Pattern> prima = Usati();
-      Impostazioni.Pattern = gruppi is null ? null : [.. gruppi.Select(g => new GruppoPattern(g.Nome, [.. g.Voci.OfType<VocePattern>().Select(v => v.Pattern)]))];
-      HashSet<string> restano = [.. Usati().Select(p => p.Id)];
-      foreach (Pattern tolto in prima.Where(p => !restano.Contains(p.Id)))
-      {
-         ArchivioPattern.Togli(tolto);
-      }
-
-      List<Pattern> Usati() => [.. (Impostazioni.Pattern ?? []).SelectMany(g => g.Pattern ?? []).Append(Impostazioni.SovrapposizionePattern?.Stesura?.Pattern!).Append(Impostazioni.Traccia?.Disegno?.Pattern!).Append(Impostazioni.Smusso?.Trama?.Stesura?.Pattern!)
-         .Where(p => p is not null && PatternInclusi.Trova(p.Nome) is null)];
-   }
+   protected override void Registra(IReadOnlyList<CartellaElenco>? gruppi) => ArchivioPattern.Aggiorna(Impostazioni, () =>
+      Impostazioni.Pattern = gruppi is null ? null : [.. gruppi.Select(g => new GruppoPattern(g.Nome, [.. g.Voci.OfType<VocePattern>().Select(v => v.Pattern)]))]);
 
    protected override string Titolo(string gruppo) => PatternInclusi.Testo(gruppo) is (string chiave, string italiano) ? Lingua.Istanza.T(chiave, italiano) : gruppo;
 

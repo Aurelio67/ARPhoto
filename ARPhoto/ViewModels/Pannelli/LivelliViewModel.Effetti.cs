@@ -99,6 +99,9 @@ public sealed partial class RigaLivello
 /// <summary>Gli effetti dei livelli nel pannello: ogni livello che ne ha mostra sotto di sé le loro righe, che si aprono e si chiudono</summary>
 public sealed partial class LivelliViewModel
 {
+   /// <summary>Dà uno stile al livello su cui è stato trascinato; con true gli effetti si aggiungono ai suoi</summary>
+   public Action<StilePronto, int, bool>? ApplicaStile { get; set; }
+
    /// <summary>L'occhio di un effetto (posto del livello, posto dell'effetto; -1 = tutti)</summary>
    public Action<int, int>? CommutaEffetto { get; set; }
 

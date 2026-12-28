@@ -5,6 +5,37 @@
    xmlns:vm="using:ARPhoto.ViewModels"
    x:Name="Elenco"
    x:DataType="vm:ElencoGruppiViewModel">
+   <UserControl.Resources>
+      <DataTemplate x:Key="ModelloVoce" x:DataType="vm:VoceElenco">
+         <Button AutomationProperties.Name="{Binding Nome}"
+            Classes="voce"
+            Classes.scelta="{Binding Scelta}"
+            Click="Voce_Click"
+            ContextRequested="Voce_ContextRequested"
+            DoubleTapped="Voce_DoubleTapped"
+            IsVisible="{Binding Mostrata}"
+            PointerEntered="Voce_PointerEntered"
+            PointerExited="Voce_PointerExited">
+            <ToolTip.Tip>
+               <TextBlock Text="{Binding Suggerimento}" TextWrapping="NoWrap" />
+            </ToolTip.Tip>
+            <Grid Width="{Binding #Elenco.LarghezzaVoce}" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+               <ContentControl Width="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).Lato}"
+                  Height="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).Lato}"
+                  HorizontalContentAlignment="Stretch"
+                  VerticalContentAlignment="Stretch"
+                  Content="{Binding}"
+                  IsVisible="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).ConMiniatura}" />
+               <TextBlock Grid.Column="1"
+                  VerticalAlignment="Center"
+                  Foreground="{DynamicResource SemiColorText0}"
+                  IsVisible="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).ConNome}"
+                  Text="{Binding Nome}"
+                  TextTrimming="CharacterEllipsis" />
+            </Grid>
+         </Button>
+      </DataTemplate>
+   </UserControl.Resources>
    <UserControl.Styles>
       <Style Selector="Button.voce">
          <Setter Property="Padding" Value="3" />
@@ -29,9 +60,9 @@
       </Style>
    </UserControl.Styles>
    <!--  Le voci fra cui scegliere, divise in gruppi, con la ricerca e il menu che cambia l'elenco. Il disegno di una voce lo mette chi deriva  -->
-   <Grid Width="306" RowDefinitions="Auto,*" RowSpacing="6">
+   <Grid x:Name="Tutto" Width="306" RowDefinitions="Auto,*" RowSpacing="6">
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-         <TextBox x:Name="Cerca" AutomationProperties.Name="{Binding TestoCerca}" PlaceholderText="{Binding TestoCerca}" Text="{Binding Ricerca}" />
+         <TextBox x:Name="Cerca" IsVisible="{Binding ConRicerca}" AutomationProperties.Name="{Binding TestoCerca}" PlaceholderText="{Binding TestoCerca}" Text="{Binding Ricerca}" />
          <Button Grid.Column="1" AutomationProperties.Name="{Binding TestoNuovoGruppo}" Classes="icona" Click="NuovoGruppo_Click">
             <ToolTip.Tip>
                <TextBlock Text="{Binding TestoNuovoGruppo}" TextWrapping="NoWrap" />
@@ -48,6 +79,16 @@
       <ScrollViewer x:Name="Scorri" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
          <StackPanel>
             <TextBlock Margin="4,8" Classes="secondario" IsVisible="{Binding SenzaRisultati}" Text="{Binding TestoNessuna}" />
+            <StackPanel Margin="0,0,12,6" IsVisible="{Binding ConRecenti}">
+               <TextBlock Margin="4,2,0,4" Classes="secondario" Text="{Binding TestoRecenti}" />
+               <ItemsControl ItemTemplate="{StaticResource ModelloVoce}" ItemsSource="{Binding Recenti}">
+                  <ItemsControl.ItemsPanel>
+                     <ItemsPanelTemplate>
+                        <WrapPanel />
+                     </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+               </ItemsControl>
+            </StackPanel>
             <ItemsControl x:Name="Gruppi" ItemsSource="{Binding Gruppi}">
                <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CartellaElenco">
@@ -68,41 +109,12 @@
                               <TextBlock Classes="secondario" Text="{Binding Voci.Count}" />
                            </StackPanel>
                         </Button>
-                        <ItemsControl IsVisible="{Binding Aperta}" ItemsSource="{Binding Voci}">
+                        <ItemsControl IsVisible="{Binding Aperta}" ItemTemplate="{StaticResource ModelloVoce}" ItemsSource="{Binding Voci}">
                            <ItemsControl.ItemsPanel>
                               <ItemsPanelTemplate>
                                  <WrapPanel />
                               </ItemsPanelTemplate>
                            </ItemsControl.ItemsPanel>
-                           <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="vm:VoceElenco">
-                                 <Button AutomationProperties.Name="{Binding Nome}"
-                                    Classes="voce"
-                                    Classes.scelta="{Binding Scelta}"
-                                    Click="Voce_Click"
-                                    ContextRequested="Voce_ContextRequested"
-                                    DoubleTapped="Voce_DoubleTapped"
-                                    IsVisible="{Binding Mostrata}">
-                                    <ToolTip.Tip>
-                                       <TextBlock Text="{Binding Suggerimento}" TextWrapping="NoWrap" />
-                                    </ToolTip.Tip>
-                                    <Grid Width="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).LarghezzaVoce}" ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                                       <ContentControl Width="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).Lato}"
-                                          Height="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).Lato}"
-                                          HorizontalContentAlignment="Stretch"
-                                          VerticalContentAlignment="Stretch"
-                                          Content="{Binding}"
-                                          IsVisible="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).ConMiniatura}" />
-                                       <TextBlock Grid.Column="1"
-                                          VerticalAlignment="Center"
-                                          Foreground="{DynamicResource SemiColorText0}"
-                                          IsVisible="{Binding #Elenco.((vm:ElencoGruppiViewModel)DataContext).ConNome}"
-                                          Text="{Binding Nome}"
-                                          TextTrimming="CharacterEllipsis" />
-                                    </Grid>
-                                 </Button>
-                              </DataTemplate>
-                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
                      </StackPanel>
                   </DataTemplate>
@@ -110,5 +122,9 @@
             </ItemsControl>
          </StackPanel>
       </ScrollViewer>
+      <!--  Dove andrebbe quello che si sta trascinando  -->
+      <Canvas Grid.Row="1" ClipToBounds="True" IsHitTestVisible="False">
+         <Border x:Name="Segno" Background="{DynamicResource SemiColorPrimary}" CornerRadius="1" IsVisible="False" />
+      </Canvas>
    </Grid>
 </UserControl>

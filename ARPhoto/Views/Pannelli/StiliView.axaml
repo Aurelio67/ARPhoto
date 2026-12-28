@@ -1,0 +1,42 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.StiliView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:StiliViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Stili" />
+   </Design.DataContext>
+
+   <!--  L'elenco degli stili e, in fondo, i pulsanti che ne aggiungono uno e ne tolgono  -->
+   <Grid RowDefinitions="*,Auto">
+      <v:ElencoStiliView x:Name="Elenco" Margin="8,8,4,0" Adattabile="True" DataContext="{Binding Elenco}" />
+      <Border Grid.Row="1"
+         Padding="4,2"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="0,1,0,0">
+         <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button AutomationProperties.Name="{loc:T stili.nuova.titolo}"
+               Classes="icona"
+               Click="Nuovo_Click"
+               IsEnabled="{Binding PuoCreare}"
+               ToolTip.ShowOnDisabled="True"
+               ToolTip.Tip="{loc:T stili.nuova.descrizione}">
+               <mi:MaterialIcon Kind="PlusBoxOutline" />
+            </Button>
+            <Button AutomationProperties.Name="{loc:T stili.elimina}"
+               Classes="icona"
+               Click="Elimina_Click"
+               IsEnabled="{Binding PuoEliminare}"
+               ToolTip.ShowOnDisabled="True"
+               ToolTip.Tip="{loc:T stili.elimina.descrizione}">
+               <mi:MaterialIcon Kind="DeleteOutline" />
+            </Button>
+         </StackPanel>
+      </Border>
+   </Grid>
+</UserControl>

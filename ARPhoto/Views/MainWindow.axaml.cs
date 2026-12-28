@@ -187,6 +187,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaScalaEffetti -= MostraScalaEffetti;
          _viewModel.RichiestaContorni -= MostraContorni;
          _viewModel.RichiestaElenco -= MostraElenco;
+         _viewModel.RichiestaNuovoStile -= ChiediNuovoStile;
          _viewModel.RichiestaOpzioniLivelli -= MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi -= ChiediBlocchi;
          _viewModel.RichiestaPulizia -= ChiediPulizia;
@@ -221,6 +222,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaScalaEffetti += MostraScalaEffetti;
          _viewModel.RichiestaContorni += MostraContorni;
          _viewModel.RichiestaElenco += MostraElenco;
+         _viewModel.RichiestaNuovoStile += ChiediNuovoStile;
          _viewModel.RichiestaOpzioniLivelli += MostraOpzioniLivelli;
          _viewModel.RichiestaBlocchi += ChiediBlocchi;
          _viewModel.RichiestaPulizia += ChiediPulizia;
@@ -380,6 +382,8 @@ public partial class MainWindow : Window
    private Task MostraContorni(ElencoContorniViewModel elenco, string comando) => ContorniWindow.Mostra(this, elenco, comando);
 
    private Task MostraElenco(ElencoGruppiViewModel elenco, string comando) => ElencoGruppiWindow.Mostra(this, elenco, comando);
+
+   private Task<StilePronto?> ChiediNuovoStile(ElencoStiliViewModel elenco) => NuovoStileWindow.Chiedi(this, elenco);
 
    private Task<bool> MostraLuceGlobale(LuceGlobaleViewModel luce) => LuceGlobaleWindow.Mostra(this, luce);
 

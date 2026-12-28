@@ -111,6 +111,30 @@ public sealed class Impostazioni
    /// <summary>Come si vede l'elenco dei pattern</summary>
    public VistaContorni VistaPattern { get; set; }
 
+   /// <summary>I gruppi di stili, se l'utente li ha cambiati; null = quelli inclusi</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public List<GruppoStili>? Stili { get; set; }
+
+   /// <summary>Gli ultimi stili usati, dal più recente</summary>
+   [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+   public List<StilePronto>? StiliRecenti { get; set; }
+
+   /// <summary>Come si vede l'elenco degli stili</summary>
+   public VistaContorni VistaStili { get; set; } = VistaContorni.MiniatureGrandi;
+
+   /// <summary>Le scelte della finestra Nuovo stile: con gli effetti del livello, con le sue opzioni di fusione</summary>
+   public bool NuovoStileConEffetti { get; set; } = true;
+
+   public bool NuovoStileConOpzioni { get; set; } = true;
+
+   /// <summary>Nell'elenco degli stili si vedono il campo per cercare e gli ultimi usati</summary>
+   public bool RicercaStili { get; set; } = true;
+
+   public bool RecentiStili { get; set; } = true;
+
+   /// <summary>Passando sopra uno stile si vede il risultato sul quadro</summary>
+   public bool AnteprimaStili { get; set; } = true;
+
    /// <summary>Gli ultimi colori scelti per gli effetti, dal più recente (#RRGGBB)</summary>
    public List<string> ColoriRecenti { get; set; } = [];
 
@@ -375,7 +399,7 @@ public sealed class FileRecente
 /// <summary>Legge e salva le impostazioni in %APPDATA%\ARPhoto\impostazioni.json (su Linux ~/.config/ARPhoto)</summary>
 public sealed class ImpostazioniService
 {
-   private static readonly JsonSerializerOptions _opzioni = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter(), new ArchivioPattern() } };
+   private static readonly JsonSerializerOptions _opzioni = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter(), new ArchivioPattern(), new ArchivioStili() } };
 
    private readonly string _percorso = Path.Combine(
       Sistema.CartellaUtente(Environment.SpecialFolder.ApplicationData), "impostazioni.json");

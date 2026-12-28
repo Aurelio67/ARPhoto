@@ -127,10 +127,14 @@ public sealed partial class StileLivelloViewModel
    //Le righe: prima gli effetti del livello, poi quelle vuote che l'elenco ricordato ha in più
    private void Disponi(IReadOnlyList<TipoEffetto> tipi, EffettiLivello effetti)
    {
-      Scegli(_voceFusione);
+      if (!PaginaStili)
+      {
+         Scegli(_voceFusione);
+      }
+
       if (Voci.Count == 0)
       {
-         Voci.Add(new("window.panel.stili", casella: false));
+         Voci.Add(VoceStili);
          Voci.Add(_voceFusione);
       }
 

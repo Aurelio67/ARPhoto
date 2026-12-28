@@ -43,19 +43,41 @@ public sealed class ArchivioPattern : JsonConverter<Pattern>
       JsonSerializer.Serialize(writer, new Riferimento(value.Nome, incluso ? null : value.Id), options);
    }
 
-   /// <summary>Un pattern che non serve più alle impostazioni: il suo disegno si cancella. Chi lo sta usando lo ha già letto</summary>
-   public static void Togli(Pattern pattern)
+   /// <summary>
+   /// Cambia le impostazioni che tengono dei pattern: gli elenchi dei pattern e degli stili, e i valori predefiniti degli effetti. I disegni che dopo nessuno usa più si cancellano
+   /// </summary>
+   public static void Aggiorna(Impostazioni impostazioni, Action cambia)
    {
-      try
+      List<Pattern> prima = Usati(impostazioni);
+      cambia();
+      HashSet<string> restano = [.. Usati(impostazioni).Select(p => p.Id)];
+      List<Pattern> tolti = [.. prima.Where(p => !restano.Contains(p.Id))];
+      //Prima si leggono tutti: un livello può usare uno qualunque di quelli con lo stesso disegno
+      foreach (Pattern pattern in tolti)
       {
          _ = pattern.Disegno;
-         File.Delete(Percorso(pattern.Id));
       }
-      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+
+      foreach (string id in tolti.Select(p => p.Id).Distinct())
       {
-         Log.Warning(ex, "Pattern non cancellato: {Id}", pattern.Id);
+         try
+         {
+            File.Delete(Percorso(id));
+         }
+         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+         {
+            Log.Warning(ex, "Pattern non cancellato: {Id}", id);
+         }
       }
    }
+
+   private static List<Pattern> Usati(Impostazioni impostazioni) =>
+   [
+      .. (impostazioni.Pattern ?? []).SelectMany(g => g.Pattern ?? [])
+         .Append(impostazioni.SovrapposizionePattern?.Stesura?.Pattern).Append(impostazioni.Traccia?.Disegno?.Pattern).Append(impostazioni.Smusso?.Trama?.Stesura?.Pattern)
+         .Concat((impostazioni.Stili ?? []).SelectMany(g => g.Stili ?? []).Concat(impostazioni.StiliRecenti ?? []).Where(s => s is not null).SelectMany(s => ArchivioStili.Pattern(s)))
+         .OfType<Pattern>().Where(p => PatternInclusi.Trova(p.Nome) is null)
+   ];
 
    private static string Percorso(string id) => Path.Combine(_cartella, id + ".png");
 

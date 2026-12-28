@@ -1937,7 +1937,7 @@ Con più livelli selezionati il comando lavora su quelli che si possono ritaglia
 
 ### 15.24 Lo stile del livello: le opzioni di fusione
 
-La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30), **Finitura lucida** (§ 15.31), **Smusso ed effetto rilievo** (§ 15.32). Alcuni effetti si possono mettere più volte (§ 15.33).
+La finestra **Stile livello** raccoglie tutto ciò che riguarda come un livello si mescola con quelli sotto. Ha una pagina per le **Opzioni di fusione**, descritta qui, e una per ogni effetto: **Sovrapposizione colore** (§ 15.25), **Traccia** (§ 15.26), **Ombra esterna** e **Ombra interna** (§ 15.27), **Bagliore esterno** e **Bagliore interno** (§ 15.28), **Sovrapposizione sfumatura** (§ 15.29), **Sovrapposizione pattern** (§ 15.30), **Finitura lucida** (§ 15.31), **Smusso ed effetto rilievo** (§ 15.32). Alcuni effetti si possono mettere più volte (§ 15.33). In cima, la pagina **Stili** dà al livello uno stile già pronto (§ 15.36).
 
 <p align="center">
   <img src="immagini/stile-livello.png" width="80%" alt="La finestra Stile livello con la pagina Opzioni di fusione">
@@ -1962,7 +1962,7 @@ Mentre si cambia, il quadro mostra subito il risultato. **OK** o <kbd>Invio</kbd
 | **Nome** | Il nome del livello |
 | **Ripristina** | Tutto torna com'era aprendo la finestra; anche con <kbd>Alt</kbd>+clic su **Annulla** |
 | **Predefinite** | Le opzioni di fusione di un livello nuovo; il nome e gli effetti restano |
-| **Nuovo stile…** | Grigio: arriva con gli stili |
+| **Nuovo stile…** | Aggiunge all'elenco degli stili quello che si sta regolando (§ 15.36). Grigio finché non c'è un effetto acceso o un'opzione cambiata |
 | **Anteprima** | Spenta, il quadro mostra il livello com'era prima |
 | Riquadro sotto l'anteprima | Un esempio di come un grigio si mescola con questi valori |
 
@@ -2103,7 +2103,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
-> Copiare, nascondere, scalare e spostare gli effetti è spiegato nel § 15.34. Trasformarli in livelli è nel § 15.35. Gli stili già pronti si vedono ma non sono ancora attivi.
+> Copiare, nascondere, scalare e spostare gli effetti è spiegato nel § 15.34. Trasformarli in livelli è nel § 15.35, e gli stili già pronti sono nel § 15.36.
 
 ### 15.26 La Traccia
 
@@ -2745,6 +2745,105 @@ Con un livello normale l'immagine resta quella di prima. Alcuni effetti però si
 > [!TIP]
 > Se il risultato non convince, **Annulla** riporta gli effetti com'erano: tutto il comando è una riga sola della Cronologia. Per continuare a regolarli tenendo anche i livelli, prima duplica il livello (§ 15.6) e nascondi la copia.
 
+### 15.36 Gli stili già pronti
+
+Uno **stile** raccoglie effetti e opzioni di fusione sotto un nome: con un clic un livello diventa d'oro, di legno o un'insegna luminosa. ARPhoto ne ha 34, in sei gruppi, e se ne aggiungono di propri.
+
+<p align="center">
+  <img src="immagini/stili-esempi.png" width="85%" alt="La casa del paesaggio con sei stili diversi">
+  <br><em>Figura 15.78 — La stessa casa con *Oro lucido*, *Legno intagliato*, *Caramella*, *Insegna azzurra*, *Fumetto* e *Adesivo*.</em>
+</p>
+
+L'elenco è uno solo per tutto il programma, e si trova in due posti:
+
+| Dove | Quando serve |
+|---|---|
+| Pannello **Stili** (**Finestra › Stili**) | Per dare uno stile ai livelli mentre si lavora |
+| Pagina **Stili** della finestra Stile livello (§ 15.24) | Per partire da uno stile e regolarne gli effetti prima di confermare |
+
+**Il pannello**
+
+<p align="center">
+  <img src="immagini/stili-pannello.png" width="95%" alt="Il pannello Stili accanto al quadro">
+  <br><em>Figura 15.79 — Il pannello Stili, sopra i Livelli. La casa ha lo stile *Caramella*, che è anche fra quelli usati di recente. La riga Monti è accesa perché ci si sta trascinando sopra uno stile.</em>
+</p>
+
+Fermando il puntatore su uno stile, il quadro mostra come starebbe sui livelli selezionati; spostandosi torna com'era. Finché non si fa clic non cambia niente.
+
+| Gesto | Effetto |
+|---|---|
+| **Clic** su uno stile | Lo dà a tutti i livelli selezionati. I suoi effetti **prendono il posto** di quelli che c'erano |
+| **Trascinarlo** su una riga dei Livelli | Lo dà a quel livello, che diventa quello attivo |
+| **Trascinarlo** sul quadro | Lo dà al livello che si vede in quel punto |
+| Trascinarlo tenendo <kbd>Shift</kbd> | **Aggiunge** i suoi effetti a quelli del livello, invece di sostituirli |
+| <kbd>Ctrl</kbd>+clic / <kbd>Shift</kbd>+clic | Evidenzia più stili, uno per volta o tutti quelli in mezzo, senza darli: serve per spostarli, eliminarli o esportarli insieme |
+| Frecce e <kbd>Invio</kbd> | Si spostano fra gli stili / danno quello scelto |
+| Tasto destro | Il menu dello stile o del gruppo |
+
+Il primo del gruppo *Di base*, con la barra rossa, è **Nessuno stile**: toglie tutti gli effetti e rimette le opzioni di fusione di un livello nuovo.
+
+**Cercarli.** Il campo in alto filtra mentre si scrive, per nome dello stile o del gruppo. *Usati di recente* tiene gli ultimi otto.
+
+**Nella finestra Stile livello**
+
+<p align="center">
+  <img src="immagini/stile-livello-stili.png" width="80%" alt="La finestra Stile livello con la pagina Stili">
+  <br><em>Figura 15.80 — La pagina Stili. A sinistra sono accesi gli effetti dello stile scelto.</em>
+</p>
+
+Il clic riempie la finestra con gli effetti dello stile: si passa alle loro pagine, si cambia quello che serve e si conferma con **OK**. **Annulla** lascia il livello com'era.
+
+**Fare uno stile nuovo**
+
+<p align="center">
+  <img src="immagini/nuovo-stile.png" width="55%" alt="La finestra Nuovo stile">
+  <br><em>Figura 15.81 — La finestra Nuovo stile, con la miniatura di quello che si sta salvando.</em>
+</p>
+
+Si parte da un livello che ha già l'aspetto giusto, con il **+** in fondo al pannello, con *Nuovo stile…* del menu **☰** o con il pulsante **Nuovo stile…** della finestra Stile livello.
+
+| Opzione | Effetto |
+|---|---|
+| **Nome** | Quello che si legge passando sopra lo stile, e con cui si cerca |
+| **Includi effetti di livello** | Spenta, lo stile non tocca gli effetti del livello a cui si dà |
+| **Includi opzioni di fusione** | Metodo, opacità, riempimento e fusione avanzata. Spenta, restano quelle del livello |
+
+**Metterli in ordine**
+
+Le voci sono nel menu **☰** e in quello del tasto destro.
+
+| Comando | Effetto |
+|---|---|
+| **Rinomina stile…**, **Elimina stile** | Cambia il nome; toglie dall'elenco gli stili evidenziati |
+| **Nuovo gruppo…** | Un gruppo vuoto o, con più stili evidenziati, con loro dentro |
+| **Sposta nel gruppo** | Li porta in un gruppo che c'è già |
+| **Trascinare** stili e gruppi | Cambia l'ordine; un segno mostra dove vanno |
+| **Rinomina gruppo…**, **Elimina gruppo**, **Esporta gruppo…** | Su tutto il gruppo |
+| **Importa stili…** | Aggiunge quelli di un file `.asl`, con i loro gruppi e i pattern che usano |
+| **Esporta tutti gli stili…**, **Esporta gli stili evidenziati…** | Li salva in un file `.asl` |
+| **Aggiungi quelli inclusi che mancano** | Rimette quelli di ARPhoto che erano stati eliminati |
+| **Ripristina stili…** | L'elenco torna quello incluso; i propri vanno persi, quindi prima conviene esportarli |
+| **Solo testo**, **Miniature** o **Elenco con miniature**, piccole o grandi | Come si vede l'elenco |
+| **Mostra il campo per cercare**, **Mostra quelli usati di recente**, **Anteprima sul quadro passandoci sopra** | Accendono o spengono queste parti |
+
+**I valori con cui nascono gli effetti**
+
+Due comandi di **Livello › Stile livello** lavorano su tutti gli effetti del livello insieme:
+
+- **Imposta come stile predefinito**: i loro valori sono quelli con cui nasceranno i prossimi effetti dello stesso tipo. Con più copie di un effetto conta la prima;
+- **Ripristina stile predefinito**: gli effetti del livello riprendono i valori predefiniti.
+
+**Da sapere**
+
+- Dare uno stile, anche a molti livelli, è **una riga sola** della Cronologia (*Applica stile*).
+- Lo **Sfondo** e i livelli con il blocco *Tutto* non cambiano; se fra i selezionati ce n'è qualcuno, la barra di stato dice quanti livelli sono cambiati. Un **gruppo** prende lui lo stile, e i livelli dentro restano com'erano.
+- Le misure seguono la risoluzione: uno stile nato a 72 ppi, in un documento a 300 ppi, ha ombre e tracce grandi in proporzione.
+- Un livello non resta legato al suo stile: cambiare o eliminare lo stile dall'elenco non cambia i livelli che lo hanno.
+- Gli stili che usano la luce globale seguono quella del documento (§ 15.27).
+
+> [!TIP]
+> Uno stile con le sole opzioni di fusione è comodo per dare lo stesso metodo e la stessa opacità a molti livelli, lasciando a ognuno i suoi effetti.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -2849,6 +2948,9 @@ Con un livello normale l'immagine resta quella di prima. Alcuni effetti però si
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
 | Trascinare un effetto, *fx* o la riga *Effetti* su un altro livello | Lo sposta; con <kbd>Alt</kbd> ne porta una copia |
+| Clic su uno stile del pannello Stili | Lo dà ai livelli selezionati |
+| Trascinare uno stile su una riga dei Livelli o sul quadro | Lo dà a quel livello; con <kbd>Shift</kbd> aggiunge gli effetti |
+| <kbd>Ctrl</kbd>+clic / <kbd>Shift</kbd>+clic su uno stile | Lo evidenzia con gli altri / evidenzia tutti quelli in mezzo |
 | Trascinare sul quadro, con la pagina di un'ombra aperta | Sposta l'ombra |
 | Trascinare sul quadro, con la pagina *Finitura lucida* aperta | Cambia angolo e distanza della finitura |
 | Trascinare sul quadro, con la pagina *Sovrapposizione sfumatura*, *Sovrapposizione pattern* o *Texture* aperta | Sposta la sfumatura, il pattern o la texture |
@@ -2935,7 +3037,8 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Pattern aggiunti all'elenco | `%APPDATA%\ARPhoto\Pattern` |
+| Stili aggiunti all'elenco | in `impostazioni.json` |
+| Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
 | Lingue aggiunte | cartella `Lingue` accanto a `ARPhoto.exe` |
@@ -2963,7 +3066,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27), un bagliore (§ 15.28), la Finitura lucida (§ 15.31) o uno smusso (§ 15.32). |
 | **Contorno** | La curva con cui un'ombra o un bagliore svaniscono, o quella delle pieghe di una finitura (§ 15.28). |
 | **Smusso ed effetto rilievo** | Luci e ombre lungo il bordo di un livello, che lo fanno sembrare in rilievo, scavato o premuto nel fondo (§ 15.32). |
-| **Stile** | Le opzioni di fusione e gli effetti di un livello, che si possono copiare su un altro (§ 15.34). |
+| **Stile** | Le opzioni di fusione e gli effetti di un livello, che si possono copiare su un altro (§ 15.34) o tenere in un elenco con un nome (§ 15.36). |
 | **Finitura lucida** | Pieghe di luce e d'ombra che seguono la forma di un livello, come su una stoffa lucida (§ 15.31). |
 | **Sfumatura (di colori)** | Un passaggio graduale fra due o più colori, per coprire un livello o riempire una traccia o un bagliore (§ 15.29). |
 | **Pattern** | Un disegno che si ripete in tutte le direzioni, per coprire un livello o riempire una traccia (§ 15.30). |
@@ -2994,6 +3097,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantesima edizione: gli stili già pronti (§ 15.36, figure 15.78–15.81); §§ 15.24 e 15.25, gesti del mouse, dati conservati e glossario aggiornati; figure 15.41 e della finestra Stile livello aggiornate. |
 | Dicembre 2026 | 0.5.0 | Trentanovesima edizione: versione 0.5.0; § 15.35 aggiornato (livelli con altri già ritagliati, *Dissolvi*). |
 | Dicembre 2026 | 0.4.0 | Trentottesima edizione: trasformare gli effetti in livelli (§ 15.35, figure 15.76 e 15.77); §§ 15.4 e 15.25 aggiornati; figura 15.4 rifatta. |
 | Dicembre 2026 | 0.4.0 | Trentasettesima edizione: copiare, spostare, nascondere e scalare gli stili (§ 15.34, figure 15.72–15.75); § 15.25, gesti del mouse e glossario aggiornati; figura 15.47 rifatta. |

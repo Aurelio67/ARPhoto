@@ -276,6 +276,16 @@ public partial class StileLivelloWindow : Window
       }
    }
 
+   //Le scelte di adesso diventano uno stile dell'elenco, anche se poi si annulla
+   private async void NuovoStile_Click(object? sender, RoutedEventArgs e)
+   {
+      if (ViewModel?.Stili is ElencoStiliViewModel stili && await NuovoStileWindow.Chiedi(this, stili) is StilePronto stile)
+      {
+         _ = stili.Aggiungi(stile);
+         Stili.VaiAllaScelta();
+      }
+   }
+
    private void Ok_Click(object? sender, RoutedEventArgs e)
    {
       _confermata = true;

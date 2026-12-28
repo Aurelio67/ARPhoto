@@ -1497,6 +1497,12 @@ public sealed partial class MainWindowViewModel
             voce.Attiva = stato is not null && CreaLivelli.Possibile(stato);
             voce.Titolo = LivelliViewModel.TitoloCreaLivelli(stato);
             break;
+         case "layer.layerStyle.makeDefault" or "layer.layerStyle.defaultFor":
+            voce.Attiva = stato?.Selezionati.Count == 1 && !stato.LivelloAttivo!.Effetti.Vuoto && (funzione.Id == "layer.layerStyle.makeDefault" || StileLivello.Possibile(stato));
+            break;
+         case "style.presets.new":
+            voce.Attiva = Stili.PuoCreare;
+            break;
          case "layer.layerStyle.transferEffects":
             voce.Attiva = stato is not null && stato.Livelli.Any(l => !l.Effetti.Vuoto);
             break;

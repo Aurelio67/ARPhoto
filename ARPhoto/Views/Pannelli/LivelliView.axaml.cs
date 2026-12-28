@@ -66,6 +66,10 @@ public partial class LivelliView : UserControl
       ElencoMetodi.ContainerPrepared += ElencoMetodi_ContainerPrepared;
       CampoFiltro.AddHandler(KeyDownEvent, CampoFiltro_KeyDown, RoutingStrategies.Tunnel);
       _scorrimentoAutomatico.Tick += (_, _) => ScorriDaSolo();
+      DragDrop.SetAllowDrop(Area, true);
+      Area.AddHandler(DragDrop.DragOverEvent, Stile_DragOver);
+      Area.AddHandler(DragDrop.DragLeaveEvent, (_, _) => ViewModel?.SegnaBersaglio(null));
+      Area.AddHandler(DragDrop.DropEvent, Stile_Drop);
    }
 
    private LivelliViewModel? ViewModel => DataContext as LivelliViewModel;
@@ -1027,6 +1031,54 @@ public partial class LivelliView : UserControl
       {
          vm.Cestino.Bersaglio = false;
          vm.SegnaBersaglio(null);
+      }
+   }
+
+   #endregion
+
+   #region Uno stile trascinato dal suo elenco
+
+   private static StilePronto? Stile(DragEventArgs e) => e.DataTransfer.TryGetValue(ElencoGruppiView.Portato) is { Voci: [VoceStilePronto voce] } ? voce.Stile : null;
+
+   //Vicino ai bordi l'elenco scorre; la riga che lo prenderebbe si evidenzia
+   private void Stile_DragOver(object? sender, DragEventArgs e)
+   {
+      if (e.DataTransfer.TryGetValue(ElencoGruppiView.Portato) is null || ViewModel is not LivelliViewModel vm)
+      {
+         return;
+      }
+
+      e.Handled = true;
+      _ultimo = e.GetPosition(this);
+      double y = e.GetPosition(Scorrimento).Y;
+      if (y < 14)
+      {
+         Scorrimento.LineUp();
+      }
+      else if (y > Scorrimento.Bounds.Height - 14)
+      {
+         Scorrimento.LineDown();
+      }
+
+      RigaLivello? riga = Stile(e) is not null && RigaSotto(vm) is RigaLivello sotto && vm.Documento is not null && GestioneStile.Modificabile(vm.Documento.Documento.Stato, sotto.Indice) ? sotto : null;
+      vm.SegnaBersaglio(riga);
+      e.DragEffects = riga is null ? DragDropEffects.None : DragDropEffects.Copy;
+   }
+
+   /// <summary>Lo stile va al livello su cui si lascia; con Shift gli effetti si aggiungono ai suoi</summary>
+   private void Stile_Drop(object? sender, DragEventArgs e)
+   {
+      if (Stile(e) is not StilePronto stile || ViewModel is not LivelliViewModel vm)
+      {
+         return;
+      }
+
+      e.Handled = true;
+      _ultimo = e.GetPosition(this);
+      vm.SegnaBersaglio(null);
+      if (RigaSotto(vm) is RigaLivello riga)
+      {
+         vm.ApplicaStile?.Invoke(stile, riga.Indice, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
       }
    }
 

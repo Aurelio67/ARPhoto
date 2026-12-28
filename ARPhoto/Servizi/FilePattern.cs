@@ -22,7 +22,7 @@ public static class FilePattern
    private const int LatoMassimo = 30000;
    private const long GrandezzaMassima = 1L << 30;
 
-   private const int Grigi = 1, Tavolozza = 2, Rgb = 3, Quadricromia = 4, Lab = 9;
+   private const int Grigi = 1, Tavolozza = 2, Rgb = 3, Quadricromia = 4, Multicanale = 7, Lab = 9;
 
    private static ReadOnlySpan<byte> Firma => "8BPT"u8;
 
@@ -57,7 +57,7 @@ public static class FilePattern
       Pattern?[] pattern = new Pattern?[quanti];
       for (int i = 0; i < quanti; i++)
       {
-         pattern[i] = Uno(ref r);
+         pattern[i] = Uno(ref r, out _);
       }
 
       List<GruppoPattern> gruppi = [];
@@ -194,7 +194,7 @@ public static class FilePattern
    }
 
    //Un nome per un file: di uno incluso quello che si legge, di uno senza nome quello del programma
-   private static string Scritto(string nome) => PatternInclusi.Testo(nome) is (string chiave, string italiano) ? Lingua.Istanza.T(chiave, italiano) : nome.Length == 0 ? "ARPhoto" : nome;
+   internal static string Scritto(string nome) => PatternInclusi.Testo(nome) is (string chiave, string italiano) ? Lingua.Istanza.T(chiave, italiano) : nome.Length == 0 ? "ARPhoto" : nome;
 
    //Le righe di un canale; compresse solo se occupano meno
    private static byte[] Canale(Mattonella disegno, int bit, out bool compressi)
@@ -221,7 +221,9 @@ public static class FilePattern
       return dati.ToArray();
    }
 
-   private static Pattern? Uno(ref LettoreVoci r)
+   /// <summary>Il contrario di <see cref="Scrivi(MemoryStream, Pattern, string)"/>; null se il disegno non si sa leggere</summary>
+   /// <param name="id">L'identità che ha nel file: con quella lo chiamano gli effetti</param>
+   internal static Pattern? Uno(ref LettoreVoci r, out string id)
    {
       int versione = r.U32(), modo = r.U32(), altezza = r.U16(), larghezza = r.U16();
       if (versione != Versione)
@@ -230,12 +232,12 @@ public static class FilePattern
       }
 
       string nome = Nome(r.Unicode());
-      _ = r.Prendi(r.U8());
+      id = Encoding.ASCII.GetString(r.Prendi(r.U8()));
       //Tre byte per ognuno dei 256 colori, poi quanti sono e quale è trasparente
       ReadOnlySpan<byte> tavolozza = modo == Tavolozza ? r.Prendi(772) : [];
       _ = r.U32();
       LettoreVoci pixel = new(r.Prendi(r.U32()));
-      if (larghezza is < 1 or > LatoMassimo || altezza is < 1 or > LatoMassimo || (long)larghezza * altezza > Pattern.PixelMassimi || modo is not (Grigi or Tavolozza or Rgb or Quadricromia or Lab))
+      if (larghezza is < 1 or > LatoMassimo || altezza is < 1 or > LatoMassimo || (long)larghezza * altezza > Pattern.PixelMassimi || modo is not (Grigi or Tavolozza or Rgb or Quadricromia or Multicanale or Lab))
       {
          return null;
       }
@@ -279,6 +281,7 @@ public static class FilePattern
             //Gli inchiostri sono al rovescio: 255 è niente
             Quadricromia => (a * k / 255, b * k / 255, c * k / 255),
             Lab => InRgb(a, b, c),
+            //Di più canali senza un colore si vede il primo, in grigio
             _ => (a, a, a)
          };
          colori[i] = ((uint)(opacita?[i] ?? 255) << 24) | ((uint)rosso << 16) | ((uint)verde << 8) | (uint)blu;
@@ -366,6 +369,6 @@ public static class FilePattern
    }
 
    //Un nome può avere davanti la chiave con cui si traduce: "$$$/chiave=Nome"
-   private static string Nome(string letto) =>
+   internal static string Nome(string letto) =>
       (letto.StartsWith("$$$", StringComparison.Ordinal) ? letto[(letto.LastIndexOf('=') + 1)..] : letto).Trim().TrimStart(PatternInclusi.Segno);
 }

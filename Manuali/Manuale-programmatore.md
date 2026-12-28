@@ -2588,6 +2588,67 @@ L'ombra che il livello non fora non si alleggerisce, tranne sotto un gruppo che 
 >
 > A 21 megapixel un'ombra diventa un livello in circa 0,4 secondi, undici livelli insieme in 0,8.
 
+### 9.43 Gli stili (fase 5)
+
+**ID:** `style.presets.apply`, `.new`, `.edit`, `.importAsl`, `.exportAsl`, `.reset`; `window.panel.stili`; `layer.layerStyle.makeDefault`, `.defaultFor`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/StilePronto.cs` | `StilePronto` (nome, effetti, opzioni di fusione, risoluzione) e `OpzioniStile` |
+| `Modello/StiliInclusi.cs` | I 34 stili inclusi in sei gruppi, e `GruppoStili` |
+| `Modello/LimitiEffetti.cs` | Riporta nei loro limiti i valori letti da un file |
+| `Modello/GestioneStile.cs` | `Applica` dà lo stile ai livelli; `SottoPunto` trova quello che si vede in un punto |
+| `Servizi/FileStili.cs` | I file `.asl` |
+| `Servizi/ArchivioStili.cs` | Gli stili nelle impostazioni |
+| `ViewModels/ElencoStiliViewModel.cs` | L'elenco, i recenti, `UsoStili` |
+| `ViewModels/Pannelli/StiliViewModel.cs`, `Views/Pannelli/StiliView.axaml` | Il pannello |
+| `ViewModels/MainWindowViewModel.Stili.cs` | I comandi, la prova sul quadro, i valori predefiniti |
+| `ViewModels/StileLivelloViewModel.Stili.cs` | La pagina Stili della finestra |
+| `Views/ElencoStiliView.cs`, `MiniaturaStile.cs`, `NuovoStileWindow.axaml` | L'elenco a video, le miniature, la finestra Nuovo stile |
+
+**Lo stile.** È un `record` immutabile. `Effetti` e `Opzioni` possono mancare, e quello che manca non tocca il livello; se mancano tutti e due è lo stile vuoto, che riporta il livello com'era da nuovo.
+
+```csharp
+public sealed record StilePronto(string Nome, EffettiLivello? Effetti, OpzioniStile? Opzioni, double Risoluzione = StilePronto.RisoluzioneBase)
+{
+   public Livello Su(Livello livello, double risoluzione, bool unisci) { … }
+}
+```
+
+`Su` è l'unico posto dove uno stile entra in un livello: scala le misure con `ScalaEffetti` secondo la risoluzione del documento, e con `unisci` usa la stessa regola di *Incolla stile livello* (`StileCopiato.Unisci`). L'operazione è una sola:
+
+```csharp
+CambiaStili(documento, nome, "style.presets.apply", s => GestioneStile.Applica(s, s.Selezionati, stile, unisci));
+```
+
+**Un elenco solo.** `ElencoStiliViewModel` deriva da `ElencoGruppiViewModel` (§ 9.37). Lo tiene il pannello, e la finestra Stile livello lo prende in prestito: cambia `Uso`, cioè che cosa fanno il clic (`Applica`), il passaggio del puntatore (`Prova`) e *Nuovo stile* (`DaSalvare`), e chiudendosi lo restituisce (`PrendiStili`, `LasciaStili`). Con `Applica` a `null`, nella finestra che mette in ordine l'elenco, un clic sceglie soltanto.
+
+**L'elenco a gruppi** ha alcune possibilità in più, che ogni elenco accende con le sue proprietà: `Trascinabile` (riordino e più voci evidenziate), `ConRecenti`, `ConRicerca`, `PuoCreare`. Sfumature e pattern restano com'erano. Le voci che la ricerca nasconde perdono l'evidenziazione (`TogliNascoste`): altrimenti *Elimina* o *Nuovo gruppo* agirebbero su voci che non si vedono.
+
+**Trascinare** passa da `DragDrop` con un formato interno, `VociTrascinate`. Lo accettano l'elenco stesso, `LivelliView` e `DocumentoView`, che trova il livello con `GestioneStile.SottoPunto`.
+
+**La prova sul quadro** usa `DocumentoViewModel.MostraAnteprima`, dopo una sosta di 120 millesimi di secondo e con `SoloUltima`, che salta quelle superate. Dopo un clic i recenti cambiano ordine e sotto il puntatore fermo arriva un altro stile: con `_datoQui` si aspetta che il puntatore si muova prima di provare ancora.
+
+**Le miniature** sono disegnate da `Fusione` su una forma di prova, una per volta fuori dal thread dell'interfaccia, e restano in memoria finché esiste lo stile.
+
+**Gli stili inclusi** hanno per nome una chiave, e il testo viene dalle lingue (`stileIncluso.*`). Nelle impostazioni si scrive solo la chiave: uno stile corretto in una versione nuova arriva anche a chi ha cambiato l'elenco. I pattern stanno dove quelli del loro elenco; `ArchivioPattern.Aggiorna` cancella un disegno solo se non lo usa più nessuno, né l'elenco dei pattern né uno stile.
+
+**Il file `.asl`** è *big endian*: firma `8BSL`, i pattern, poi per ogni stile due descrittori (il nome con l'identificativo, e il contenuto) e in coda il blocco `8BIMphry` con i gruppi. Si legge e si scrive con `Servizi/Descrittori`. A che cosa badare:
+
+- un valore che manca è quello di un livello nuovo, non zero;
+- il nome di un metodo può essere lungo o di quattro lettere, secondo l'età del file;
+- `LimitiEffetti.Sano` passa su tutto quello che si legge.
+
+> [!IMPORTANT]
+> Un effetto nuovo, o un valore nuovo di un effetto, va aggiunto anche a `FileStili` (lettura e scrittura), a `LimitiEffetti` e, se è una misura in pixel, a `ScalaEffetti`. Se usa un pattern, anche a `StilePronto.PatternDi` e ad `ArchivioStili.Pattern`.
+
+> [!NOTE]
+> Confronto con un programma esterno. Dei 34 stili inclusi passati da un `.asl`, 32 sono uguali entro 8 livelli su 255, a 72 e a 150 ppi; lo stesso con i PSD, a 72 e a 300 ppi. Un campione di cinque PSB sta entro 7. Restano fuori *Tizzone* e *Gessetto*, che usano il *Disturbo*: i puntini sono casuali e cadono in altri posti.
+>
+> Chi non usa gli stili ottiene gli stessi byte di prima: 10.995 composizioni, con i loro PSD e PSB.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -2814,7 +2875,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia`, `ParteEffetto` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2834,7 +2895,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Domanda.cs` | Domanda con più risposte per `ConfermaWindow` |
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
-| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.40) |
+| `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.40; la pagina Stili al § 9.43) |
 | `ARPhoto/ViewModels/ScalaEffettiViewModel.cs` | Finestra Scala effetti (§ 9.41) |
 | `ARPhoto/ViewModels/ElencoContorniViewModel.cs`, `ModificaContornoViewModel.cs` | L'elenco dei contorni e la finestra che ne disegna uno (§ 9.35) |
 | `ARPhoto/ViewModels/LuceGlobaleViewModel.cs` | Finestra Luce globale (§ 9.34) |
@@ -2855,6 +2916,9 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Views/ElencoGruppiView.axaml`, `ElencoGruppiWindow.axaml`, `NomeVoceWindow.axaml` | L'elenco a gruppi in una tendina o nella sua finestra; il nome di una voce o di un gruppo (§ 9.37) |
 | `ARPhoto/Views/PatternEffettoView.axaml`, `ElencoPatternView.cs`, `MiniaturaPattern.cs` | I pattern nelle pagine degli effetti (§ 9.37) |
 | `ARPhoto/Servizi/FilePattern.cs`, `ArchivioPattern.cs`, `Descrittori.cs` | I file di pattern `.pat`, i pattern nelle impostazioni, i descrittori dei file (§ 9.37) |
+| `ARPhoto/ViewModels/ElencoStiliViewModel.cs`, `Pannelli/StiliViewModel.cs` | L'elenco degli stili e il pannello che lo tiene (§ 9.43) |
+| `ARPhoto/Views/ElencoStiliView.cs`, `MiniaturaStile.cs`, `NuovoStileWindow.axaml`, `Pannelli/StiliView.axaml` | Gli stili a video (§ 9.43) |
+| `ARPhoto/Servizi/FileStili.cs`, `ArchivioStili.cs` | I file di stili `.asl`, gli stili nelle impostazioni (§ 9.43) |
 | `ARPhoto/Views/SoloQuadro.cs` | Con la finestra Stile livello aperta risponde solo il quadro (§ 9.34) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
@@ -2898,6 +2962,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `contorno.<chiave>` | Contorni: nomi di quelli inclusi, elenco, finestra che li modifica |
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
+| `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
@@ -2929,6 +2994,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Gli stili: § 9.43, `StilePronto`, `FileStili`, `ElencoStiliViewModel`, elenco a gruppi con trascinamento e recenti, mappa dei file, prefissi `stileIncluso.` e `stili.`. |
 | Dicembre 2026 | Pagina delle versioni e novità in inglese e in italiano: §§ 2.2 e 9.24, `crea-pagina.sh`, `VersionePubblicata.Novita`. |
 | Dicembre 2026 | Effetti disegnati senza arrotondare per eccesso: § 9.34, `PennelloEffetto`. Trasformare gli effetti in livelli, colori più vicini all'originale: § 9.42, `Cambiato`, `Sciolti`. |
 | Dicembre 2026 | Trasformare gli effetti in livelli: § 9.42, `CreaLivelli`, `Fusione.Dipingi`, `ParteEffetto`, foratura dei ritagliati con la maschera, prefisso `creaLivelli.`. |

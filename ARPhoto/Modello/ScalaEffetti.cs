@@ -26,7 +26,7 @@ public static class ScalaEffetti
       stato.Selezionati.Where(i => Scalabile(stato, i)).Sum(i => stato.Livelli[i].Effetti.Elenco.Sum(e => Scala(e, percento).Ferme));
 
    /// <summary>L'effetto scalato, e quante sue misure si sono fermate al limite</summary>
-   public static (EffettoLivello Effetto, int Ferme) Scala(EffettoLivello effetto, int percento)
+   public static (EffettoLivello Effetto, int Ferme) Scala(EffettoLivello effetto, double percento)
    {
       int ferme = 0;
       EffettoLivello scalato = effetto switch
@@ -46,7 +46,7 @@ public static class ScalaEffetti
       //Al pixel più vicino; a metà si va in su
       int Misura(int valore, int minimo, int massimo)
       {
-         long nuovo = ((2L * valore * percento) + 100) / 200;
+         double nuovo = Math.Floor((valore * percento / 100) + 0.5);
          ferme += nuovo > massimo ? 1 : 0;
          return (int)Math.Clamp(nuovo, minimo, massimo);
       }

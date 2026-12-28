@@ -117,7 +117,8 @@ public static class FileSfumature
       return uscita.ToArray();
    }
 
-   private static Gradiente? Sfumatura(Dictionary<string, object?> dati)
+   /// <summary>Una sfumatura descritta in un file; null se non ha colori</summary>
+   internal static Gradiente? Sfumatura(Dictionary<string, object?> dati)
    {
       string nome = dati.GetValueOrDefault("Nm  ") as string ?? string.Empty;
       //Un nome può avere davanti la chiave con cui si traduce: "$$$/chiave=Nome"
@@ -170,8 +171,8 @@ public static class FileSfumature
       return new(Posto(punto), colore, Medio(punto), origine);
    }
 
-   //Le voci dicono in che spazio è il colore; uno senza voci conosciute diventa nero
-   private static SKColor InRgb(Dictionary<string, object?> c)
+   /// <summary>Un colore: le voci dicono in che spazio è. Senza voci conosciute diventa nero</summary>
+   internal static SKColor InRgb(Dictionary<string, object?> c)
    {
       if (c.ContainsKey("Rd  "))
       {

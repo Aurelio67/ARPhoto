@@ -119,6 +119,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Pannello Stili con quelli inclusi</summary>
+   public static StiliViewModel Stili
+   {
+      get
+      {
+         StiliViewModel stili = (StiliViewModel)PannelloDellaDisposizione("stili");
+         stili.Elenco = new ElencoStiliViewModel(new Impostazioni());
+         return stili;
+      }
+   }
+
    /// <summary>L'opacità dei livelli di esempio</summary>
    public static CampoNumerico CampoNumerico => Livelli.Opacita;
 

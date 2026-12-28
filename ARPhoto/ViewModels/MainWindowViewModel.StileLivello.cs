@@ -35,9 +35,11 @@ public sealed partial class MainWindowViewModel
 
       int indice = stato.IndiceAttivo;
       bool finita = false;
+      StileLivelloViewModel? finestra = null;
       try
       {
-         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce, new SkiaSharp.SKSizeI(stato.Larghezza, stato.Altezza), posto) { EffettiNascosti = stato.EffettiNascosti };
+         finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce, new SkiaSharp.SKSizeI(stato.Larghezza, stato.Altezza), posto) { EffettiNascosti = stato.EffettiNascosti, Risoluzione = stato.Risoluzione };
+         finestra.PrendiStili(Stili);
          scegli?.Invoke(finestra);
          if (await RichiestaStileLivello(finestra, documento))
          {
@@ -50,6 +52,7 @@ public sealed partial class MainWindowViewModel
       finally
       {
          finita = true;
+         finestra?.LasciaStili();
          //Dopo l'operazione: così il quadro non torna un attimo com'era
          documento.MostraAnteprima(null);
          _factory.Livelli.ProvaEffetti(indice, null);

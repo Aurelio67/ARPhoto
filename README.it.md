@@ -52,6 +52,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Mettere **più volte lo stesso effetto** su un livello: fino a dieci tracce, ombre, colori o sfumature, ognuna con i suoi valori, da spostare su e giù finché stanno nell'ordine giusto.
 - **Copiare lo stile di un livello** su altri, anche in un altro documento, o trascinare un singolo effetto da un livello all'altro. Nascondere insieme tutti gli effetti di un documento, e **scalarli** dopo aver ridimensionato un'immagine.
 - **Trasformare gli effetti in livelli**, uno per ombra, traccia o bagliore, da ordinare, mascherare e regolare come gli altri, mentre l'immagine sul quadro resta la stessa o quasi.
+- Dare a un livello uno **stile già pronto** con un clic, o trascinandolo sul quadro: oro, vetro, legno, insegne luminose, pulsanti. Ce ne sono 34, si vedono sul quadro passandoci sopra, si cercano per nome, se ne fanno di nuovi dai propri livelli, e si scambiano con i file `.asl`.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
 - Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
@@ -133,7 +134,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1338 funzioni, e a dicembre 2026 ne sono pronte 199. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1338 funzioni, e a dicembre 2026 ne sono pronte 208. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -142,14 +143,14 @@ Il catalogo contiene 1338 funzioni, e a dicembre 2026 ne sono pronte 199. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 107 |
-| 5 | Livelli avanzati | 75 / 183 |
+| 5 | Livelli avanzati | 84 / 183 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano e si trasformano in livelli. Il prossimo passo è raccoglierli in stili.
+Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Il prossimo passo sono i livelli di riempimento.
 
 ## Manuali
 

@@ -6,6 +6,9 @@ namespace ARPhoto.Servizi;
 /// <summary>Scrive un descrittore: voci con una chiave, un tipo e un valore</summary>
 internal sealed class ScrittoreVoci(MemoryStream uscita)
 {
+   /// <summary>Il nome intero di una foratura, l'unico di quattro lettere</summary>
+   public const string Profonda = "deep";
+
    public void U16(int valore) => uscita.Write([(byte)(valore >> 8), (byte)valore]);
 
    public void U32(int valore)
@@ -63,6 +66,30 @@ internal sealed class ScrittoreVoci(MemoryStream uscita)
       Chiave(valore);
    }
 
+   /// <summary>Le scelte di un elenco, tutte dello stesso tipo</summary>
+   public void Scelte(string chiave, string tipo, IReadOnlyList<string> valori)
+   {
+      Elenco(chiave, valori.Count);
+      foreach (string valore in valori)
+      {
+         uscita.Write("enum"u8);
+         Chiave(tipo);
+         Chiave(valore);
+      }
+   }
+
+   /// <summary>Un riferimento a una scelta, per esempio a un canale</summary>
+   public void Riferimento(string chiave, string tipo, string valore)
+   {
+      Tipo(chiave, "obj "u8);
+      U32(1);
+      uscita.Write("Enmr"u8);
+      Unicode(string.Empty);
+      Chiave(tipo);
+      Chiave(tipo);
+      Chiave(valore);
+   }
+
    public void Vero(string chiave, bool valore)
    {
       Tipo(chiave, "bool"u8);
@@ -94,9 +121,10 @@ internal sealed class ScrittoreVoci(MemoryStream uscita)
       uscita.Write(tipo);
    }
 
+   //Un codice di quattro lettere non ha la lunghezza davanti; un nome intero che ne ha quattro sì, altrimenti chi legge non lo riconosce
    private void Chiave(string testo)
    {
-      U32(testo.Length == 4 ? 0 : testo.Length);
+      U32(testo.Length == 4 && testo != Profonda ? 0 : testo.Length);
       uscita.Write(Encoding.ASCII.GetBytes(testo));
    }
 
@@ -209,12 +237,53 @@ internal ref struct LettoreVoci(ReadOnlySpan<byte> tutto)
          case "type" or "GlbC":
             _ = Unicode();
             return Chiave();
+         case "obj ":
+            return Riferimento();
          case "tdta" or "alis":
             _ = Prendi(U32());
             return null;
          default:
             throw new InvalidDataException("Voce sconosciuta: " + tipo);
       }
+   }
+
+   //A che cosa si riferisce una voce: basta l'ultima parte, per esempio quale canale
+   private string Riferimento()
+   {
+      string ultimo = string.Empty;
+      int parti = Quanti();
+      for (int i = 0; i < parti; i++)
+      {
+         string forma = Encoding.ASCII.GetString(Prendi(4));
+         if (forma is not ("Idnt" or "indx"))
+         {
+            _ = Unicode();
+            ultimo = Chiave();
+         }
+
+         switch (forma)
+         {
+            case "Clss":
+               break;
+            case "Enmr":
+               _ = Chiave();
+               ultimo = Chiave();
+               break;
+            case "prop":
+               ultimo = Chiave();
+               break;
+            case "name":
+               ultimo = Unicode();
+               break;
+            case "Idnt" or "indx" or "rele":
+               _ = U32();
+               break;
+            default:
+               throw new InvalidDataException("Riferimento sconosciuto: " + forma);
+         }
+      }
+
+      return ultimo;
    }
 
    private double Doppio() => BinaryPrimitives.ReadDoubleBigEndian(Prendi(8));

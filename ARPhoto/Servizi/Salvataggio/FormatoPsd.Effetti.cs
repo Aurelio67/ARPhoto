@@ -30,6 +30,33 @@ internal static partial class FormatoPsd
       d.Inizio("null", 3 + (conCopie ? effetti.Elenco.Select(x => x.Tipo).Distinct().Count() : effetti.Elenco.Count));
       d.Percento("Scl ", 100);
       d.Vero("masterFXSwitch", effetti.Visibili);
+      Voci(d, effetti, conCopie);
+
+      //Quanti effetti dello stesso tipo cambiano il livello: più di uno solo con le copie
+      d.Intero("numModifyingFX", effetti.Elenco.Count(x => x.Acceso));
+      while (dati.Length % 4 != 0)
+      {
+         dati.WriteByte(0);
+      }
+
+      e.Byte(conCopie ? "8BIMlmfx"u8 : "8BIMlfx2"u8);
+      e.U32((uint)dati.Length);
+      e.Byte(dati.ToArray());
+   }
+
+   /// <summary>Gli effetti di uno stile nei file di stili: le stesse voci, senza quello che riguarda il livello</summary>
+   /// <param name="scala">In percento, quanti punti per pollice aveva il documento in cui sono nati rispetto a 72</param>
+   internal static void EffettiDiStile(Stream uscita, EffettiLivello effetti, double scala)
+   {
+      Descrittore d = new(new Scrittore(uscita));
+      bool conCopie = effetti.ConCopie;
+      d.Oggetto("Lefx", "Lefx", 1 + (conCopie ? effetti.Elenco.Select(x => x.Tipo).Distinct().Count() : effetti.Elenco.Count));
+      d.Percento("Scl ", scala);
+      Voci(d, effetti, conCopie);
+   }
+
+   private static void Voci(Descrittore d, EffettiLivello effetti, bool conCopie)
+   {
       TipoEffetto? aperto = null;
       foreach (EffettoLivello effetto in conCopie ? [.. effetti.Elenco.OrderBy(x => x.Tipo)] : effetti.Elenco)
       {
@@ -206,17 +233,6 @@ internal static partial class FormatoPsd
             d.Vero("showInDialog", true);
          }
       }
-
-      //Quanti effetti dello stesso tipo cambiano il livello: più di uno solo con le copie
-      d.Intero("numModifyingFX", effetti.Elenco.Count(x => x.Acceso));
-      while (dati.Length % 4 != 0)
-      {
-         dati.WriteByte(0);
-      }
-
-      e.Byte(conCopie ? "8BIMlmfx"u8 : "8BIMlfx2"u8);
-      e.U32((uint)dati.Length);
-      e.Byte(dati.ToArray());
    }
 
    private static string ChiaveCopie(TipoEffetto tipo) => tipo switch
@@ -234,7 +250,7 @@ internal static partial class FormatoPsd
    private static byte[] Pattern(IReadOnlyList<Livello> livelli)
    {
       List<Pattern> usati = [.. livelli.SelectMany(l => l.Effetti.Elenco)
-         .Select(e => e switch { SovrapposizionePattern p => p.Stesura.Pattern, Traccia { Riempimento: RiempimentoTraccia.Pattern } t => t.Disegno.Pattern, SmussoRilievo { Trama.Accesa: true } r => r.Trama.Stesura.Pattern, _ => null }).OfType<Pattern>().Distinct()];
+         .Select(StilePronto.PatternDi).OfType<Pattern>().Distinct()];
       if (usati.Count == 0)
       {
          return [];
@@ -462,7 +478,7 @@ internal static partial class FormatoPsd
       }
    }
 
-   private static string NomeMetodo(MetodoSfumatura metodo) => metodo switch
+   internal static string NomeMetodo(MetodoSfumatura metodo) => metodo switch
    {
       MetodoSfumatura.Percettivo => "perceptual",
       MetodoSfumatura.Lineare => "linear",
@@ -472,7 +488,7 @@ internal static partial class FormatoPsd
    };
 
    //Il metodo di fusione di un effetto: qui ha un nome intero, non un codice di quattro lettere
-   private static string NomeMetodo(MetodoFusione metodo) => metodo switch
+   internal static string NomeMetodo(MetodoFusione metodo) => metodo switch
    {
       MetodoFusione.Dissolvi => "dissolve",
       MetodoFusione.Scurisci => "darken",
