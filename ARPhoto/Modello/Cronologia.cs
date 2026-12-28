@@ -249,7 +249,7 @@ public sealed class Cronologia : IDisposable
       {
          OrigineIstantanea.LivelliUniti => Unito(sorgente),
          OrigineIstantanea.LivelloAttivo when sorgente.LivelloAttivo is Livello attivo =>
-            new StatoDocumento(sorgente.Larghezza, sorgente.Altezza, sorgente.Risoluzione, [attivo], 0, sorgente.Luce),
+            new StatoDocumento(sorgente.Larghezza, sorgente.Altezza, sorgente.Risoluzione, [attivo], 0, sorgente.Luce, sorgente.EffettiNascosti),
          _ => sorgente
       };
 
@@ -281,7 +281,7 @@ public sealed class Cronologia : IDisposable
    {
       bool sfondo = sorgente.Livelli.Count > 0 && sorgente.Livelli[0] is { Sfondo: true, Visibile: true, Opacita: >= 1 };
       string nome = sfondo ? Testo("livello.sfondo", "Sfondo") : string.Format(System.Globalization.CultureInfo.CurrentCulture, Testo("livello.nome", "Livello {0}"), 1);
-      return new StatoDocumento(sorgente.Larghezza, sorgente.Altezza, sorgente.Risoluzione, [new Livello(nome, sorgente.Unisci(), sfondo)], 0, sorgente.Luce);
+      return new StatoDocumento(sorgente.Larghezza, sorgente.Altezza, sorgente.Risoluzione, [new Livello(nome, sorgente.Unisci(), sfondo)], 0, sorgente.Luce, sorgente.EffettiNascosti);
    }
 
    #endregion

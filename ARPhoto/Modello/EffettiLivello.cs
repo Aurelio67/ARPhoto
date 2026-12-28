@@ -396,6 +396,9 @@ public sealed record EffettiLivello
    /// <summary>L'occhio della riga Effetti nel pannello: gli occhi dei singoli effetti restano come sono</summary>
    public bool Visibili { get; init; } = true;
 
+   /// <summary>Sono nascosti tutti gli effetti del documento: lo tiene aggiornato <see cref="StatoDocumento"/>, qui non si cambia</summary>
+   public bool NascostiOvunque { get; init; }
+
    /// <summary>Gli effetti, accesi o spenti. Dello stesso tipo ce ne può essere più di uno</summary>
    public IReadOnlyList<EffettoLivello> Elenco { get; init; } = [];
 
@@ -405,10 +408,10 @@ public sealed record EffettiLivello
    public bool ConCopie => Elenco.Select(e => e.Tipo).Distinct().Count() < Elenco.Count;
 
    /// <summary>Almeno un effetto cambia l'immagine</summary>
-   public bool SiVedono => Visibili && Elenco.Any(SiVede);
+   public bool SiVedono => Visibili && !NascostiOvunque && Elenco.Any(SiVede);
 
    /// <summary>Quelli che si disegnano, dal più basso: ognuno copre i precedenti</summary>
-   public IEnumerable<EffettoLivello> DaDisegnare => Visibili ? Elenco.Reverse().Where(SiVede) : [];
+   public IEnumerable<EffettoLivello> DaDisegnare => Visibili && !NascostiOvunque ? Elenco.Reverse().Where(SiVede) : [];
 
    public EffettoLivello? Di(TipoEffetto tipo) => Elenco.FirstOrDefault(e => e.Tipo == tipo);
 
@@ -436,7 +439,26 @@ public sealed record EffettiLivello
    /// <summary>Senza l'effetto al posto indicato; tolto l'ultimo, un livello torna come se non ne avesse mai avuti</summary>
    public EffettiLivello Senza(int posto) => Elenco.Count <= 1 ? Nessuno : this with { Elenco = [.. Elenco.Where((_, i) => i != posto)] };
 
-   public bool Equals(EffettiLivello? altri) => altri is not null && Visibili == altri.Visibili && Elenco.SequenceEqual(altri.Elenco);
+   /// <summary>Con un effetto in più, acceso: sopra le copie dello stesso tipo se il livello può averne, altrimenti al posto di quello che c'era. null = le copie sono già <see cref="CopieMassime"/></summary>
+   public EffettiLivello? ConAggiunto(EffettoLivello effetto)
+   {
+      effetto = effetto with { Acceso = true };
+      if (!AmmetteCopie(effetto.Tipo) || Di(effetto.Tipo) is null)
+      {
+         return Con(effetto);
+      }
+
+      if (Elenco.Count(e => e.Tipo == effetto.Tipo) >= CopieMassime)
+      {
+         return null;
+      }
+
+      List<EffettoLivello> nuovi = [.. Elenco];
+      nuovi.Insert(nuovi.FindIndex(e => e.Tipo == effetto.Tipo), effetto);
+      return this with { Elenco = nuovi };
+   }
+
+   public bool Equals(EffettiLivello? altri) => altri is not null && Visibili == altri.Visibili && NascostiOvunque == altri.NascostiOvunque && Elenco.SequenceEqual(altri.Elenco);
 
    public override int GetHashCode() => HashCode.Combine(Visibili, Elenco.Count, Elenco.FirstOrDefault());
 

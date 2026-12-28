@@ -2483,6 +2483,57 @@ Se tutto è in *Normale* la pila diventa un livello solo, come con una traccia (
 >
 > A 21 megapixel, con una, due, tre e dieci copie: tracce esterne in *Normale* 34, 81, 73 e 162 ms; ombre esterne 67, 125, 184 e 590; ombre interne 80, 131, 182 e 530; colori 11, 12, 14 e 21; sfumature 38, 49, 61 e 140. Tracce in *Moltiplica* 517 con una, 895 con due, 1107 con tre. *Rilievo traccia* con due tracce: 2,2 secondi. Cambiando una traccia su tre 75, trascinando un'ombra su tre 187.
 
+### 9.41 Copiare, spostare, nascondere e scalare gli stili (fase 5)
+
+**ID:** `layer.layerStyle.copiaStileLivello`, `incollaStileLivello`, `cancellaStileLivello`, `clearDisabled`, `clearAllDisabled`, `nascondiTuttiGliEffetti`, `showAllEffects`, `scalaEffetti`, `transferEffects`. `creaLivello` resta da fare.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/StileCopiato.cs` | Lo stile messo da parte, e come si unisce a un livello (`Su`, `Unisci`) |
+| `Modello/GestioneStile.cs` | Incolla, cancella, togli gli spenti, sposta; quando ogni comando è possibile |
+| `Modello/ScalaEffetti.cs` | Le misure che si moltiplicano, con i loro limiti |
+| `Modello/StatoDocumento.cs` | `EffettiNascosti`, l'interruttore di tutto il documento |
+| `ViewModels/MainWindowViewModel.GestioneStile.cs` | I comandi, i messaggi, l'apertura di Scala effetti |
+| `ViewModels/ScalaEffettiViewModel.cs`, `Views/ScalaEffettiWindow` | La finestra |
+| `ViewModels/Pannelli/LivelliViewModel.Effetti.cs`, `Views/Pannelli/LivelliView.axaml.cs` | Righe attenuate, menu, trascinamento |
+
+**Le operazioni sono funzioni pure**: ricevono uno `StatoDocumento` e ne danno uno nuovo, senza sapere dell'interfaccia. Se non cambia niente restituiscono lo stesso oggetto, e la Cronologia non cresce.
+
+```csharp
+StileCopiato stile = StileCopiato.Di(stato.Livelli[da]);
+Modifica(documento, nome, id, s => GestioneStile.Incolla(s, stile));
+```
+
+Chi può cambiare lo dice `GestioneStile.Modificabile`: non lo Sfondo, non un livello con il blocco *Tutto*. I comandi saltano gli altri, e `CambiaStili` scrive nella barra di stato quanti sono cambiati.
+
+**Incollare** (`StileCopiato.Su`):
+
+| Parte | Regola |
+|---|---|
+| Opzioni di fusione | Si sostituiscono tutte |
+| Metodo | *Attraversa* su un livello diventa *Normale*. *Normale* copiato da un livello, su un gruppo diventa *Attraversa*, a meno che il gruppo sia già in *Normale*; copiato da un gruppo (`DaGruppo`) resta *Normale* |
+| Effetti, su un livello che non ne ha | Copia esatta, con gli occhi |
+| Effetti, su un livello che ne ha | Per tipo e per posto: una copia accesa sostituisce quella allo stesso posto o si aggiunge, una spenta non fa niente. L'occhio di tutti resta quello del livello |
+| Luce globale | Quella del documento d'arrivo: ci pensa il costruttore di `StatoDocumento` |
+
+**Spostare** (`GestioneStile.Sposta`): con `posto` negativo passano tutti e sostituiscono quelli dell'altro livello; uno solo passa da `EffettiLivello.ConAggiunto`, che lo accende e lo mette sopra le copie dello stesso tipo. `null` vuol dire che ce ne sono già dieci. Durante il trascinamento la View chiede `PuoSpostareEffetti` per colorare il bersaglio, e usa lo stesso timer di scorrimento delle righe.
+
+**Nascondere tutto** non tocca gli occhi. `StatoDocumento.EffettiNascosti` è un dato del documento, e il costruttore lo scrive in ogni livello (`EffettiLivello.NascostiOvunque`), come fa con la luce globale: chi compone guarda solo il livello, con `DaDisegnare`. Così anche unire, appiattire e le miniature danno lo stesso risultato del quadro. `NascostiOvunque` non fa parte del confronto fra due elenchi di effetti.
+
+> [!IMPORTANT]
+> Chi crea uno `StatoDocumento` da capo, senza partire da un altro, deve passare anche `EffettiNascosti`. Chi disegna un effetto chiede `DaDisegnare`, mai solo `Visibili`.
+
+**Scalare**: `ScalaEffetti.Scala` ha un ramo per tipo. Un effetto nuovo con una misura in pixel, o una misura nuova in uno che c'è già, va aggiunto lì. Il conto è `valore × percento / 100`, al pixel più vicino, a metà in su. La finestra prova il risultato con `MostraAnteprima` e parte sempre dai valori iniziali, così gli arrotondamenti non si sommano.
+
+**Nel PSD** l'interruttore è la risorsa `0x0412`, un byte: 0 se gli effetti sono nascosti. Gli effetti si scrivono comunque, con i loro occhi, mentre l'immagine unita del file è senza.
+
+> [!NOTE]
+> Confronto con un programma esterno attraverso i PSD: 28 stili incollati su 12 livelli e gruppi, 16 percentuali da 1 a 1000 per ogni stile, cancella, togli gli spenti (dei selezionati e di tutti) e nascondi. Valori: 917 livelli, 859 uguali in tutto. Le altre 58 sono limiti dei campi (*Attenua* fermo a 16, distanza della finitura almeno 1), la densità della maschera su livelli che non ne hanno una, e il metodo dei passaggi di un bagliore con sfumatura, che l'altro programma perde incollando su un livello con effetti e ARPhoto conserva. Pixel: 888 immagini, 811 entro 4 su 255. Le altre hanno quelle stesse cause o un pattern ruotato (§ 9.37); una sola è diversa per la composizione, che questa funzione non cambia: un gruppo con foratura superficiale, soglie, canali esclusi e una traccia.
+>
+> Con gli effetti visibili 4800 composizioni, miniature e file sono identici, byte per byte, a prima.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -2709,7 +2760,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs` e `Fusione.Rilievi.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs` e `Fusione.Rilievi.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `ScalaEffetti`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2730,6 +2781,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/DuplicaLivello.cs` | Richiesta e scelte della finestra Duplica livello |
 | `ARPhoto/ViewModels/NomiLivelli.cs` | Nomi dei metodi di fusione, dei colori, dei blocchi e del contenuto dei livelli, tinte e icone |
 | `ARPhoto/ViewModels/StileLivelloViewModel*.cs` | Finestra Stile livello (§§ 9.31–9.40) |
+| `ARPhoto/ViewModels/ScalaEffettiViewModel.cs` | Finestra Scala effetti (§ 9.41) |
 | `ARPhoto/ViewModels/ElencoContorniViewModel.cs`, `ModificaContornoViewModel.cs` | L'elenco dei contorni e la finestra che ne disegna uno (§ 9.35) |
 | `ARPhoto/ViewModels/LuceGlobaleViewModel.cs` | Finestra Luce globale (§ 9.34) |
 | `ARPhoto/ViewModels/PuliziaLivelliViewModel.cs` | Finestra Pulizia livelli e le sue righe |
@@ -2786,6 +2838,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `fusione.<metodo>`, `coloreLivello.<colore>` | Metodi di fusione, colori delle etichette |
 | `livelli.ritaglio.<chiave>` | Maschera di ritaglio: motivi per cui non si può e suggerimenti delle righe |
 | `livelli.maschera.<chiave>`, `cronologia.maschera.<chiave>`, `opzioniMaschera.<chiave>` | Maschere: pannello e domande, righe della cronologia, finestra delle opzioni |
+| `scalaEffetti.<chiave>` | Finestra Scala effetti |
 | `effetti.<chiave>`, `luceGlobale.<chiave>` | Effetti di livello: pagina, righe del pannello, menu; finestra Luce globale |
 | `contorno.<chiave>` | Contorni: nomi di quelli inclusi, elenco, finestra che li modifica |
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
@@ -2821,6 +2874,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Copiare, spostare, nascondere e scalare gli stili: § 9.41, `StileCopiato`, `GestioneStile`, `ScalaEffetti`, `StatoDocumento.EffettiNascosti`, risorsa `0x0412` del PSD, prefisso `scalaEffetti.`. |
 | Dicembre 2026 | *Fondi se* su un livello in *Dissolvi*: le soglie velano i puntini invece di sceglierli, capitolo dei metodi di fusione e § 9.31. |
 | Dicembre 2026 | Soglie del livello sottostante con i ritagliati che si mescolano da soli: § 9.31, `SenzaSoglieSotto`. |
 | Dicembre 2026 | Soglie del livello con i metodi in cui il riempimento ammorbidisce il colore: § 9.31, `ElementoConSoglie`. |

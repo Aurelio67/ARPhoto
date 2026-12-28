@@ -1,0 +1,63 @@
+<Window x:Class="ARPhoto.Views.ScalaEffettiWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Title="{loc:T scalaEffetti.titolo}"
+   x:DataType="vm:ScalaEffettiViewModel"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.ScalaEffetti" />
+   </Design.DataContext>
+   <Grid Margin="20" ColumnDefinitions="Auto,Auto" ColumnSpacing="24">
+      <StackPanel Width="320" Spacing="12">
+         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock VerticalAlignment="Center" Text="{loc:T scalaEffetti.scala}" />
+            <Slider Grid.Column="1"
+               VerticalAlignment="Center"
+               AutomationProperties.Name="{loc:T scalaEffetti.titolo}"
+               IsSnapToTickEnabled="True"
+               LargeChange="10"
+               Maximum="{x:Static vm:ScalaEffettiViewModel.CursoreMassimo}"
+               Minimum="1"
+               SmallChange="1"
+               TickFrequency="1"
+               ToolTip.Tip="{loc:T scalaEffetti.descrizione}"
+               Value="{Binding Cursore}" />
+            <NumericUpDown x:Name="CampoScala"
+               Grid.Column="2"
+               Width="64"
+               VerticalAlignment="Center"
+               AutomationProperties.Name="{loc:T scalaEffetti.titolo}"
+               ClipValueToMinMax="True"
+               FormatString="0"
+               Increment="1"
+               Maximum="1000"
+               Minimum="1"
+               ShowButtonSpinner="False"
+               ToolTip.Tip="{loc:T scalaEffetti.descrizione}"
+               Value="{Binding Percento}" />
+            <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="%" />
+         </Grid>
+         <TextBlock Classes="secondario"
+            FontSize="12"
+            Text="{loc:T scalaEffetti.nota}"
+            TextWrapping="Wrap" />
+         <TextBlock FontSize="12"
+            IsVisible="{Binding Limite, Converter={x:Static ObjectConverters.IsNotNull}}"
+            Text="{Binding Limite}"
+            TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="8">
+         <Button MinWidth="90" Click="Ok_Click" Content="{loc:T colore.ok}" IsDefault="True" Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90" Click="Annulla_Click" Content="{loc:T colore.annulla}" IsCancel="True" />
+         <CheckBox Margin="0,8,0,0" Content="{loc:T stileLivello.anteprima}" IsChecked="{Binding Anteprima}" ToolTip.Tip="{loc:T stileLivello.anteprima.descrizione}" />
+      </StackPanel>
+   </Grid>
+</Window>

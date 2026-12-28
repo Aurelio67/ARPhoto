@@ -737,6 +737,17 @@ public partial class LivelliView : UserControl
    /// <summary>Durante un trascinamento Esc lo annulla e Alt, premuto o lasciato senza muovere il mouse, passa da spostare a copiare</summary>
    private void TastoNelTrascinamento(KeyEventArgs e, bool premuto)
    {
+      if (_effetto is { Trascina: true })
+      {
+         if (e.Key is Key.LeftAlt or Key.RightAlt)
+         {
+            AggiornaEffettoTrascinato(premuto);
+            e.Handled = true;
+         }
+
+         return;
+      }
+
       if (!_trascina)
       {
          if (e.Key is Key.LeftAlt or Key.RightAlt && _premuta is null)
@@ -774,6 +785,7 @@ public partial class LivelliView : UserControl
          if (Scorrimento.Offset != prima)
          {
             AggiornaTrascinamento(_copia);
+            AggiornaEffettoTrascinato(_copia);
          }
       }
    }
@@ -936,16 +948,31 @@ public partial class LivelliView : UserControl
          ToolTip.SetServiceEnabled(Barra, false);
          ToolTip.SetServiceEnabled(Elenco, false);
          FantasmaImmagine.IsVisible = false;
-         FantasmaCopia.IsVisible = false;
+         _scorrimentoAutomatico.Start();
          FantasmaNome.Text = "fx " + (effetto.Posto < 0 ? Lingua.Istanza.T("effetti.titolo", "Effetti") : VoceStile.Nome(effetto.Riga.Livello.Effetti.Elenco[effetto.Posto].Tipo));
       }
 
-      bool sulCestino = Sopra(vm.Cestino);
+      AggiornaEffettoTrascinato(e.KeyModifiers.HasFlag(KeyModifiers.Alt));
+   }
+
+   /// <summary>L'effetto va su un altro livello, che si evidenzia, o sul cestino. Con Alt se ne porta una copia</summary>
+   private void AggiornaEffettoTrascinato(bool copia)
+   {
+      if (_effetto is not { Trascina: true } effetto || ViewModel is not LivelliViewModel vm)
+      {
+         return;
+      }
+
+      _copia = copia;
+      bool sulCestino = Sopra(vm.Cestino) && vm.PuoTogliereEffetti(effetto.Riga);
       vm.Cestino.Bersaglio = sulCestino;
+      RigaLivello? a = RigaSotto(vm) is RigaLivello riga && vm.PuoSpostareEffetti(effetto.Riga, riga, copia) ? riga : null;
+      vm.SegnaBersaglio(a);
       Avalonia.Point area = this.TranslatePoint(_ultimo, Area) ?? default;
       Fantasma.RenderTransform = new TranslateTransform(area.X + 14, area.Y + 10);
       Fantasma.IsVisible = true;
-      StandardCursorType cursore = sulCestino ? StandardCursorType.DragMove : StandardCursorType.No;
+      FantasmaCopia.IsVisible = copia && !sulCestino;
+      StandardCursorType cursore = sulCestino ? StandardCursorType.DragMove : a is null ? StandardCursorType.No : copia ? StandardCursorType.DragCopy : StandardCursorType.DragMove;
       if (_cursore != cursore)
       {
          _cursore = cursore;
@@ -976,8 +1003,7 @@ public partial class LivelliView : UserControl
       }
       else if (RigaSotto(vm) is RigaLivello altra && altra != effetto.Riga)
       {
-         //Spostarlo su un altro livello è una funzione a parte: finché non c'è lo dice il suo avviso
-         vm.Comando?.Invoke("layer.layerStyle.transferEffects");
+         vm.SpostaEffetto?.Invoke(effetto.Riga.Indice, effetto.Posto, altra.Indice, e.KeyModifiers.HasFlag(KeyModifiers.Alt));
       }
    }
 
@@ -992,6 +1018,7 @@ public partial class LivelliView : UserControl
 
       _effetto = null;
       _cursore = null;
+      _scorrimentoAutomatico.Stop();
       effetto.Controllo.Cursor = null;
       Fantasma.IsVisible = false;
       ToolTip.SetServiceEnabled(Barra, true);
@@ -999,6 +1026,7 @@ public partial class LivelliView : UserControl
       if (ViewModel is LivelliViewModel vm)
       {
          vm.Cestino.Bersaglio = false;
+         vm.SegnaBersaglio(null);
       }
    }
 

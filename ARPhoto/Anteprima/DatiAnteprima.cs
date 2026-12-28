@@ -122,6 +122,9 @@ public static class DatiAnteprima
    /// <summary>L'opacità dei livelli di esempio</summary>
    public static CampoNumerico CampoNumerico => Livelli.Opacita;
 
+   /// <summary>La finestra Scala effetti, su un documento senza effetti</summary>
+   public static ScalaEffettiViewModel ScalaEffetti => new(Livelli.Documento!.Documento.Stato);
+
    /// <summary>Opzioni della cronologia predefinite (finestra Opzioni cronologia)</summary>
    public static OpzioniCronologia OpzioniCronologia => new();
 

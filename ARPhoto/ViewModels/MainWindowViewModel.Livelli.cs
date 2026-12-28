@@ -102,6 +102,7 @@ public sealed partial class MainWindowViewModel
       pannello.CommutaEffetto = CommutaEffetto;
       pannello.ApriEffetto = ApriEffetto;
       pannello.EliminaEffetto = EliminaEffetto;
+      pannello.SpostaEffetto = SpostaEffetto;
       pannello.EspandiEffetti = EspandiEffetti;
       pannello.ImpostaColore = ImpostaColore;
       pannello.Avvisa = testo => Messaggio = testo;
@@ -206,6 +207,16 @@ public sealed partial class MainWindowViewModel
             return true;
          case "pattern.presets.new" or "pattern.presets.edit" or "pattern.rename" or "pattern.delete" or "pattern.import" or "pattern.export":
             MostraPattern(funzione.Id);
+            return true;
+         case "layer.layerStyle.copiaStileLivello" or "layer.layerStyle.incollaStileLivello" or "layer.layerStyle.cancellaStileLivello" or "layer.layerStyle.clearDisabled" or "layer.layerStyle.clearAllDisabled"
+            or "layer.layerStyle.nascondiTuttiGliEffetti" or "layer.layerStyle.showAllEffects" or "layer.layerStyle.scalaEffetti":
+            GestisciStile(funzione);
+            return true;
+         case "layer.layerStyle.transferEffects":
+            //Si trascina nel pannello: il comando lo mostra e dice come
+            MostraAreaDiLavoro();
+            _factory.MostraPannello("livelli");
+            Messaggio = Lingua.Istanza.T("effetti.comeSpostare", "Nel pannello Livelli trascina il segno fx, la riga Effetti o un solo effetto su un altro livello; con Alt ne porti una copia");
             return true;
          case "layer.setEffectsVisible":
             CommutaEffettiSelezionati();
@@ -1477,6 +1488,13 @@ public sealed partial class MainWindowViewModel
             break;
          case "layer.layerStyle.globalLight":
             voce.Attiva = stato is not null;
+            break;
+         case "layer.layerStyle.copiaStileLivello" or "layer.layerStyle.incollaStileLivello" or "layer.layerStyle.cancellaStileLivello" or "layer.layerStyle.clearDisabled" or "layer.layerStyle.clearAllDisabled"
+            or "layer.layerStyle.nascondiTuttiGliEffetti" or "layer.layerStyle.showAllEffects" or "layer.layerStyle.scalaEffetti":
+            voce.Attiva = stato is not null && LivelliViewModel.PossibileGestione(funzione.Id, stato, _factory.Livelli.StileCopiato);
+            break;
+         case "layer.layerStyle.transferEffects":
+            voce.Attiva = stato is not null && stato.Livelli.Any(l => !l.Effetti.Vuoto);
             break;
          case "layer.layerStyle.opzioniDiFusione":
             voce.Attiva = stato is not null && StileLivello.Possibile(stato);

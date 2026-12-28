@@ -184,6 +184,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaOpzioniMaschera -= MostraOpzioniMaschera;
          _viewModel.RichiestaStileLivello -= MostraStileLivello;
          _viewModel.RichiestaLuceGlobale -= MostraLuceGlobale;
+         _viewModel.RichiestaScalaEffetti -= MostraScalaEffetti;
          _viewModel.RichiestaContorni -= MostraContorni;
          _viewModel.RichiestaElenco -= MostraElenco;
          _viewModel.RichiestaOpzioniLivelli -= MostraOpzioniLivelli;
@@ -217,6 +218,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaOpzioniMaschera += MostraOpzioniMaschera;
          _viewModel.RichiestaStileLivello += MostraStileLivello;
          _viewModel.RichiestaLuceGlobale += MostraLuceGlobale;
+         _viewModel.RichiestaScalaEffetti += MostraScalaEffetti;
          _viewModel.RichiestaContorni += MostraContorni;
          _viewModel.RichiestaElenco += MostraElenco;
          _viewModel.RichiestaOpzioniLivelli += MostraOpzioniLivelli;
@@ -380,6 +382,8 @@ public partial class MainWindow : Window
    private Task MostraElenco(ElencoGruppiViewModel elenco, string comando) => ElencoGruppiWindow.Mostra(this, elenco, comando);
 
    private Task<bool> MostraLuceGlobale(LuceGlobaleViewModel luce) => LuceGlobaleWindow.Mostra(this, luce);
+
+   private Task<bool> MostraScalaEffetti(ScalaEffettiViewModel scala) => ScalaEffettiWindow.Mostra(this, scala);
 
    private Task<RispostaChiusura> ConfermaChiusura(DocumentoViewModel documento, bool altri) => DomandaChiusuraWindow.Chiedi(this, documento.Nome, altri);
 

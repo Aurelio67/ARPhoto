@@ -563,7 +563,7 @@
             <Button Command="{Binding ImpostaPredefinitoCommand}" Content="{loc:T effetti.impostaPredefinito}" ToolTip.Tip="{loc:T effetti.impostaPredefinito.descrizione}" />
             <Button Click="RipristinaPredefinito_Click" Content="{loc:T effetti.ripristinaPredefinito}" ToolTip.Tip="{loc:T effetti.ripristinaPredefinito.descrizione}" />
          </StackPanel>
-         <TextBlock Classes="secondario" Text="{Binding Nota}" />
+         <TextBlock Classes="secondario" Text="{Binding Nota}" TextWrapping="Wrap" />
       </StackPanel>
 
       <StackPanel Grid.RowSpan="2" Grid.Column="2" Spacing="8">

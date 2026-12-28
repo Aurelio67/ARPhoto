@@ -322,7 +322,10 @@ public sealed partial class StileLivelloViewModel
    public partial string? Messaggio { get; private set; }
 
    /// <summary>La riga sotto la pagina: quello che è appena successo o quello che manca all'effetto per vedersi</summary>
-   public string? Nota => Messaggio ?? NotaSmusso;
+   public string? Nota => Messaggio ?? (EffettiNascosti && PaginaEffetto is not null ? Pannelli.RigaLivello.MotivoNascosti : NotaSmusso);
+
+   /// <summary>Gli effetti di tutto il documento sono nascosti: quello che si sceglie qui non cambia il quadro, e la pagina lo dice</summary>
+   public bool EffettiNascosti { get; init; }
 
    #endregion
 

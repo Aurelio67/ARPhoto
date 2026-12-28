@@ -23,8 +23,8 @@ public sealed class RigaEffetto(RigaLivello livello, EffettiLivello effetti, int
    /// <summary>Il suo occhio: indipendente da quello di tutti</summary>
    public bool Acceso { get; } = posto < 0 ? effetti.Visibili : effetti.Elenco[posto].Acceso;
 
-   /// <summary>Non si vede: è spento lui, o lo sono tutti</summary>
-   public bool Spento { get; } = !effetti.Visibili || (posto >= 0 && !effetti.Elenco[posto].Acceso);
+   /// <summary>Non si vede: è spento lui, lo sono tutti quelli del livello o quelli di tutto il documento</summary>
+   public bool Spento { get; } = !effetti.Visibili || effetti.NascostiOvunque || (posto >= 0 && !effetti.Elenco[posto].Acceso);
 
    /// <summary>Gli effetti rientrano rispetto all'intestazione</summary>
    public Avalonia.Thickness Rientro { get; } = new((livello.Livello.Profondita * RigaLivello.Passo) + (posto < 0 ? 12 : 28), 0, 0, 0);
@@ -33,9 +33,9 @@ public sealed class RigaEffetto(RigaLivello livello, EffettiLivello effetti, int
       ? Acceso ? Lingua.Istanza.T("effetti.occhio.tuttiNascondi", "Nascondi tutti gli effetti del livello") : Lingua.Istanza.T("effetti.occhio.tuttiMostra", "Mostra gli effetti del livello")
       : Acceso ? Lingua.Istanza.T("effetti.occhio.nascondi", "Nascondi l'effetto") : Lingua.Istanza.T("effetti.occhio.mostra", "Mostra l'effetto");
 
-   public string Suggerimento => Posto < 0
-      ? Lingua.Istanza.T("effetti.riga.tutti", "Doppio clic: opzioni di fusione · trascina sul cestino: elimina tutti gli effetti")
-      : Lingua.Istanza.T("effetti.riga", "Doppio clic: cambia l'effetto · trascina sul cestino: elimina l'effetto");
+   public string Suggerimento => RigaLivello.ConNascosti(effetti, Posto < 0
+      ? Lingua.Istanza.T("effetti.riga.tutti", "Doppio clic: opzioni di fusione · trascina su un altro livello: sposta tutti gli effetti al posto dei suoi (con Alt li copia) · trascina sul cestino: elimina tutti gli effetti")
+      : Lingua.Istanza.T("effetti.riga", "Doppio clic: cambia l'effetto · trascina su un altro livello: sposta l'effetto (con Alt lo copia) · trascina sul cestino: elimina l'effetto"));
 }
 
 public sealed partial class RigaLivello
@@ -66,7 +66,12 @@ public sealed partial class RigaLivello
    public string SuggerimentoFrecciaEffetti => (EffettiAperti ? Lingua.Istanza.T("effetti.freccia.chiudi", "Chiudi gli effetti") : Lingua.Istanza.T("effetti.freccia.apri", "Mostra gli effetti nel pannello"))
       + Environment.NewLine + Lingua.Istanza.T("effetti.freccia", "Alt+clic: di tutti i livelli");
 
-   public string SuggerimentoEffetti => Lingua.Istanza.F("effetti.segno", string.Join(", ", _effettiMostrati.Elenco.GroupBy(e => e.Tipo).Select(g => VoceStile.Nome(g.Key) + (g.Count() > 1 ? $" ×{g.Count()}" : string.Empty))));
+   public string SuggerimentoEffetti => ConNascosti(_effettiMostrati, Lingua.Istanza.F("effetti.segno", string.Join(", ", _effettiMostrati.Elenco.GroupBy(e => e.Tipo).Select(g => VoceStile.Nome(g.Key) + (g.Count() > 1 ? $" ×{g.Count()}" : string.Empty)))));
+
+   /// <summary>Il suggerimento di un effetto; se sono nascosti quelli di tutto il documento comincia dicendo perché non si vede</summary>
+   internal static string ConNascosti(EffettiLivello effetti, string testo) => effetti.NascostiOvunque ? MotivoNascosti + Environment.NewLine + testo : testo;
+
+   internal static string MotivoNascosti => Lingua.Istanza.T("effetti.nascostiOvunque", "Gli effetti di tutto il documento sono nascosti: per vederli, Livello › Stile livello › Mostra tutti gli effetti");
 
    public IReadOnlyList<RigaEffetto> RigheEffetti { get; private set; } = [];
 
@@ -102,6 +107,16 @@ public sealed partial class LivelliViewModel
 
    /// <summary>Un effetto (o tutti, con -1) trascinato sul cestino</summary>
    public Action<int, int>? EliminaEffetto { get; set; }
+
+   /// <summary>Un effetto (o tutti, con -1) trascinato su un altro livello: da quale livello, il suo posto, su quale, e se si copia</summary>
+   public Action<int, int, int, bool>? SpostaEffetto { get; set; }
+
+   /// <summary>Lo stile messo da parte con Copia stile livello: accende Incolla nei menu</summary>
+   public StileCopiato? StileCopiato { get; set; }
+
+   public bool PuoSpostareEffetti(RigaLivello da, RigaLivello a, bool copia) => Stato is StatoDocumento s && GestioneStile.Spostabile(s, da.Indice, a.Indice, copia);
+
+   public bool PuoTogliereEffetti(RigaLivello riga) => Stato is StatoDocumento s && GestioneStile.Modificabile(s, riga.Indice);
 
    /// <summary>Le righe degli effetti dei livelli indicati si aprono o si chiudono</summary>
    public Action<IReadOnlyList<int>>? EspandiEffetti { get; set; }
@@ -152,16 +167,33 @@ public sealed partial class LivelliViewModel
       Voce("layer.setEffectsVisible", Stato is StatoDocumento s && PossibileEffetti(s), TitoloMostraEffetti(Stato)),
       .. VociStile(),
       VoceMenu.Separatore,
-      Voce("layer.layerStyle.copiaStileLivello"),
-      Voce("layer.layerStyle.incollaStileLivello"),
-      Voce("layer.layerStyle.cancellaStileLivello"),
-      Voce("layer.layerStyle.clearDisabled"),
+      VoceGestione("layer.layerStyle.copiaStileLivello"),
+      VoceGestione("layer.layerStyle.incollaStileLivello"),
+      VoceGestione("layer.layerStyle.cancellaStileLivello"),
+      VoceGestione("layer.layerStyle.clearDisabled"),
+      VoceGestione("layer.layerStyle.clearAllDisabled"),
       VoceMenu.Separatore,
       Voce("layer.layerStyle.globalLight"),
       Voce("layer.layerStyle.creaLivello"),
-      Voce("layer.layerStyle.nascondiTuttiGliEffetti"),
-      Voce("layer.layerStyle.scalaEffetti")
+      VoceGestione(Stato?.EffettiNascosti == true ? "layer.layerStyle.showAllEffects" : "layer.layerStyle.nascondiTuttiGliEffetti"),
+      VoceGestione("layer.layerStyle.scalaEffetti")
    ];
+
+   private VoceMenu VoceGestione(string id) => Voce(id, Stato is StatoDocumento s && PossibileGestione(id, s, StileCopiato));
+
+   /// <summary>I comandi sugli stili già messi si possono dare adesso</summary>
+   public static bool PossibileGestione(string id, StatoDocumento stato, StileCopiato? stile) => id switch
+   {
+      "layer.layerStyle.copiaStileLivello" => GestioneStile.Copiabile(stato),
+      "layer.layerStyle.incollaStileLivello" => GestioneStile.Incollabile(stato, stile),
+      "layer.layerStyle.cancellaStileLivello" => GestioneStile.Cancellabile(stato),
+      "layer.layerStyle.clearDisabled" => GestioneStile.ConSpenti(stato, tutti: false),
+      "layer.layerStyle.clearAllDisabled" => GestioneStile.ConSpenti(stato, tutti: true),
+      "layer.layerStyle.nascondiTuttiGliEffetti" => !stato.EffettiNascosti && GestioneStile.Nascondibili(stato),
+      "layer.layerStyle.showAllEffects" => stato.EffettiNascosti,
+      "layer.layerStyle.scalaEffetti" => ScalaEffetti.Possibile(stato),
+      _ => false
+   };
 
    /// <summary>Fra i livelli selezionati ce n'è uno con degli effetti, che si può cambiare</summary>
    public static bool PossibileEffetti(StatoDocumento stato) =>

@@ -2085,6 +2085,7 @@ Un livello con effetti ha a destra il segno ***fx***, grigio se sono tutti nasco
 | Nasconderli tutti insieme | L'occhio della riga *Effetti*, o tasto destro › *Disattiva effetti di livello*, che vale per tutti i livelli selezionati |
 | Cambiare un effetto | **Doppio clic** sulla sua riga |
 | Metterne un altro uguale | Il **+** nella finestra Stile livello (§ 15.33): ogni copia ha la sua riga |
+| Portarlo su un altro livello | Trascinare la sua riga su quel livello; con <kbd>Alt</kbd> se ne porta una copia (§ 15.34) |
 | Eliminare un effetto | Trascinare la sua riga sul **cestino**; trascinando *fx* o la riga *Effetti* si eliminano tutti |
 | Aprire le opzioni di fusione | Doppio clic su *fx* o sulla riga *Effetti* |
 
@@ -2101,7 +2102,7 @@ Ogni clic su un occhio e ogni eliminazione è una riga della Cronologia; aprire 
 - In **PSD** e **PSB** gli effetti si salvano ancora modificabili, anche spenti; negli altri formati l'immagine è già come si vede.
 
 > [!NOTE]
-> Copiare, incollare e scalare gli effetti e gli stili già pronti si vedono, grigi, nelle finestre e nei menu. Trascinare un effetto su un altro livello per ora mostra solo un avviso.
+> Copiare, nascondere, scalare e spostare gli effetti è spiegato nel § 15.34. *Crea livello*, che trasforma gli effetti in livelli, e gli stili già pronti si vedono ma non sono ancora attivi.
 
 ### 15.26 La Traccia
 
@@ -2601,6 +2602,92 @@ Il menu della bacchetta:
 - Trascinando un'ombra o una sfumatura sul quadro si sposta la copia della pagina aperta. Le ombre che usano la luce globale girano comunque insieme (§ 15.27): per averne due in direzioni diverse, togli *Usa luce globale* a una.
 - Le copie si salvano ancora modificabili in **PSD** e **PSB**.
 
+### 15.34 Copiare, spostare, nascondere e scalare gli stili
+
+Lo **stile** di un livello è l'insieme delle sue opzioni di fusione (§ 15.24) e dei suoi effetti. Una volta trovato quello giusto si può riusare su altri livelli, spostare, togliere o adattare a un'immagine di un'altra misura, senza riaprire la finestra.
+
+I comandi sono in **Livello › Stile livello** e nel menu del tasto destro sulle righe degli effetti. *Copia*, *Incolla*, *Cancella* e *Cancella stili disattivati di tutti i livelli* sono anche nel menu del tasto destro sulla riga di un livello.
+
+**Copiare, incollare, cancellare**
+
+| Comando | Effetto |
+|---|---|
+| **Copia stile livello** | Mette da parte lo stile del livello selezionato. Il livello non cambia, quindi va bene anche se è bloccato. È grigio se non c'è niente da copiare |
+| **Incolla stile livello** | Dà quello stile a tutti i livelli selezionati, anche di un altro documento |
+| **Cancella stile livello** | Toglie gli effetti dei livelli selezionati e rimette le opzioni di un livello nuovo: *Normale* (*Attraversa* per un gruppo), opacità e riempimento 100 |
+| **Cancella stili di livello disattivati** | Toglie dai livelli selezionati gli effetti con l'occhio chiuso. Se è chiuso l'occhio della riga *Effetti*, li toglie tutti |
+| **Cancella stili disattivati di tutti i livelli** | Lo stesso, su tutto il documento |
+
+Incollando:
+
+- le **opzioni di fusione** si sostituiscono tutte: metodo, opacità, riempimento, canali, foratura, *Fondi se*;
+- gli **effetti** si uniscono a quelli del livello. Un effetto copiato prende il posto di quello dello stesso tipo; i tipi che lo stile copiato non ha restano. Con più copie la prima sostituisce la prima, la seconda la seconda;
+- un effetto copiato **spento** non sostituisce niente. Un livello senza effetti, invece, li riceve tutti, anche quelli spenti;
+- le ombre che usano la **luce globale** prendono l'angolo del documento in cui arrivano;
+- nome, maschera, blocchi e ritaglio non fanno parte dello stile.
+
+> [!TIP]
+> Per avere sul livello solo lo stile copiato, senza mescolarlo con gli effetti di prima, usa *Cancella stile livello* e poi *Incolla*.
+
+**Spostare un effetto su un altro livello**
+
+<p align="center">
+  <img src="immagini/effetti-trascina.png" width="80%" alt="La Traccia della Casa trascinata con Alt su Monti, e il risultato nel pannello">
+  <br><em>Figura 15.72 — Con Alt una copia della Traccia va dalla Casa ai Monti. Il + accanto al nome dice che è una copia.</em>
+</p>
+
+| Trascinare | Effetto |
+|---|---|
+| La riga di un effetto | L'effetto passa all'altro livello, acceso. Se quello ne ha già uno dello stesso tipo si aggiunge sopra, come copia; se il tipo non ammette copie (§ 15.33) lo sostituisce |
+| *fx* o la riga *Effetti* | Passano tutti insieme, e **prendono il posto** di quelli dell'altro livello |
+| Con <kbd>Alt</kbd> | Va una copia, e il livello di partenza resta com'è |
+| Fino al bordo dell'elenco | L'elenco scorre da solo |
+| <kbd>Esc</kbd> | Rinuncia |
+
+Il livello che riceverà l'effetto si colora. Le opzioni di fusione restano dove sono. *Sposta effetti di livello*, nel menu, ricorda questi gesti nella barra di stato.
+
+**Nascondere tutti gli effetti**
+
+<p align="center">
+  <img src="immagini/livelli-effetti-nascosti.png" width="38%" alt="Le righe degli effetti attenuate nel pannello Livelli">
+  <br><em>Figura 15.73 — Con gli effetti nascosti le righe sono attenuate, ma gli occhi restano come li hai lasciati.</em>
+</p>
+
+**Nascondi tutti gli effetti** li spegne in tutto il documento con un comando solo, per vedere i livelli nudi o lavorare più in fretta; **Mostra tutti gli effetti** li riporta. Gli occhi delle singole righe non cambiano: quelli che erano chiusi lo restano. Finché sono nascosti, anche le immagini salvate, unite o appiattite sono senza effetti. In **PSD** e **PSB** il documento ricorda che sono nascosti.
+
+**Scalare gli effetti**
+
+Ingrandendo un'immagine gli effetti restano della misura di prima, e una traccia di 3 pixel diventa troppo sottile. **Scala effetti…** li adatta tutti insieme.
+
+<p align="center">
+  <img src="immagini/scala-effetti.png" width="50%" alt="La finestra Scala effetti">
+  <br><em>Figura 15.74 — La finestra Scala effetti.</em>
+</p>
+
+<p align="center">
+  <img src="immagini/effetti-scala.png" width="95%" alt="La casa con gli effetti al 100, al 300 e all'800 per cento">
+  <br><em>Figura 15.75 — Traccia e ombra della casa al 100, al 300 e all'800%.</em>
+</p>
+
+| Comando | Effetto |
+|---|---|
+| **Scala** | Da 1 a 1000%. Il cursore arriva a 400; per valori più alti si scrive il numero |
+| **Anteprima** | Mostra il risultato sul quadro mentre si sceglie |
+
+Vale per tutti i livelli selezionati che hanno un effetto acceso, e nei loro effetti cambia anche quelli spenti.
+
+| Cambiano | Restano uguali |
+|---|---|
+| Dimensione di tracce, ombre, bagliori, finitura e smusso; distanza di ombre e finitura; *Attenua* dello smusso; scala dei pattern | Opacità, angoli, estensione, disturbo, intervallo, profondità, contorni, scala e posizione delle sfumature |
+
+Le misure si arrotondano al pixel e non superano il massimo del loro campo: se succede, la finestra dice quante si fermano. Per questo scalando prima al 10% e poi al 1000% non si torna ai valori di partenza: meglio **Annulla**.
+
+**Da sapere**
+
+- Lo **Sfondo** e i livelli con il blocco *Tutto*, loro o del gruppo, non cambiano. Se fra i selezionati ce n'è qualcuno, la barra di stato dice quanti livelli sono cambiati.
+- Ogni comando, su quanti livelli sia, è una riga sola della Cronologia. *Copia stile livello* non ne crea.
+- Lo stile copiato resta fino alla copia successiva o alla chiusura di ARPhoto.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -2704,6 +2791,7 @@ Il menu della bacchetta:
 | Doppio clic sul nome di un livello | Rinomina |
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
+| Trascinare un effetto, *fx* o la riga *Effetti* su un altro livello | Lo sposta; con <kbd>Alt</kbd> ne porta una copia |
 | Trascinare sul quadro, con la pagina di un'ombra aperta | Sposta l'ombra |
 | Trascinare sul quadro, con la pagina *Finitura lucida* aperta | Cambia angolo e distanza della finitura |
 | Trascinare sul quadro, con la pagina *Sovrapposizione sfumatura*, *Sovrapposizione pattern* o *Texture* aperta | Sposta la sfumatura, il pattern o la texture |
@@ -2818,6 +2906,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Effetto di livello** | Un aspetto aggiunto a un livello senza cambiarne i pixel, come la Sovrapposizione colore (§ 15.25), la Traccia (§ 15.26), un'ombra (§ 15.27), un bagliore (§ 15.28), la Finitura lucida (§ 15.31) o uno smusso (§ 15.32). |
 | **Contorno** | La curva con cui un'ombra o un bagliore svaniscono, o quella delle pieghe di una finitura (§ 15.28). |
 | **Smusso ed effetto rilievo** | Luci e ombre lungo il bordo di un livello, che lo fanno sembrare in rilievo, scavato o premuto nel fondo (§ 15.32). |
+| **Stile** | Le opzioni di fusione e gli effetti di un livello, che si possono copiare su un altro (§ 15.34). |
 | **Finitura lucida** | Pieghe di luce e d'ombra che seguono la forma di un livello, come su una stoffa lucida (§ 15.31). |
 | **Sfumatura (di colori)** | Un passaggio graduale fra due o più colori, per coprire un livello o riempire una traccia o un bagliore (§ 15.29). |
 | **Pattern** | Un disegno che si ripete in tutte le direzioni, per coprire un livello o riempire una traccia (§ 15.30). |
@@ -2848,6 +2937,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.4.0 | Trentasettesima edizione: copiare, spostare, nascondere e scalare gli stili (§ 15.34, figure 15.72–15.75); § 15.25, gesti del mouse e glossario aggiornati; figura 15.47 rifatta. |
 | Dicembre 2026 | 0.4.0 | Trentaseiesima edizione: più copie dello stesso effetto (§ 15.33, figure 15.70 e 15.71); §§ 15.24 e 15.25 aggiornati; figure 15.41, 15.42, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63, 15.65, 15.67 e 15.69 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentacinquesima edizione: texture del rilievo (§ 15.32, figure 15.68 e 15.69); §§ 15.25 e 15.30 e gesti del mouse aggiornati; figure 15.41, 15.42, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63, 15.65 e 15.67 rifatte. |
 | Dicembre 2026 | 0.4.0 | Trentaquattresima edizione: contorno del rilievo e rilievo traccia (§ 15.32, figure 15.66 e 15.67); §§ 15.25 e 15.28 aggiornati; figure 15.41, 15.42, 15.43, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63 e 15.65 rifatte. |

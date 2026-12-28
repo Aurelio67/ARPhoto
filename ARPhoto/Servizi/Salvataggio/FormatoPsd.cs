@@ -76,6 +76,12 @@ internal static partial class FormatoPsd
          Risorsa(r, id, valore);
       }
 
+      //Gli effetti nascosti in tutto il documento; senza questa risorsa si vedono
+      if (documento.Stato.EffettiNascosti)
+      {
+         Risorsa(r, 0x0412, [0]);
+      }
+
       using (MemoryStream versione = new())
       {
          Scrittore v = new(versione);

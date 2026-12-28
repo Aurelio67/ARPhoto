@@ -37,7 +37,7 @@ public sealed partial class MainWindowViewModel
       bool finita = false;
       try
       {
-         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce, new SkiaSharp.SKSizeI(stato.Larghezza, stato.Altezza), posto);
+         StileLivelloViewModel finestra = new(stato.Livelli[indice], pagina, _impostazioni.Impostazioni, _impostazioni.Salva, SoloUltima<OpzioniFusione>(Componi), stato.Luce, new SkiaSharp.SKSizeI(stato.Larghezza, stato.Altezza), posto) { EffettiNascosti = stato.EffettiNascosti };
          scegli?.Invoke(finestra);
          if (await RichiestaStileLivello(finestra, documento))
          {

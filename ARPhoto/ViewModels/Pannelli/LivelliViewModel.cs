@@ -1189,6 +1189,11 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          VoceMenu.Separatore,
          Voce("layer.createClippingMask", Stato is StatoDocumento m && PuoRitagliare(m), TitoloRitaglio(Stato)),
          VoceMenu.Separatore,
+         VoceGestione("layer.layerStyle.copiaStileLivello"),
+         VoceGestione("layer.layerStyle.incollaStileLivello"),
+         VoceGestione("layer.layerStyle.cancellaStileLivello"),
+         VoceGestione("layer.layerStyle.clearAllDisabled"),
+         VoceMenu.Separatore,
          Voce("layer.copyCss", HaDocumento),
          Voce("layer.copySvg", HaDocumento)
       ];

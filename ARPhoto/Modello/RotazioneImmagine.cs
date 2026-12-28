@@ -51,7 +51,7 @@ public static class RotazioneImmagine
                })] }
          };
       });
-      return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati, stato.Luce with { Angolo = Ruota(stato.Luce.Angolo, tipo) });
+      return new StatoDocumento(larghezza, altezza, stato.Risoluzione, ruotati, stato.Selezionati, stato.Luce with { Angolo = Ruota(stato.Luce.Angolo, tipo) }, stato.EffettiNascosti);
    }
 
    //Anche la luce gira con il quadro
