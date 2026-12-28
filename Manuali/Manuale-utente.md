@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.4.0** · Edizione di dicembre 2026
+**Versione 0.5.0** · Edizione di dicembre 2026
 
 <br><br>
 
@@ -24,7 +24,7 @@
 
 *ARPhoto — Manuale dell'utente*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.4.0 dell'applicazione
+Riferita alla versione 0.5.0 dell'applicazione
 
 </div>
 
@@ -2994,6 +2994,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Trentanovesima edizione: versione 0.5.0; § 15.35 aggiornato (livelli con altri già ritagliati, *Dissolvi*). |
 | Dicembre 2026 | 0.4.0 | Trentottesima edizione: trasformare gli effetti in livelli (§ 15.35, figure 15.76 e 15.77); §§ 15.4 e 15.25 aggiornati; figura 15.4 rifatta. |
 | Dicembre 2026 | 0.4.0 | Trentasettesima edizione: copiare, spostare, nascondere e scalare gli stili (§ 15.34, figure 15.72–15.75); § 15.25, gesti del mouse e glossario aggiornati; figura 15.47 rifatta. |
 | Dicembre 2026 | 0.4.0 | Trentaseiesima edizione: più copie dello stesso effetto (§ 15.33, figure 15.70 e 15.71); §§ 15.24 e 15.25 aggiornati; figure 15.41, 15.42, 15.45, 15.49, 15.51, 15.54, 15.57, 15.60, 15.63, 15.65, 15.67 e 15.69 rifatte. |

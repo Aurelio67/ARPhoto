@@ -7,7 +7,7 @@
 **A layer-based image editor for Windows and Linux, written in C# with Avalonia.**<br>
 Everything stays on your computer: no account, no images sent over the network.
 
-![Version](https://img.shields.io/badge/version-0.4.0-4FB3FF)
+![Version](https://img.shields.io/badge/version-0.5.0-4FB3FF)
 ![Status](https://img.shields.io/badge/status-in%20development-F2A33A)
 ![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
@@ -27,7 +27,7 @@ Everything stays on your computer: no account, no images sent over the network.
 ARPhoto grows **one feature at a time**, and each one is finished with all its options before the next one starts. The goal is a complete editor that can also host personal, made-to-measure features.
 
 > [!NOTE]
-> ARPhoto is at version 0.4.0. Today it handles documents, layers, history and saving; **selections, brushes, text, adjustments and filters are not there yet**. They already appear in the menus, and choosing one tells you which phase it will arrive in.
+> ARPhoto is at version 0.5.0. Today it handles documents, layers, history and saving; **selections, brushes, text, adjustments and filters are not there yet**. They already appear in the menus, and choosing one tells you which phase it will arrive in.
 
 The interface is available in English and Italian. The screenshots on this page show the Italian one.
 
