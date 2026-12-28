@@ -2088,6 +2088,7 @@ Modifica(documento, nome, "layer.layerStyle.globalLight", s => s.ConLuce(new Luc
 - *Fondi effetti interni come gruppo* non comprende l'Ombra interna.
 - Un ritagliato con un'ombra esterna non diventa un livello solo (`InUno`): la sua ombra si vede solo dentro il fondo, e non si può disegnare prima di lui.
 - La grana del disturbo sta ferma rispetto al quadro: spostando l'ombra non si muove.
+- Gli effetti in *Normale* si stendono con `PennelloEffetto`, che ha un programma suo: la tela farebbe i conti a 8 bit, arrotondando sempre per eccesso, e con sei o sette effetti l'errore arriva a cinque livelli su 255. Un effetto nuovo passa da `Stendi`, non da `Pennello`.
 - Se un livello ha più ombre dello stesso tipo se ne disegna una sola.
 
 **La finestra non è modale.** Per trascinare l'ombra il quadro deve ricevere il mouse, quindi `StileLivelloWindow` si apre con `Mostra(proprietaria)`, che si può attendere come `ShowDialog`. `SoloQuadro` mette un velo trasparente sopra la finestra principale e i pannelli staccati: lascia passare trascinamento e rotellina sul quadro, il resto riporta davanti lo stile. Scorciatoie, chiusura e file trascinati li ferma `MainWindow` finché c'è `_soloQuadro`. Un altro effetto che si sposta con il mouse passa da `InizioTrascinamento` e `Trascina` del ViewModel.
@@ -2565,7 +2566,11 @@ Modifica(documento, titolo, id, s => CreaLivelli.Applica(s, (parte, copia) => No
 | `Avanzata` | Canali e soglie del livello sottostante, copiati ai livelli non ritagliati |
 | `Visibile` | Falso se gli effetti non si vedevano |
 
-**Gli effetti esterni si alleggeriscono.** Un effetto non si vede sotto il suo livello, neppure se questo è trasparente; un livello sì. `Alleggerisci` scorre gli effetti esterni dall'alto e tiene, punto per punto, `resta` (la parte che spetta agli effetti più bassi) e `passa` (quanto si vede attraverso i livelli sopra): ogni immagine si moltiplica per `resta / passa`. Con *Normale* il risultato è esatto; con gli altri metodi lo è dove il livello è opaco, e quasi sui bordi sfumati. `Attraversato` dice quanto passa attraverso il livello.
+**Gli effetti esterni si alleggeriscono.** Un effetto non si vede sotto il suo livello, neppure se questo è trasparente; un livello sì. `Alleggerisci` scorre gli effetti esterni dall'alto e tiene, punto per punto, `resta` (la parte che spetta agli effetti più bassi) e `passa` (quanto si vede attraverso i livelli sopra): ogni immagine si moltiplica per `resta / passa`. Con *Normale* il risultato è esatto; con gli altri metodi lo è dove il livello è opaco, e quasi sui bordi sfumati. `Attraversato` dice quanto passa attraverso il livello; con i metodi diversi da *Normale* lo calcola `Cambiato`: quanto il colore finale segue quello che c'è sotto. In *Moltiplica* è il colore del livello, in *Scolora* il suo contrario, in *Luce intensa* `2 · min(v, 1 − v)`, in media fra i tre canali; negli altri metodi è 1. Si moltiplica per quello che lasciano vedere gli effetti interni in *Normale*.
+
+L'ombra che il livello non fora non si alleggerisce, tranne sotto un gruppo che attraversa: il suo contenuto si mescola con quello che c'era prima dell'ombra. Dove si vede due volte (`ConOmbraDoppia`) `Strato.Doppia` ne tiene conto.
+
+**Quando il livello ha già dei ritagliati** e un metodo suo, o il riempimento sotto 100, spegnere *Fondi livelli ritagliati come gruppo* cambierebbe i loro colori. `CreaLivelli.Sciolti` lo riconosce: gli effetti interni non si ritagliano, e `Dipingi` li limita con la forma del livello, come fa per un livello ritagliato. Non vale se fra loro c'è una sovrapposizione o una traccia interna: sui bordi trasparenti l'errore sarebbe più grande.
 
 **Una traccia interna trasparente** o con un metodo suo, senza *Sovrastampa*, prende il posto dei pixel del livello. Il livello creato ha per questo la foratura superficiale (`Fora`). Se anche i suoi colori sono trasparenti serve una maschera con la forma della traccia, e in `Fusione.Avanzata.Ritagliati` un ritagliato con la foratura e *La trasparenza dà forma al livello* spenta buca con tutta la maschera, non solo dove ha dei pixel.
 
@@ -2575,11 +2580,11 @@ Modifica(documento, titolo, id, s => CreaLivelli.Applica(s, (parte, copia) => No
 > Un effetto nuovo va aggiunto a `ParteEffetto` (le luci subito dopo le loro ombre), a `ParteDi` e a `Dipingi`, e i nomi in `creaLivelli.parte.<parte>` nelle due lingue. Le immagini si disegnano con metodo *Normale* e opacità 1: metodo e opacità vanno nel livello.
 
 > [!NOTE]
-> Confronto con un programma esterno attraverso i PSD: 1099 documenti, con ogni tipo di effetto e le sue varianti in 35 contesti (opacità, metodi, maschere, ritagli, gruppi, canali, soglie, foratura). Livelli, nomi, ordine e metodi sono uguali in 978; negli altri 121 la differenza è voluta: i ritagliati nuovi vanno sopra quelli che c'erano, e il rilievo si divide. L'immagine cambia di più di 3 su 255 in 368 documenti; nell'altro programma in 618, e di solito molto di più. In 32 ARPhoto è più lontano dall'originale, quasi sempre di quattro o cinque livelli su 255, oppure in *Dissolvi*, dove i puntini sono casuali.
+> Confronto con un programma esterno attraverso i PSD: 1099 documenti, con ogni tipo di effetto e le sue varianti in 35 contesti (opacità, metodi, maschere, ritagli, gruppi, canali, soglie, foratura). Livelli, nomi, ordine e metodi sono uguali in 978; negli altri 121 la differenza è voluta: i ritagliati nuovi vanno sopra quelli che c'erano, e il rilievo si divide. L'immagine cambia di più di 3 su 255 in 324 documenti; nell'altro programma in 618, e di solito molto di più. ARPhoto è più lontano dall'originale in una quindicina: uno di quattro livelli su 255 in un punto solo, gli altri in *Dissolvi*, dove i puntini sono casuali e dove un'ombra quasi trasparente perde un po' di tinta, perché i pixel premoltiplicati a 8 bit non la conservano.
 >
 > Riaprendo nell'altro programma i 1099 PSD con i livelli creati, 1065 sono uguali entro 4 a quello che mostra ARPhoto. Tolti quelli in *Dissolvi*, la differenza più grande è 14. Un campione di 19 PSB dà gli stessi pixel dei PSD.
 >
-> Per chi non usa il comando 10.995 composizioni sono identiche a prima, byte per byte. A 21 megapixel un'ombra diventa un livello in 0,4 secondi, dodici effetti insieme in 0,6.
+> A 21 megapixel un'ombra diventa un livello in circa 0,4 secondi, undici livelli insieme in 0,8.
 
 <div style="page-break-after: always;"></div>
 
@@ -2922,6 +2927,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Effetti disegnati senza arrotondare per eccesso: § 9.34, `PennelloEffetto`. Trasformare gli effetti in livelli, colori più vicini all'originale: § 9.42, `Cambiato`, `Sciolti`. |
 | Dicembre 2026 | Trasformare gli effetti in livelli: § 9.42, `CreaLivelli`, `Fusione.Dipingi`, `ParteEffetto`, foratura dei ritagliati con la maschera, prefisso `creaLivelli.`. |
 | Dicembre 2026 | Copiare, spostare, nascondere e scalare gli stili: § 9.41, `StileCopiato`, `GestioneStile`, `ScalaEffetti`, `StatoDocumento.EffettiNascosti`, risorsa `0x0412` del PSD, prefisso `scalaEffetti.`. |
 | Dicembre 2026 | *Fondi se* su un livello in *Dissolvi*: le soglie velano i puntini invece di sceglierli, capitolo dei metodi di fusione e § 9.31. |

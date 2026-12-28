@@ -115,11 +115,29 @@ public static partial class Fusione
       }
    }
 
+   //In Normale la tela farebbe i conti a 8 bit, arrotondando sempre per eccesso: con sei o sette effetti uno sull'altro si arriva a cinque livelli di troppo
+   private static readonly ConcurrentDictionary<bool, SKBlender> _fini = new();
+
+   private static SKPaint PennelloEffetto(MetodoFusione metodo, double opacita, bool ritaglio)
+   {
+      SKPaint pennello = Pennello(metodo, 1, opacita, ritaglio);
+      if (metodo == MetodoFusione.Normale)
+      {
+         pennello.Blender = _fini.GetOrAdd(ritaglio, r =>
+         {
+            using SKRuntimeEffect effetto = SKRuntimeEffect.CreateBlender($"half4 main(half4 sopra, half4 sotto) {{ return sopra{(r ? " * sotto.a" : string.Empty)} + sotto * (1.0 - sopra.a); }}", out string errori) ?? throw new InvalidOperationException(errori);
+            return effetto.ToBlender();
+         });
+      }
+
+      return pennello;
+   }
+
    private static SKPaint PennelloOmbra(MetodoFusione metodo, double opacita, bool ritaglio)
    {
       if (!_conRiempimento.Contains(metodo))
       {
-         return Pennello(metodo, 1, opacita, ritaglio);
+         return PennelloEffetto(metodo, opacita, ritaglio);
       }
 
       SKRuntimeEffect effetto = _fusoriOmbra.GetOrAdd((metodo, ritaglio), c => SKRuntimeEffect.CreateBlender(

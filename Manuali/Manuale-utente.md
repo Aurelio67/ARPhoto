@@ -2713,6 +2713,7 @@ Il comando è in **Livello › Stile livello** e nel menu del tasto destro sulle
 | Bagliore esterno, ombra esterna | Uno per effetto | Sotto il livello |
 
 - Ogni livello prende il nome dal livello e dall'effetto: *Casa - ombra esterna*. Le copie dello stesso effetto (§ 15.33) hanno un numero.
+- Se il livello ha già dei livelli ritagliati e un metodo diverso da *Normale*, o il riempimento sotto 100, ombra interna, bagliore interno, finitura e smusso non si ritagliano: hanno già la forma del livello, e così i colori dei ritagliati non cambiano. Se c'è anche una sovrapposizione o una traccia interna, si ritagliano tutti.
 - Il metodo di fusione è quello dell'effetto, e la sua opacità diventa il **riempimento**. Se il livello è semitrasparente, i livelli che non sono ritagliati hanno anche la sua opacità.
 - Tengono l'etichetta di colore, e restano nello stesso gruppo. Resta selezionato il livello di partenza.
 - Gli effetti con l'occhio chiuso si perdono.
@@ -2737,7 +2738,7 @@ Con un livello normale l'immagine resta quella di prima. Alcuni effetti però si
 | Livello con un metodo diverso da *Normale* e bordi sfumati | I colori lungo il bordo, dove c'è un effetto esterno |
 | Livello **ritagliato** su un altro, o con altri ritagliati e un metodo suo | I colori dove è semitrasparente |
 | Traccia interna o centrata con una sfumatura o un pattern trasparenti | I colori della traccia lungo il bordo |
-| *Dissolvi*, del livello o dell'effetto | I puntini sono in altri posti |
+| *Dissolvi*, del livello o dell'effetto | I puntini sono in altri posti; nelle parti quasi trasparenti di un'ombra qualcuno ha una tinta un po' diversa |
 | *Fondi effetti interni come gruppo* con un metodo o un riempimento | I colori degli effetti interni |
 | Ombra con *Il livello fora l'ombra esterna* spento, sotto un livello con la foratura | L'ombra non si vede più attraverso il livello |
 

@@ -35,8 +35,8 @@ internal sealed record EffettiDipinti(List<EffettoDipinto> Sopra, List<EffettoDi
 /// </summary>
 public static partial class Fusione
 {
-   //Un effetto esterno mentre si calcola quanto ne resta. "Tratto" è la traccia, che senza sovrastampa toglie quelli sotto di lei
-   private sealed record Strato(SKBitmap? Pixel, float Opacita, bool InNormale, Tratto? Tratto = null, bool Attraverso = false);
+   //Un effetto esterno mentre si calcola quanto ne resta. "Doppia" è un'ombra che sotto il livello si vede due volte (ConOmbraDoppia). "Tratto" è la traccia, che senza sovrastampa toglie quelli sotto di lei
+   private sealed record Strato(SKBitmap? Pixel, float Opacita, bool InNormale, Tratto? Tratto = null, bool Attraverso = false, bool Doppia = false);
 
    /// <summary>Gli effetti del livello al posto indicato, come se si vedessero anche se lui o i suoi effetti sono nascosti. OutOfMemoryException se non c'è memoria</summary>
    internal static EffettiDipinti Dipingi(IReadOnlyList<Livello> livelli, int posto, SKSizeI grandezza)
@@ -59,11 +59,12 @@ public static partial class Fusione
       SmussoRilievo? smusso = EffettoDi<SmussoRilievo>(livello);
       bool diviso = smusso is { Stile: StileSmusso.Rilievo } && ((livello.Opacita < 1 && livello.Metodo is (MetodoFusione.Normale or MetodoFusione.Attraversa)) || velina is not null || livello.Avanzata.ConSoglieSotto);
       bool sovrastampa = tratti.Exists(t => t.Traccia.Sovrastampa), sulBordo = smusso is { Stile: StileSmusso.Traccia };
-      //Un livello ritagliato non fa da fondo ad altri: quello che sta sui suoi pixel si limita da solo
-      Copertura? limite = livello.Ritaglio ? forma : null;
+      //Un livello ritagliato non fa da fondo ad altri, e uno che si unisce ai suoi ritagliati non può farlo per gli effetti: quello che sta sui suoi pixel si limita da solo
+      bool sciolti = CreaLivelli.Sciolti(livelli, posto);
+      Copertura? limite = sciolti ? forma : null;
       //Se il livello buca già lui, una traccia che buca arriverebbe troppo in basso. Un ritagliato che buca arriva al fondo: fra lui e il livello non ce ne devono essere altri, e il gruppo di ritaglio deve mescolarsi insieme
-      bool puoForare = !livello.Ritaglio ? livello.Avanzata.Foratura == Foratura.Nessuna : posto > 0 && livelli[posto - 1] is { Ritaglio: false, Avanzata.RitagliatiInsieme: true };
-      double dentroOpacita = livello.Ritaglio ? livello.Opacita : 1;
+      bool puoForare = !livello.Ritaglio ? !sciolti && livello.Avanzata.Foratura == Foratura.Nessuna : posto > 0 && livelli[posto - 1] is { Ritaglio: false, Avanzata.RitagliatiInsieme: true };
+      double dentroOpacita = sciolti ? livello.Opacita : 1;
       try
       {
          List<SagomaOmbra> luciDentro = Rilievo(fuori: false), luciFuori = Rilievo(fuori: true);
@@ -164,6 +165,7 @@ public static partial class Fusione
             strati.Add(new(pixel, (float)(traccia.Opacita * segue), traccia.Metodo == MetodoFusione.Normale, sovrastampa ? null : tratti[i]));
          }
 
+         bool doppia = Tracce(livello).Exists(t => t.Posizione != PosizioneTraccia.Interna) || sagome.Esterne.Any(e => e.Effetto.Forato && e.Effetto is not ParteSmusso { Smusso.Stile: StileSmusso.Rilievo });
          for (int i = sagome.Esterne.Count - 1; i >= 0; i--)
          {
             SagomaOmbra esterna = sagome.Esterne[i];
@@ -174,10 +176,11 @@ public static partial class Fusione
 
             SKBitmap pixel = Dipinto(grandezza, esterna);
             dipinti.Fuori.Add(Di(esterna, pixel, livello.Opacita));
-            strati.Add(new(pixel, (float)esterna.Effetto.Opacita, esterna.Effetto.Metodo == MetodoFusione.Normale, Attraverso: !esterna.Effetto.Forato));
+            //Il contenuto di un gruppo che attraversa si mescola senza l'ombra del gruppo, anche se lui non la fora
+            strati.Add(new(pixel, (float)esterna.Effetto.Opacita, esterna.Effetto.Metodo == MetodoFusione.Normale, Attraverso: !esterna.Effetto.Forato && livello.Metodo != MetodoFusione.Attraversa, Doppia: doppia));
          }
 
-         Alleggerisci(strati, forma, velina, (float)livello.Opacita, Attraversato(livelli, inizio, posto, livello, contenuto.Forma!, forma, sovrastampa || livello.Ritaglio ? [] : tratti));
+         Alleggerisci(strati, forma, velina, (float)livello.Opacita, Attraversato(livelli, inizio, posto, livello, contenuto.Forma!, forma, sovrastampa || livello.Ritaglio ? [] : tratti, dipinti.Dentro));
          return dipinti;
       }
       catch
@@ -355,7 +358,7 @@ public static partial class Fusione
    private delegate float Trasparenza(int posto);
 
    //Quanto si vede quello che c'è sotto attraverso il livello, dove c'è la sua forma, da 0 a 1. Con i metodi diversi da Normale conta sempre: lui cambia i colori che ha sotto, e lì gli effetti esterni non devono arrivare
-   private static Trasparenza Attraversato(IReadOnlyList<Livello> livelli, int inizio, int posto, Livello livello, Copertura pixel, Copertura forma, List<Tratto> tratti)
+   private static Trasparenza Attraversato(IReadOnlyList<Livello> livelli, int inizio, int posto, Livello livello, Copertura pixel, Copertura forma, List<Tratto> tratti, List<EffettoDipinto> dentro)
    {
       FusioneAvanzata avanzata = livello.Avanzata;
       bool normale = livello.Metodo == MetodoFusione.Normale || (livello.Metodo == MetodoFusione.Attraversa && livelli.Skip(inizio).Take(posto - inizio).All(l => !l.Visibile || l.Metodo is MetodoFusione.Normale or MetodoFusione.Attraversa));
@@ -365,9 +368,14 @@ public static partial class Fusione
          return _ => 0;
       }
 
-      if (!normale || avanzata.ConSoglie)
+      if (avanzata.ConSoglie)
       {
          return _ => 1;
+      }
+
+      if (!normale)
+      {
+         return Cambiato(livello, avanzata.EffettiInsieme ? [] : dentro);
       }
 
       float pieno = (float)livello.Riempimento, resta = livello.Effetti.DaDisegnare.Where(e => e is SovrapposizioneColore { Metodo: MetodoFusione.Normale } && !avanzata.EffettiInsieme).Aggregate(1f, (resta, e) => resta * (1 - (float)e.Opacita));
@@ -383,6 +391,56 @@ public static partial class Fusione
 
          return passa;
       };
+   }
+
+   //Quanto il colore finale segue quello che c'è sotto, da 0 a 1: poco dove un livello in Moltiplica è scuro, o dove lo coprono i suoi effetti. Dove dipende anche dal colore di sotto, lo segue per intero
+   private static Trasparenza Cambiato(Livello livello, List<EffettoDipinto> dentro)
+   {
+      float pieno = (float)livello.Riempimento;
+      List<(SKBitmap Pixel, float Quanto)> coperte = [.. dentro.Where(d => d.Metodo == MetodoFusione.Normale).Select(d => (d.Pixel, (float)(d.Opacita * d.Riempimento)))];
+      bool colora = !livello.Gruppo && livello.Metodo is (MetodoFusione.Moltiplica or MetodoFusione.Scolora or MetodoFusione.LuceIntensa);
+      if (!colora && coperte.Count == 0)
+      {
+         return _ => 1;
+      }
+
+      int largo = colora ? livello.Pixel.Width : coperte[0].Pixel.Width, alto = colora ? livello.Pixel.Height : coperte[0].Pixel.Height;
+      float[] passa = GC.AllocateUninitializedArray<float>(largo * alto);
+      _ = Parallel.For(0, alto, y =>
+      {
+         Span<float> riga = passa.AsSpan(y * largo, largo);
+         riga.Fill(1);
+         if (colora)
+         {
+            ReadOnlySpan<byte> punti = Riga(livello.Pixel, y);
+            for (int x = 0; x < largo; x++)
+            {
+               ReadOnlySpan<byte> punto = punti.Slice(x * 4, 4);
+               if (punto[3] > 0)
+               {
+                  riga[x] = 1 - (pieno * (1 - ((Segue(punto[0], punto[3]) + Segue(punto[1], punto[3]) + Segue(punto[2], punto[3])) / 3)));
+               }
+            }
+         }
+
+         foreach ((SKBitmap pixel, float quanto) in coperte)
+         {
+            ReadOnlySpan<byte> punti = Riga(pixel, y);
+            for (int x = 0; x < largo; x++)
+            {
+               riga[x] *= 1 - (punti[(x * 4) + 3] / 255f * quanto);
+            }
+         }
+      });
+      return n => passa[n];
+
+      float Segue(byte colore, byte alfa)
+      {
+         float v = Math.Min(1, colore / (float)alfa);
+         return livello.Metodo switch { MetodoFusione.Moltiplica => v, MetodoFusione.Scolora => 1 - v, _ => 2 * Math.Min(v, 1 - v) };
+      }
+
+      static ReadOnlySpan<byte> Riga(SKBitmap pixel, int y) => pixel.GetPixelSpan().Slice(y * pixel.RowBytes, pixel.Width * 4);
    }
 
    /// <summary>
@@ -417,8 +475,9 @@ public static partial class Fusione
                float copre = 0;
                if (!riga.IsEmpty && riga[(x * 4) + 3] is > 0 and byte pieno)
                {
-                  float velo = Velo(veli, x), quanto = passa[x] <= 0.002f ? 1 : Math.Clamp((resta[x] + (strato.Attraverso ? sotto[x] : 0)) / passa[x], 0, 1);
+                  float velo = Velo(veli, x), quanto;
                   copre = pieno / 255f * strato.Opacita;
+                  quanto = passa[x] <= 0.002f ? 1 : Math.Clamp((resta[x] + (strato.Attraverso ? sotto[x] * (strato.Doppia ? 2 - copre : 1) : 0)) / passa[x], 0, 1);
                   if (quanto * velo < 1)
                   {
                      Vela(riga.Slice(x * 4, 4), quanto * velo);

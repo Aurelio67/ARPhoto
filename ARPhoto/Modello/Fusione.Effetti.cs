@@ -135,7 +135,7 @@ public static partial class Fusione
          return;
       }
 
-      using SKPaint pennello = Pennello(effetto.Metodo, 1, effetto.Opacita, ritaglio);
+      using SKPaint pennello = PennelloEffetto(effetto.Metodo, effetto.Opacita, ritaglio);
       pennello.Color = effetto.Colore.WithAlpha(pennello.Color.Alpha);
       foglio.Tela.DrawRect(zona, pennello);
    }
