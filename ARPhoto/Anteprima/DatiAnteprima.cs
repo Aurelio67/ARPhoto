@@ -63,7 +63,7 @@ public static class DatiAnteprima
    /// <summary>Una versione nuova da scaricare</summary>
    public static AggiornamentiViewModel Aggiornamenti => new(new AggiornamentiService(new ConfigurationBuilder().Build()), new ImpostazioniService())
    {
-      Ultima = new VersionePubblicata(new Version(9, 9, 9), "• Una funzione nuova\n• Un errore corretto", new Uri("https://github.com/Aurelio67/ARPhoto/releases"), null, 60 * 1048576, null),
+      Ultima = new VersionePubblicata(new Version(9, 9, 9), "• Una funzione nuova\n• Un errore corretto", "• A new feature\n• A fixed bug", new Uri("https://github.com/Aurelio67/ARPhoto/releases"), null, 60 * 1048576, null),
       Stato = StatoAggiornamento.Disponibile
    };
 

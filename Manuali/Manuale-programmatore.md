@@ -120,7 +120,7 @@ L'ultimo comando salva `Lingue\en.da-tradurre.json` con i testi che mancano alla
 **Pubblicare una versione** è automatico ([pubblica.yml](../.github/workflows/pubblica.yml), GitHub Actions):
 
 1. si aggiorna `Version` in `ARPhoto.csproj`;
-2. si scrivono le novità in `Pacchetti/novita/<versione>.md`, un elenco per chi usa ARPhoto: compare nella finestra Aggiornamenti e nella pagina della versione;
+2. si scrivono le novità in due file, `Pacchetti/novita/<versione>.md` in italiano e `<versione>.en.md` in inglese, con le stesse voci: un elenco per chi usa ARPhoto, che compare nella finestra Aggiornamenti e nella pagina della versione. I nomi inglesi delle funzioni sono quelli di `Lingue/en.json`;
 3. si fa il commit e lo si carica;
 4. si crea e si carica l'etichetta con lo stesso numero:
 
@@ -129,10 +129,10 @@ git tag v0.3.0
 git push origin v0.3.0
 ```
 
-L'etichetta fa partire tre lavori: ZIP per Windows, AppImage per Linux (con una prova dell'aggiornamento in uno schermo virtuale) e pubblicazione con il testo di `Pacchetti/pagina-versione.md`. `Pacchetti/controlla-versione.sh` ferma tutto se il numero non è quello del progetto o mancano le novità. Su `develop` lo stesso lavoro fa pacchetti e prove, senza pubblicare, quando cambiano `Pacchetti`, `Servizi/Aggiornamenti` o il lavoro stesso: conviene guardarne l'esito in *Actions* prima di caricare l'etichetta. Con l'etichetta un errore nella prova su Linux non ferma la pubblicazione. Appena pubblicata, la versione arriva a tutti quelli che hanno ARPhoto: prima si prova l'exe, salvataggi compresi.
+L'etichetta fa partire tre lavori: ZIP per Windows, AppImage per Linux (con una prova dell'aggiornamento in uno schermo virtuale) e pubblicazione. La pagina è in inglese e poi in italiano: `Pacchetti/crea-pagina.sh <versione>` mette le novità nel modello `Pacchetti/pagina-versione.md`, che ha le stesse sezioni nelle due lingue. `Pacchetti/controlla-versione.sh` ferma tutto se il numero non è quello del progetto, se mancano le novità in una delle due lingue o se le voci non sono altrettante. Su `develop` lo stesso lavoro fa pacchetti e prove, senza pubblicare, quando cambiano `Pacchetti`, `Servizi/Aggiornamenti` o il lavoro stesso: conviene guardarne l'esito in *Actions* prima di caricare l'etichetta. Con l'etichetta un errore nella prova su Linux non ferma la pubblicazione. Appena pubblicata, la versione arriva a tutti quelli che hanno ARPhoto: prima si prova l'exe, salvataggi compresi.
 
 > [!IMPORTANT]
-> `AggiornamentiService` riconosce i file dalla fine del nome, `-win-x64.zip` e `-x86_64.AppImage`, e legge le novità dalla sezione `## Novità`. Cambiandoli, chi ha già ARPhoto non si aggiorna più.
+> `AggiornamentiService` riconosce i file dalla fine del nome, `-win-x64.zip` e `-x86_64.AppImage`, e legge le novità dalle sezioni `## Novità` e `## What's new`. Le versioni fino alla 0.5.0 leggono solo la prima. Cambiandoli, chi ha già ARPhoto non si aggiorna più.
 
 Gli stessi passi si possono fare a mano. **La versione da distribuire** è un solo `ARPhoto.exe` autonomo, con .NET incluso:
 
@@ -1550,7 +1550,7 @@ Modifica(documento, "Pulizia livelli", "layer.cleanup", s => PulisciLivelli.Appl
 |---|---|
 | `Servizi/Aggiornamenti/AggiornamentiService.cs` | `Cerca` (l'ultima versione pubblicata), `Scarica` (file, impronta, preparazione), `AvviaInstallazione` |
 | `Servizi/Aggiornamenti/Installatore.cs` | La sostituzione dei file, il riavvio e il ritorno alla versione di prima |
-| `Servizi/Aggiornamenti/VersionePubblicata.cs` | Numero, novità, file e impronta |
+| `Servizi/Aggiornamenti/VersionePubblicata.cs` | Numero, novità nelle due lingue, file e impronta |
 | `Enums/StatoAggiornamento.cs`, `ControlloAggiornamenti.cs` | A che punto è; che cosa fare all'avvio |
 | `ViewModels/AggiornamentiViewModel.cs`, `Views/AggiornamentiWindow` | Lo stato, che vive quanto l'app, e la finestra |
 | `ViewModels/MainWindowViewModel.Aggiornamenti.cs` | Controllo all'avvio, `RiavviaAggiornato` |
@@ -1590,6 +1590,8 @@ Un AppImage aperto senza FUSE si estrae in una cartella temporanea, che dipende 
 - si aggiornano solo l'exe unico e l'AppImage in una cartella scrivibile (`Programma`, `PuoInstallare`): una copia compilata dai sorgenti apre la pagina;
 - all'avvio gli errori vanno solo nel registro;
 - gli argomenti di `Installatore` li scrive la versione vecchia e li legge la nuova: non vanno cambiati.
+
+**Le novità nella lingua di ARPhoto.** `VersionePubblicata.Novita(lingua)` dà il testo italiano a chi usa l'italiano e quello inglese a tutti gli altri; se uno dei due manca, l'altro. Cambiando lingua la finestra aperta si aggiorna.
 
 L'impronta arriva da GitHub insieme al file: protegge da uno scaricamento rovinato, non da chi prendesse il controllo del repository.
 
@@ -2927,6 +2929,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Pagina delle versioni e novità in inglese e in italiano: §§ 2.2 e 9.24, `crea-pagina.sh`, `VersionePubblicata.Novita`. |
 | Dicembre 2026 | Effetti disegnati senza arrotondare per eccesso: § 9.34, `PennelloEffetto`. Trasformare gli effetti in livelli, colori più vicini all'originale: § 9.42, `Cambiato`, `Sciolti`. |
 | Dicembre 2026 | Trasformare gli effetti in livelli: § 9.42, `CreaLivelli`, `Fusione.Dipingi`, `ParteEffetto`, foratura dei ritagliati con la maschera, prefisso `creaLivelli.`. |
 | Dicembre 2026 | Copiare, spostare, nascondere e scalare gli stili: § 9.41, `StileCopiato`, `GestioneStile`, `ScalaEffetti`, `StatoDocumento.EffettiNascosti`, risorsa `0x0412` del PSD, prefisso `scalaEffetti.`. |

@@ -703,7 +703,7 @@ Un testo che manca nella lingua scelta si vede in italiano. Un file nella cartel
 
 ### 11.4 Gli aggiornamenti
 
-A ogni avvio ARPhoto guarda se è uscita una versione nuova. Se c'è, la **scarica in sottofondo** mentre lavori e mostra il pulsante **Aggiorna a…** in alto a destra, nella barra del titolo. Non si installa mai senza che tu lo chieda. Il pulsante, o **Aiuto › Aggiornamenti…**, apre la finestra con le novità.
+A ogni avvio ARPhoto guarda se è uscita una versione nuova. Se c'è, la **scarica in sottofondo** mentre lavori e mostra il pulsante **Aggiorna a…** in alto a destra, nella barra del titolo. Non si installa mai senza che tu lo chieda. Il pulsante, o **Aiuto › Aggiornamenti…**, apre la finestra con le novità, in italiano o, con ARPhoto in un'altra lingua, in inglese.
 
 <p align="center">
   <img src="immagini/aggiornamenti.png" width="70%" alt="La finestra Aggiornamenti con una versione pronta">

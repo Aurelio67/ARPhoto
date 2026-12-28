@@ -1,6 +1,6 @@
 # Pubblica una versione: parte quando si carica un'etichetta come v0.3.0.
 # Su develop, quando cambia ciò che serve a pubblicare o ad aggiornarsi, fa i pacchetti e le prove senza pubblicare.
-# Prima: Version in ARPhoto.csproj e le novità in Pacchetti/novita/<versione>.md
+# Prima: Version in ARPhoto.csproj e le novità in Pacchetti/novita/<versione>.md e <versione>.en.md
 name: Pubblica versione
 
 on:
@@ -111,6 +111,5 @@ jobs:
         run: |
           bash Pacchetti/controlla-versione.sh "$GITHUB_REF_NAME" > versione.env
           . ./versione.env
-          sed -e "/{NOVITA}/{r Pacchetti/novita/$VERSIONE.md
-          d}" -e "s/{VERSIONE}/$VERSIONE/g" Pacchetti/pagina-versione.md > pagina.md
+          bash Pacchetti/crea-pagina.sh "$VERSIONE" > pagina.md
           gh release create "$GITHUB_REF_NAME" file/* --verify-tag --title "ARPhoto $VERSIONE" --notes-file pagina.md

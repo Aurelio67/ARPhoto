@@ -41,7 +41,7 @@
             <ScrollViewer>
                <SelectableTextBlock Margin="12,8"
                   FontSize="13"
-                  Text="{Binding Ultima.Novita}"
+                  Text="{Binding Novita}"
                   TextWrapping="Wrap" />
             </ScrollViewer>
          </Border>

@@ -131,24 +131,23 @@ public sealed partial class AggiornamentiService : IDisposable
          if (file.GetProperty("name").GetString()!.EndsWith(fine, StringComparison.OrdinalIgnoreCase))
          {
             string? impronta = file.TryGetProperty("digest", out JsonElement d) ? d.GetString() : null;
-            return new VersionePubblicata(versione, Novita(rilascio), pagina, new Uri(file.GetProperty("browser_download_url").GetString()!),
+            return new VersionePubblicata(versione, Novita(rilascio, SezioneNovita()), Novita(rilascio, SezioneInglese()), pagina, new Uri(file.GetProperty("browser_download_url").GetString()!),
                file.GetProperty("size").GetInt64(), impronta?.StartsWith("sha256:", StringComparison.Ordinal) == true ? impronta["sha256:".Length..] : null);
          }
       }
 
-      return new VersionePubblicata(versione, Novita(rilascio), pagina, null, 0, null);
+      return new VersionePubblicata(versione, Novita(rilascio, SezioneNovita()), Novita(rilascio, SezioneInglese()), pagina, null, 0, null);
    }
 
-   //Solo la sezione Novità della pagina (il resto spiega come si scarica), senza i segni del Markdown
-   private static string Novita(JsonElement rilascio)
+   //Solo una sezione della pagina (il resto spiega come si scarica), senza i segni del Markdown. Vuoto se non c'è: le pagine fino alla 0.4.0 sono solo in italiano
+   private static string Novita(JsonElement rilascio, Regex titolo)
    {
       string testo = (rilascio.TryGetProperty("body", out JsonElement corpo) ? corpo.GetString() : null) ?? string.Empty;
       testo = testo.ReplaceLineEndings("\n");
-      Match sezione = SezioneNovita().Match(testo);
-      testo = sezione.Success ? sezione.Groups[1].Value : testo;
+      testo = titolo.Match(testo).Groups[1].Value;
       testo = Collegamento().Replace(testo, "$1");
       testo = Punto().Replace(testo, "• ");
-      return testo.Replace("**", string.Empty, StringComparison.Ordinal).Replace("`", string.Empty, StringComparison.Ordinal).Trim();
+      return testo.Replace("*", string.Empty, StringComparison.Ordinal).Replace("`", string.Empty, StringComparison.Ordinal).Trim();
    }
 
    /// <summary>
@@ -289,6 +288,9 @@ public sealed partial class AggiornamentiService : IDisposable
 
    [GeneratedRegex(@"^##\s+Novità[^\n]*\n(.*?)(?=^##\s|\z)", RegexOptions.Multiline | RegexOptions.Singleline)]
    private static partial Regex SezioneNovita();
+
+   [GeneratedRegex(@"^##\s+What's new[^\n]*\n(.*?)(?=^##\s|\z)", RegexOptions.Multiline | RegexOptions.Singleline)]
+   private static partial Regex SezioneInglese();
 
    [GeneratedRegex(@"\[([^\]]+)\]\([^)]+\)")]
    private static partial Regex Collegamento();

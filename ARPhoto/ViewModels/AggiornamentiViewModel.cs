@@ -31,6 +31,7 @@ public sealed partial class AggiornamentiViewModel : ObservableObject
 
    /// <summary>L'ultima versione pubblicata, dopo il controllo</summary>
    [ObservableProperty]
+   [NotifyPropertyChangedFor(nameof(Novita))]
    public partial VersionePubblicata? Ultima { get; set; }
 
    /// <summary>Scaricamento, da 0 a 1</summary>
@@ -84,7 +85,10 @@ public sealed partial class AggiornamentiViewModel : ObservableObject
    /// <summary>Che cosa non è riuscito, da mostrare con lo stato Errore</summary>
    private string Errore { get; set; } = string.Empty;
 
-   public bool HaNovita => !string.IsNullOrEmpty(Ultima?.Novita) && Stato is not (StatoAggiornamento.Fermo or StatoAggiornamento.Controllo or StatoAggiornamento.Errore);
+   /// <summary>Che cosa cambia, nella lingua di ARPhoto</summary>
+   public string? Novita => Ultima?.Novita(Lingua.Istanza.Codice);
+
+   public bool HaNovita => !string.IsNullOrEmpty(Novita) && Stato is not (StatoAggiornamento.Fermo or StatoAggiornamento.Controllo or StatoAggiornamento.Errore);
 
    public bool PuoControllare => Stato is StatoAggiornamento.Aggiornato or StatoAggiornamento.Errore;
 
