@@ -54,6 +54,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - **Trasformare gli effetti in livelli**, uno per ombra, traccia o bagliore, da ordinare, mascherare e regolare come gli altri, mentre l'immagine sul quadro resta la stessa o quasi.
 - Dare a un livello uno **stile già pronto** con un clic, o trascinandolo sul quadro: oro, vetro, legno, insegne luminose, pulsanti. Ce ne sono 34, si vedono sul quadro passandoci sopra, si cercano per nome, se ne fanno di nuovi dai propri livelli, e si scambiano con i file `.asl`.
 - Aggiungere un livello di riempimento a **tinta unita**, per un fondo o per dare un'atmosfera: copre sempre tutto il quadro e ha già la sua maschera. Il colore si vede sul quadro mentre lo si sceglie, si può prendere direttamente dall'immagine e si cambia quando si vuole, anche su più riempimenti insieme. Nei PSD resta un livello di riempimento.
+- Oppure riempire con una **sfumatura**, per un cielo, un fondo o una luce che si spegne da un lato: si trascina sul quadro, può seguire la parte che la maschera lascia vedere e si adatta al documento con un clic. Ogni opzione è anche nelle Proprietà, da cambiare quando si vuole.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
 - Nasconderne una parte senza cancellarla con le maschere, bianche, nere o dalla trasparenza: si disattivano, si spostano o si copiano da un livello all'altro e si vedono da sole o in sovrapposizione.
@@ -135,7 +136,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1338 funzioni, e a dicembre 2026 ne sono pronte 213. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1338 funzioni, e a dicembre 2026 ne sono pronte 214. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -144,14 +145,14 @@ Il catalogo contiene 1338 funzioni, e a dicembre 2026 ne sono pronte 213. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 107 |
-| 5 | Livelli avanzati | 89 / 183 |
+| 5 | Livelli avanzati | 90 / 183 |
 | 6 | Regolazioni e filtri | 0 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. È arrivato il primo livello di riempimento, la tinta unita; il prossimo passo sono i riempimenti con sfumatura e pattern.
+Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita e la sfumatura; il prossimo è il pattern.
 
 ## Manuali
 

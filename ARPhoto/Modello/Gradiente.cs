@@ -103,7 +103,14 @@ public sealed class Gradiente : IEquatable<Gradiente>
 /// <summary>Una sfumatura con tutto quello che dice come si stende sul livello</summary>
 public sealed record StesuraSfumatura
 {
+   /// <summary>Per gli effetti</summary>
    public const int ScalaMinima = 10, ScalaMassima = 150;
+
+   /// <summary>Per un livello di riempimento</summary>
+   public const int ScalaMinimaRiempimento = 1, ScalaMassimaRiempimento = 1000;
+
+   /// <summary>Di quanto si può spostare, da una parte e dall'altra, in percento</summary>
+   public const double SpostamentoMassimo = 1000;
 
    public Gradiente Gradiente { get; init; } = GradientiInclusi.Iniziale;
 
@@ -114,7 +121,7 @@ public sealed record StesuraSfumatura
    /// <summary>In gradi, da -180 a 180: 0 = verso destra, 90 = verso l'alto</summary>
    public int Angolo { get; init; } = 90;
 
-   /// <summary>In percento, da <see cref="ScalaMinima"/> a <see cref="ScalaMassima"/></summary>
+   /// <summary>In percento, da <see cref="ScalaMinima"/> a <see cref="ScalaMassima"/>; in un livello di riempimento va da <see cref="ScalaMinimaRiempimento"/> a <see cref="ScalaMassimaRiempimento"/></summary>
    public int Scala { get; init; } = 100;
 
    public bool Inverti { get; init; }
@@ -133,6 +140,59 @@ public sealed record StesuraSfumatura
    /// <summary>La stessa, al suo posto di partenza</summary>
    public StesuraSfumatura AlCentro() => this with { SpostamentoX = 0, SpostamentoY = 0 };
 
+   /// <summary>La stessa, spostata di tanti pixel rispetto a <paramref name="da"/> su un riquadro di quella grandezza: lo spostamento è in percento, così resta al suo posto se il riquadro cambia</summary>
+   public StesuraSfumatura Spostata(StesuraSfumatura da, double x, double y, SKSizeI misurata)
+   {
+      return this with { SpostamentoX = Percento(da.SpostamentoX, x, misurata.Width), SpostamentoY = Percento(da.SpostamentoY, y, misurata.Height) };
+
+      static double Percento(double prima, double pixel, int lato) => Math.Round(Math.Clamp(prima + (pixel * 100 / Math.Max(1, lato)), -SpostamentoMassimo, SpostamentoMassimo), 2);
+   }
+
+   /// <summary>La stessa dopo una rotazione o un riflesso di tutto il quadro: segue il disegno</summary>
+   public StesuraSfumatura Girata(TipoRotazione tipo)
+   {
+      (double x, double y) = tipo switch
+      {
+         TipoRotazione.Ruota180 => (-SpostamentoX, -SpostamentoY),
+         TipoRotazione.Orario90 => (-SpostamentoY, SpostamentoX),
+         TipoRotazione.Antiorario90 => (SpostamentoY, -SpostamentoX),
+         TipoRotazione.RiflettiOrizzontale => (-SpostamentoX, SpostamentoY),
+         _ => (SpostamentoX, -SpostamentoY)
+      };
+      return this with { Angolo = RotazioneImmagine.Ruota(Angolo, tipo), SpostamentoX = x, SpostamentoY = y };
+   }
+
+   /// <summary>
+   /// La stessa, con il posto e la scala che la fanno andare da un bordo all'altro del documento anche se si misura su una sua parte: il primo colore e l'ultimo cadono sui bordi, o sugli angoli.
+   /// Ad angolo si mette solo al centro, perché gira intorno a un punto e non ha una lunghezza
+   /// </summary>
+   /// <param name="misurata">Su che cosa si misura</param>
+   public StesuraSfumatura SulDocumento(SKRectI misurata, int larghezza, int altezza)
+   {
+      double angolo = Angolo * Math.PI / 180, coseno = Math.Abs(Math.Cos(angolo)), seno = Math.Abs(Math.Sin(angolo)), l = Math.Max(1, misurata.Width), a = Math.Max(1, misurata.Height);
+      //Quanto è lunga adesso, dal centro al bordo del riquadro, e quanto deve esserlo per coprire il documento
+      double meta = Math.Min(coseno < 1e-9 ? double.MaxValue : l / 2 / coseno, seno < 1e-9 ? double.MaxValue : a / 2 / seno);
+      double serve = Stile switch
+      {
+         StileSfumatura.Radiale => Math.Sqrt(((double)larghezza * larghezza) + ((double)altezza * altezza)) / 2,
+         StileSfumatura.Rombo => Math.Max(Rombo(larghezza, altezza), Rombo(larghezza, -altezza)),
+         StileSfumatura.Angolo => meta,
+         _ => ((larghezza * coseno) + (altezza * seno)) / 2
+      };
+      return (this with
+      {
+         SpostamentoX = 0, SpostamentoY = 0, Scala = (int)Math.Clamp(Math.Ceiling((serve * 100 / meta) - 1e-6), ScalaMinimaRiempimento, ScalaMassimaRiempimento)
+      }).Spostata(AlCentro(), (larghezza / 2.0) - (misurata.Left + (l / 2)), (altezza / 2.0) - (misurata.Top + (a / 2)), misurata.Size);
+
+      //La distanza di un angolo del documento lungo i due assi del rombo, che sono girati con lui
+      double Rombo(double x, double y) => (Math.Abs((x * coseno) + (y * seno)) + Math.Abs((y * coseno) - (x * seno))) / 2;
+   }
+
    /// <summary>Letta da un file che può essere stato cambiato a mano: con tutti i valori dove possono stare</summary>
-   public StesuraSfumatura Sana() => AlCentro() with { Gradiente = Gradiente ?? GradientiInclusi.Iniziale, Angolo = LuceGlobale.Giro(Angolo), Scala = Math.Clamp(Scala, ScalaMinima, ScalaMassima) };
+   /// <param name="riempimento">È di un livello di riempimento, che ha una scala più ampia</param>
+   public StesuraSfumatura Sana(bool riempimento = false) => AlCentro() with
+   {
+      Gradiente = Gradiente ?? GradientiInclusi.Iniziale, Angolo = LuceGlobale.Giro(Angolo),
+      Scala = riempimento ? Math.Clamp(Scala, ScalaMinimaRiempimento, ScalaMassimaRiempimento) : Math.Clamp(Scala, ScalaMinima, ScalaMassima)
+   };
 }

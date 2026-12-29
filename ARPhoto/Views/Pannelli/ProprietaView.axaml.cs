@@ -6,7 +6,7 @@ using ARPhoto.ViewModels.Pannelli;
 namespace ARPhoto.Views.Pannelli;
 
 /// <summary>
-/// Pannello Proprietà: la maschera dei livelli selezionati, con densità e sfumatura (<see cref="CampoNumericoView"/>) e i suoi comandi.
+/// Pannello Proprietà: il contenuto di un livello di riempimento e la maschera dei livelli selezionati, con densità e sfumatura (<see cref="CampoNumericoView"/>) e i suoi comandi.
 /// La miniatura ha gli stessi clic di quella del pannello Livelli
 /// </summary>
 public partial class ProprietaView : UserControl
@@ -17,6 +17,7 @@ public partial class ProprietaView : UserControl
       //Invio o Esc in un campo: il fuoco lascia il campo, così i tasti tornano ai comandi
       Densita.Finito += (_, _) => _ = Focus();
       Sfumatura.Finito += (_, _) => _ = Focus();
+      Gradiente.Finito += (_, _) => _ = Focus();
       Focusable = true;
    }
 

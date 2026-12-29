@@ -41,6 +41,7 @@ public static partial class Fusione
    /// <summary>Gli effetti del livello al posto indicato, come se si vedessero anche se lui o i suoi effetti sono nascosti. OutOfMemoryException se non c'è memoria</summary>
    internal static EffettiDipinti Dipingi(IReadOnlyList<Livello> livelli, int posto, SKSizeI grandezza)
    {
+      livelli = ConFormaIntera(livelli);
       Livello livello = livelli[posto] with { Effetti = livelli[posto].Effetti with { Visibili = true, NascostiOvunque = false } };
       EffettiDipinti dipinti = new([], [], []);
       if (!livello.Effetti.SiVedono)

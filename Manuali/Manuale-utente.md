@@ -935,7 +935,7 @@ Ogni riga ha, da sinistra:
 | Elemento | Significato |
 |---|---|
 | **Occhio** | Il livello è visibile; con l'occhio barrato è nascosto e la riga è attenuata. |
-| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. Un quadratino di un colore solo è un **livello di riempimento** (§ 15.37). |
+| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. Un quadratino di un colore, o con una sfumatura, è un **livello di riempimento** (§§ 15.37 e 15.38). |
 | **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità, riempimento e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.23). |
 | **Cartella** | Al posto della miniatura, per un **gruppo** (§ 15.19). La freccia davanti lo apre e lo chiude. |
@@ -2920,6 +2920,57 @@ Maschera, effetti, metodo e opacità restano.
 > [!NOTE]
 > Dipingere sulla maschera arriva con i pennelli, e così far nascere la maschera da una selezione. I colori delle raccolte (il pulsante grigio accanto ai recenti) arrivano con il pannello *Campioni*.
 
+### 15.38 I livelli di riempimento: Sfumatura
+
+Come la tinta unita (§ 15.37), ma con una **sfumatura** al posto del colore: un cielo, un fondo, una luce che si spegne verso un angolo. Copre sempre tutto il quadro, ha la sua maschera e si cambia quando si vuole. Con una sfumatura che finisce nella **trasparenza**, il livello sotto si vede solo da una parte.
+
+<p align="center">
+  <img src="immagini/riempimento-sfumatura.png" width="95%" alt="La finestra Riempimento sfumatura, con il cielo del paesaggio che è diventato un tramonto">
+  <br><em>Figura 15.85 — Un tramonto fra il cielo e il sole: il quadro, i Livelli e le Proprietà mostrano già la sfumatura che si sta scegliendo.</em>
+</p>
+
+**Crearne uno**
+
+Dal **cerchio a metà** in basso nei Livelli, o da **Livello › Nuovo livello di riempimento › Sfumatura…**. La finestra con nome, metodo e opacità, <kbd>Alt</kbd> e la maschera bianca funzionano come per la tinta unita. Si parte dall'ultima sfumatura confermata, rimessa al centro; la prima volta va dal nero al bianco.
+
+**La finestra**
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Sfumatura** | Un clic sulla barra la **modifica**: colori, opacità, disturbo. La freccia apre l'elenco, uguale a quello degli effetti (§ 15.29) |
+| **Inverti** | Scambia l'inizio e la fine |
+| **Passaggi** | Come si va da un colore all'altro: *Uniforme*, *Percettivo*, *Lineare*, *Classico*, *Strisce* |
+| **Dithering** | Mescola appena i punti vicini, contro le strisce nelle sfumature lunghe |
+| **Stile** | *Lineare*, *Radiale*, *Ad angolo*, *Riflessa*, *A rombo* |
+| **Allinea al livello** | Accesa, la sfumatura va da un bordo all'altro della parte che la **maschera** lascia vedere, e la segue se la maschera cambia. Spenta, si misura su tutto il documento |
+| **Angolo** | La direzione: 0° verso destra, 90° verso l'alto |
+| **Scala** | Quanto è lunga, da **1 a 1000%**. Il cursore copre i valori più usati, il campo tutti |
+| **Rimetti al centro** | Annulla lo spostamento fatto trascinando |
+| **Adatta al documento** | Mette la sfumatura al centro e trova la scala con cui il primo e l'ultimo colore cadono proprio sui bordi, con ogni stile e angolo |
+
+Con la finestra aperta la sfumatura si **trascina sul quadro**; rotellina e tasto centrale spostano la vista, come sempre. **OK** conferma, **Annulla** o <kbd>Esc</kbd> non lasciano niente.
+
+**Cambiarlo dopo**
+
+<p align="center">
+  <img src="immagini/riempimento-sfumatura-proprieta.png" width="42%" alt="Le Proprietà di un riempimento sfumatura e la sua riga nei Livelli">
+  <br><em>Figura 15.86 — Tutte le opzioni nelle Proprietà, sopra quelle della maschera. Nella riga del livello la miniatura mostra la sfumatura.</em>
+</p>
+
+- **Doppio clic sulla miniatura** o **Livello › Opzioni contenuto livello…** riaprono la finestra. Lo fa anche un clic sulla barra delle Proprietà.
+- Nelle **Proprietà** si cambia tutto senza aprire niente: la freccia accanto alla barra apre l'elenco; *Angolo* e *Scala* hanno campo, cursore ed etichetta da trascinare (§ 15.22).
+- Con **più riempimenti sfumatura selezionati** le Proprietà cambiano solo quello che si tocca: con un angolo nuovo, ognuno tiene i suoi colori.
+
+**Da sapere**
+
+- Ruotando o riflettendo l'immagine la sfumatura gira con lei.
+- Gli **effetti** (traccia, ombra…) seguono la maschera, o i bordi del quadro, anche dove la sfumatura è trasparente. Per farli seguire i colori si rasterizza il livello e, in *Stile livello*, si accende *La trasparenza dà forma al livello* (§ 15.24).
+- In **PSD** e **PSB** resta un riempimento sfumatura, da cambiare nei programmi che lo prevedono. Una sfumatura a disturbo ci arriva con al massimo 100 colori, quindi un po' semplificata.
+- Rasterizzare, unire, bloccare e filtrare: come per la tinta unita.
+
+> [!TIP]
+> Per scurire solo il cielo di una foto, usa *Dal primo piano a trasparente* (con il nero come primo piano), angolo −90° e metodo *Moltiplica*: il nero sta in alto e si perde scendendo.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -3022,7 +3073,8 @@ Maschera, effetti, metodo e opacità restano.
 | Clic sotto le righe dei Livelli | Nessun livello selezionato |
 | Doppio clic sul nome di un livello | Rinomina |
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
-| Doppio clic sulla miniatura di un livello di riempimento | Cambia il suo colore |
+| Doppio clic sulla miniatura di un livello di riempimento | Cambia il suo colore o la sua sfumatura |
+| Trascinare sul quadro, con la finestra di un riempimento sfumatura aperta | Sposta la sfumatura |
 | <kbd>Alt</kbd>+clic su *Tinta unita…*, dal pannello / dal menu | Prima la finestra con le opzioni / subito il colore |
 | Clic o trascinamento sul quadro, scegliendo il colore di un riempimento | Prende il colore dell'immagine |
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
@@ -3053,7 +3105,7 @@ Maschera, effetti, metodo e opacità restano.
 | <kbd>Alt</kbd>+clic su una voce *Unisci* dei menu | Timbra: gli originali restano |
 | Trascinare la riga di un livello fra le altre | Cambia posto nella pila; con <kbd>Alt</kbd> ci va una copia; <kbd>Esc</kbd> annulla |
 | Trascinare l'etichetta *Opacità* dei Livelli | Più o meno opacità; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine, <kbd>Esc</kbd> annulla |
-| Trascinare l'etichetta *Densità* o *Sfumatura* delle Proprietà | Più o meno; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine, <kbd>Esc</kbd> annulla |
+| Trascinare l'etichetta *Densità*, *Sfumatura*, *Angolo* o *Scala* delle Proprietà | Più o meno; <kbd>Shift</kbd> veloce, <kbd>Alt</kbd> fine, <kbd>Esc</kbd> annulla |
 | Trascinare la riga di un livello sul cestino | Elimina quel livello, o tutti quelli selezionati se è fra loro |
 | Tasto destro su un livello o sul suo occhio | Menu del livello / della visibilità e dei colori |
 | Tasto destro sul tavolo | Colore del tavolo, modi schermo (a schermo intero anche tutti i menu) |
@@ -3105,6 +3157,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Risoluzione | da 1 a 10.000 pixel per pollice |
 | Zoom | dall'1% al 6400% |
 | Sfumatura di una maschera | da 0 a 1000 pixel |
+| Scala di un riempimento sfumatura | da 1 a 1000% |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3133,7 +3186,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 |---|---|
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
-| **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole, come una tinta unita (§ 15.37). |
+| **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37) o una sfumatura (§ 15.38). |
 | **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
 | **Gruppo** | Una cartella che contiene livelli e altri gruppi (§ 15.19). |
 | **Livelli collegati** | Livelli che restano insieme quando si spostano o si trasformano, anche in gruppi diversi (§ 15.20). |
@@ -3178,6 +3231,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantatreesima edizione: il riempimento sfumatura (§ 15.38, figure 15.85 e 15.86); §§ 15.1 e 15.37, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantaduesima edizione: la sfumatura delle maschere ai bordi del quadro (§ 15.22). |
 | Dicembre 2026 | 0.5.0 | Quarantunesima edizione: i livelli di riempimento, Tinta unita (§ 15.37, figure 15.82–15.84); §§ 15.1, 15.4, 15.12, 15.13, 15.15 e 15.21, gesti del mouse e glossario aggiornati; figura 15.4 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantesima edizione: gli stili già pronti (§ 15.36, figure 15.78–15.81); §§ 15.24 e 15.25, gesti del mouse, dati conservati e glossario aggiornati; figure 15.41 e della finestra Stile livello aggiornate. |

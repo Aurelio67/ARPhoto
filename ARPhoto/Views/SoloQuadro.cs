@@ -11,7 +11,7 @@ using ARPhoto.Views.Documenti;
 namespace ARPhoto.Views;
 
 /// <summary>
-/// Mentre la finestra Stile livello, o quella del colore di un riempimento, è aperta il resto del programma non risponde, come con ogni altra finestra di scelte, tranne il quadro:
+/// Mentre la finestra Stile livello, o quella del colore o della sfumatura di un riempimento, è aperta il resto del programma non risponde, come con ogni altra finestra di scelte, tranne il quadro:
 /// lì si trascinano l'ombra, la sfumatura e il pattern, o si prende un colore (<see cref="IScelteSulQuadro"/>), e rotellina e tasto centrale spostano la vista.
 /// Un velo trasparente sopra ogni finestra riceve il mouse al posto dei controlli; un clic altrove riporta davanti la finestra delle scelte
 /// </summary>

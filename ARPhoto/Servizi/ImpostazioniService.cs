@@ -93,6 +93,9 @@ public sealed class Impostazioni
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public ValoriSovrapposizioneSfumatura? SovrapposizioneSfumatura { get; set; }
 
+   /// <summary>L'ultima sfumatura confermata per un livello di riempimento: da lì parte il prossimo</summary>
+   public StesuraSfumatura? RiempimentoSfumatura { get; set; }
+
    /// <summary>I gruppi di sfumature, se l'utente li ha cambiati; null = quelli inclusi</summary>
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public List<GruppoGradienti>? Sfumature { get; set; }

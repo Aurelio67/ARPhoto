@@ -16,6 +16,12 @@ public static class MascheraLivelli
    /// <summary>La maschera nasconde davvero qualcosa: c'è e non è disattivata</summary>
    public static MascheraLivello? Attiva(Livello livello) => livello.Maschera is { Disattivata: false } maschera ? maschera : null;
 
+   /// <summary>
+   /// Il riquadro di quello che la maschera lascia vedere almeno per metà, per chi si misura su di lei: conta com'è, senza densità e sfumatura.
+   /// Null se non c'è un bordo: manca, è disattivata, nasconde tutto o lascia vedere quello che è oltre il quadro
+   /// </summary>
+   internal static SKRectI? Visibile(MascheraLivello? maschera) => maschera is { Disattivata: false, Fuori: 0 } ? StesaSfumatura.Riquadro(maschera.Pixel) : null;
+
    #region Aggiungere
 
    /// <summary>
@@ -103,8 +109,8 @@ public static class MascheraLivelli
          maschera = Rovesciata(maschera);
       }
 
-      return stato.ConLivelli([.. stato.Livelli.Select((l, i) => i == a ? (l.Sfondo ? DaSfondo(l, nomeSfondo) : l) with { Maschera = maschera }
-         : i == da && !copia ? l with { Maschera = null } : l)], a);
+      return stato.ConLivelli([.. stato.Livelli.Select((l, i) => i == a ? RiempimentoLivelli.Rimisurato(stato, l, (l.Sfondo ? DaSfondo(l, nomeSfondo) : l) with { Maschera = maschera })
+         : i == da && !copia ? RiempimentoLivelli.Rimisurato(stato, l, l with { Maschera = null }) : l)], a);
    }
 
    #endregion
@@ -169,8 +175,9 @@ public static class MascheraLivelli
       });
    }
 
+   /// <summary>I livelli indicati cambiano; un riempimento che si misura sulla maschera la segue</summary>
    internal static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<Livello, Livello> come) =>
-      indici.Count == 0 ? stato : stato.ConLivelli([.. stato.Livelli.Select((l, i) => indici.Contains(i) ? come(l) : l)]);
+      indici.Count == 0 ? stato : stato.ConLivelli([.. stato.Livelli.Select((l, i) => indici.Contains(i) ? RiempimentoLivelli.Rimisurato(stato, l, come(l)) : l)]);
 
    private static Span<T> Riga<T>(SKBitmap bitmap, int y) where T : struct =>
       MemoryMarshal.Cast<byte, T>(bitmap.GetPixelSpan().Slice(y * bitmap.RowBytes, bitmap.Width * bitmap.BytesPerPixel));

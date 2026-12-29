@@ -1,0 +1,35 @@
+<Window x:Class="ARPhoto.Views.SfumaturaRiempimentoWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Width="610"
+   x:DataType="vm:SceltaSfumaturaViewModel"
+   Title="{Binding Titolo}"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="Height"
+   WindowStartupLocation="CenterOwner">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.SfumaturaRiempimento" />
+   </Design.DataContext>
+   <!--  La sfumatura di un livello di riempimento, con le stesse voci di quella di un effetto. Mentre si sceglie si vede sul quadro, e lì si trascina  -->
+   <StackPanel Margin="16" Spacing="16">
+      <v:SfumaturaEffettoView />
+      <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+         <Button MinWidth="90"
+            Classes="Primary"
+            Click="Conferma_Click"
+            Content="{loc:T colore.ok}"
+            IsDefault="True"
+            Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90"
+            Click="Annulla_Click"
+            Content="{loc:T colore.annulla}"
+            IsCancel="True" />
+      </StackPanel>
+   </StackPanel>
+</Window>

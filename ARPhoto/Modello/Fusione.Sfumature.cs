@@ -15,12 +15,17 @@ public static partial class Fusione
    /// <summary>Una Sovrapposizione sfumatura o pattern pronta da disegnare</summary>
    private sealed record Distesa(EffettoLivello Effetto, IStesa Stesa);
 
-   /// <summary>Su che cosa si misura una sfumatura: i pixel del livello, senza la sua maschera, o tutto il documento. Un gruppo non ha pixel suoi</summary>
+   /// <summary>
+   /// Su che cosa si misura una sfumatura: i pixel del livello, senza la sua maschera, o tutto il documento. Un gruppo non ha pixel suoi; un riempimento copre tutto,
+   /// anche dove è trasparente, e il suo bordo è quello della maschera
+   /// </summary>
    /// <param name="intorno">Di quanto si allarga, per una traccia</param>
    private static SKRectI Misurato(Livello livello, StesuraSfumatura stesura, SKSizeI grandezza, double scala, int intorno = 0)
    {
       SKRectI riquadro = SKRectI.Create(grandezza.Width, grandezza.Height);
-      if (stesura.AllineaLivello && !livello.Gruppo && livello.Avanzata.TrasparenzaForma && StesaSfumatura.Riquadro(livello.Pixel) is SKRectI pixel)
+      SKRectI? bordo = !stesura.AllineaLivello || livello.Gruppo ? null
+         : livello.Contenuto is not null ? MascheraLivelli.Visibile(livello.Maschera) : livello.Avanzata.TrasparenzaForma ? StesaSfumatura.Riquadro(livello.Pixel) : null;
+      if (bordo is SKRectI pixel)
       {
          riquadro = scala == 1 ? pixel : new((int)Math.Floor(pixel.Left * scala), (int)Math.Floor(pixel.Top * scala), (int)Math.Ceiling(pixel.Right * scala), (int)Math.Ceiling(pixel.Bottom * scala));
       }

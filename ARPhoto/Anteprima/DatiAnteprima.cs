@@ -119,6 +119,22 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>La sfumatura di un livello di riempimento nel pannello Proprietà</summary>
+   public static ProprietaSfumaturaViewModel ProprietaSfumatura
+   {
+      get
+      {
+         ProprietaViewModel proprieta = (ProprietaViewModel)PannelloDellaDisposizione("proprieta");
+         DocumentoViewModel documento = DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 640, 480, 72);
+         documento.Documento.Esegui("Sfumatura", null, s => RiempimentoLivelli.Nuovo(s, new OpzioniNuovoLivello(Lingua.Istanza.F("riempimento.sfumatura.nome", 1)), new RiempimentoSfumatura(new()), null));
+         proprieta.Documento = documento;
+         return proprieta.Gradiente;
+      }
+   }
+
+   /// <summary>La finestra della sfumatura di un livello di riempimento</summary>
+   public static SceltaSfumaturaViewModel SfumaturaRiempimento => new(new(), new SkiaSharp.SKSizeI(640, 480), _ => SkiaSharp.SKRectI.Create(640, 480), new ElencoSfumatureViewModel(new Impostazioni()), () => { });
+
    /// <summary>Pannello Stili con quelli inclusi</summary>
    public static StiliViewModel Stili
    {

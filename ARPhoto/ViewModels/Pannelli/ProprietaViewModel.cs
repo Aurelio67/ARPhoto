@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Pannello Proprietà del documento attivo. Con un livello di riempimento: il suo colore. Con una maschera di livello: densità e sfumatura, che si provano sul quadro, e i comandi per migliorarla, applicarla,
+/// Pannello Proprietà del documento attivo. Con un livello di riempimento: il suo colore, o la sua sfumatura. Con una maschera di livello: densità e sfumatura, che si provano sul quadro, e i comandi per migliorarla, applicarla,
 /// disattivarla ed eliminarla. Con più livelli selezionati vale per tutte le loro maschere. Le proprietà del livello e del documento arrivano con le loro funzioni
 /// </summary>
 public sealed partial class ProprietaViewModel : PannelloViewModel
@@ -25,13 +25,14 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    private Func<StatoDocumento, StatoDocumento>? _daMostrare;
    private bool _provaInCoda;
 
-   //Le bitmap sfumate fatte per la prova che si vede: non sono del documento, le libera il pannello
+   //Le bitmap fatte per la prova che si vede: non sono del documento, le libera il pannello
    private List<SKBitmap> _bitmapDellaProva = [];
 
    public ProprietaViewModel()
    {
       Densita = new(this, sfumatura: false);
       Sfumatura = new(this, sfumatura: true);
+      Gradiente = new(this);
       Scegli = new("layer.layerMask.edit", MaterialIconKind.CircleBoxOutline, _ => ScegliMaschera(), TestoScegli, () => HaMaschera ? Unica : PuoAggiungere, () => Attiva);
       Vettoriale = new("layer.vectorMask.add", MaterialIconKind.VectorSquarePlus, Esegui);
       Migliora =
@@ -136,6 +137,9 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
 
    public bool HaTinta => Riempimento is not null;
 
+   /// <summary>Sopra la maschera c'è il contenuto di un livello di riempimento</summary>
+   public bool HaContenuto => HaTinta || Gradiente.Ha;
+
    public IBrush? Tinta => Riempimento?.Contenuto is TintaUnita tinta ? new SolidColorBrush(Color.FromRgb(tinta.Colore.Red, tinta.Colore.Green, tinta.Colore.Blue)) : null;
 
    public string CodiceTinta => Riempimento?.Contenuto is TintaUnita tinta ? ColoreRecente.CodiceDi(tinta.Colore) : string.Empty;
@@ -143,10 +147,10 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    public string TitoloTinta => Lingua.Istanza.T("riempimento.tinta", "Tinta unita");
 
    /// <summary>Di quale livello è il colore, o quanti sono</summary>
-   public string DiChiTinta => Stato?.Selezionati.Count(i => Stato.Livelli[i].Contenuto is not null) is > 1 and int quanti
+   public string DiChiTinta => Stato?.Selezionati.Count(i => Stato.Livelli[i].Contenuto is TintaUnita) is > 1 and int quanti
       ? Lingua.Istanza.F("riempimento.quanti", quanti) : Riempimento?.Nome ?? string.Empty;
 
-   public bool PuoTinta => Stato is StatoDocumento s && RiempimentoLivelli.Modificabili(s).Count > 0;
+   public bool PuoTinta => Stato is StatoDocumento s && RiempimentoLivelli.Di<TintaUnita>(s).Count > 0;
 
    public string SuggerimentoTinta => PuoTinta || Stato is not StatoDocumento s ? Lingua.Istanza.T("riempimento.tinta.cambia", "Il colore del livello · Clic: scegline un altro, vedendolo subito sul quadro") : MainWindowViewModel.MotivoNoContenuto(s);
 
@@ -166,6 +170,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    public void AggiornaTinta()
    {
       OnPropertyChanged(nameof(HaTinta));
+      OnPropertyChanged(nameof(HaContenuto));
       OnPropertyChanged(nameof(Tinta));
       OnPropertyChanged(nameof(CodiceTinta));
       OnPropertyChanged(nameof(TitoloTinta));
@@ -180,6 +185,9 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    #endregion
 
    #region Contenuto
+
+   /// <summary>La sfumatura di un livello di riempimento</summary>
+   public ProprietaSfumaturaViewModel Gradiente { get; }
 
    public CampoMaschera Densita { get; }
 
@@ -268,6 +276,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       base.AggiornaTesti();
       Densita.AggiornaTesti();
       Sfumatura.AggiornaTesti();
+      Gradiente.AggiornaTesti();
       foreach (PulsanteLivelli pulsante in _pulsanti)
       {
          pulsante.AggiornaTesti();
@@ -286,6 +295,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       _daMostrare = null;
       Densita.Lascia();
       Sfumatura.Lascia();
+      Gradiente.Lascia();
       LiberaProva([]);
       Aggiorna();
    }
@@ -295,6 +305,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    {
       Densita.Annulla();
       Sfumatura.Annulla();
+      Gradiente.Annulla();
       Aggiorna();
    }
 
@@ -302,6 +313,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    {
       Densita.Aggiorna();
       Sfumatura.Aggiorna();
+      Gradiente.Aggiorna();
       foreach (PulsanteLivelli pulsante in _pulsanti)
       {
          pulsante.AggiornaAttivo();
@@ -332,6 +344,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    {
       Densita.Conferma();
       Sfumatura.Conferma();
+      Gradiente.ConfermaInSospeso();
    }
 
    //Sfumare e comporre un'immagine grande richiede tempo: prima si muove il cursore, poi si mostra solo l'ultimo valore chiesto
@@ -366,7 +379,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       }
       catch (Exception ex) when (ex is OutOfMemoryException || (ex is AggregateException a && a.InnerExceptions.All(e => e is OutOfMemoryException)))
       {
-         Log.Warning(ex, "Prova della maschera non mostrata");
+         Log.Warning(ex, "Prova del pannello Proprietà non mostrata");
       }
    }
 

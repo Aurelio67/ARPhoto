@@ -140,16 +140,20 @@ public sealed partial class RigaLivello : ObservableObject
 
    public Bitmap? Miniatura { get; init; }
 
-   /// <summary>Il colore di un livello di riempimento, al posto della miniatura; null per gli altri</summary>
-   public IBrush? Tinta => Livello.Contenuto is TintaUnita tinta ? new SolidColorBrush(Color.FromRgb(tinta.Colore.Red, tinta.Colore.Green, tinta.Colore.Blue)) : null;
+   /// <summary>Il contenuto di un livello di riempimento, al posto della miniatura; null per gli altri</summary>
+   public IBrush? Tinta => CampioneRiempimento.Di(Livello.Contenuto);
 
    public bool Riempimento => Livello.Contenuto is not null;
 
    /// <summary>Lo spazio fra il bordo della miniatura e il colore: così non sembra un livello di pixel</summary>
    public Avalonia.Thickness BordoTinta => new(Math.Round(Lato / 6.0));
 
-   public string? SuggerimentoMiniatura => Livello.Contenuto is TintaUnita tinta
-      ? Lingua.Istanza.F("riempimento.tinta.suggerimento", ColoreRecente.CodiceDi(tinta.Colore)) : null;
+   public string? SuggerimentoMiniatura => Livello.Contenuto switch
+   {
+      TintaUnita tinta => Lingua.Istanza.F("riempimento.tinta.suggerimento", ColoreRecente.CodiceDi(tinta.Colore)),
+      RiempimentoSfumatura { Stesura: var s } => Lingua.Istanza.F("riempimento.sfumatura.suggerimento", StileLivelloViewModel.NomiStili(traccia: true)[(int)s.Stile], s.Angolo, s.Scala),
+      _ => null
+   };
 
    /// <summary>Lato del riquadro della miniatura (0 = senza miniature)</summary>
    public int Lato { get; init; }
@@ -473,6 +477,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Dal pulsante: un livello di tinta unita, scegliendo subito il colore</summary>
    public Action? NuovaTinta { get; set; }
 
+   /// <summary>Dal pulsante: un livello di riempimento sfumatura, scegliendo subito la sfumatura</summary>
+   public Action? NuovaSfumatura { get; set; }
+
    /// <summary>La scopa: si spegne con il solo Sfondo</summary>
    public PulsanteLivelli Pulizia { get; }
 
@@ -677,8 +684,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    //Quello che nella riga non cambia da solo: se è diverso la riga si rifà
    private static Livello PerLaRiga(Livello livello) => livello with
    {
-      //Il colore di un riempimento cambia senza rifare la riga; il contenuto, se diventa un altro, no
-      Contenuto = livello.Contenuto is TintaUnita ? new TintaUnita(SKColors.Black) : livello.Contenuto, Pixel = livello.Contenuto is null ? livello.Pixel : null!,
+      //Un riempimento cambia senza rifare la riga; se il livello diventa di pixel, o il contrario, no
+      Contenuto = livello.Contenuto is null ? null : new TintaUnita(SKColors.Black), Pixel = livello.Contenuto is null ? livello.Pixel : null!,
       Aperto = false, EffettiAperti = true, Effetti = EffettiLivello.Nessuno, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Avanzata = FusioneAvanzata.Predefinita, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno,
       Collegamento = 0, CollegamentoDisattivato = false, Ritaglio = false, Maschera = livello.Maschera is MascheraLivello m ? m with { Disattivata = false, Scollegata = false } : null
    };
@@ -1158,15 +1165,21 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Il menu del pulsante dei riempimenti e delle regolazioni: quelle che arrivano dopo si vedono già, e dicono quando</summary>
    public IReadOnlyList<VoceMenu> VociRegolazione()
    {
-      VoceMenu tinta = Voce("layer.newFillLayer.tintaUnita", HaDocumento);
       return
       [
-         new VoceMenu { Titolo = tinta.Titolo, Icona = tinta.Icona, Attiva = tinta.Attiva, Comando = new RelayCommand(() => NuovaTinta?.Invoke()) },
-         Voce("layer.newFillLayer.sfumatura", HaDocumento),
+         Riempimento("layer.newFillLayer.tintaUnita", () => NuovaTinta?.Invoke()),
+         Riempimento("layer.newFillLayer.sfumatura", () => NuovaSfumatura?.Invoke()),
          Voce("layer.newFillLayer.pattern", HaDocumento),
          VoceMenu.Separatore,
          .. CatalogoFunzioni.IdRegolazioni.Select(id => id is null ? VoceMenu.Separatore : Voce(id, HaDocumento))
       ];
+
+      //Da qui si sceglie subito il contenuto, dal menu Livello prima il nome
+      VoceMenu Riempimento(string id, Action nuovo)
+      {
+         VoceMenu voce = Voce(id, HaDocumento);
+         return new VoceMenu { Titolo = voce.Titolo, Icona = voce.Icona, Attiva = voce.Attiva, Comando = new RelayCommand(nuovo) };
+      }
    }
 
    /// <summary>Le voci che lavorano sui livelli selezionati: menu ☰ e tasto destro su una riga</summary>

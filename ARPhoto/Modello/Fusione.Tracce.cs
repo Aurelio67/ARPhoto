@@ -149,6 +149,7 @@ public static partial class Fusione
    /// </summary>
    private static Pronti Prepara(IReadOnlyList<Livello> livelli, SKSizeI grandezza, bool inPiccolo)
    {
+      livelli = ConFormaIntera(livelli);
       Pronti pronti = new(livelli);
       if (!livelli.Any(l => l is { Visibile: true, Opacita: > 0 } && ConSagome(l)))
       {
@@ -224,6 +225,20 @@ public static partial class Fusione
       return pronti;
    }
 
+   //Un riempimento copre tutta la sua maschera anche dove la sfumatura è trasparente: gli effetti seguono quel bordo, e la trasparenza vela solo il contenuto
+   private static IReadOnlyList<Livello> ConFormaIntera(IReadOnlyList<Livello> livelli) =>
+      livelli.Any(PerdeForma) ? [.. livelli.Select(l => PerdeForma(l) ? l with { Avanzata = l.Avanzata with { TrasparenzaForma = false } } : l)] : livelli;
+
+   private static bool PerdeForma(Livello livello) => livello is { Contenuto: not null, Avanzata.TrasparenzaForma: true } && livello.Contenuto.ConTrasparenza;
+
+   /// <summary>Lo stesso livello con i suoi pixel al posto del contenuto. Se la trasparenza conta per gli effetti o per come si mescola, resta com'era: così l'immagine non cambia</summary>
+   internal static Livello Rasterizzato(Livello livello) => livello with
+   {
+      Contenuto = null,
+      Avanzata = PerdeForma(livello) && (livello.Effetti.Elenco.Count > 0 || livello.Metodo == MetodoFusione.Dissolvi || livello.Avanzata.Foratura != Foratura.Nessuna || !livello.Avanzata.RitagliatiInsieme || _conRiempimento.Contains(livello.Metodo))
+         ? livello.Avanzata with { TrasparenzaForma = false } : livello.Avanzata
+   };
+
    //Tutto si mescola in Normale: quello che si vede è una media pesata, e si può fare prima di sapere che cosa c'è sotto
    private static bool InUno(IReadOnlyList<Livello> livelli, int inizio, int posto, int fine)
    {
@@ -274,7 +289,7 @@ public static partial class Fusione
       Livello solo = livello with
       {
          Id = 0, Nome = string.Empty, Metodo = MetodoFusione.Normale, Opacita = 1, Riempimento = 1, Visibile = true, Ritaglio = false, Profondita = 0, Aperto = false, EffettiAperti = false,
-         Colore = default, Blocchi = default, Collegamento = 0, CollegamentoDisattivato = false, Avanzata = FusioneAvanzata.Predefinita, Effetti = EffettiLivello.Nessuno,
+         Colore = default, Blocchi = default, Collegamento = 0, CollegamentoDisattivato = false, Avanzata = FusioneAvanzata.Predefinita, Effetti = EffettiLivello.Nessuno, Contenuto = null,
          Maschera = MascheraSopra(livello) ? null : livello.Maschera
       };
       List<Livello> pila = [.. livelli.Skip(inizio).Take(posto - inizio).Select(l => l with { Profondita = l.Profondita - livello.Profondita }), solo,

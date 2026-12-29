@@ -14,7 +14,7 @@ public enum TipoRotazione
 }
 
 /// <summary>
-/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere, le ombre, che restano dalla stessa parte del disegno, e i pattern degli effetti. Con 90° larghezza e altezza si scambiano.
+/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere, le ombre, che restano dalla stessa parte del disegno, i pattern degli effetti e le sfumature dei livelli di riempimento. Con 90° larghezza e altezza si scambiano.
 /// I pixel si spostano senza ricampionare: l'immagine ruotata è identica, pixel per pixel.
 /// </summary>
 public static class RotazioneImmagine
@@ -30,11 +30,14 @@ public static class RotazioneImmagine
       _ = Parallel.For(0, ruotati.Length, i =>
       {
          Livello livello = stato.Livelli[i];
+         MascheraLivello? girata = livello.Maschera is not MascheraLivello maschera ? null
+            : maschera.ConPixel(Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo), maschera.Fuori);
+         RiempimentoLivello? contenuto = livello.Contenuto?.Girato(tipo);
          ruotati[i] = livello with
          {
-            Pixel = livello.Gruppo ? livello.Pixel : livello.Contenuto?.Dipingi(larghezza, altezza) ?? Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
-            Maschera = livello.Maschera is not MascheraLivello maschera ? null
-               : maschera.ConPixel(Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo), maschera.Fuori),
+            Contenuto = contenuto,
+            Pixel = livello.Gruppo ? livello.Pixel : contenuto?.Dipingi(larghezza, altezza, girata) ?? Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
+            Maschera = girata,
             Effetti = livello.Effetti.Vuoto ? livello.Effetti
                : livello.Effetti with { Elenco = [.. livello.Effetti.Elenco.Select(e => e switch
                {
@@ -55,7 +58,7 @@ public static class RotazioneImmagine
    }
 
    //Anche la luce gira con il quadro
-   private static int Ruota(int angolo, TipoRotazione tipo) => LuceGlobale.Giro(tipo switch
+   internal static int Ruota(int angolo, TipoRotazione tipo) => LuceGlobale.Giro(tipo switch
    {
       TipoRotazione.Ruota180 => angolo + 180,
       TipoRotazione.Orario90 => angolo - 90,

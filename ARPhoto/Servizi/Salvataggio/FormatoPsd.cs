@@ -292,10 +292,10 @@ internal static partial class FormatoPsd
    //I pixel di un livello di riempimento ci sono, ma non sono loro il contenuto: chi sa leggerlo lo ridisegna
    private const int SenzaPixelSuoi = 0x18;
 
-   //Il contenuto di un livello di riempimento: per una tinta unita il suo colore
+   //Il contenuto di un livello di riempimento: il suo colore, o la sfumatura con tutto quello che dice come si stende
    private static void Contenuto(Scrittore e, RiempimentoLivello? contenuto)
    {
-      if (contenuto is not TintaUnita tinta)
+      if (contenuto is null)
       {
          return;
       }
@@ -304,14 +304,29 @@ internal static partial class FormatoPsd
       Scrittore s = new(blocco);
       s.U32(16);
       Descrittore d = new(s);
-      d.Inizio("null", 1);
-      d.Colore("Clr ", tinta.Colore);
+      ReadOnlySpan<byte> chiave = "SoCo"u8;
+      switch (contenuto)
+      {
+         case TintaUnita tinta:
+            d.Inizio("null", 1);
+            d.Colore("Clr ", tinta.Colore);
+            break;
+         case RiempimentoSfumatura sfumatura:
+            chiave = "GdFl"u8;
+            d.Inizio("null", 9);
+            d.Stesura(sfumatura.Stesura, "gradientsInterpolationMethod");
+            break;
+         default:
+            throw new NotSupportedException(contenuto.GetType().Name);
+      }
+
       while (blocco.Length % 4 != 0)
       {
          blocco.WriteByte(0);
       }
 
-      e.Byte("8BIMSoCo"u8);
+      e.Byte("8BIM"u8);
+      e.Byte(chiave);
       e.U32((uint)blocco.Length);
       e.Byte(blocco.ToArray());
    }

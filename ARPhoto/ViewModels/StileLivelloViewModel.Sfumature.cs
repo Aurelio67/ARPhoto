@@ -10,12 +10,13 @@ namespace ARPhoto.ViewModels;
 /// La pagina della Sovrapposizione sfumatura, e le voci che ha in comune con le tracce e i bagliori riempiti con una sfumatura: valgono per l'effetto che si vede.
 /// Un bagliore ha solo i colori e il modo di passare dall'uno all'altro, perché si stende lungo la sua forma
 /// </summary>
-public sealed partial class StileLivelloViewModel
+public sealed partial class StileLivelloViewModel : ISceltaSfumatura
 {
    private readonly Livello _livello;
    private readonly SKSizeI _grandezza;
    private ElencoSfumatureViewModel? _sfumature;
    private SKSizeI _misurata;
+   private StesuraSfumatura _daStesura = new();
 
    /// <summary>La Sovrapposizione sfumatura del livello, o i valori che avrebbe accendendola</summary>
    public SovrapposizioneSfumatura Sovrapposta
@@ -129,7 +130,9 @@ public sealed partial class StileLivelloViewModel
    public string NomeSfumatura => Sfumature.Trova(GradienteEffetto)?.Nome ?? VoceSfumatura.NomeDi(GradienteEffetto);
 
    /// <summary>I modi di passare da un colore all'altro, nell'ordine dell'enum</summary>
-   public IReadOnlyList<string> MetodiColori { get; } =
+   public IReadOnlyList<string> MetodiColori { get; } = NomiMetodi();
+
+   internal static IReadOnlyList<string> NomiMetodi() =>
    [
       Lingua.Istanza.T("effetti.passaggi.percettivo", "Percettivo"), Lingua.Istanza.T("effetti.passaggi.lineare", "Lineare"), Lingua.Istanza.T("effetti.passaggi.classico", "Classico"),
       Lingua.Istanza.T("effetti.passaggi.uniforme", "Uniforme"), Lingua.Istanza.T("effetti.passaggi.strisce", "Strisce")
@@ -165,18 +168,20 @@ public sealed partial class StileLivelloViewModel
    }
 
    /// <summary>Gli stili, nell'ordine dell'enum</summary>
-   public IReadOnlyList<string> StiliSfumatura { get; } =
-   [
-      Lingua.Istanza.T("effetti.stile.lineare", "Lineare"), Lingua.Istanza.T("effetti.stile.radiale", "Radiale"), Lingua.Istanza.T("effetti.stile.angolo", "Ad angolo"),
-      Lingua.Istanza.T("effetti.stile.riflessa", "Riflessa"), Lingua.Istanza.T("effetti.stile.rombo", "A rombo")
-   ];
+   public IReadOnlyList<string> StiliSfumatura { get; } = NomiStili(traccia: false);
 
    /// <summary>Gli stili di una traccia: Esplosione forma segue il bordo, quindi c'è solo per lei</summary>
-   public IReadOnlyList<string> StiliTraccia { get; } =
-   [
-      Lingua.Istanza.T("effetti.stile.lineare", "Lineare"), Lingua.Istanza.T("effetti.stile.radiale", "Radiale"), Lingua.Istanza.T("effetti.stile.angolo", "Ad angolo"),
-      Lingua.Istanza.T("effetti.stile.riflessa", "Riflessa"), Lingua.Istanza.T("effetti.stile.rombo", "A rombo"), Lingua.Istanza.T("effetti.stile.esplosione", "Esplosione forma")
-   ];
+   public IReadOnlyList<string> StiliTraccia { get; } = NomiStili(traccia: true);
+
+   internal static IReadOnlyList<string> NomiStili(bool traccia)
+   {
+      IReadOnlyList<string> nomi =
+      [
+         Lingua.Istanza.T("effetti.stile.lineare", "Lineare"), Lingua.Istanza.T("effetti.stile.radiale", "Radiale"), Lingua.Istanza.T("effetti.stile.angolo", "Ad angolo"),
+         Lingua.Istanza.T("effetti.stile.riflessa", "Riflessa"), Lingua.Istanza.T("effetti.stile.rombo", "A rombo")
+      ];
+      return traccia ? [.. nomi, Lingua.Istanza.T("effetti.stile.esplosione", "Esplosione forma")] : nomi;
+   }
 
    public int StileSfumaturaScelto
    {
@@ -199,6 +204,8 @@ public sealed partial class StileLivelloViewModel
       set => Stesura = Stesura with { AllineaLivello = value };
    }
 
+   public string SuggerimentoAllinea => Lingua.Istanza.T("effetti.allinea.descrizione", "Accesa: la sfumatura va da un bordo all'altro del livello. Spenta: da un bordo all'altro del documento, uguale per tutti i livelli");
+
    public int AngoloSfumatura
    {
       get => Stesura.Angolo;
@@ -209,6 +216,29 @@ public sealed partial class StileLivelloViewModel
    {
       get => Stesura.Scala;
       set => Stesura = Stesura with { Scala = Math.Max(StesuraSfumatura.ScalaMinima, Intero(value, StesuraSfumatura.ScalaMassima)) };
+   }
+
+   public double ScalaMinima => StesuraSfumatura.ScalaMinima;
+
+   public double ScalaMassima => StesuraSfumatura.ScalaMassima;
+
+   //Il cursore della scala di un effetto è il numero stesso
+   public double CursoreScala
+   {
+      get => ScalaSfumatura;
+      set => ScalaSfumatura = value;
+   }
+
+   public double CursoreMinimo => ScalaMinima;
+
+   public double CursoreMassimo => ScalaMassima;
+
+   /// <summary>Un effetto segue il suo livello: portarlo sui bordi del documento non serve</summary>
+   public bool ConAdatta => false;
+
+   [RelayCommand]
+   private static void AdattaSfumatura()
+   {
    }
 
    /// <summary>Trascinandola sul quadro si è mossa dal centro</summary>
@@ -235,17 +265,11 @@ public sealed partial class StileLivelloViewModel
 
    private void InizioSfumatura()
    {
-      (_daX, _daY) = (Stesura.SpostamentoX, Stesura.SpostamentoY);
+      _daStesura = Stesura;
       _misurata = Fusione.Misurato(_livello, Stesura, _grandezza, PaginaTraccia ? Traccia : null).Size;
    }
 
-   //Lo spostamento è in percento di quello su cui la sfumatura si misura: così resta al suo posto se il livello cambia grandezza
-   private void TrascinaSfumatura(double x, double y) => Stesura = Stesura with
-   {
-      SpostamentoX = Percento(_daX + (x * 100 / Math.Max(1, _misurata.Width))), SpostamentoY = Percento(_daY + (y * 100 / Math.Max(1, _misurata.Height)))
-   };
-
-   private static double Percento(double valore) => Math.Round(Math.Clamp(valore, -1000, 1000), 2);
+   private void TrascinaSfumatura(double x, double y) => Stesura = Stesura.Spostata(_daStesura, x, y, _misurata);
 
    private static EffettoLivello DaRicordare(EffettoLivello effetto) => effetto switch
    {

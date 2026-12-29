@@ -137,10 +137,11 @@
                   </ItemsControl>
                </StackPanel>
             </StackPanel>
+            <pan:ProprietaSfumaturaView x:Name="Gradiente" DataContext="{Binding Gradiente}" IsVisible="{Binding Ha}" />
             <Border Height="1"
                Margin="10,0"
                Background="{DynamicResource SemiColorBorder}"
-               IsVisible="{Binding HaTinta}" />
+               IsVisible="{Binding HaContenuto}" />
             <StackPanel Margin="10,8" IsVisible="{Binding HaMaschera}" Spacing="6">
                <!--  Di quale maschera si tratta; clic sulla miniatura: si lavora su di lei. L'altezza non cambia con la forma dell'immagine  -->
                <Grid Height="42" ColumnDefinitions="Auto,*,Auto,Auto">

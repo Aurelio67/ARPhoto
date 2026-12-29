@@ -25,6 +25,8 @@ public abstract partial class CampoNumerico : ObservableObject
    /// <summary>Larghezza del campo: quanto serve al valore più lungo</summary>
    public virtual double Larghezza => 46;
 
+   public virtual double Minimo => 0;
+
    public virtual double Massimo => 100;
 
    /// <summary>Oltre alle cifre, che cosa si può scrivere nel campo</summary>
@@ -77,7 +79,10 @@ public abstract partial class CampoNumerico : ObservableObject
    public abstract void Esegui(string idFunzione);
 
    /// <summary>Quanto diventa il valore trascinando l'etichetta di tanti pixel</summary>
-   public double Trascinato(double valore, double pixel) => Math.Clamp(DaCursore(Math.Clamp(InCursore(valore) + pixel, 0, 100)), 0, Massimo);
+   public virtual double Trascinato(double valore, double pixel) => Limita(DaCursore(Math.Clamp(InCursore(valore) + pixel, 0, 100)));
+
+   /// <summary>Il valore più vicino che va bene</summary>
+   protected virtual double Limita(double valore) => Math.Clamp(valore, Minimo, Massimo);
 
    /// <summary>Dal posto del cursore, da 0 a 100, al valore e viceversa</summary>
    protected virtual double DaCursore(double posto) => posto;
@@ -120,7 +125,7 @@ public abstract partial class CampoNumerico : ObservableObject
    {
       if (Possibile)
       {
-         double nuovo = Arrotonda(Math.Clamp(valore, 0, Massimo));
+         double nuovo = Arrotonda(Limita(valore));
          _prova = nuovo;
          MostraProva(nuovo);
          Aggiorna();
@@ -142,7 +147,7 @@ public abstract partial class CampoNumerico : ObservableObject
 
       bool inProva = _prova is not null;
       _prova = null;
-      double? limite = valore is double numero ? Math.Clamp(numero, 0, Massimo) : null;
+      double? limite = valore is double numero ? Limita(numero) : null;
       if (limite is double nuovo)
       {
          Applica(nuovo);

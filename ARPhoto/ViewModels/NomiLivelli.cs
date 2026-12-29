@@ -96,7 +96,8 @@ public static class NomiLivelli
    /// <summary>Il nome è di quelli dati da ARPhoto ("Livello 3", "Tinta unita 1", anche con "copia" o "(unito)"), nella lingua di adesso, in italiano o in inglese</summary>
    public static bool Automatico(string nome)
    {
-      string livello = Una(Lingua.Istanza.T("livello.nome", "Livello {0}"), "Livello {0}", "Layer {0}", Lingua.Istanza.T("riempimento.tinta.nome", "Tinta unita {0}"), "Tinta unita {0}", "Color Fill {0}").Replace(Regex.Escape("{0}"), @"\d+");
+      string livello = Una(Lingua.Istanza.T("livello.nome", "Livello {0}"), "Livello {0}", "Layer {0}", Lingua.Istanza.T("riempimento.tinta.nome", "Tinta unita {0}"), "Tinta unita {0}", "Color Fill {0}",
+         Lingua.Istanza.T("riempimento.sfumatura.nome", "Sfumatura {0}"), "Sfumatura {0}", "Gradient Fill {0}").Replace(Regex.Escape("{0}"), @"\d+");
       string copia = Una(Lingua.Istanza.T("duplica.suffisso", "copia"), "copia", "copy");
       string unito = Una(Lingua.Istanza.T("livelli.unisci.nomeTimbro", "{0} (unito)"), "{0} (unito)", "{0} (merged)").Replace(Regex.Escape("{0}"), string.Empty);
       return Regex.IsMatch(nome, $@"^(?:{livello})(?: (?:{copia})(?: \d+)?|(?:{unito}))*$", RegexOptions.CultureInvariant);

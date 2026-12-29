@@ -399,11 +399,14 @@ internal static partial class FormatoPsd
          }
       }
 
+      //Con più colori, o più opacità, il file si apre ma l'effetto o il riempimento si perde
+      private const int PuntiSfumatura = 100;
+
       /// <summary>I punti di una sfumatura. Una a disturbo si scrive con i colori che si vedono: il suo caso è solo di questo programma</summary>
       public void Sfumatura(Gradiente gradiente)
       {
          string nome = GradientiInclusi.Testo(gradiente.Nome)?.Italiano ?? (gradiente.Nome.Length == 0 ? "ARPhoto" : gradiente.Nome);
-         gradiente = RampaSfumatura.ConPunti(gradiente);
+         gradiente = RampaSfumatura.ConMenoPunti(RampaSfumatura.ConPunti(gradiente), PuntiSfumatura);
          Oggetto("Grad", "Grdn", 5);
          Voce("Nm  ", "TEXT"u8);
          s.Unicode(nome + "\0");

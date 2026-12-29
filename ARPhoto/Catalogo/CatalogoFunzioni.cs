@@ -495,7 +495,8 @@ public static partial class CatalogoFunzioni
       S,
       G("Nuovo livello di riempimento", [
          F("layer.newFillLayer.tintaUnita", "Tinta unita…", 5, icona: MaterialIconKind.FormatColorFill, stato: StatoFunzione.Completata),
-         .. L("layer.newFillLayer", 5, "Sfumatura…", "Pattern…")]),
+         F("layer.newFillLayer.sfumatura", "Sfumatura…", 5, icona: MaterialIconKind.GradientVertical, stato: StatoFunzione.Completata),
+         .. L("layer.newFillLayer", 5, "Pattern…")]),
       G("Nuovo livello di regolazione", [
          .. L("layer.newAdjustmentLayer", 5, _regolazioni), S,
          F("layer.newAdjustmentLayer.light", "Luce…", 5),

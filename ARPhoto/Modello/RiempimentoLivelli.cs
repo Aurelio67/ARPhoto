@@ -17,18 +17,57 @@ public static class RiempimentoLivelli
    public static IReadOnlyList<int> Modificabili(StatoDocumento stato) =>
       [.. stato.Selezionati.Where(i => stato.Livelli[i].Contenuto is not null && !BlocchiLivelli.Vale(stato, i, BlocchiLivello.Tutto))];
 
+   /// <summary>Fra questi, quelli con lo stesso tipo di contenuto del più alto: le opzioni si scelgono per loro</summary>
+   public static IReadOnlyList<int> Simili(StatoDocumento stato) =>
+      Modificabili(stato) is { Count: > 0 } posti ? [.. posti.Where(i => stato.Livelli[i].Contenuto!.GetType() == stato.Livelli[posti[^1]].Contenuto!.GetType())] : [];
+
+   /// <summary>Fra questi, quelli con un contenuto di quel tipo</summary>
+   public static IReadOnlyList<int> Di<T>(StatoDocumento stato) where T : RiempimentoLivello => [.. Modificabili(stato).Where(i => stato.Livelli[i].Contenuto is T)];
+
    /// <summary>I livelli indicati prendono quel contenuto. Se ce l'hanno già tutti è lo stesso stato</summary>
-   public static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, RiempimentoLivello contenuto)
+   public static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, RiempimentoLivello contenuto) => Cambia(stato, indici, _ => contenuto);
+
+   /// <summary>Le sfumature dei livelli indicati cambiano, ognuna a partire dalla sua: quello che non si tocca resta diverso da un livello all'altro</summary>
+   public static StatoDocumento CambiaSfumature(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<StesuraSfumatura, StesuraSfumatura> come) =>
+      Cambia(stato, indici, c => c is RiempimentoSfumatura sfumatura ? sfumatura with { Stesura = come(sfumatura.Stesura) } : c);
+
+   /// <summary>Le sfumature dei livelli indicati vanno da un bordo all'altro del documento, ognuna partendo da dove si misura</summary>
+   public static StatoDocumento SulDocumento(StatoDocumento stato, IReadOnlyCollection<int> indici) =>
+      Cambia(stato, indici, (l, c) => c is RiempimentoSfumatura sfumatura
+         ? sfumatura with { Stesura = sfumatura.Stesura.SulDocumento(c.Misurato(stato.Larghezza, stato.Altezza, l.Maschera), stato.Larghezza, stato.Altezza) } : c);
+
+   private static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<RiempimentoLivello, RiempimentoLivello> come) => Cambia(stato, indici, (_, c) => come(c));
+
+   private static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<Livello, RiempimentoLivello, RiempimentoLivello> come)
    {
-      int[] diversi = [.. indici.Where(i => stato.Livelli[i].Contenuto != contenuto)];
-      if (diversi.Length == 0)
+      Dictionary<int, RiempimentoLivello> diversi = indici.Where(i => stato.Livelli[i].Contenuto is not null)
+         .Select(i => (Posto: i, Contenuto: come(stato.Livelli[i], stato.Livelli[i].Contenuto!))).Where(c => c.Contenuto != stato.Livelli[c.Posto].Contenuto).ToDictionary(c => c.Posto, c => c.Contenuto);
+      if (diversi.Count == 0)
       {
          return stato;
       }
 
-      //Con lo stesso contenuto anche i pixel sono gli stessi
-      SKBitmap pixel = contenuto.Dipingi(stato.Larghezza, stato.Altezza);
-      return stato.ConLivelli([.. stato.Livelli.Select((l, i) => diversi.Contains(i) ? l with { Contenuto = contenuto, Pixel = pixel } : l)]);
+      //Con lo stesso contenuto, misurato allo stesso modo, anche i pixel sono gli stessi
+      Dictionary<(RiempimentoLivello, SKRectI), SKBitmap> dipinti = [];
+      return stato.ConLivelli([.. stato.Livelli.Select((l, i) => diversi.TryGetValue(i, out RiempimentoLivello? contenuto) ? l with { Contenuto = contenuto, Pixel = Dipinto(l, contenuto) } : l)]);
+
+      SKBitmap Dipinto(Livello livello, RiempimentoLivello contenuto)
+      {
+         SKRectI su = contenuto.Misurato(stato.Larghezza, stato.Altezza, livello.Maschera);
+         return dipinti.TryGetValue((contenuto, su), out SKBitmap? pronto) ? pronto : dipinti[(contenuto, su)] = contenuto.Dipingi(stato.Larghezza, stato.Altezza, su);
+      }
+   }
+
+   /// <summary>La maschera è cambiata: un riempimento che si misura su di lei si ridipinge, se il riquadro non è più lo stesso</summary>
+   internal static Livello Rimisurato(StatoDocumento stato, Livello prima, Livello dopo)
+   {
+      if (dopo.Contenuto is not RiempimentoLivello contenuto || dopo.Maschera == prima.Maschera || dopo.Pixel != prima.Pixel)
+      {
+         return dopo;
+      }
+
+      SKRectI su = contenuto.Misurato(stato.Larghezza, stato.Altezza, dopo.Maschera);
+      return su == contenuto.Misurato(stato.Larghezza, stato.Altezza, prima.Maschera) ? dopo : dopo with { Pixel = contenuto.Dipingi(stato.Larghezza, stato.Altezza, su) };
    }
 
    /// <summary>Il documento senza i livelli indicati, che coprono quello che hanno sotto: è l'immagine da cui il contagocce prende i colori</summary>
@@ -44,5 +83,5 @@ public static class RiempimentoLivelli
 
    /// <summary>I livelli indicati diventano di pixel: l'immagine non cambia, e maschera, effetti e fusione restano</summary>
    public static StatoDocumento Rasterizza(StatoDocumento stato, IReadOnlyCollection<int> indici) =>
-      MascheraLivelli.Cambia(stato, indici, l => l with { Contenuto = null });
+      MascheraLivelli.Cambia(stato, indici, Fusione.Rasterizzato);
 }

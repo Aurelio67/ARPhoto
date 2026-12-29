@@ -9,8 +9,8 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli di riempimento: Nuovo livello di riempimento, Opzioni contenuto livello e Rasterizza. Il colore si prova sul quadro e nei pannelli mentre lo si sceglie,
-/// e vale alla conferma, in una sola operazione; annullando non resta niente
+/// I livelli di riempimento: Nuovo livello di riempimento, Opzioni contenuto livello e Rasterizza. Il colore o la sfumatura si provano sul quadro e nei pannelli mentre si scelgono,
+/// e valgono alla conferma, in una sola operazione; annullando non resta niente
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -20,16 +20,22 @@ public sealed partial class MainWindowViewModel
    /// <summary>La finestra mostra la scelta del colore di un riempimento, con il contagocce sul quadro del documento: vero se si conferma</summary>
    public event Func<SceltaTintaViewModel, DocumentoViewModel, Task<bool>>? RichiestaTinta;
 
+   /// <summary>La finestra mostra la scelta della sfumatura di un riempimento, che si può trascinare sul quadro del documento: vero se si conferma</summary>
+   public event Func<SceltaSfumaturaViewModel, DocumentoViewModel, Task<bool>>? RichiestaSfumatura;
+
    private void InizializzaRiempimento()
    {
-      //Dal pannello si sceglie subito il colore; con Alt, prima nome, metodo e opacità
+      //Dal pannello si sceglie subito il contenuto; con Alt, prima nome, metodo e opacità
       _factory.Livelli.NuovaTinta = () => _ = NuovaTinta(conFinestra: AltSullaVoce);
+      _factory.Livelli.NuovaSfumatura = () => _ = NuovaSfumatura(conFinestra: AltSullaVoce);
+      _factory.Proprieta.Gradiente.Elenco = () => new ElencoSfumatureViewModel(_impostazioni.Impostazioni, _impostazioni.Salva);
+      _factory.Proprieta.Gradiente.Usa = CambiaSfumatura;
       _factory.Proprieta.ColoriRecenti = () => ColoreRecente.Elenco(_impostazioni.Impostazioni);
       _factory.Proprieta.UsaTinta = colore =>
       {
          if (DocumentoPerCronologia is DocumentoViewModel documento)
          {
-            CambiaTinta(documento, colore, continua: false);
+            CambiaTinta(documento, colore);
          }
       };
    }
@@ -42,6 +48,9 @@ public sealed partial class MainWindowViewModel
          case "layer.newFillLayer.tintaUnita":
             _ = NuovaTinta(conFinestra: !AltSullaVoce);
             return true;
+         case "layer.newFillLayer.sfumatura":
+            _ = NuovaSfumatura(conFinestra: !AltSullaVoce);
+            return true;
          case "layer.contentOptions":
             _ = CambiaContenuto();
             return true;
@@ -53,7 +62,10 @@ public sealed partial class MainWindowViewModel
       return false;
    }
 
-   private async Task NuovaTinta(bool conFinestra)
+   /// <summary>Un livello di riempimento nuovo: prima, se serve, nome, metodo e opacità, poi il contenuto</summary>
+   /// <param name="nome">Il nome proposto, con {0} al posto del numero</param>
+   /// <param name="scegli">La scelta del contenuto: riceve la maschera del livello e chi lo aggiunge a uno stato; vero se si è confermato</param>
+   private async Task NuovoRiempimento(bool conFinestra, string nome, Func<DocumentoViewModel, MascheraLivello?, Func<StatoDocumento, RiempimentoLivello, StatoDocumento>, Task<bool>> scegli)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento)
       {
@@ -61,7 +73,7 @@ public sealed partial class MainWindowViewModel
       }
 
       StatoDocumento stato = documento.Documento.Stato;
-      OpzioniNuovoLivello? opzioni = new(NuovoLivello.NomeProposto(stato, Lingua.Istanza.T("riempimento.tinta.nome", "Tinta unita {0}"))) { Colore = GruppiLivelli.ColoreDelGruppo(stato) };
+      OpzioniNuovoLivello? opzioni = new(NuovoLivello.NomeProposto(stato, nome)) { Colore = GruppiLivelli.ColoreDelGruppo(stato) };
       if (conFinestra && RichiestaNuovoRiempimento is not null)
       {
          opzioni = await RichiestaNuovoRiempimento(stato, opzioni.Nome);
@@ -74,26 +86,32 @@ public sealed partial class MainWindowViewModel
 
       //La stessa maschera per ogni prova e per il livello confermato: non cambia mai
       MascheraLivello? maschera = _impostazioni.Impostazioni.PannelloLivelli.MaschereRiempimento ? MascheraLivello.Uniforme(stato.Larghezza, stato.Altezza, 255) : null;
-      SKColor iniziale = ColoreRecente.Elenco(_impostazioni.Impostazioni) is [ColoreRecente primo, ..] ? new SKColor(primo.Colore.R, primo.Colore.G, primo.Colore.B) : SKColors.Black;
-      //Anche il livello è sempre lo stesso, o a ogni colore il pannello ne vedrebbe uno nuovo
+      //Anche il livello è sempre lo stesso, o a ogni scelta il pannello ne vedrebbe uno nuovo
       long id = 0;
       bool attiva = documento.MascheraAttiva;
       documento.LavoraSullaMaschera(false);
-      if (!await ScegliTinta(documento, iniziale, Lingua.Istanza.T("riempimento.tinta.scegli", "Colore della tinta unita"), stato, Nuovo,
-             Lingua.Istanza.T("cronologia.nuovaTinta", "Nuova tinta unita"), "layer.newFillLayer.tintaUnita"))
+      if (!await scegli(documento, maschera, Nuovo))
       {
          documento.LavoraSullaMaschera(attiva);
       }
 
-      StatoDocumento Nuovo(StatoDocumento s, SKColor colore)
+      StatoDocumento Nuovo(StatoDocumento s, RiempimentoLivello contenuto)
       {
-         StatoDocumento nuovo = RiempimentoLivelli.Nuovo(s, opzioni, new TintaUnita(colore), maschera);
+         StatoDocumento nuovo = RiempimentoLivelli.Nuovo(s, opzioni, contenuto, maschera);
          id = id == 0 ? nuovo.LivelloAttivo!.Id : id;
          return MascheraLivelli.Cambia(nuovo, [nuovo.IndiceAttivo], l => l with { Id = id });
       }
    }
 
-   /// <summary>Opzioni contenuto livello: il colore dei livelli di riempimento selezionati, tutti insieme. Si parte da quello del più alto</summary>
+   private Task NuovaTinta(bool conFinestra) => NuovoRiempimento(conFinestra, Lingua.Istanza.T("riempimento.tinta.nome", "Tinta unita {0}"), (documento, _, nuovo) => ScegliTinta(documento,
+      ColoreRecente.Elenco(_impostazioni.Impostazioni) is [ColoreRecente primo, ..] ? new SKColor(primo.Colore.R, primo.Colore.G, primo.Colore.B) : SKColors.Black,
+      Lingua.Istanza.T("riempimento.tinta.scegli", "Colore della tinta unita"), documento.Documento.Stato, nuovo, Lingua.Istanza.T("cronologia.nuovaTinta", "Nuova tinta unita"), "layer.newFillLayer.tintaUnita"));
+
+   private Task NuovaSfumatura(bool conFinestra) => NuovoRiempimento(conFinestra, Lingua.Istanza.T("riempimento.sfumatura.nome", "Sfumatura {0}"), (documento, maschera, nuovo) => ScegliSfumatura(documento,
+      (_impostazioni.Impostazioni.RiempimentoSfumatura ?? new()).Sana(riempimento: true), Lingua.Istanza.T("riempimento.sfumatura.scegli", "Riempimento sfumatura"), maschera, nuovo,
+      Lingua.Istanza.T("cronologia.nuovaSfumatura", "Nuovo riempimento sfumatura"), "layer.newFillLayer.sfumatura"));
+
+   /// <summary>Opzioni contenuto livello: il contenuto dei livelli di riempimento selezionati dello stesso tipo del più alto, tutti insieme. Si parte da quello suo</summary>
    private async Task CambiaContenuto()
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento)
@@ -102,103 +120,189 @@ public sealed partial class MainWindowViewModel
       }
 
       StatoDocumento stato = documento.Documento.Stato;
-      IReadOnlyList<int> indici = RiempimentoLivelli.Modificabili(stato);
-      if (indici.Count == 0)
-      {
-         Messaggio = MotivoNoContenuto(stato);
-      }
-      else if (stato.Livelli[indici[^1]].Contenuto is TintaUnita tinta)
-      {
-         //Il colore si sceglie guardando l'immagine, non la maschera
-         documento.MostraMaschera(VistaMaschera.Nessuna);
-         _ = await ScegliTinta(documento, tinta.Colore,
-            indici.Count == 1 ? Lingua.Istanza.F("riempimento.tinta.scegliDi", stato.Livelli[indici[0]].Nome) : Lingua.Istanza.F("riempimento.tinta.scegliPiu", indici.Count),
-            RiempimentoLivelli.Senza(stato, indici), (s, colore) => RiempimentoLivelli.Cambia(s, indici, new TintaUnita(colore)), Lingua.Istanza.T("cronologia.modificaTinta", "Modifica tinta unita"), "layer.contentOptions");
-      }
-   }
-
-   //Un colore scelto direttamente nel pannello Proprietà
-   private void CambiaTinta(DocumentoViewModel documento, SKColor colore, bool continua)
-   {
-      StatoDocumento stato = documento.Documento.Stato;
-      IReadOnlyList<int> indici = RiempimentoLivelli.Modificabili(stato);
+      IReadOnlyList<int> indici = RiempimentoLivelli.Simili(stato);
       if (indici.Count == 0)
       {
          Messaggio = MotivoNoContenuto(stato);
          return;
       }
 
-      Modifica(documento, Lingua.Istanza.T("cronologia.modificaTinta", "Modifica tinta unita"), "layer.contentOptions", s => RiempimentoLivelli.Cambia(s, indici, new TintaUnita(colore)), indici, continua);
+      Livello livello = stato.Livelli[indici[^1]];
+      //Si sceglie guardando l'immagine, non la maschera
+      documento.MostraMaschera(VistaMaschera.Nessuna);
+      switch (livello.Contenuto)
+      {
+         case TintaUnita tinta:
+            _ = await ScegliTinta(documento, tinta.Colore,
+               indici.Count == 1 ? Lingua.Istanza.F("riempimento.tinta.scegliDi", livello.Nome) : Lingua.Istanza.F("riempimento.tinta.scegliPiu", indici.Count),
+               RiempimentoLivelli.Senza(stato, indici), Cambia, Lingua.Istanza.T("cronologia.modificaTinta", "Modifica tinta unita"), "layer.contentOptions");
+            break;
+         case RiempimentoSfumatura sfumatura:
+            _ = await ScegliSfumatura(documento, sfumatura.Stesura,
+               indici.Count == 1 ? Lingua.Istanza.F("riempimento.sfumatura.scegliDi", livello.Nome) : Lingua.Istanza.F("riempimento.sfumatura.scegliPiu", indici.Count),
+               livello.Maschera, Cambia, Lingua.Istanza.T("cronologia.modificaSfumatura", "Modifica riempimento sfumatura"), "layer.contentOptions");
+            break;
+      }
+
+      StatoDocumento Cambia(StatoDocumento s, RiempimentoLivello contenuto) => RiempimentoLivelli.Cambia(s, indici, contenuto);
+   }
+
+   //Un colore scelto direttamente nel pannello Proprietà
+   private void CambiaTinta(DocumentoViewModel documento, SKColor colore)
+   {
+      StatoDocumento stato = documento.Documento.Stato;
+      IReadOnlyList<int> indici = RiempimentoLivelli.Di<TintaUnita>(stato);
+      if (indici.Count == 0)
+      {
+         Messaggio = MotivoNoContenuto(stato);
+         return;
+      }
+
+      Modifica(documento, Lingua.Istanza.T("cronologia.modificaTinta", "Modifica tinta unita"), "layer.contentOptions", s => RiempimentoLivelli.Cambia(s, indici, new TintaUnita(colore)), indici);
       ColoreRecente.Ricorda(_impostazioni.Impostazioni, colore);
       _impostazioni.Salva();
       _factory.Proprieta.AggiornaTinta();
    }
 
+   //Una voce della sfumatura cambiata nel pannello Proprietà: ogni livello tiene le altre sue
+   private void CambiaSfumatura(DocumentoViewModel documento, Func<StatoDocumento, IReadOnlyList<int>, StatoDocumento> come)
+   {
+      StatoDocumento stato = documento.Documento.Stato;
+      IReadOnlyList<int> indici = RiempimentoLivelli.Di<RiempimentoSfumatura>(stato);
+      if (indici.Count == 0)
+      {
+         Messaggio = MotivoNoContenuto(stato);
+         return;
+      }
+
+      Modifica(documento, Lingua.Istanza.T("cronologia.modificaSfumatura", "Modifica riempimento sfumatura"), "layer.contentOptions", s => come(s, indici), indici);
+   }
+
    /// <summary>La finestra del colore, con le prove sul quadro e nei pannelli. Vero se si è confermato</summary>
    /// <param name="senza">Il documento senza il riempimento, per il contagocce</param>
-   /// <param name="con">Il documento con il riempimento di quel colore</param>
-   private async Task<bool> ScegliTinta(DocumentoViewModel documento, SKColor iniziale, string titolo, StatoDocumento senza, Func<StatoDocumento, SKColor, StatoDocumento> con, string nome, string idFunzione)
+   /// <param name="con">Il documento con quel riempimento</param>
+   private async Task<bool> ScegliTinta(DocumentoViewModel documento, SKColor iniziale, string titolo, StatoDocumento senza, Func<StatoDocumento, RiempimentoLivello, StatoDocumento> con, string nome, string idFunzione)
    {
       if (RichiestaTinta is null)
       {
          return false;
       }
 
-      StatoDocumento stato = documento.Documento.Stato;
-      HashSet<SKBitmap> sue = [.. stato.Bitmap];
-      SKBitmap? provata = null;
+      bool scoperto = false;
       SceltaTintaViewModel? scelta = null;
-      bool finita = false, scoperto = false;
-      Action<TintaUnita?> mostra = SoloUltima<TintaUnita>(Mostra);
-      scelta = new(iniziale, _impostazioni.Impostazioni, colore => mostra(new TintaUnita(colore)), senza.Unisci, scopri =>
+      using ProvaRiempimento prova = new(documento, s => con(s, new TintaUnita(scelta!.Scelto)), () => scoperto ? senza : null);
+      using (scelta = new(iniziale, _impostazioni.Impostazioni, _ => prova.Aggiorna(), senza.Unisci, scopri =>
       {
          scoperto = scopri;
-         mostra(null);
-      }) { Titolo = titolo };
-      try
+         prova.Aggiorna();
+      }) { Titolo = titolo })
       {
-         Mostra(null);
+         prova.Mostra();
          if (!await RichiestaTinta(scelta, documento))
          {
             return false;
          }
 
-         finita = true;
-         Modifica(documento, nome, idFunzione, s => con(s, scelta.Scelto));
+         prova.Ferma();
+         Modifica(documento, nome, idFunzione, s => con(s, new TintaUnita(scelta.Scelto)));
          ColoreRecente.Ricorda(_impostazioni.Impostazioni, scelta.Scelto);
          _impostazioni.Salva();
          _factory.Proprieta.AggiornaTinta();
          return true;
       }
-      finally
+   }
+
+   /// <summary>La finestra della sfumatura, con le prove sul quadro e nei pannelli. Vero se si è confermato; il prossimo riempimento partirà da questa</summary>
+   /// <param name="maschera">Quella del livello, su cui la sfumatura si può misurare</param>
+   /// <param name="con">Il documento con quel riempimento</param>
+   private async Task<bool> ScegliSfumatura(DocumentoViewModel documento, StesuraSfumatura iniziale, string titolo, MascheraLivello? maschera, Func<StatoDocumento, RiempimentoLivello, StatoDocumento> con, string nome, string idFunzione)
+   {
+      if (RichiestaSfumatura is null)
       {
-         finita = true;
-         //Dopo l'operazione: così il quadro non torna un attimo com'era
-         documento.MostraInCorso(null, null);
-         provata?.Dispose();
-         scelta.Dispose();
+         return false;
       }
 
-      //Il colore di adesso, sempre: chi chiede può dire solo che qualcosa è cambiato
-      void Mostra(TintaUnita? _)
+      StatoDocumento stato = documento.Documento.Stato;
+      SceltaSfumaturaViewModel? scelta = null;
+      using ProvaRiempimento prova = new(documento, s => con(s, new RiempimentoSfumatura(scelta!.Scelta)));
+      scelta = new(iniziale, new SKSizeI(stato.Larghezza, stato.Altezza), s => new RiempimentoSfumatura(s).Misurato(stato.Larghezza, stato.Altezza, maschera),
+         new ElencoSfumatureViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), prova.Aggiorna) { Titolo = titolo };
+      prova.Mostra();
+      if (!await RichiestaSfumatura(scelta, documento))
       {
-         if (finita)
+         return false;
+      }
+
+      prova.Ferma();
+      Modifica(documento, nome, idFunzione, s => con(s, new RiempimentoSfumatura(scelta.Scelta)));
+      _impostazioni.Impostazioni.RiempimentoSfumatura = scelta.Scelta.AlCentro();
+      _impostazioni.Salva();
+      return true;
+   }
+
+   /// <summary>Un riempimento che si sta scegliendo, sul quadro e nei pannelli: si vede sempre l'ultima scelta, e chiudendo torna il documento</summary>
+   /// <param name="con">Il documento con la scelta di adesso</param>
+   /// <param name="quadro">Che cosa mostrare sul quadro al posto della prova; null = la prova</param>
+   private sealed class ProvaRiempimento : IDisposable
+   {
+      private readonly DocumentoViewModel _documento;
+      private readonly Func<StatoDocumento, StatoDocumento> _con;
+      private readonly Func<StatoDocumento?>? _quadro;
+      private readonly StatoDocumento _stato;
+      private readonly HashSet<SKBitmap> _sue;
+      private readonly Action<StatoDocumento?> _aggiorna;
+
+      //I pixel dipinti per la prova che si vede: non sono del documento
+      private List<SKBitmap> _dipinti = [];
+      private bool _ferma;
+
+      public ProvaRiempimento(DocumentoViewModel documento, Func<StatoDocumento, StatoDocumento> con, Func<StatoDocumento?>? quadro = null)
+      {
+         _documento = documento;
+         _con = con;
+         _quadro = quadro;
+         _stato = documento.Documento.Stato;
+         _sue = [.. _stato.Bitmap];
+         _aggiorna = SoloUltima<StatoDocumento>(_ => Mostra());
+      }
+
+      /// <summary>La scelta è cambiata: si mostra appena c'è tempo</summary>
+      public void Aggiorna() => _aggiorna(null);
+
+      public void Mostra()
+      {
+         if (_ferma)
          {
             return;
          }
 
          try
          {
-            StatoDocumento prova = con(stato, scelta!.Scelto);
-            SKBitmap? nuova = prova.Livelli.FirstOrDefault(l => l.Contenuto is not null && !sue.Contains(l.Pixel))?.Pixel;
-            documento.MostraInCorso(prova, scoperto ? senza : prova);
-            provata?.Dispose();
-            provata = nuova;
+            StatoDocumento prova = _con(_stato);
+            _documento.MostraInCorso(prova, _quadro?.Invoke() ?? prova);
+            Libera([.. prova.Livelli.Where(l => l.Contenuto is not null && !_sue.Contains(l.Pixel)).Select(l => l.Pixel).Distinct()]);
          }
          catch (OutOfMemoryException ex)
          {
-            Log.Warning(ex, "Prova della tinta unita non mostrata");
+            Log.Warning(ex, "Prova del riempimento non mostrata");
          }
+      }
+
+      /// <summary>Confermato: quello che si vede resta finché il documento non è cambiato, ma non si aggiorna più</summary>
+      public void Ferma() => _ferma = true;
+
+      //Dopo l'operazione: così il quadro non torna un attimo com'era
+      public void Dispose()
+      {
+         _ferma = true;
+         _documento.MostraInCorso(null, null);
+         Libera([]);
+      }
+
+      private void Libera(List<SKBitmap> nuovi)
+      {
+         _dipinti.ForEach(b => b.Dispose());
+         _dipinti = nuovi;
       }
    }
 
@@ -244,7 +348,7 @@ public sealed partial class MainWindowViewModel
    {
       switch (funzione.Id)
       {
-         case "layer.newFillLayer.tintaUnita":
+         case "layer.newFillLayer.tintaUnita" or "layer.newFillLayer.sfumatura":
             voce.Attiva = stato is not null;
             break;
          case "layer.contentOptions":

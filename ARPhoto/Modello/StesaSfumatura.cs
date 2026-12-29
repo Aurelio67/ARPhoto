@@ -55,7 +55,7 @@ public sealed class StesaSfumatura : IStesa
 
    public bool ConTrasparenza => _rampa.ConTrasparenza;
 
-   /// <summary>Il più piccolo riquadro con tutti i punti del livello coperti almeno per meta; null se non ce ne sono</summary>
+   /// <summary>Il più piccolo riquadro con tutti i punti del livello, o della maschera, coperti almeno per meta; null se non ce ne sono</summary>
    public static SKRectI? Riquadro(SKBitmap pixel)
    {
       SKRectI riquadro = _riquadri.GetValue(pixel, p => new(Cerca(p, CopertoAlmeno))).Value;
@@ -169,21 +169,22 @@ public sealed class StesaSfumatura : IStesa
       static int Uno(float valore, uint caso) => Math.Min(255, (int)((valore * 255) + (((caso & 255) + 0.5f) / 256)));
    }
 
+   //L'alfa dei pixel di un livello è l'ultimo dei loro quattro byte; una maschera ha solo il grigio
    private static SKRectI Cerca(SKBitmap pixel, int almeno)
    {
-      int larghezza = pixel.Width, altezza = pixel.Height;
+      int larghezza = pixel.Width, altezza = pixel.Height, passo = pixel.BytesPerPixel;
       (int Primo, int Ultimo)[] righe = new (int, int)[altezza];
       _ = Parallel.For(0, altezza, y =>
       {
-         ReadOnlySpan<byte> riga = pixel.GetPixelSpan().Slice(y * pixel.RowBytes, larghezza * 4);
+         ReadOnlySpan<byte> riga = pixel.GetPixelSpan().Slice(y * pixel.RowBytes, larghezza * passo);
          int primo = 0;
-         while (primo < larghezza && riga[(primo * 4) + 3] < almeno)
+         while (primo < larghezza && riga[(primo * passo) + passo - 1] < almeno)
          {
             primo++;
          }
 
          int ultimo = larghezza - 1;
-         while (ultimo > primo && riga[(ultimo * 4) + 3] < almeno)
+         while (ultimo > primo && riga[(ultimo * passo) + passo - 1] < almeno)
          {
             ultimo--;
          }

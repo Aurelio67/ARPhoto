@@ -358,6 +358,56 @@ public sealed class RampaSfumatura
       return new(gradiente.Nome, colori, opacita, 0);
    }
 
+   /// <summary>
+   /// La stessa sfumatura con non più di <paramref name="massimi"/> colori e altrettante opacità, per i file che non ne accettano di più: restano i punti che contano
+   /// </summary>
+   public static Gradiente ConMenoPunti(Gradiente gradiente, int massimi)
+   {
+      if (gradiente.Rumore is not null || (gradiente.Colori.Count <= massimi && gradiente.Opacita.Count <= massimi))
+      {
+         return gradiente;
+      }
+
+      return new(gradiente.Nome,
+         Contano(gradiente.Colori, massimi, p => p.Posto, p => [p.Colore.Red, p.Colore.Green, p.Colore.Blue]),
+         Contano(gradiente.Opacita, massimi, p => p.Posto, p => [p.Opacita * 2.55]), gradiente.Morbidezza);
+   }
+
+   //Si parte dai due estremi e si aggiunge ogni volta il punto più lontano da quello che si vedrebbe senza di lui
+   private static IReadOnlyList<T> Contano<T>(IReadOnlyList<T> punti, int massimi, Func<T, int> posto, Func<T, double[]> valori)
+   {
+      if (punti.Count <= massimi)
+      {
+         return punti;
+      }
+
+      double[][] v = [.. punti.Select(valori)];
+      SortedSet<int> scelti = [0, punti.Count - 1];
+      while (scelti.Count < massimi)
+      {
+         int prima = 0, peggiore = -1;
+         double errore = -1;
+         foreach (int dopo in scelti.Skip(1))
+         {
+            for (int i = prima + 1; i < dopo; i++)
+            {
+               double t = (posto(punti[i]) - posto(punti[prima])) / (double)Math.Max(1, posto(punti[dopo]) - posto(punti[prima]));
+               double scarto = v[i].Select((valore, c) => Math.Abs(valore - (v[prima][c] + ((v[dopo][c] - v[prima][c]) * t)))).Max();
+               if (scarto > errore)
+               {
+                  (errore, peggiore) = (scarto, i);
+               }
+            }
+
+            prima = dopo;
+         }
+
+         scelti.Add(peggiore);
+      }
+
+      return [.. scelti.Select(i => punti[i])];
+   }
+
    //Onde sempre più fitte, scelte a caso e sommate: la rugosità dice quanto contano quelle fitte. Ogni canale arriva sempre ai suoi due estremi
    private static float[] DaRumore(Rumore rumore)
    {

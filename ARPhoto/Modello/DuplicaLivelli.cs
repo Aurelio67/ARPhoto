@@ -99,7 +99,7 @@ public static class DuplicaLivelli
          //Un riempimento copre tutto il quadro anche nell'altro documento
          if (nodo.Livello.Contenuto is RiempimentoLivello contenuto)
          {
-            nodo.Livello = nodo.Livello with { Pixel = contenuto.Dipingi(destinazione.Larghezza, destinazione.Altezza) };
+            nodo.Livello = nodo.Livello with { Pixel = contenuto.Dipingi(destinazione.Larghezza, destinazione.Altezza, nodo.Livello.Maschera) };
             continue;
          }
 

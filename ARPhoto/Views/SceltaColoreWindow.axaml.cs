@@ -49,16 +49,19 @@ public partial class SceltaColoreWindow : Window
    {
       TaskCompletionSource<bool> esito = new();
       Closed += (_, _) => esito.TrySetResult(_confermata);
-      //In alto a destra, sopra i pannelli del colore e delle proprietà: il quadro resta libero per il contagocce e la riga del livello si vede.
-      //Dopo l'apertura, che la mette al centro
-      Opened += (_, _) => Dispatcher.UIThread.Post(() =>
-      {
-         PixelPoint angolo = proprietaria.PointToScreen(new Point(proprietaria.ClientSize.Width - ClientSize.Width - MargineDestro, MargineAlto));
-         Position = new PixelPoint(Math.Max(proprietaria.Position.X, angolo.X), angolo.Y);
-      }, DispatcherPriority.Background);
+      InAltoADestra(this, proprietaria);
       Show(proprietaria);
       return esito.Task;
    }
+
+   /// <summary>La finestra si aprirà in alto a destra, sopra i pannelli del colore e delle proprietà: il quadro resta libero e la riga del livello si vede</summary>
+   internal static void InAltoADestra(Window finestra, Window proprietaria) =>
+      //Dopo l'apertura, che la mette al centro
+      finestra.Opened += (_, _) => Dispatcher.UIThread.Post(() =>
+      {
+         PixelPoint angolo = proprietaria.PointToScreen(new Point(proprietaria.ClientSize.Width - finestra.ClientSize.Width - MargineDestro, MargineAlto));
+         finestra.Position = new PixelPoint(Math.Max(proprietaria.Position.X, angolo.X), angolo.Y);
+      }, DispatcherPriority.Background);
 
    private const double MargineDestro = 48, MargineAlto = 96;
 
