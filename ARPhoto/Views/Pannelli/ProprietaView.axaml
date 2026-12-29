@@ -139,6 +139,7 @@
             </StackPanel>
             <pan:ProprietaSfumaturaView x:Name="Gradiente" DataContext="{Binding Gradiente}" IsVisible="{Binding Ha}" />
             <pan:ProprietaPatternView x:Name="Pattern" DataContext="{Binding Pattern}" IsVisible="{Binding Ha}" />
+            <pan:ProprietaRegolazioneView x:Name="Regolazione" DataContext="{Binding Regolazione}" IsVisible="{Binding Ha}" />
             <Border Height="1"
                Margin="10,0"
                Background="{DynamicResource SemiColorBorder}"

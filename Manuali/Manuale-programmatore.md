@@ -2791,6 +2791,63 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 <div style="page-break-after: always;"></div>
 
+### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*` e `layer.replaceAdjustment`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/RegolazioneLivello.cs` | `RegolazioneLivello`, un `RiempimentoLivello` che dà un filtro di colore, e `LuminositaContrasto` con le sue tabelle e i valori automatici |
+| `Modello/RegolazioneLivelli.cs` | Quali sono selezionate e modificabili; l'istogramma di quello che c'è sotto |
+| `Modello/Fusione.Regolazioni.cs` | Come una regolazione entra nell'immagine |
+| `ViewModels/MainWindowViewModel.Regolazioni.cs` | I comandi e le opzioni ricordate (`OpzioniRegolazioni`) |
+| `ViewModels/Pannelli/RegolazioniViewModel.cs`, `Views/Pannelli/RegolazioniView` | Il pannello Regolazioni |
+| `ViewModels/Pannelli/ProprietaRegolazioneViewModel.cs`, `CampoRegolazione.cs`, `Views/Pannelli/ProprietaRegolazioneView` | I valori nelle Proprietà |
+| `Servizi/Salvataggio/FormatoPsd.cs` | I blocchi nei PSD e PSB |
+
+**Un contenuto senza colori.** Una regolazione sta in `Livello.Contenuto` come un riempimento, e ne eredita maschera, blocchi, rotazione e copia fra documenti. I suoi pixel sono pieni e non si vedono mai: danno solo la forma agli effetti. Sono uguali per tutte, quindi una bitmap basta per tutto il documento (`Pronti`).
+
+```csharp
+public abstract record RegolazioneLivello : RiempimentoLivello
+{
+   public abstract bool Neutra { get; }                       //lascia i colori come sono
+   public abstract RegolazioneLivello Ripristinata { get; }   //i valori di partenza
+   public abstract SKColorFilter Filtro();                    //il cambio dei colori
+}
+```
+
+**Nella composizione** `Fusione` prende l'immagine già fatta, la ricolora con `Filtro` rendendola opaca (`Regolati`) e la disegna come il colore di un livello ritagliato su quello che c'è. Metodo, opacità, maschera, canali e soglie valgono così senza altro codice, e la trasparenza di sotto non cambia. Casi particolari:
+
+- **gruppo che attraversa e si prepara a parte** (riempimento sotto 100, effetti, livelli ritagliati, soglie, foratura): `RegolaIlGruppo` toglie i colori che c'erano sotto, cambia solo il contenuto del gruppo e li rimette;
+- **ombra che non si fora**: sta sotto la regolazione, e viene ricolorata anche lei;
+- **foratura**: si ricolora quello che si scopre;
+- **effetti della regolazione**: si vedono anche dove sotto è trasparente.
+
+**La luminosità** è una tabella di 256 valori: una retta dal nero ai mezzi toni e poi una curva di Hermite fino al bianco. Scurire è la funzione inversa, cercata per bisezione; oltre 100 la salita si ripete. **Il contrasto** sposta ogni tono di una parabola che è zero nel nero, nel bianco e a metà. Il **modo precedente** somma un valore a tutti i toni e li allarga intorno a 127. Le tabelle si calcolano una volta e restano in memoria.
+
+**Auto** (`Automatica`) cerca i due valori che portano media e scarto dell'istogramma verso quelli di una foto equilibrata, con una penalità per i punti che diventano bianchi o neri e per i valori lontani da zero. L'istogramma si legge da una copia di 1024 pixel di lato al massimo, pesata con la maschera. La regola è di ARPhoto: altri programmi possono dare valori diversi.
+
+**Lo stato precedente** lo tiene `ProprietaRegolazioneViewModel`: i valori che c'erano quando il livello è stato selezionato. `Ripristina` torna lì e, se ci è già, ai valori di partenza.
+
+**In PSD e PSB** il livello ha il riquadro e i canali vuoti, i bit `0x18` nei contrassegni e il blocco `brit`; nel modo attuale anche `CgEd`, un descrittore con i valori veri.
+
+**Come si aggiunge una regolazione:**
+
+1. un `record` che deriva da `RegolazioneLivello`, con il suo `Filtro`;
+2. nel catalogo lo stato `Completata` e l'icona, in `NomiRegolazioni` nome e simbolo;
+3. il ramo in `EseguiRegolazioni` e in `NuovaRegolazione`: pulsanti e menu si accendono da soli;
+4. i campi in `ProprietaRegolazioneViewModel` (un `CampoRegolazione` per ogni numero) e nella sua View;
+5. il blocco del PSD in `FormatoPsd.Regolazione`.
+
+> [!NOTE]
+> Confronto con un programma esterno su 609 PSD (valori nei due modi, 27 metodi, maschere, ritagli, forature, canali, soglie, gruppi, 11 effetti, con e senza trasparenza) e 30 PSB, uguali ai PSD: 562 entro 4 livelli su 255 e 597 entro 8. Restano fuori *Dissolvi*, che sorteggia i punti; pochissimi punti di *Miscela dura* e *Dividi*; una sovrapposizione colore con metodo *Sovrapponi* su una regolazione dentro un gruppo che attraversa con riempimento sotto 100 (fino a 51).
+>
+> Chi non usa le regolazioni ottiene gli stessi byte di prima: 4800 documenti a caso confrontati. A 21 megapixel una regolazione aggiunge circa 25 ms, tre circa 70.
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3015,7 +3072,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia`, `ParteEffetto` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `RiempimentoLivello`, `RiempimentoLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `RegolazioneLivello`, `RegolazioneLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `RiempimentoLivello`, `RiempimentoLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -3063,6 +3120,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/SceltaTintaViewModel.cs` | Il colore di un livello di riempimento, con il contagocce (§ 9.44) |
 | `ARPhoto/ViewModels/SceltaSfumaturaViewModel.cs`, `ISceltaSfumatura.cs`, `Views/SfumaturaRiempimentoWindow.axaml` | La sfumatura di un livello di riempimento (§ 9.45) |
 | `ARPhoto/ViewModels/SceltaPatternViewModel.cs`, `ISceltaPattern.cs`, `Views/PatternRiempimentoWindow.axaml` | Il pattern di un livello di riempimento (§ 9.46) |
+| `ARPhoto/ViewModels/MainWindowViewModel.Regolazioni.cs`, `ViewModels/Pannelli/RegolazioniViewModel.cs`, `ProprietaRegolazioneViewModel.cs`, `CampoRegolazione.cs`, `NomiRegolazioni.cs`, `OpzioniRegolazioni.cs` | I livelli di regolazione: comandi, pannello e Proprietà (§ 9.47) |
 | `ARPhoto/ViewModels/Pannelli/ProprietaRiempimentoViewModel.cs`, `CampoStesura.cs`, `CampioneRiempimento.cs` | Le parti comuni ai riempimenti nelle Proprietà e la loro miniatura (§§ 9.45 e 9.46) |
 | `ARPhoto/ViewModels/Pannelli/ProprietaSfumaturaViewModel.cs`, `ProprietaPatternViewModel.cs`, `Views/Pannelli/ProprietaSfumaturaView.axaml`, `ProprietaPatternView.axaml` | La sfumatura e il pattern nelle Proprietà (§§ 9.45 e 9.46) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
@@ -3108,6 +3166,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà; pannello Regolazioni |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
@@ -3140,6 +3199,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | I livelli di regolazione, Luminosità/contrasto: § 9.47, `RegolazioneLivello`, `RegolazioneLivelli`, `Fusione.Regolazioni`, pannello Regolazioni, blocchi `brit` e `CgEd` del PSD, mappa dei file, prefissi `regolazione.` e `regolazioni.`. |
 | Dicembre 2026 | Il riempimento pattern: § 9.46, `RiempimentoPattern`, `ISceltaPattern`, `ProprietaRiempimentoViewModel` e `CampoStesura` comuni alla sfumatura, `Girato` con le misure, `InPiccolo`, §§ 9.44 e 9.45 aggiornati, mappa dei file. Gli effetti di un riempimento pieno non seguono più i bordi del quadro (§ 9.45). |
 | Dicembre 2026 | Il riempimento sfumatura: § 9.45, `RiempimentoSfumatura`, `Misurato` e `Rimisurato`, `ISceltaSfumatura`, `ProvaRiempimento`, `Fusione.ConFormaIntera`, 100 punti al massimo nei PSD, § 9.44 aggiornato, mappa dei file. |
 | Dicembre 2026 | La sfumatura delle maschere ai bordi del quadro: § 9.29, `Linee.Prolunga`. |

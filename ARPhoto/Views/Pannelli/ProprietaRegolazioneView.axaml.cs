@@ -1,0 +1,50 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using ARPhoto.ViewModels.Pannelli;
+
+namespace ARPhoto.Views.Pannelli;
+
+/// <summary>I valori di un livello di regolazione nel pannello Proprietà, e i pulsanti che valgono per ogni regolazione. Lo stato precedente si vede finché si tiene premuto il suo pulsante</summary>
+public partial class ProprietaRegolazioneView : UserControl
+{
+   public ProprietaRegolazioneView()
+   {
+      InitializeComponent();
+      Luminosita.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Contrasto.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      //Il pulsante si prende i clic: si ascolta prima di lui
+      Precedente.AddHandler(PointerPressedEvent, (_, e) => Mostra(e.GetCurrentPoint(this).Properties.IsLeftButtonPressed), RoutingStrategies.Tunnel);
+      Precedente.AddHandler(PointerReleasedEvent, (_, _) => Mostra(false), RoutingStrategies.Tunnel);
+      Precedente.PointerCaptureLost += (_, _) => Mostra(false);
+      //Anche da tastiera
+      Precedente.AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Space) { Mostra(true); } }, RoutingStrategies.Tunnel);
+      Precedente.AddHandler(KeyUpEvent, (_, e) => { if (e.Key == Key.Space) { Mostra(false); } }, RoutingStrategies.Tunnel);
+      Precedente.LostFocus += (_, _) => Mostra(false);
+   }
+
+   /// <summary>Finito di scrivere in un campo: il fuoco va reso al pannello</summary>
+   public event EventHandler? Finito;
+
+   /// <summary>Si è premuto ☰: il menu lo apre il pannello</summary>
+   public event Action<Control>? Menu;
+
+   private bool _mostrato;
+
+   private void Mostra(bool si)
+   {
+      if (si != _mostrato && DataContext is ProprietaRegolazioneViewModel vm)
+      {
+         _mostrato = si;
+         vm.MostraPrecedente(si);
+      }
+   }
+
+   private void Menu_Click(object? sender, RoutedEventArgs e)
+   {
+      if (sender is Control pulsante)
+      {
+         Menu?.Invoke(pulsante);
+      }
+   }
+}

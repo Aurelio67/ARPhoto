@@ -45,6 +45,7 @@ public static partial class Fusione
       uniform float totale;
       uniform float incontro;
       uniform float coperto;
+      uniform float regola;
       uniform float2 origine;
       uniform float4 livello[4];
       uniform float4 dietro[4];
@@ -65,7 +66,7 @@ public static partial class Fusione
       float3 colore(float4 c) { return c.a <= 0.0 ? float3(0.0) : clamp(c.rgb / c.a, 0.0, 1.0); }
       //Dove sotto non c'è niente le sue soglie non nascondono; dentro un gruppo di ritaglio la trasparenza del fondo non conta
       float mostrato(float4 s) { return s.a <= 0.0 ? 1.0 : soglie(colore(s), livello); }
-      float dietroVisibile(float4 d, bool dentro) { return mix(1.0, soglie(colore(d), dietro), dentro ? 1.0 : d.a); }
+      float dietroVisibile(float4 d, bool dentro) { return mix(1.0, soglie(colore(d), dietro), dentro && regola <= 0.0 ? 1.0 : d.a); }
       float visibile(float4 s, float4 d, bool dentro) { return mostrato(s) * dietroVisibile(d, dentro); }
       //I canali esclusi restano com'erano, e con loro quanto è coperto il punto
       float4 finale(float4 d, float4 r) { return float4(mix(d.rgb, r.rgb, canali), min(canali.r, min(canali.g, canali.b)) < 1.0 ? max(d.a, r.a) : r.a); }
@@ -248,7 +249,7 @@ public static partial class Fusione
 
    /// <summary>Il livello si compone come sempre: nessun canale escluso, nessuna foratura, nessuna soglia, e gli effetti sono solo una tinta dei suoi pixel. Se la trasparenza non dà la forma, in Dissolvi i puntini sono altri e con i metodi in cui il riempimento ammorbidisce il colore lo fa anche lei</summary>
    private static bool Semplice(Livello livello) =>
-      SoloTinta(livello) && livello.Avanzata is { Canali: CanaliFusione.Tutti, Foratura: Foratura.Nessuna } avanzata && !avanzata.ConSoglie
+      SoloTinta(livello) && !(Regola(livello) && livello.Effetti.SiVedono && !livello.Avanzata.EffettiInsieme) && livello.Avanzata is { Canali: CanaliFusione.Tutti, Foratura: Foratura.Nessuna } avanzata && !avanzata.ConSoglie
       && (avanzata.TrasparenzaForma || (!_conRiempimento.Contains(livello.Metodo) && (livello.Metodo != MetodoFusione.Dissolvi || ConSorteggioSuo(livello, conRitagliati: false))));
 
    //Il riempimento di un gruppo che attraversa vela il suo contenuto, non l'insieme come fa l'opacità: si vede solo con i metodi diversi da Normale
@@ -259,7 +260,7 @@ public static partial class Fusione
    {
       return livelli.Skip(da).Take(posto + 1 - da).Where(l => l.Visibile).All(Normale) && ritagliati.TrueForAll(l => Normale(l));
 
-      static bool Normale(Livello l) => Semplice(l) && l.Avanzata.RitagliatiInsieme && (l.Metodo == MetodoFusione.Normale || l is { Gruppo: true, Metodo: MetodoFusione.Attraversa });
+      static bool Normale(Livello l) => !Regola(l) && Semplice(l) && l.Avanzata.RitagliatiInsieme && (l.Metodo == MetodoFusione.Normale || l is { Gruppo: true, Metodo: MetodoFusione.Attraversa });
    }
 
    //Le copie senza canali esclusi e senza soglie di sotto disegnate da "SulFoglio", ognuna con il livello che ha le forme degli effetti
@@ -281,7 +282,7 @@ public static partial class Fusione
    }
 
    //Un livello guarda il foglio del gruppo, e non solo quello che si vede: ha canali esclusi, soglie di sotto o una via di mezzo
-   private static bool GuardaIlFoglio(Livello livello) => livello.Visibile && (livello.Avanzata.Canali != CanaliFusione.Tutti || livello.Avanzata.ConSoglieSotto || ConIncontro(livello) || ConColoriSulFoglio(livello) || ConColoriDelGruppo(livello));
+   private static bool GuardaIlFoglio(Livello livello) => livello.Visibile && !Regola(livello) && (livello.Avanzata.Canali != CanaliFusione.Tutti || livello.Avanzata.ConSoglieSotto || ConIncontro(livello) || ConColoriSulFoglio(livello) || ConColoriDelGruppo(livello));
 
    //Un livello che si mescola con "ColoriNelFoglio": niente effetti sopra e niente foratura. I metodi in cui il riempimento ammorbidisce il colore ne hanno bisogno solo se qualcosa lo ammorbidisce davvero: anche le soglie del livello e la trasparenza che non dà la forma
    private static bool ConColoriSulFoglio(Livello livello) => SoloTinta(livello) && livello.Avanzata.Foratura == Foratura.Nessuna && livello.Metodo is not (MetodoFusione.Normale or MetodoFusione.Dissolvi or MetodoFusione.Attraversa)
@@ -442,7 +443,7 @@ public static partial class Fusione
          return;
       }
 
-      using SKImage fondo = foglio.AParte(null, t => Livello(t.Tela, sfondo, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false));
+      using SKImage fondo = foglio.AParte(null, t => Livello(t, sfondo, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false));
       Disegna(foglio, livelli, 0, livelli.Count, 0, destinazione, new Fori(fondo, fondo));
    }
 
@@ -459,6 +460,8 @@ public static partial class Fusione
    private static void Avanzato(Foglio foglio, IReadOnlyList<Livello> livelli, Livello fondo, int da, int posto, List<Livello> ritagliati, SKRect? destinazione, Fori fori)
    {
       MascheraLivello? maschera = MascheraLivelli.Attiva(fondo);
+      //Una regolazione cambia i colori che ci sono: dove sotto non c'è niente non aggiunge niente, come un ritagliato
+      bool regola = Regola(fondo);
       bool attraversa = fondo is { Gruppo: true, Metodo: MetodoFusione.Attraversa }, dissolvi = fondo.Metodo == MetodoFusione.Dissolvi, insieme = fondo.Avanzata.RitagliatiInsieme || ritagliati.Count == 0;
       SKImage? scoperto = fondo.Avanzata.Foratura == Foratura.Nessuna ? null : fori.Di(fondo.Avanzata.Foratura);
       Sagome? sagome = foglio.Sagome(fondo);
@@ -477,6 +480,17 @@ public static partial class Fusione
       //Il contenuto di un gruppo che attraversa si mescola per primo: i gruppi che ha dentro ricordano i loro colori per quando si disegnano da soli
       bool aParte = attraversa && (HaRitagliati(livelli, posto) || fondo.Riempimento < 1 || livelli[posto].Avanzata.ConSoglie || fondo.Avanzata.Foratura != Foratura.Nessuna || fondo.Effetti.SiVedono);
       using SKImage? contenuto = attraversa ? foglio.AParte(prima, t => DisegnaGruppo(t, livelli, da, posto, destinazione, aParte ? fori with { Base = prima, Dentro = null } : fori)) : null;
+      if (attraversa && !aParte && ConRegolazioni(livelli, da, posto))
+      {
+         //Il contenuto cambia anche quello che c'è sotto, dove da solo non coprirebbe niente: vale tutto, e del gruppo restano canali, opacità e maschera
+         using SKImage quadro = TuttaLaForma(foglio, maschera, destinazione);
+         Applica(foglio, _conForma.Value, fondo, prima, contenuto!, null, quadro);
+         return;
+      }
+
+      //Una regolazione cambia quello che c'è sotto con le ombre che non fora, o quello che lei scopre bucando
+      using Ombrato? regolato = regola ? ConOmbre(foglio, fondo, prima, ritaglio: false) : null;
+      SKImage daRegolare = scoperto ?? Dietro(prima, regolato);
       using SKImage solo = foglio.AParte(null, t =>
       {
          Solo(t);
@@ -493,7 +507,7 @@ public static partial class Fusione
             EffettiDentro(t);
          });
          using SKImage forma = Forma();
-         Unisci(foglio, fondo, prima, unito, scoperto, forma, destinazione, ritaglio: false, conRitagliati: ritagliati.Count > 0);
+         Unisci(foglio, fondo, prima, unito, scoperto, forma, destinazione, ritaglio: regola, conRitagliati: ritagliati.Count > 0);
          return;
       }
 
@@ -576,7 +590,7 @@ public static partial class Fusione
 
          MetodoFusione metodo = dissolvi ? MetodoFusione.Normale : fondo.Metodo;
          ColoriDelGruppo? colori = ConMetodo(metodo) ? foglio.Colori(fondo) : null;
-         SKRuntimeEffect effetto = ProgrammaPieno(metodo, fondo, ritaglio: false, aPuntini: dissolvi, colori is not null);
+         SKRuntimeEffect effetto = ProgrammaPieno(metodo, fondo, ritaglio: regola, aPuntini: dissolvi, colori is not null);
          Applica(dove, effetto, fondo, dietro, solo, partenza, formaInsieme, dissolvi: dissolvi, coperto: coperto, colori: colori);
       }
 
@@ -605,7 +619,7 @@ public static partial class Fusione
          }
          else
          {
-            Livello(dove.Tela, fondo, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false);
+            Livello(dove, fondo, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false, sotto: daRegolare);
          }
       }
 
@@ -626,9 +640,11 @@ public static partial class Fusione
          using SKImage? base_ = insieme && ritagliati.Exists(l => l.Avanzata.Foratura != Foratura.Nessuna) ? dove.Copia() : null;
          foreach (Livello livello in ritagliati)
          {
-            using SKImage sotto = dove.Adesso(), pixel = dove.AParte(null, t =>
+            using SKImage sotto = dove.Adesso();
+            using Ombrato? regolato = Regola(livello) ? ConOmbre(dove, livello, sotto, ritaglio: insieme) : null;
+            using SKImage pixel = dove.AParte(null, t =>
             {
-               Livello(t.Tela, livello, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false);
+               Livello(t, livello, destinazione, MetodoFusione.Normale, 1, 1, ritaglio: false, sotto: Dietro(sotto, regolato));
                if (livello.Avanzata.EffettiInsieme)
                {
                   DisegnaTinte(t, livello, ritaglio: true);
@@ -636,7 +652,7 @@ public static partial class Fusione
             });
             SKImage? buco = livello.Avanzata.Foratura == Foratura.Nessuna ? null : insieme ? base_ : livello.Avanzata.Foratura == Foratura.Profonda ? fori.Profondo : partenzaInsieme;
             using SKImage? tutta = livello.Avanzata.TrasparenzaForma || (livello.Metodo != MetodoFusione.Dissolvi && livello.Avanzata.Foratura == Foratura.Nessuna && !_conRiempimento.Contains(livello.Metodo) && (livello.Avanzata.EffettiInsieme || !livello.Effetti.SiVedono) && foglio.Sagome(livello) is null) ? null : TuttaLaForma(foglio, MascheraLivelli.Attiva(livello), destinazione);
-            Unisci(dove, livello, sotto, pixel, buco, tutta ?? pixel, destinazione, ritaglio: insieme);
+            Unisci(dove, livello, sotto, pixel, buco, tutta ?? pixel, destinazione, ritaglio: insieme || Regola(livello));
          }
       }
    }
@@ -650,6 +666,8 @@ public static partial class Fusione
          //Gli effetti coprono il livello già mescolato con quello che c'è sotto, come se non avesse bordi: la forma e l'opacità valgono alla fine per tutto
          ColoriDelGruppo? colori = ConMetodo(metodo) ? foglio.Colori(livello) : null;
          SKRuntimeEffect mescola = ProgrammaPieno(metodo, livello, ritaglio, aPuntini: dissolvi, colori is not null);
+         //Gli effetti di una regolazione, invece, si vedono anche dove sotto non c'è niente
+         ritaglio &= !Regola(livello) || livello.Ritaglio;
          using Ombrato? ombrato = ConOmbre(foglio, livello, sotto, ritaglio);
          using SKImage? buco = livello.Avanzata.Foratura != Foratura.Nessuna && ombrato is not null ? foglio.AParte(scoperto, t => OmbreNelBuco(t, livello, ritaglio)) : null;
          using SKImage? doppia = ombrato is null || buco is not null ? null : ConOmbraDoppia(foglio, livello, ombrato, ritaglio);
@@ -736,6 +754,7 @@ public static partial class Fusione
          ["totale"] = totale ? 1f : 0f,
          ["incontro"] = incontro ? 1f : 0f,
          ["coperto"] = (float)coperto,
+         ["regola"] = Regola(livello) && !livello.Ritaglio ? 1f : 0f,
          ["origine"] = new[] { -matrice.TransX, -matrice.TransY },
          ["livello"] = Soglie(avanzata, sotto: false),
          ["dietro"] = Soglie(avanzata, sotto: true)

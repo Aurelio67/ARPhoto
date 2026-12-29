@@ -1,0 +1,130 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.RegolazioniView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:RegolazioniViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.Regolazioni" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button">
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button.icona.piccola">
+         <Setter Property="Width" Value="24" />
+         <Setter Property="Height" Value="24" />
+      </Style>
+      <Style Selector="Button.regolazione">
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="Padding" Value="4" />
+         <Setter Property="FontSize" Value="11" />
+         <Setter Property="FontWeight" Value="Normal" />
+         <Setter Property="HorizontalContentAlignment" Value="Center" />
+      </Style>
+   </UserControl.Styles>
+
+   <DockPanel>
+      <!--  In fondo i pulsanti dei predefiniti e il menu  -->
+      <Border Padding="6,3"
+         BorderBrush="{DynamicResource SemiColorBorder}"
+         BorderThickness="0,1,0,0"
+         DockPanel.Dock="Bottom">
+         <DockPanel>
+            <Button Classes="icona piccola"
+               Click="Menu_Click"
+               DockPanel.Dock="Right"
+               ToolTip.Tip="{Binding TitoloMenu}">
+               <mi:MaterialIcon Kind="Menu" />
+            </Button>
+            <ItemsControl HorizontalAlignment="Left" ItemsSource="{Binding Predefiniti}">
+               <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <StackPanel Orientation="Horizontal" Spacing="4" />
+                  </ItemsPanelTemplate>
+               </ItemsControl.ItemsPanel>
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PulsanteLivelli">
+                     <Button Classes="icona piccola"
+                        Command="{Binding Comando}"
+                        IsEnabled="{Binding Attivo}"
+                        ToolTip.Tip="{Binding Suggerimento}">
+                        <mi:MaterialIcon Kind="{Binding Icona}" />
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+         </DockPanel>
+      </Border>
+
+      <ScrollViewer>
+         <StackPanel Margin="8" Spacing="6">
+            <TextBlock Classes="secondario"
+               FontSize="12"
+               Text="{loc:T regolazioni.titolo}"
+               TextWrapping="Wrap" />
+            <ItemsControl IsVisible="{Binding InGriglia}" ItemsSource="{Binding Voci}">
+               <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                  </ItemsPanelTemplate>
+               </ItemsControl.ItemsPanel>
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:VoceRegolazione">
+                     <Button Width="98"
+                        Height="52"
+                        AutomationProperties.Name="{Binding Nome}"
+                        Classes="regolazione"
+                        Command="{Binding Pulsante.Comando}"
+                        IsEnabled="{Binding Pulsante.Attivo}"
+                        ToolTip.Tip="{Binding Pulsante.Suggerimento}">
+                        <StackPanel Spacing="2">
+                           <mi:MaterialIcon Width="18"
+                              Height="18"
+                              HorizontalAlignment="Center"
+                              Kind="{Binding Pulsante.Icona}" />
+                           <TextBlock FontSize="10"
+                              MaxLines="2"
+                              Text="{Binding Nome}"
+                              TextAlignment="Center"
+                              TextTrimming="CharacterEllipsis"
+                              TextWrapping="Wrap" />
+                        </StackPanel>
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl IsVisible="{Binding InElenco}" ItemsSource="{Binding Voci}">
+               <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <StackPanel Spacing="2" />
+                  </ItemsPanelTemplate>
+               </ItemsControl.ItemsPanel>
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:VoceRegolazione">
+                     <Button Height="26"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="{Binding Nome}"
+                        Classes="regolazione"
+                        Command="{Binding Pulsante.Comando}"
+                        IsEnabled="{Binding Pulsante.Attivo}"
+                        ToolTip.Tip="{Binding Pulsante.Suggerimento}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                           <mi:MaterialIcon Width="16" Height="16" Kind="{Binding Pulsante.Icona}" />
+                           <TextBlock FontSize="12" Text="{Binding Nome}" />
+                        </StackPanel>
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+         </StackPanel>
+      </ScrollViewer>
+   </DockPanel>
+</UserControl>

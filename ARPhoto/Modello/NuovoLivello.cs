@@ -36,7 +36,7 @@ public static class NuovoLivello
    {
       AlberoLivelli albero = AlberoLivelli.Da(stato);
       (NodoLivello padre, int posto) = albero.PostoNuovo(stato, opzioni.Sotto);
-      SKBitmap pixel = contenuto?.Dipingi(stato.Larghezza, stato.Altezza, maschera) ?? Vuota(stato, opzioni);
+      SKBitmap pixel = (contenuto is RegolazioneLivello ? RegolazioneLivello.Pronti(stato) : null) ?? contenuto?.Dipingi(stato.Larghezza, stato.Altezza, maschera) ?? Vuota(stato, opzioni);
       Livello nuovo = new(opzioni.Nome, pixel, Sfondo: false)
       {
          Ritaglio = posto > 0 && (opzioni.Ritaglio || DentroRitaglio(padre, posto)),

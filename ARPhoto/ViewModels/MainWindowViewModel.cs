@@ -132,7 +132,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
       Log.Debug("Comando {Comando}", funzione.Id);
       ConfermaPannelli();
-      if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiMaschere(funzione) || EseguiRiempimento(funzione) || EseguiLivelli(funzione) || EseguiStili(funzione))
+      if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiMaschere(funzione) || EseguiRiempimento(funzione) || EseguiRegolazioni(funzione) || EseguiLivelli(funzione) || EseguiStili(funzione))
       {
          return;
       }
@@ -517,6 +517,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
       _factory.Livelli.Documento = attivo;
       _factory.Proprieta.Documento = attivo;
       _factory.Stili.Documento = attivo;
+      _factory.Regolazioni.Documento = attivo;
       AggiornaTestoZoom();
       TestoDimensioni = attivo?.TestoDimensioni ?? string.Empty;
       HaDocumenti = _factory.NumeroDocumenti > 0;
@@ -625,6 +626,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
          AggiornaVociLivelli(voce, f);
          AggiornaVociMaschere(voce, f);
          AggiornaVociRiempimento(voce, f, DocumentoPerCronologia?.Documento.Stato);
+         AggiornaVociRegolazioni(voce, f, DocumentoPerCronologia?.Documento.Stato);
          if (f.Id.StartsWith("window.panel.", StringComparison.Ordinal))
          {
             voce.Spuntata = _factory.PannelloAperto(f.Id["window.panel.".Length..]);

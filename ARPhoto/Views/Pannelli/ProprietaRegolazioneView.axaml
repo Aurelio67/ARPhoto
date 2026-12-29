@@ -1,0 +1,111 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.ProprietaRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:ProprietaRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.ProprietaRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button, CheckBox">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="CheckBox">
+         <Setter Property="MinHeight" Value="22" />
+      </Style>
+      <Style Selector="Button.comando">
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="Padding" Value="10,0" />
+         <Setter Property="FontWeight" Value="Normal" />
+      </Style>
+      <Style Selector="Button.icona.piccola">
+         <Setter Property="Width" Value="24" />
+         <Setter Property="Height" Value="24" />
+      </Style>
+      <Style Selector="Button.icona.piccola.acceso mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Margin="10,8" Spacing="6">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+         <mi:MaterialIcon Width="22"
+            Height="22"
+            VerticalAlignment="Center"
+            Kind="{Binding Icona}" />
+         <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock FontSize="12"
+               FontWeight="SemiBold"
+               Text="{Binding Titolo}"
+               TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="secondario"
+               FontSize="12"
+               Text="{Binding DiChi}"
+               TextTrimming="CharacterEllipsis" />
+         </StackPanel>
+         <Button Grid.Column="2"
+            Classes="comando"
+            Command="{Binding AutoCommand}"
+            Content="{loc:T regolazione.auto}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{Binding SuggerimentoAuto}" />
+      </Grid>
+
+      <StackPanel IsVisible="{Binding ConLuminosita}" Spacing="2">
+         <pan:CampoNumericoView x:Name="Luminosita" DataContext="{Binding Luminosita}" />
+         <pan:CampoNumericoView x:Name="Contrasto" DataContext="{Binding Contrasto}" />
+         <CheckBox Content="{loc:T regolazione.luminosita.precedente}"
+            IsChecked="{Binding ModoPrecedente}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.luminosita.precedente.suggerimento}" />
+      </StackPanel>
+
+      <!--  I pulsanti che valgono per ogni regolazione  -->
+      <DockPanel>
+         <Button Classes="icona piccola"
+            Click="Menu_Click"
+            DockPanel.Dock="Right"
+            ToolTip.Tip="{loc:T cronologia.menu}">
+            <mi:MaterialIcon Kind="Menu" />
+         </Button>
+         <StackPanel HorizontalAlignment="Left" Orientation="Horizontal" Spacing="4">
+            <!--  Vale finché resta premuto  -->
+            <Button x:Name="Precedente"
+               AutomationProperties.Name="{Binding SuggerimentoPrecedente}"
+               Classes="icona piccola"
+               IsEnabled="{Binding Cambiata}"
+               ToolTip.Tip="{Binding SuggerimentoPrecedente}">
+               <mi:MaterialIcon Kind="EyeRefreshOutline" />
+            </Button>
+            <ItemsControl ItemsSource="{Binding Comandi}">
+               <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <StackPanel Orientation="Horizontal" Spacing="4" />
+                  </ItemsPanelTemplate>
+               </ItemsControl.ItemsPanel>
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PulsanteLivelli">
+                     <Button AutomationProperties.Name="{Binding Titolo}"
+                        Classes="icona piccola"
+                        Classes.acceso="{Binding Acceso}"
+                        Command="{Binding Comando}"
+                        IsEnabled="{Binding Attivo}"
+                        ToolTip.Tip="{Binding Suggerimento}">
+                        <mi:MaterialIcon Kind="{Binding Icona}" />
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+         </StackPanel>
+      </DockPanel>
+   </StackPanel>
+</UserControl>

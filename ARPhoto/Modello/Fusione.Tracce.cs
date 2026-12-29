@@ -247,11 +247,11 @@ public static partial class Fusione
       Livello livello = livelli[posto];
       List<Livello> ritagliati = [.. livelli.Skip(posto + 1).Take(fine - posto - 1).Where(l => Presente(l, conRitagliati: false))];
       //L'ombra di un ritagliato si vede solo dentro il suo fondo: non si può disegnare prima di lui
-      return InNormale(livello) && !(livello.Ritaglio && Esterni(livello).Count > 0) && (livello.Avanzata.RitagliatiInsieme || ritagliati.Count == 0) && ritagliati.TrueForAll(l => l.Avanzata.Foratura == Foratura.Nessuna)
+      return !Regola(livello) && InNormale(livello) && !(livello.Ritaglio && Esterni(livello).Count > 0) && (livello.Avanzata.RitagliatiInsieme || ritagliati.Count == 0) && ritagliati.TrueForAll(l => l.Avanzata.Foratura == Foratura.Nessuna)
          && (livello.Metodo != MetodoFusione.Attraversa || livelli.Skip(inizio).Take(posto - inizio).Concat(ritagliati).Where(l => l.Visibile).All(SiUnisce));
    }
 
-   private static bool SiUnisce(Livello l) => l.Avanzata.RitagliatiInsieme && (l.Metodo == MetodoFusione.Normale || l is { Gruppo: true, Metodo: MetodoFusione.Attraversa })
+   private static bool SiUnisce(Livello l) => !Regola(l) && l.Avanzata.RitagliatiInsieme && (l.Metodo == MetodoFusione.Normale || l is { Gruppo: true, Metodo: MetodoFusione.Attraversa })
          && (Semplice(l) || (ConSagome(l) && Esterni(l).Count == 0 && l.Avanzata.Canali == CanaliFusione.Tutti && InNormale(l)));
 
    private static bool InNormale(Livello livello)

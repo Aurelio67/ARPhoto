@@ -16,7 +16,7 @@ namespace ARPhoto.ViewModels;
 public sealed partial class MainWindowViewModel
 {
    /// <summary>La finestra mostra Nuovo livello per un riempimento (stato del documento, nome proposto): restituisce le scelte, o null</summary>
-   public event Func<StatoDocumento, string, Task<OpzioniNuovoLivello?>>? RichiestaNuovoRiempimento;
+   public event Func<StatoDocumento, string, bool, Task<OpzioniNuovoLivello?>>? RichiestaNuovoRiempimento;
 
    /// <summary>La finestra mostra la scelta del colore di un riempimento, con il contagocce sul quadro del documento: vero se si conferma</summary>
    public event Func<SceltaTintaViewModel, DocumentoViewModel, Task<bool>>? RichiestaTinta;
@@ -75,7 +75,10 @@ public sealed partial class MainWindowViewModel
    /// <summary>Un livello di riempimento nuovo: prima, se serve, nome, metodo e opacità, poi il contenuto</summary>
    /// <param name="nome">Il nome proposto, con {0} al posto del numero</param>
    /// <param name="scegli">La scelta del contenuto: riceve la maschera del livello e chi lo aggiunge a uno stato; vero se si è confermato</param>
-   private async Task NuovoRiempimento(bool conFinestra, string nome, Func<DocumentoViewModel, MascheraLivello?, Func<StatoDocumento, RiempimentoLivello, StatoDocumento>, Task<bool>> scegli)
+   /// <param name="conMaschera">Nasce con una maschera bianca; null = come dicono le opzioni dei riempimenti. La passano solo le regolazioni, che hanno un'opzione loro</param>
+   /// <param name="ritaglia">Senza la finestra nasce ritagliato sul livello sotto, se c'è</param>
+   private async Task NuovoRiempimento(bool conFinestra, string nome, Func<DocumentoViewModel, MascheraLivello?, Func<StatoDocumento, RiempimentoLivello, StatoDocumento>, Task<bool>> scegli,
+      bool? conMaschera = null, bool ritaglia = false)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento)
       {
@@ -83,10 +86,10 @@ public sealed partial class MainWindowViewModel
       }
 
       StatoDocumento stato = documento.Documento.Stato;
-      OpzioniNuovoLivello? opzioni = new(NuovoLivello.NomeProposto(stato, nome)) { Colore = GruppiLivelli.ColoreDelGruppo(stato) };
+      OpzioniNuovoLivello? opzioni = new(NuovoLivello.NomeProposto(stato, nome)) { Colore = GruppiLivelli.ColoreDelGruppo(stato), Ritaglio = ritaglia };
       if (conFinestra && RichiestaNuovoRiempimento is not null)
       {
-         opzioni = await RichiestaNuovoRiempimento(stato, opzioni.Nome);
+         opzioni = await RichiestaNuovoRiempimento(stato, opzioni.Nome, conMaschera is not null);
       }
 
       if (opzioni is null || documento.Documento.Stato != stato)
@@ -95,7 +98,7 @@ public sealed partial class MainWindowViewModel
       }
 
       //La stessa maschera per ogni prova e per il livello confermato: non cambia mai
-      MascheraLivello? maschera = _impostazioni.Impostazioni.PannelloLivelli.MaschereRiempimento ? MascheraLivello.Uniforme(stato.Larghezza, stato.Altezza, 255) : null;
+      MascheraLivello? maschera = conMaschera ?? _impostazioni.Impostazioni.PannelloLivelli.MaschereRiempimento ? MascheraLivello.Uniforme(stato.Larghezza, stato.Altezza, 255) : null;
       //Anche il livello è sempre lo stesso, o a ogni scelta il pannello ne vedrebbe uno nuovo
       long id = 0;
       bool attiva = documento.MascheraAttiva;
@@ -142,6 +145,12 @@ public sealed partial class MainWindowViewModel
       }
 
       Livello livello = stato.Livelli[indici[^1]];
+      if (livello.Contenuto is RegolazioneLivello)
+      {
+         VaiRegolazione(scrivi: OpzioniRegolazioni.SelezionaParametro);
+         return;
+      }
+
       //Si sceglie guardando l'immagine, non la maschera
       documento.MostraMaschera(VistaMaschera.Nessuna);
       switch (livello.Contenuto)

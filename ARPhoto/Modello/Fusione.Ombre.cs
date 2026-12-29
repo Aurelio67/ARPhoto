@@ -316,7 +316,7 @@ public static partial class Fusione
       List<Livello> ritagliati = [.. livelli.Skip(posto + 1).Take(fine - posto - 1).Where(l => Presente(l, conRitagliati: false))];
       return livello.Metodo == MetodoFusione.Attraversa
          ? livello.Riempimento >= 1 && livello.Avanzata.RitagliatiInsieme && livelli.Skip(inizio).Take(posto - inizio).Concat(ritagliati).Where(l => l.Visibile).All(SiUnisce)
-         : esterni.TrueForAll(e => !e.Forato) || (livello is { Metodo: MetodoFusione.Normale, Riempimento: >= 1 } && (livello.Avanzata.RitagliatiInsieme || ritagliati.Count == 0));
+         : esterni.TrueForAll(e => !e.Forato) || (livello is { Metodo: MetodoFusione.Normale, Riempimento: >= 1 } && !Regola(livello) && (livello.Avanzata.RitagliatiInsieme || ritagliati.Count == 0));
    }
 
    private static bool OmbraLibera(Livello livello) => !MascheraSopra(livello) && livello.Metodo != MetodoFusione.Dissolvi

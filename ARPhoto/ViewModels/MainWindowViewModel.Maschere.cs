@@ -413,7 +413,9 @@ public sealed partial class MainWindowViewModel
       IReadOnlyList<int> con = MascheraLivelli.ConMaschera(stato);
       return stato.Selezionati.Count == 0 ? Lingua.Istanza.T("livelli.nessunoSelezionato", "Nessun livello è selezionato")
          : con.Count == 0 ? Lingua.Istanza.T("livelli.maschera.nessuna", "Nessuno dei livelli selezionati ha una maschera")
-         : applica && MascheraLivelli.Eliminabili(stato).Count > 0 ? MascheraLivelli.Eliminabili(stato).Any(i => stato.Livelli[i].Contenuto is not null)
+         : applica && MascheraLivelli.Eliminabili(stato).Count > 0 ? MascheraLivelli.Eliminabili(stato).Any(i => stato.Livelli[i].Contenuto is RegolazioneLivello)
+            ? Lingua.Istanza.T("livelli.maschera.regolazione", "La maschera di un livello di regolazione non si può applicare: il livello non ha pixel suoi")
+            : MascheraLivelli.Eliminabili(stato).Any(i => stato.Livelli[i].Contenuto is not null)
             ? Lingua.Istanza.T("livelli.maschera.riempimento", "La maschera di un livello di riempimento non si può applicare finché non lo si rasterizza: il suo contenuto copre sempre tutto il quadro")
             : Lingua.Istanza.T("livelli.maschera.gruppo", "La maschera di un gruppo non si può applicare: il gruppo non ha pixel suoi")
          : Lingua.Istanza.F("livelli.maschera.bloccato", stato.Livelli[con[^1]].Nome);

@@ -453,10 +453,19 @@
                                        Height="{Binding Lato}"
                                        Background="{DynamicResource SemiColorBackground1}"
                                        IsVisible="{Binding Riempimento}">
-                                       <Border Margin="{Binding BordoTinta}"
-                                          Background="{Binding Tinta}"
-                                          BorderBrush="{DynamicResource SemiColorBorder}"
-                                          BorderThickness="1" />
+                                       <Panel>
+                                          <Border Margin="{Binding BordoTinta}"
+                                             Background="{Binding Tinta}"
+                                             BorderBrush="{DynamicResource SemiColorBorder}"
+                                             BorderThickness="1"
+                                             IsVisible="{Binding !ConRegolazione}" />
+                                          <mi:MaterialIcon Width="{Binding LatoIcona}"
+                                             Height="{Binding LatoIcona}"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Center"
+                                             IsVisible="{Binding ConRegolazione}"
+                                             Kind="{Binding IconaRegolazione}" />
+                                       </Panel>
                                     </Border>
                                  </Panel>
                               </Border>

@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Pannello Proprietà del documento attivo. Con un livello di riempimento: il suo colore, la sua sfumatura o il suo pattern. Con una maschera di livello: densità e sfumatura, che si provano sul quadro, e i comandi per migliorarla, applicarla,
+/// Pannello Proprietà del documento attivo. Con un livello di riempimento: il suo colore, la sua sfumatura o il suo pattern; con uno di regolazione: i suoi valori. Con una maschera di livello: densità e sfumatura, che si provano sul quadro, e i comandi per migliorarla, applicarla,
 /// disattivarla ed eliminarla. Con più livelli selezionati vale per tutte le loro maschere. Le proprietà del livello e del documento arrivano con le loro funzioni
 /// </summary>
 public sealed partial class ProprietaViewModel : PannelloViewModel
@@ -34,6 +34,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Sfumatura = new(this, sfumatura: true);
       Gradiente = new(this);
       Pattern = new(this);
+      Regolazione = new(this);
       Scegli = new("layer.layerMask.edit", MaterialIconKind.CircleBoxOutline, _ => ScegliMaschera(), TestoScegli, () => HaMaschera ? Unica : PuoAggiungere, () => Attiva);
       Vettoriale = new("layer.vectorMask.add", MaterialIconKind.VectorSquarePlus, Esegui);
       Migliora =
@@ -138,8 +139,8 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
 
    public bool HaTinta => Riempimento is not null;
 
-   /// <summary>Sopra la maschera c'è il contenuto di un livello di riempimento</summary>
-   public bool HaContenuto => HaTinta || Gradiente.Ha || Pattern.Ha;
+   /// <summary>Sopra la maschera c'è il contenuto di un livello di riempimento o di regolazione</summary>
+   public bool HaContenuto => HaTinta || Gradiente.Ha || Pattern.Ha || Regolazione.Ha;
 
    public IBrush? Tinta => Riempimento?.Contenuto is TintaUnita tinta ? new SolidColorBrush(Color.FromRgb(tinta.Colore.Red, tinta.Colore.Green, tinta.Colore.Blue)) : null;
 
@@ -192,6 +193,9 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
 
    /// <summary>Il pattern di un livello di riempimento</summary>
    public ProprietaPatternViewModel Pattern { get; }
+
+   /// <summary>I valori di un livello di regolazione</summary>
+   public ProprietaRegolazioneViewModel Regolazione { get; }
 
    public CampoMaschera Densita { get; }
 
@@ -262,6 +266,9 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    /// <summary>Clic sulla miniatura o sul cerchio</summary>
    public void ScegliMaschera() => Esegui(HaMaschera ? "layer.layerMask.edit" : "layer.layerMask.mostraTutto");
 
+   /// <summary>Menu ☰ dei valori di una regolazione</summary>
+   public IReadOnlyList<VoceMenu> VociRegolazione() => Regolazione.VociMenu((id, attiva) => Voce(id, attiva));
+
    /// <summary>Menu ☰ del pannello</summary>
    public IReadOnlyList<VoceMenu> VociMenu() =>
    [
@@ -282,6 +289,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Sfumatura.AggiornaTesti();
       Gradiente.AggiornaTesti();
       Pattern.AggiornaTesti();
+      Regolazione.AggiornaTesti();
       foreach (PulsanteLivelli pulsante in _pulsanti)
       {
          pulsante.AggiornaTesti();
@@ -302,6 +310,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Sfumatura.Lascia();
       Gradiente.Lascia();
       Pattern.Lascia();
+      Regolazione.Lascia();
       LiberaProva([]);
       Aggiorna();
    }
@@ -313,6 +322,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Sfumatura.Annulla();
       Gradiente.Annulla();
       Pattern.Annulla();
+      Regolazione.Annulla();
       Aggiorna();
    }
 
@@ -322,6 +332,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Sfumatura.Aggiorna();
       Gradiente.Aggiorna();
       Pattern.Aggiorna();
+      Regolazione.Aggiorna();
       foreach (PulsanteLivelli pulsante in _pulsanti)
       {
          pulsante.AggiornaAttivo();
@@ -354,6 +365,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Sfumatura.Conferma();
       Gradiente.ConfermaInSospeso();
       Pattern.ConfermaInSospeso();
+      Regolazione.ConfermaInSospeso();
    }
 
    //Sfumare e comporre un'immagine grande richiede tempo: prima si muove il cursore, poi si mostra solo l'ultimo valore chiesto

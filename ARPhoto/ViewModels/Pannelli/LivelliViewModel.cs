@@ -141,9 +141,18 @@ public sealed partial class RigaLivello : ObservableObject
    public Bitmap? Miniatura { get; init; }
 
    /// <summary>Il contenuto di un livello di riempimento, al posto della miniatura; null per gli altri</summary>
-   public IBrush? Tinta => CampioneRiempimento.Di(Livello.Contenuto);
+   public IBrush? Tinta => Regolazione is null ? CampioneRiempimento.Di(Livello.Contenuto) : null;
 
    public bool Riempimento => Livello.Contenuto is not null;
+
+   private RegolazioneLivello? Regolazione => Livello.Contenuto as RegolazioneLivello;
+
+   /// <summary>Un livello di regolazione: al posto della miniatura ha la sua icona</summary>
+   public bool ConRegolazione => Regolazione is not null;
+
+   public MaterialIconKind IconaRegolazione => Regolazione is RegolazioneLivello r ? NomiRegolazioni.Icona(r) : MaterialIconKind.Tune;
+
+   public double LatoIcona => Math.Round(Lato * 0.6);
 
    /// <summary>Lo spazio fra il bordo della miniatura e il colore: così non sembra un livello di pixel</summary>
    public Avalonia.Thickness BordoTinta => new(Math.Round(Lato / 6.0));
@@ -153,6 +162,7 @@ public sealed partial class RigaLivello : ObservableObject
       TintaUnita tinta => Lingua.Istanza.F("riempimento.tinta.suggerimento", ColoreRecente.CodiceDi(tinta.Colore)),
       RiempimentoSfumatura { Stesura: var s } => Lingua.Istanza.F("riempimento.sfumatura.suggerimento", StileLivelloViewModel.NomiStili(traccia: true)[(int)s.Stile], s.Angolo, s.Scala),
       RiempimentoPattern { Stesura: var p } => Lingua.Istanza.F("riempimento.pattern.suggerimento", VocePattern.NomeDi(p.Pattern), p.Angolo, p.Scala),
+      RegolazioneLivello r => Lingua.Istanza.F("regolazione.suggerimento", NomiRegolazioni.Descrizione(r)),
       _ => null
    };
 
@@ -239,6 +249,9 @@ public sealed partial class RigaLivello : ObservableObject
 public sealed partial class PulsanteLivelli(string id, MaterialIconKind icona, Action<string> esegui, Func<string>? suggerimento = null, Func<bool>? possibile = null, Func<bool?>? valore = null, MaterialIconKind? spento = null) : ObservableObject
 {
    private Funzione? Funzione => CatalogoFunzioni.Trova(id);
+
+   /// <summary>L'ID del comando</summary>
+   public string Id => id;
 
    /// <summary>L'icona; se ce n'è una anche per quando non è acceso, cambia con lui</summary>
    public MaterialIconKind Icona => spento is MaterialIconKind altra && !Acceso ? altra : icona;
@@ -478,6 +491,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Dal pulsante: un livello di tinta unita, scegliendo subito il colore</summary>
    public Action? NuovaTinta { get; set; }
 
+   /// <summary>Aggiunge subito la regolazione con quell'ID</summary>
+   public Action<string>? NuovaRegolazione { get; set; }
+
    /// <summary>Dal pulsante: un livello di riempimento sfumatura, scegliendo subito la sfumatura</summary>
    public Action? NuovaSfumatura { get; set; }
 
@@ -555,7 +571,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       return Stato is not StatoDocumento s ? testo
          : !BlocchiLivelli.Possibile(s) ? testo + Environment.NewLine + MainWindowViewModel.MotivoNoBlocchi(s)
          : !BlocchiLivelli.Possibile(s, blocco) ? testo + Environment.NewLine + (s.HaSelezionato(l => l.Contenuto is not null)
-            ? Lingua.Istanza.T("livelli.blocchi.riempimento", "Non serve a un livello di riempimento, che non ha pixel da proteggere") : Lingua.Istanza.T("livelli.blocchi.soloLivelli", "Non vale per i gruppi"))
+            ? Lingua.Istanza.T("livelli.blocchi.riempimento", "Non serve a un livello di riempimento o di regolazione, che non ha pixel da proteggere") : Lingua.Istanza.T("livelli.blocchi.soloLivelli", "Non vale per i gruppi"))
          : Compreso(blocco) is BlocchiLivello altro ? testo + Environment.NewLine + Lingua.Istanza.F("livelli.blocchi.compreso", NomiLivelli.Blocco(altro))
          : BlocchiLivelli.Comune(s, blocco) is null ? testo + Environment.NewLine + Lingua.Istanza.T("livelli.blocchi.misto", "Ora vale solo per alcuni dei livelli selezionati · Clic: vale per tutti")
          : testo;
@@ -1175,7 +1191,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Riempimento("layer.newFillLayer.sfumatura", () => NuovaSfumatura?.Invoke()),
          Riempimento("layer.newFillLayer.pattern", () => NuovoPattern?.Invoke()),
          VoceMenu.Separatore,
-         .. CatalogoFunzioni.IdRegolazioni.Select(id => id is null ? VoceMenu.Separatore : Voce(id, HaDocumento))
+         .. CatalogoFunzioni.IdRegolazioni.Select(id => id is null ? VoceMenu.Separatore
+            : CatalogoFunzioni.Trova(id)?.Stato == StatoFunzione.Completata ? Riempimento(id, () => NuovaRegolazione?.Invoke(id)) : Voce(id, HaDocumento))
       ];
 
       //Da qui si sceglie subito il contenuto, dal menu Livello prima il nome

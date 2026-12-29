@@ -145,6 +145,22 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>I valori di un livello di regolazione nel pannello Proprietà</summary>
+   public static ProprietaRegolazioneViewModel ProprietaRegolazione
+   {
+      get
+      {
+         ProprietaViewModel proprieta = (ProprietaViewModel)PannelloDellaDisposizione("proprieta");
+         DocumentoViewModel documento = DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 640, 480, 72);
+         documento.Documento.Esegui("Regolazione", null, s => RiempimentoLivelli.Nuovo(s, new OpzioniNuovoLivello(Lingua.Istanza.F("regolazione.luminosita.nome", 1)), new LuminositaContrasto(20, 10), null));
+         proprieta.Documento = documento;
+         return proprieta.Regolazione;
+      }
+   }
+
+   /// <summary>Il pannello Regolazioni</summary>
+   public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
+
    /// <summary>La finestra del pattern di un livello di riempimento</summary>
    public static SceltaPatternViewModel PatternRiempimento => new(new(), null, new ElencoPatternViewModel(new Impostazioni()), () => { });
 

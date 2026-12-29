@@ -66,6 +66,9 @@ public sealed class ARPhotoDockFactory : Factory
    /// <summary>Il pannello Proprietà, che segue il documento attivo</summary>
    public ProprietaViewModel Proprieta { get; private set; } = new() { Id = "proprieta", TitoloBase = "Proprietà", Icona = MaterialIconKind.TuneVariant };
 
+   /// <summary>Il pannello Regolazioni, che aggiunge al documento attivo</summary>
+   public RegolazioniViewModel Regolazioni { get; private set; } = new() { Id = "regolazioni", TitoloBase = "Regolazioni", Icona = MaterialIconKind.CircleHalfFull };
+
    /// <summary>Il pannello Stili, che segue il documento attivo</summary>
    public StiliViewModel Stili { get; private set; } = new() { Id = "stili", TitoloBase = "Stili", Icona = MaterialIconKind.AutoFix };
 
@@ -106,16 +109,25 @@ public sealed class ARPhotoDockFactory : Factory
          ContenutiBase =
          [
             "Trasforma: larghezza, altezza, X, Y, rotazione, rifletti", "Allinea e distribuisci", "Azioni rapide: rimuovi sfondo, seleziona soggetto",
-            "Parametri del livello di regolazione o di testo selezionato"
+            "Parametri del livello di testo selezionato"
          ],
          CanClose = true,
          CanFloat = true
       };
       _pannelli[proprieta.Id] = (proprieta, ZonaMedio);
       Proprieta = proprieta;
-      PannelloViewModel regolazioni = Pannello("regolazioni", "Regolazioni", MaterialIconKind.CircleHalfFull, ZonaMedio, 5,
-         "Pulsanti per aggiungere livelli di regolazione non distruttivi.",
-         "Livelli, Curve, Tonalità/saturazione, Bilanciamento colore...", "Predefiniti di regolazione con anteprima al passaggio del mouse");
+      RegolazioniViewModel regolazioni = new()
+      {
+         Id = "regolazioni",
+         TitoloBase = "Regolazioni",
+         Title = "Regolazioni",
+         Icona = MaterialIconKind.CircleHalfFull,
+         Fase = 5,
+         CanClose = true,
+         CanFloat = true
+      };
+      _pannelli[regolazioni.Id] = (regolazioni, ZonaMedio);
+      Regolazioni = regolazioni;
       StiliViewModel stili = new()
       {
          Id = "stili",

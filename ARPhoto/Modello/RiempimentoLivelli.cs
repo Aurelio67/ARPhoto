@@ -54,6 +54,12 @@ public static class RiempimentoLivelli
 
       SKBitmap Dipinto(Livello livello, RiempimentoLivello contenuto)
       {
+         //I pixel di una regolazione non dipendono dai suoi valori
+         if (contenuto is RegolazioneLivello && livello.Contenuto is RegolazioneLivello)
+         {
+            return livello.Pixel;
+         }
+
          SKRectI su = contenuto.Misurato(stato.Larghezza, stato.Altezza, livello.Maschera);
          return dipinti.TryGetValue((contenuto, su), out SKBitmap? pronto) ? pronto : dipinti[(contenuto, su)] = contenuto.Dipingi(stato.Larghezza, stato.Altezza, su);
       }
@@ -76,11 +82,11 @@ public static class RiempimentoLivelli
       stato.ConLivelli([.. stato.Livelli.Select((l, i) => indici.Contains(i) ? l with { Visibile = false } : l)]);
 
    /// <summary>
-   /// Posti dei livelli che si possono rasterizzare: di riempimento e non bloccati del tutto, fra quelli selezionati (con il contenuto dei gruppi) o fra tutti
+   /// Posti dei livelli che si possono rasterizzare: di riempimento (una regolazione da sola non ha colori) e non bloccati del tutto, fra quelli selezionati (con il contenuto dei gruppi) o fra tutti
    /// </summary>
    public static IReadOnlyList<int> Rasterizzabili(StatoDocumento stato, bool tutti) =>
       [.. (tutti ? Enumerable.Range(0, stato.Livelli.Count) : GruppiLivelli.ConContenuto(stato, stato.Selezionati))
-         .Where(i => stato.Livelli[i].Contenuto is not null && !BlocchiLivelli.Vale(stato, i, BlocchiLivello.Tutto))];
+         .Where(i => stato.Livelli[i].Contenuto is not (null or RegolazioneLivello) && !BlocchiLivelli.Vale(stato, i, BlocchiLivello.Tutto))];
 
    /// <summary>I livelli indicati diventano di pixel: l'immagine non cambia, e maschera, effetti e fusione restano</summary>
    public static StatoDocumento Rasterizza(StatoDocumento stato, IReadOnlyCollection<int> indici) =>

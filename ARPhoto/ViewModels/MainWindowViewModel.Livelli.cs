@@ -113,6 +113,7 @@ public sealed partial class MainWindowViewModel
       };
       InizializzaMaschere();
       InizializzaRiempimento();
+      InizializzaRegolazioni();
       pannello.ImpostaOpzioni(_impostazioni.Impostazioni.PannelloLivelli);
    }
 
@@ -1163,8 +1164,9 @@ public sealed partial class MainWindowViewModel
 
       if (stato.Selezionati.Count > 1)
       {
-         return stato.Selezionati.Any(i => stato.Livelli[i].Visibile)
-            ? Lingua.Istanza.T("livelli.unisci.gruppoParziale", "Un livello e quelli ritagliati su di lui si uniscono insieme: vanno selezionati tutti")
+         return stato.Selezionati.All(i => stato.Livelli[i].Contenuto is RegolazioneLivello)
+            ? Lingua.Istanza.T("livelli.unisci.soloRegolazioni", "Le regolazioni da sole non hanno pixel: va selezionato anche il livello che cambiano")
+            : stato.Selezionati.Any(i => stato.Livelli[i].Visibile) ? Lingua.Istanza.T("livelli.unisci.gruppoParziale", "Un livello e quelli ritagliati su di lui si uniscono insieme: vanno selezionati tutti")
             : Lingua.Istanza.T("livelli.unisci.nascosti", "I livelli selezionati sono nascosti: ne serve almeno uno visibile");
       }
 
@@ -1174,6 +1176,7 @@ public sealed partial class MainWindowViewModel
          : sotto is null ? Lingua.Istanza.T("livelli.unisci.nienteSotto", "Sotto non c'è nessun livello con cui unirlo")
          : sotto.Gruppo ? Lingua.Istanza.F("livelli.unisci.sottoGruppo", sotto.Nome)
          : !sotto.Visibile ? Lingua.Istanza.F("livelli.unisci.nascosto", sotto.Nome)
+         : sotto.Contenuto is RegolazioneLivello ? Lingua.Istanza.F("livelli.unisci.sottoRegolazione", sotto.Nome)
          : sotto.Contenuto is not null ? Lingua.Istanza.F("livelli.unisci.sottoRiempimento", sotto.Nome)
          : BlocchiLivelli.Vale(sotto, BlocchiLivello.Immagine) ? Lingua.Istanza.F("livelli.unisci.bloccato", sotto.Nome)
          : Lingua.Istanza.F("livelli.unisci.sottoRitagliato", sotto.Nome);

@@ -88,6 +88,7 @@ public static class DuplicaLivelli
    {
       (int x, int y) = alCentro ? Centro(destinazione, origine) : (0, 0);
       List<NodoLivello> copie = Copie(AlberoLivelli.Da(origine), indici, nomi, altroDocumento: true);
+      SKBitmap? regolazioni = RegolazioneLivello.Pronti(destinazione);
       foreach (NodoLivello nodo in copie.SelectMany(c => c.Tutti()))
       {
          nodo.Livello = nodo.Livello with { Maschera = MascheraLivelli.In(nodo.Livello.Maschera, destinazione.Larghezza, destinazione.Altezza, x, y) };
@@ -99,7 +100,9 @@ public static class DuplicaLivelli
          //Un riempimento copre tutto il quadro anche nell'altro documento
          if (nodo.Livello.Contenuto is RiempimentoLivello contenuto)
          {
-            nodo.Livello = nodo.Livello with { Pixel = contenuto.Dipingi(destinazione.Larghezza, destinazione.Altezza, nodo.Livello.Maschera) };
+            SKBitmap suoi = (contenuto is RegolazioneLivello ? regolazioni : null) ?? contenuto.Dipingi(destinazione.Larghezza, destinazione.Altezza, nodo.Livello.Maschera);
+            regolazioni = contenuto is RegolazioneLivello ? suoi : regolazioni;
+            nodo.Livello = nodo.Livello with { Pixel = suoi };
             continue;
          }
 

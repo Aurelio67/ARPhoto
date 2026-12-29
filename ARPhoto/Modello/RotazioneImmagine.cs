@@ -26,6 +26,7 @@ public static class RotazioneImmagine
       int altezza = scambia ? stato.Larghezza : stato.Altezza;
 
       //I livelli sono indipendenti: si ruotano insieme
+      Lazy<SKBitmap?> regolazioni = new(() => stato.Livelli.FirstOrDefault(l => l.Contenuto is RegolazioneLivello)?.Contenuto!.Dipingi(larghezza, altezza, null));
       Livello[] ruotati = new Livello[stato.Livelli.Count];
       _ = Parallel.For(0, ruotati.Length, i =>
       {
@@ -36,7 +37,7 @@ public static class RotazioneImmagine
          ruotati[i] = livello with
          {
             Contenuto = contenuto,
-            Pixel = livello.Gruppo ? livello.Pixel : contenuto?.Dipingi(larghezza, altezza, girata) ?? Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
+            Pixel = livello.Gruppo ? livello.Pixel : (contenuto is RegolazioneLivello ? regolazioni.Value : null) ?? contenuto?.Dipingi(larghezza, altezza, girata) ?? Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
             Maschera = girata,
             Effetti = livello.Effetti.Vuoto ? livello.Effetti
                : livello.Effetti with { Elenco = [.. livello.Effetti.Elenco.Select(e => e switch

@@ -87,7 +87,7 @@ public partial class BloccaLivelliWindow : Window
 
       if (_valori.ContainsKey(BlocchiLivello.Immagine) && stato.HaSelezionato(l => l.Contenuto is not null))
       {
-         note.Add(Lingua.Istanza.T("bloccaLivelli.conRiempimenti", "Trasparenza e immagine non valgono per i livelli di riempimento selezionati"));
+         note.Add(Lingua.Istanza.T("bloccaLivelli.conRiempimenti", "Trasparenza e immagine non valgono per i livelli di riempimento o di regolazione selezionati"));
       }
 
       Note.Text = string.Join(Environment.NewLine, note);

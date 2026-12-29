@@ -132,12 +132,12 @@ public static partial class Fusione
       DisegnaTutto(new Foglio(superficie, ConSuperfici(pronti), pronti.Sagome, mescolati), pronti.Livelli, SKRect.Create(risultato.Width, risultato.Height));
    }
 
-   //Per la maschera di un gruppo che attraversa, e per le opzioni di fusione avanzate, bisogna rileggere quello che c'era prima: gli strati della tela non lo permettono
+   //Per la maschera di un gruppo che attraversa, per una regolazione e per le opzioni di fusione avanzate, bisogna rileggere quello che c'era prima: gli strati della tela non lo permettono
    private static bool ConSuperfici(Pronti pronti)
    {
       //Un effetto che si disegna prima del livello non ha bisogno di niente
       IReadOnlyList<Livello> livelli = pronti.Sagome.Count == 0 ? pronti.Livelli : [.. pronti.Livelli.Select(l => pronti.Sagome.GetValueOrDefault(l) is { Bordo: null } ? SenzaEsterni(l) : l)];
-      return livelli.Any(l => l.Visibile && (!Semplice(l) || !l.Avanzata.RitagliatiInsieme
+      return livelli.Any(l => l.Visibile && (Regola(l) || !Semplice(l) || !l.Avanzata.RitagliatiInsieme
          || (l is { Gruppo: true, Metodo: MetodoFusione.Attraversa } && (MascheraLivelli.Attiva(l) is not null || VelaGruppo(l) || l.Effetti.SiVedono || livelli.Any(r => r.Ritaglio)))));
    }
 
@@ -244,6 +244,12 @@ public static partial class Fusione
             continue;
          }
 
+         if (fori.Base is not null && Regola(fondo))
+         {
+            RegolaIlGruppo(tela, fori.Base, GiaDisegnato(tela), t => Tutto(t, fondo, fori));
+            continue;
+         }
+
          Tutto(tela, fondo, fori);
 
          //Quello che il gruppo ha già, da solo: i livelli prima di questo, aggiunti a quelli dell'ultima volta
@@ -303,7 +309,7 @@ public static partial class Fusione
             }
 
             //Con un gruppo che attraversa non c'è un'unione a parte: anche i ritagliati si mescolano con quello che c'è sotto
-            if (!Semplice(fondo) || VelaGruppo(fondo) || (fondo.Metodo == MetodoFusione.Attraversa && (fondo.Effetti.SiVedono || ((HaRitagliati(livelli, posto) || livelli[posto].Avanzata.ConSoglie) && !TuttoNormale(livelli, inizio, posto, ritagliati)))) || (ritagliati.Count > 0 && (fondo.Metodo == MetodoFusione.Attraversa || !fondo.Avanzata.RitagliatiInsieme || ritagliati.Exists(l => !Semplice(l)))))
+            if (!Semplice(fondo) || (ritagliati.Count > 0 && Regola(fondo)) || VelaGruppo(fondo) || (fondo.Metodo == MetodoFusione.Attraversa && (fondo.Effetti.SiVedono || ((HaRitagliati(livelli, posto) || livelli[posto].Avanzata.ConSoglie) && !TuttoNormale(livelli, inizio, posto, ritagliati)))) || (ritagliati.Count > 0 && (fondo.Metodo == MetodoFusione.Attraversa || !fondo.Avanzata.RitagliatiInsieme || ritagliati.Exists(l => !Semplice(l)))))
             {
                Avanzato(tela, livelli, fondo, inizio, posto, ritagliati, destinazione, fori);
                return;
@@ -328,7 +334,7 @@ public static partial class Fusione
                foreach (Livello livello in ritagliati)
                {
                   using SKColorFilter? tinta = Tinta(livello);
-                  Livello(t.Tela, livello, destinazione, livello.Metodo, livello.Opacita, livello.Riempimento, ritaglio: true, tinta);
+                  Livello(t, livello, destinazione, livello.Metodo, livello.Opacita, livello.Riempimento, ritaglio: true, tinta);
                }
             });
          }
@@ -343,7 +349,7 @@ public static partial class Fusione
             }
             else
             {
-               Livello(dove.Tela, livello, destinazione, metodo, opacita, riempimento, ritaglio: false, tinta);
+               Livello(dove, livello, destinazione, metodo, opacita, riempimento, ritaglio: Regola(livello), tinta);
             }
          }
       }
@@ -449,13 +455,23 @@ public static partial class Fusione
    private static bool Presente(Livello livello, bool conRitagliati) => livello is { Visibile: true, Opacita: > 0 }
       && (livello.Riempimento > 0 || (livello.Effetti.SiVedono && (!livello.Avanzata.EffettiInsieme || ConSagome(livello))) || livello.Avanzata.Foratura != Foratura.Nessuna || (conRitagliati && !livello.Avanzata.RitagliatiInsieme));
 
-   private static void Livello(SKCanvas tela, Livello livello, SKRect? destinazione, MetodoFusione metodo, double opacita, double riempimento, bool ritaglio, SKColorFilter? tinta = null)
+   //Una regolazione prende i colori da "sotto" o, se manca, da quello che c'è adesso
+   private static void Livello(Foglio foglio, Livello livello, SKRect? destinazione, MetodoFusione metodo, double opacita, double riempimento, bool ritaglio, SKColorFilter? tinta = null, SKImage? sotto = null)
    {
+      SKCanvas tela = foglio.Tela;
+      MascheraLivello? maschera = MascheraLivelli.Attiva(livello);
+      if (livello.Contenuto is RegolazioneLivello regolazione)
+      {
+         using SKImage? adesso = sotto is null ? foglio.Adesso() : null;
+         using SKShader regolati = Regolati(sotto ?? adesso!, regolazione, tela.TotalMatrix);
+         Riempi(regolati, destinazione ?? SKRect.Create(livello.Pixel.Width, livello.Pixel.Height));
+         return;
+      }
+
       //L'immagine legge direttamente i pixel del livello, senza copiarli
       using SKPixmap mappa = livello.Pixel.PeekPixels();
       using SKImage immagine = SKImage.FromPixels(mappa);
       SKSamplingOptions campionamento = Campionamento(destinazione);
-      MascheraLivello? maschera = MascheraLivelli.Attiva(livello);
       SKRect rettangolo = destinazione ?? SKRect.Create(immagine.Width, immagine.Height);
       if (metodo != MetodoFusione.Dissolvi && maschera is null)
       {
@@ -467,18 +483,23 @@ public static partial class Fusione
 
       using SKShader originale = immagine.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, campionamento,
          SKMatrix.CreateScale(rettangolo.Width / immagine.Width, rettangolo.Height / immagine.Height));
-      using SKShader? grigi = maschera is null ? null : Grigi(maschera, destinazione, SKMatrix.Identity);
-      using SKShader? mascherato = grigi is null ? null : SKShader.CreateCompose(originale, grigi, SKBlendMode.DstIn);
-      if (metodo == MetodoFusione.Dissolvi)
-      {
-         Puntini(tela, mascherato ?? originale, rettangolo, opacita, ritaglio, Sorteggio.Livello, riempimento);
-         return;
-      }
+      Riempi(originale, rettangolo);
 
-      using SKPaint aRiempire = Pennello(metodo, opacita, riempimento, ritaglio);
-      aRiempire.Shader = mascherato;
-      aRiempire.ColorFilter = tinta;
-      tela.DrawRect(rettangolo, aRiempire);
+      void Riempi(SKShader originale, SKRect rettangolo)
+      {
+         using SKShader? grigi = maschera is null ? null : Grigi(maschera, destinazione, SKMatrix.Identity);
+         using SKShader? mascherato = grigi is null ? null : SKShader.CreateCompose(originale, grigi, SKBlendMode.DstIn);
+         if (metodo == MetodoFusione.Dissolvi)
+         {
+            Puntini(tela, mascherato ?? originale, rettangolo, opacita, ritaglio, Sorteggio.Livello, riempimento);
+            return;
+         }
+
+         using SKPaint aRiempire = Pennello(metodo, opacita, riempimento, ritaglio);
+         aRiempire.Shader = mascherato ?? originale;
+         aRiempire.ColorFilter = tinta;
+         tela.DrawRect(rettangolo, aRiempire);
+      }
    }
 
    //Un gruppo in Dissolvi sceglie i puntini con numeri suoi; con il riempimento sotto 100, gli effetti, i ritagliati, una foratura o le soglie fa invece come un livello

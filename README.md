@@ -58,6 +58,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - Add a **Solid Color** fill layer to set a background or a mood: it always covers the whole canvas and comes with its own mask. Watch the color change on the canvas while you choose it, pick one straight from the image, and change it whenever you like, on several fills at once too. It stays a fill layer in PSD files.
 - Or fill with a **gradient**, for a sky, a background or a light that fades to one side: drag it on the canvas, let it follow the part the mask reveals, or fit it to the document with one click. Every option is also in the Properties panel, to change whenever you like.
 - Or with a **pattern**, for fabric, a wall or a starry sky: turn it, scale it, drag it on the canvas and change it whenever you like. Where the pattern is transparent, the layer below shows through.
+- Correct **brightness and contrast** with an adjustment layer, which changes everything below it, or a single layer, without touching the pixels. Set the values by hand or with *Auto*, hold a button to see how the image looked before, and change them whenever you like. It stays an adjustment layer in PSD files.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
 - Hide part of a layer without deleting it, using masks: white, black or from transparency. You can disable them, move or copy them between layers, and view them on their own or as an overlay.
@@ -139,7 +140,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1338 features, and as of December 2026, 215 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1348 features, and as of December 2026, 225 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -148,14 +149,14 @@ The catalog lists 1338 features, and as of December 2026, 215 are ready. The app
 | 2 | Document and workspace — **in progress** | 90 / 171 |
 | 3 | Selections and transformations | 5 / 104 |
 | 4 | Painting and color | 0 / 107 |
-| 5 | Advanced layers | 90 / 183 |
+| 5 | Advanced layers | 101 / 193 |
 | 6 | Adjustments and filters | 0 / 191 |
 | 7 | Retouching and smart features, with local models | 0 / 59 |
 | 8 | Text, paths and shapes | 0 / 212 |
 | 9 | Formats, color and printing | 0 / 130 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. Adjustment layers come next.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first adjustment layer, Brightness/Contrast, is here, and the others come next.
 
 ## Manuals
 

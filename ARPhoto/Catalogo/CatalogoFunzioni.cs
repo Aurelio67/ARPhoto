@@ -498,7 +498,8 @@ public static partial class CatalogoFunzioni
          F("layer.newFillLayer.sfumatura", "Sfumatura…", 5, icona: MaterialIconKind.GradientVertical, stato: StatoFunzione.Completata),
          F("layer.newFillLayer.pattern", "Pattern…", 5, icona: MaterialIconKind.Texture, stato: StatoFunzione.Completata)]),
       G("Nuovo livello di regolazione", [
-         .. L("layer.newAdjustmentLayer", 5, _regolazioni), S,
+         F("layer.newAdjustmentLayer." + Slug(_regolazioni[0]), _regolazioni[0], 5, icona: MaterialIconKind.Brightness6, stato: StatoFunzione.Completata),
+         .. L("layer.newAdjustmentLayer", 5, _regolazioni[1..]), S,
          F("layer.newAdjustmentLayer.light", "Luce…", 5),
          F("layer.newAdjustmentLayer.colorVibrance", "Colore e vividezza…", 5),
          F("layer.newAdjustmentLayer.clarityDehaze", "Chiarezza e rimozione foschia…", 5),
@@ -931,7 +932,7 @@ public static partial class CatalogoFunzioni
          F("window.workspace.lock", "Blocca area di lavoro", 1)),
       S,
       F("window.panel.azioni", "Azioni", 10, "Alt+F9"),
-      F("window.panel.regolazioni", "Regolazioni", 5),
+      F("window.panel.regolazioni", "Regolazioni", 5, stato: StatoFunzione.Completata),
       F("window.panel.impostazioniPennello", "Impostazioni pennello", 4, "F5"),
       F("window.panel.pennelli", "Pennelli", 4),
       F("window.panel.canali", "Canali", 5),

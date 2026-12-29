@@ -1,12 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using ARPhoto.ViewModels;
 using ARPhoto.ViewModels.Pannelli;
 
 namespace ARPhoto.Views.Pannelli;
 
 /// <summary>
-/// Pannello Proprietà: il contenuto di un livello di riempimento e la maschera dei livelli selezionati, con densità e sfumatura (<see cref="CampoNumericoView"/>) e i suoi comandi.
+/// Pannello Proprietà: il contenuto di un livello di riempimento, i valori di uno di regolazione e la maschera dei livelli selezionati, con densità e sfumatura (<see cref="CampoNumericoView"/>) e i suoi comandi.
 /// La miniatura ha gli stessi clic di quella del pannello Livelli
 /// </summary>
 public partial class ProprietaView : UserControl
@@ -19,6 +20,8 @@ public partial class ProprietaView : UserControl
       Sfumatura.Finito += (_, _) => _ = Focus();
       Gradiente.Finito += (_, _) => _ = Focus();
       Pattern.Finito += (_, _) => _ = Focus();
+      Regolazione.Finito += (_, _) => _ = Focus();
+      Regolazione.Menu += pulsante => MostraMenu(pulsante, ViewModel?.VociRegolazione());
       Focusable = true;
    }
 
@@ -38,9 +41,17 @@ public partial class ProprietaView : UserControl
 
    private void Menu_Click(object? sender, RoutedEventArgs e)
    {
-      if (ViewModel is ProprietaViewModel vm && sender is Control pulsante)
+      if (sender is Control pulsante)
       {
-         MenuFlyout menu = new() { ItemsSource = vm.VociMenu(), Placement = PlacementMode.TopEdgeAlignedRight };
+         MostraMenu(pulsante, ViewModel?.VociMenu());
+      }
+   }
+
+   private static void MostraMenu(Control pulsante, IReadOnlyList<VoceMenu>? voci)
+   {
+      if (voci is not null)
+      {
+         MenuFlyout menu = new() { ItemsSource = voci, Placement = PlacementMode.TopEdgeAlignedRight };
          menu.FlyoutPresenterClasses.Add("vociMenu");
          menu.ShowAt(pulsante);
       }

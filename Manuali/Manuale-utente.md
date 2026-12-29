@@ -935,7 +935,7 @@ Ogni riga ha, da sinistra:
 | Elemento | Significato |
 |---|---|
 | **Occhio** | Il livello è visibile; con l'occhio barrato è nascosto e la riga è attenuata. |
-| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. Un quadratino di un colore, o con una sfumatura o un pattern, è un **livello di riempimento** (§§ 15.37–15.39). |
+| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. Un quadratino di un colore, o con una sfumatura o un pattern, è un **livello di riempimento** (§§ 15.37–15.39); un simbolo è un **livello di regolazione** (§ 15.40). |
 | **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità, riempimento e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.23). |
 | **Cartella** | Al posto della miniatura, per un **gruppo** (§ 15.19). La freccia davanti lo apre e lo chiude. |
@@ -1467,7 +1467,7 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 
 | Criterio | Si vedono |
 |---|---|
-| **Tipo** | I livelli del tipo scelto con i pulsanti; se ne può accendere più di uno. Oggi ci sono i livelli di pixel e quelli di riempimento (§ 15.37), che stanno con le regolazioni: testo, forma e oggetto avanzato sono grigi |
+| **Tipo** | I livelli del tipo scelto con i pulsanti; se ne può accendere più di uno. Oggi ci sono i livelli di pixel e, con un pulsante solo, quelli di riempimento (§ 15.37) e di regolazione (§ 15.40): testo, forma e oggetto avanzato sono grigi |
 | **Nome** | I livelli che nel nome hanno **tutte le parole** scritte, in qualunque ordine, anche solo in parte e senza badare a maiuscole e accenti. L'elenco cambia mentre si scrive |
 | **Metodo** | I livelli con un metodo di fusione (§ 15.17) |
 | **Attributo** | I livelli che hanno una caratteristica, o che non l'hanno |
@@ -3020,6 +3020,77 @@ Con la finestra aperta il pattern si **trascina sul quadro**; rotellina e tasto 
 
 <div style="page-break-after: always;"></div>
 
+### 15.40 I livelli di regolazione: Luminosità/contrasto
+
+Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. La prima regolazione pronta è **Luminosità/contrasto**.
+
+<p align="center">
+  <img src="immagini/regolazione-luminosita.png" width="95%" alt="Il paesaggio di giorno diventato una sera, con una regolazione Luminosità/contrasto">
+  <br><em>Figura 15.89 — Dal giorno alla sera con un livello solo: luminosità −90, contrasto 20. I cinque livelli sotto non sono cambiati.</em>
+</p>
+
+**Crearne uno**
+
+<p align="center">
+  <img src="immagini/regolazioni-pannello.png" width="80%" alt="Il pannello Regolazioni, a griglia e come elenco">
+  <br><em>Figura 15.90 — Il pannello Regolazioni, a griglia e come elenco. Le regolazioni grigie arrivano con le loro funzioni.</em>
+</p>
+
+| Da dove | Che cosa succede |
+|---|---|
+| Pannello **Regolazioni** › **Luminosità/contrasto** | Il livello nasce subito, sopra quello attivo |
+| Il **cerchio a metà** in basso nei Livelli | Lo stesso |
+| <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
+| **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
+
+Appena creato non cambia niente: i valori sono a zero. Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
+
+**I valori**
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Luminosità** | Da **−150 a 150**. Schiarisce o scurisce soprattutto i mezzi toni; il nero e il bianco restano tali |
+| **Contrasto** | Da **−50 a 100**. Allontana i toni chiari da quelli scuri, o li avvicina |
+| **Auto** | Sceglie i due valori guardando quello che c'è sotto, dove la maschera lo lascia vedere. Poi si possono ritoccare |
+| **Usa modo precedente** | Tutti i toni salgono o scendono dello stesso valore, e luci e ombre si possono perdere. I due valori vanno da **−100 a 100**. Utile per effetti forti e per preparare maschere |
+
+Si usano il campo, le frecce, la rotellina, il cursore o l'etichetta da trascinare (§ 15.22). Il quadro cambia mentre si sceglie, e le prove di seguito fanno una riga sola nella Cronologia.
+
+**I pulsanti sotto i valori**
+
+| Pulsante | Che cosa fa |
+|---|---|
+| Occhio con la freccia | **Tenuto premuto**, mostra l'immagine con i valori che c'erano quando si è selezionato il livello |
+| Freccia piegata | La regolazione cambia **solo il livello sotto** (è una maschera di ritaglio, § 15.23), o di nuovo tutti |
+| Freccia in tondo | Torna ai valori di prima; un altro clic, a quelli di partenza |
+| Occhio | Mostra o nasconde la regolazione |
+| Cestino | Elimina il livello |
+| **☰** | Gli stessi comandi e **Seleziona automaticamente il parametro**: acceso, creando o aprendo una regolazione si può scrivere subito |
+
+Con **più regolazioni selezionate** cambiano tutte insieme, solo nel valore che si tocca.
+
+**Le scelte del pannello Regolazioni**, nel suo menu **☰**, restano per le volte dopo:
+
+- **Aggiungi una maschera**: il livello nasce con una maschera bianca. È accesa.
+- **Ritaglia sul livello sotto**: nasce già ritagliato. È spenta.
+- **Mostra come elenco**: i nomi uno sotto l'altro invece della griglia.
+
+**Da sapere**
+
+- Una regolazione cambia **tutti** i livelli sotto di lei. Dentro un gruppo con metodo *Attraversa* passa anche ai livelli sotto il gruppo; con un altro metodo si ferma al contenuto del gruppo.
+- Dove sotto è trasparente non c'è niente da cambiare, e resta trasparente.
+- Metodo, opacità, riempimento, maschera, effetti, gruppi e duplicazione funzionano come per gli altri livelli. I blocchi **Trasparenza** e **Immagine** sono grigi.
+- **Unisci sotto** applica la regolazione al livello sotto, per sempre. Non si può unire un livello su una regolazione, né rasterizzarla o applicarne la maschera: non ha pixel suoi.
+- In **PSD** e **PSB** resta un livello di regolazione, con i suoi valori. Negli altri formati conta l'immagine.
+
+> [!TIP]
+> Per schiarire un solo oggetto che sta su un livello suo, seleziona quel livello, aggiungi la regolazione e premi la freccia piegata: il resto dell'immagine non cambia.
+
+> [!NOTE]
+> I tre pulsanti in fondo al pannello, per salvare i propri predefiniti e raccoglierli in gruppi, arrivano con la loro funzione, e così *Sostituisci regolazione*.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -3121,6 +3192,9 @@ Con la finestra aperta il pattern si **trascina sul quadro**; rotellina e tasto 
 | Doppio clic sul nome di un livello | Rinomina |
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
 | Doppio clic sulla miniatura di un livello di riempimento | Cambia il suo colore, la sua sfumatura o il suo pattern |
+| Doppio clic sul simbolo di un livello di regolazione | Apre le Proprietà e scrive nel primo valore |
+| Clic / <kbd>Alt</kbd>+clic su una regolazione del pannello Regolazioni | La aggiunge subito / prima chiede nome, metodo e opacità |
+| Tenere premuto l'occhio con la freccia, nelle Proprietà di una regolazione | Mostra l'immagine con i valori di prima |
 | Trascinare sul quadro, con la finestra di un riempimento sfumatura o pattern aperta | Sposta la sfumatura o il pattern |
 | <kbd>Alt</kbd>+clic su *Tinta unita…*, dal pannello / dal menu | Prima la finestra con le opzioni / subito il colore |
 | Clic o trascinamento sul quadro, scegliendo il colore di un riempimento | Prende il colore dell'immagine |
@@ -3205,6 +3279,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Zoom | dall'1% al 6400% |
 | Sfumatura di una maschera | da 0 a 1000 pixel |
 | Scala di un riempimento sfumatura o pattern | da 1 a 1000% |
+| Luminosità / contrasto di una regolazione | da −150 a 150 / da −50 a 100; nel modo precedente da −100 a 100 tutti e due |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3234,6 +3309,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere o togliere quando si vuole (§ 15.40). |
 | **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
 | **Gruppo** | Una cartella che contiene livelli e altri gruppi (§ 15.19). |
 | **Livelli collegati** | Livelli che restano insieme quando si spostano o si trasformano, anche in gruppi diversi (§ 15.20). |
@@ -3278,6 +3354,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantacinquesima edizione: i livelli di regolazione, Luminosità/contrasto, e il pannello Regolazioni (§ 15.40, figure 15.89 e 15.90); §§ 15.1 e 15.15, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantaquattresima edizione: il riempimento pattern (§ 15.39, figure 15.87 e 15.88); § 15.1, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantatreesima edizione: il riempimento sfumatura (§ 15.38, figure 15.85 e 15.86); §§ 15.1 e 15.37, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantaduesima edizione: la sfumatura delle maschere ai bordi del quadro (§ 15.22). |

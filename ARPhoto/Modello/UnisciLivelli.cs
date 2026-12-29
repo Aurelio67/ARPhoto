@@ -24,7 +24,8 @@ public static class UnisciLivelli
       List<NodoLivello> scelti = albero.Scelti(stato.Selezionati);
       if (scelti.Count > 1)
       {
-         return scelti.Exists(n => n.Livello.Visibile) && RitagliInteri(albero, scelti) ? TipoUnione.Livelli : TipoUnione.Nessuna;
+         //Solo regolazioni: unite non avrebbero pixel, e l'immagine cambierebbe
+         return scelti.Exists(n => n.Livello.Visibile) && scelti.Exists(n => n.Livello.Contenuto is not RegolazioneLivello) && RitagliInteri(albero, scelti) ? TipoUnione.Livelli : TipoUnione.Nessuna;
       }
 
       NodoLivello nodo = scelti[0];

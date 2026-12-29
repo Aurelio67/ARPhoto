@@ -48,12 +48,13 @@ public partial class NuovoLivelloWindow : Window
       return finestra.Mostra(proprietaria, nomeProposto);
    }
 
-   /// <summary>Le scelte per un livello di riempimento: come per uno nuovo, senza il colore neutro</summary>
-   public static Task<OpzioniNuovoLivello?> ChiediRiempimento(Window proprietaria, StatoDocumento stato, string nomeProposto)
+   /// <summary>Le scelte per un livello di riempimento o di regolazione: come per uno nuovo, senza il colore neutro</summary>
+   public static Task<OpzioniNuovoLivello?> ChiediRiempimento(Window proprietaria, StatoDocumento stato, string nomeProposto, bool regolazione)
    {
       NuovoLivelloWindow finestra = new();
       finestra.Prepara(stato, nomeProposto, sotto: false);
-      finestra.Title = Lingua.Istanza.T("nuovoLivello.titoloRiempimento", "Nuovo livello di riempimento");
+      finestra.Title = regolazione ? Lingua.Istanza.T("nuovoLivello.titoloRegolazione", "Nuovo livello di regolazione")
+         : Lingua.Istanza.T("nuovoLivello.titoloRiempimento", "Nuovo livello di riempimento");
       finestra.RigaNeutro.IsVisible = false;
       finestra.Griglia.RowDefinitions.RemoveAt(3);
       return finestra.Mostra(proprietaria, nomeProposto);

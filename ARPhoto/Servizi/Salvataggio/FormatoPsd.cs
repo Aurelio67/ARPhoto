@@ -119,6 +119,13 @@ internal static partial class FormatoPsd
             continue;
          }
 
+         //Una regolazione non ha pixel: un riquadro vuoto, e quello che fa sta nei suoi blocchi
+         if (livello.Contenuto is RegolazioneLivello)
+         {
+            Aggiungi(livello, nessuno, [-1, 0, 1, 2], 0);
+            continue;
+         }
+
          byte[] rgba = Rgba(livello.Pixel);
          bool sfondo = livello.Sfondo;
          short[] id = sfondo ? [0, 1, 2] : [-1, 0, 1, 2];
@@ -144,8 +151,9 @@ internal static partial class FormatoPsd
       {
          lv.U32(0);
          lv.U32(0);
-         lv.U32(sezione == 0 ? (uint)a : 0);
-         lv.U32(sezione == 0 ? (uint)l : 0);
+         bool conPixel = sezione == 0 && livello.Contenuto is not RegolazioneLivello;
+         lv.U32(conPixel ? (uint)a : 0);
+         lv.U32(conPixel ? (uint)l : 0);
          lv.U16((ushort)id.Length);
          for (int i = 0; i < id.Length; i++)
          {
@@ -292,11 +300,60 @@ internal static partial class FormatoPsd
    //I pixel di un livello di riempimento ci sono, ma non sono loro il contenuto: chi sa leggerlo lo ridisegna
    private const int SenzaPixelSuoi = 0x18;
 
+   //Che cosa fa un livello di regolazione. Luminosità e contrasto hanno un blocco per il modo precedente e, per quello attuale, un altro che vale al suo posto
+   private static void Regolazione(Scrittore e, RegolazioneLivello regolazione)
+   {
+      const int Media = 127;
+      if (regolazione is not LuminositaContrasto valori)
+      {
+         throw new NotSupportedException(regolazione.GetType().Name);
+      }
+
+      LuminositaContrasto precedente = valori.ModoPrecedente ? valori : new(0, 0);
+      e.Byte("8BIMbrit"u8);
+      e.U32(8);
+      e.U16(unchecked((ushort)(short)precedente.Luminosita));
+      e.U16(unchecked((ushort)(short)precedente.Contrasto));
+      e.U16((ushort)(valori.ModoPrecedente ? Media : 0));
+      e.U16(0);
+      if (valori.ModoPrecedente)
+      {
+         return;
+      }
+
+      using MemoryStream blocco = new();
+      Scrittore s = new(blocco);
+      s.U32(16);
+      Descrittore d = new(s);
+      d.Inizio("null", 7);
+      d.Intero("Vrsn", 1);
+      d.Intero("Brgh", valori.Luminosita);
+      d.Intero("Cntr", valori.Contrasto);
+      d.Intero("means", Media);
+      d.Vero("Lab ", false);
+      d.Vero("useLegacy", false);
+      d.Vero("Auto", false);
+      while (blocco.Length % 4 != 0)
+      {
+         blocco.WriteByte(0);
+      }
+
+      e.Byte("8BIMCgEd"u8);
+      e.U32((uint)blocco.Length);
+      e.Byte(blocco.ToArray());
+   }
+
    //Il contenuto di un livello di riempimento: il suo colore, o la sfumatura o il pattern con tutto quello che dice come si stende
    private static void Contenuto(Scrittore e, RiempimentoLivello? contenuto)
    {
       if (contenuto is null)
       {
+         return;
+      }
+
+      if (contenuto is RegolazioneLivello regolazione)
+      {
+         Regolazione(e, regolazione);
          return;
       }
 

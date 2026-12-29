@@ -371,7 +371,7 @@ public partial class MainWindow : Window
 
    private Task<SKColor?> MostraOpzioniMaschera(SKColor attuale, Action<SKColor> prova) => OpzioniMascheraWindow.Mostra(this, attuale, prova);
 
-   private Task<OpzioniNuovoLivello?> ChiediNuovoRiempimento(StatoDocumento stato, string nome) => NuovoLivelloWindow.ChiediRiempimento(this, stato, nome);
+   private Task<OpzioniNuovoLivello?> ChiediNuovoRiempimento(StatoDocumento stato, string nome, bool regolazione) => NuovoLivelloWindow.ChiediRiempimento(this, stato, nome, regolazione);
 
    private Task<bool> MostraStileLivello(StileLivelloViewModel stile, DocumentoViewModel documento)
    {
