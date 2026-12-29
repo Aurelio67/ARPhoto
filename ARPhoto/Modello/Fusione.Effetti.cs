@@ -135,6 +135,13 @@ public static partial class Fusione
          return;
       }
 
+      if (!ritaglio && ConMetodo(effetto.Metodo) && foglio.SottoAlGruppo is SKImage sotto)
+      {
+         using SKShader colore = SKShader.CreateColor(effetto.Colore);
+         StendiNelGruppo(foglio, colore, effetto.Metodo, effetto.Opacita, sotto, foglio.GruppoVuoto);
+         return;
+      }
+
       using SKPaint pennello = PennelloEffetto(effetto.Metodo, effetto.Opacita, ritaglio);
       pennello.Color = effetto.Colore.WithAlpha(pennello.Color.Alpha);
       foglio.Tela.DrawRect(zona, pennello);

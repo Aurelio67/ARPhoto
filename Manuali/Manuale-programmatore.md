@@ -2821,6 +2821,8 @@ public abstract record RegolazioneLivello : RiempimentoLivello
 **Nella composizione** `Fusione` prende l'immagine già fatta, la ricolora con `Filtro` rendendola opaca (`Regolati`) e la disegna come il colore di un livello ritagliato su quello che c'è. Metodo, opacità, maschera, canali e soglie valgono così senza altro codice, e la trasparenza di sotto non cambia. Casi particolari:
 
 - **gruppo che attraversa e si prepara a parte** (riempimento sotto 100, effetti, livelli ritagliati, soglie, foratura): `RegolaIlGruppo` toglie i colori che c'erano sotto, cambia solo il contenuto del gruppo e li rimette;
+- **effetti con un metodo, in quel gruppo**: il contenuto è da solo sul foglio, ma il colore dell'effetto deve mescolarsi anche con quello che c'è sotto, come per ogni altro livello del gruppo. Lo fa `mescolaNelSolo`, che usa la stessa via di mezzo (`mescolaSulFoglio`) e del risultato tiene solo la parte del gruppo. Ci passano le tinte e tutto ciò che va da `Stendi` (`StendiNelGruppo`), tranne il rilievo, che guarda solo il gruppo, e la traccia (`Colpito`, con `ColoriDelGruppo.DaSolo`);
+- **regolazione che nel gruppo non ha niente sotto** (`ConLivelliPrima`): se i suoi effetti sono solo colori, il primo si mescola con il nero. Con una sfumatura, un'ombra, un bagliore, una foratura, o se il gruppo ha effetti suoi, vale la regola di sopra;
 - **ombra che non si fora**: sta sotto la regolazione, e viene ricolorata anche lei;
 - **foratura**: si ricolora quello che si scopre;
 - **effetti della regolazione**: si vedono anche dove sotto è trasparente.
@@ -2842,7 +2844,7 @@ public abstract record RegolazioneLivello : RiempimentoLivello
 5. il blocco del PSD in `FormatoPsd.Regolazione`.
 
 > [!NOTE]
-> Confronto con un programma esterno su 609 PSD (valori nei due modi, 27 metodi, maschere, ritagli, forature, canali, soglie, gruppi, 11 effetti, con e senza trasparenza) e 30 PSB, uguali ai PSD: 562 entro 4 livelli su 255 e 597 entro 8. Restano fuori *Dissolvi*, che sorteggia i punti; pochissimi punti di *Miscela dura* e *Dividi*; una sovrapposizione colore con metodo *Sovrapponi* su una regolazione dentro un gruppo che attraversa con riempimento sotto 100 (fino a 51).
+> Confronto con un programma esterno su 1292 PSD (valori nei due modi, 27 metodi, maschere, ritagli, forature, canali, soglie, gruppi, 11 effetti, con e senza trasparenza): 1116 entro 4 livelli su 255 e 1230 entro 8. Restano fuori *Dissolvi*, che sorteggia i punti; pochissimi punti di *Miscela dura*, *Dividi*, *Colore più scuro* e *Colore più chiaro*; qualche punto dei quadri senza sfondo (fino a 17); e, solo se la regolazione non ha niente sotto nel suo gruppo, due effetti di colore insieme e i quadri senza sfondo, dove le differenze sono grandi.
 >
 > Chi non usa le regolazioni ottiene gli stessi byte di prima: 4800 documenti a caso confrontati. A 21 megapixel una regolazione aggiunge circa 25 ms, tre circa 70.
 
@@ -3199,7 +3201,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
-| Dicembre 2026 | I livelli di regolazione, Luminosità/contrasto: § 9.47, `RegolazioneLivello`, `RegolazioneLivelli`, `Fusione.Regolazioni`, pannello Regolazioni, blocchi `brit` e `CgEd` del PSD, mappa dei file, prefissi `regolazione.` e `regolazioni.`. |
+| Dicembre 2026 | I livelli di regolazione, Luminosità/contrasto: § 9.47, `RegolazioneLivello`, `RegolazioneLivelli`, `Fusione.Regolazioni`, pannello Regolazioni, blocchi `brit` e `CgEd` del PSD, mappa dei file, prefissi `regolazione.` e `regolazioni.`. Poi gli effetti di una regolazione dentro un gruppo che attraversa (`StendiNelGruppo`). |
 | Dicembre 2026 | Il riempimento pattern: § 9.46, `RiempimentoPattern`, `ISceltaPattern`, `ProprietaRiempimentoViewModel` e `CampoStesura` comuni alla sfumatura, `Girato` con le misure, `InPiccolo`, §§ 9.44 e 9.45 aggiornati, mappa dei file. Gli effetti di un riempimento pieno non seguono più i bordi del quadro (§ 9.45). |
 | Dicembre 2026 | Il riempimento sfumatura: § 9.45, `RiempimentoSfumatura`, `Misurato` e `Rimisurato`, `ISceltaSfumatura`, `ProvaRiempimento`, `Fusione.ConFormaIntera`, 100 punti al massimo nei PSD, § 9.44 aggiornato, mappa dei file. |
 | Dicembre 2026 | La sfumatura delle maschere ai bordi del quadro: § 9.29, `Linee.Prolunga`. |

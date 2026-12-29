@@ -22,7 +22,7 @@ public static partial class Fusione
 
    /// <summary>Quello che si vede attraverso una foratura; null = trasparente. "Base" è quello che c'è sotto al gruppo che attraversa, se il suo insieme si prepara a parte: ci si mescolano i gruppi in Normale che contiene.
    /// "Dentro" è quello che l'insieme aveva già, da solo, quando comincia un gruppo che attraversa dentro di lui; null = niente</summary>
-   private sealed record Fori(SKImage? Superficiale, SKImage? Profondo, SKImage? Base = null, SKImage? Dentro = null)
+   private sealed record Fori(SKImage? Superficiale, SKImage? Profondo, SKImage? Base = null, SKImage? Dentro = null, bool ConLivelli = false)
    {
       public static Fori Nessuno { get; } = new(null, null);
 
@@ -217,13 +217,16 @@ public static partial class Fusione
       """;
 
    //Lo stesso per la traccia, e per un livello con effetti, che si disegnano come se non avessero bordi: "colpo" è il colore già velato, "dietro" quello che copre, con quello che c'è sotto al gruppo
-   private const string Colpito = """
+   private const string Colpito = MescolaNelSolo + """
       uniform shader baseGruppo;
       uniform shader giaCoperto;
       uniform shader copertoConOmbra;
+      uniform shader daSolo;
       float4 colpito(float2 p, float4 colpo, float4 dietro, float prima, float parte) {
          if (colpo.a <= 0.0 || parte <= 0.0) { return dietro; }
          float4 k = float4(baseGruppo.eval(p));
+         float4 solo = float4(daSolo.eval(p));
+         if (solo.a > 0.0) { return mescolaNelSolo(colore(colpo), parte, colpo.a, dietro, k, solo.r > 0.0); }
          return mescolaSulFoglio(colore(colpo), parte, colpo.a, float4(clamp(dietro.rgb - k.rgb * (1.0 - prima), 0.0, prima), prima), k, prima);
       }
 
@@ -366,12 +369,28 @@ public static partial class Fusione
       ? "const bool ammorbidito = true;\n" + MescolaTratti(metodo, ritaglio: false) + MescolaSulFoglio
       : "const bool ammorbidito = false;\n" + Mescola(metodo, false, false).Replace("float4 mescola(float4 sopra, float4 sotto)", "float4 mescola(float4 sopra, float4 sotto, float parte)").Replace("sopra *= pieno;", string.Empty) + MescolaSulFoglio;
 
-   /// <summary>Per mescolare la traccia e i colori di un livello con effetti sul foglio di un gruppo che attraversa: quello che c'è sotto al gruppo e quanto il foglio copre già</summary>
-   private sealed class ColoriDelGruppo(Livello livello, SKImage sotto, SKImage gia) : IDisposable
+   //Che cosa c'è sul foglio quando un effetto si mescola con i colori di un gruppo che attraversa: il gruppo con quello che ha sotto o, per una regolazione, il gruppo da solo, che può non avere ancora livelli
+   private enum NelGruppo
    {
-      private readonly SKShader _sotto = sotto.ToShader(), _gia = gia.ToShader();
+      SulFoglio,
+      DaSolo,
+      Vuoto
+   }
+
+   /// <summary>Per mescolare la traccia e i colori di un livello con effetti sul foglio di un gruppo che attraversa: quello che c'è sotto al gruppo e quanto il foglio copre già</summary>
+   private sealed class ColoriDelGruppo(Livello livello, SKImage sotto, SKImage gia, NelGruppo come = NelGruppo.SulFoglio) : IDisposable
+   {
+      private readonly SKShader _sotto = sotto.ToShader(), _gia = gia.ToShader(), _daSolo = SKShader.CreateColor(come switch { NelGruppo.Vuoto => SKColors.Red, NelGruppo.DaSolo => SKColors.Black, _ => SKColors.Transparent });
 
       public Livello Livello { get; } = livello;
+
+      /// <summary>Sul foglio c'è il gruppo da solo, senza quello che c'è sotto: è così per una regolazione</summary>
+      public bool DaSolo => come != NelGruppo.SulFoglio;
+
+      /// <summary>È una regolazione che nel gruppo non ha nessun livello sotto</summary>
+      public bool Vuoto => come == NelGruppo.Vuoto;
+
+      public SKImage Sotto => sotto;
 
       /// <summary>Quello che il foglio copre prima del livello</summary>
       public SKImage Gia => gia;
@@ -387,12 +406,14 @@ public static partial class Fusione
          figli["copertoConOmbra"] = conOmbra ?? _gia;
          figli["baseGruppo"] = _sotto;
          figli["giaCoperto"] = copre ?? _gia;
+         figli["daSolo"] = _daSolo;
       }
 
       public void Dispose()
       {
          _sotto.Dispose();
          _gia.Dispose();
+         _daSolo.Dispose();
       }
    }
 
@@ -416,7 +437,7 @@ public static partial class Fusione
    private static void SullaBase(Foglio foglio, IReadOnlyList<Livello> livelli, Livello gruppo, int da, int posto, SKRect? destinazione, Fori fori, SKImage sotto)
    {
       MascheraLivello? maschera = MascheraLivelli.Attiva(gruppo);
-      using SKImage prima = foglio.Adesso(), contenuto = foglio.AParte(sotto, t => DisegnaGruppo(t, livelli, da, posto, destinazione, fori with { Dentro = null })),
+      using SKImage prima = foglio.Adesso(), contenuto = foglio.AParte(sotto, t => DisegnaGruppo(t, livelli, da, posto, destinazione, fori with { Dentro = null, ConLivelli = false })),
          solo = foglio.AParte(null, t => DisegnaGruppo(t, livelli, da, posto, destinazione, null)),
          pieno = foglio.AParte(null, t => Applica(t, _gruppoPieno.Value, gruppo, sotto, contenuto, sotto, solo, totale: true)),
          forma = foglio.AParte(null, t => Gruppo(t, dove => dove.SenzaMatrice(c => c.DrawImage(solo, 0, 0)), MetodoFusione.Normale, 1, 1, maschera, destinazione));
@@ -479,7 +500,7 @@ public static partial class Fusione
       using SKImage prima = foglio.Adesso();
       //Il contenuto di un gruppo che attraversa si mescola per primo: i gruppi che ha dentro ricordano i loro colori per quando si disegnano da soli
       bool aParte = attraversa && (HaRitagliati(livelli, posto) || fondo.Riempimento < 1 || livelli[posto].Avanzata.ConSoglie || fondo.Avanzata.Foratura != Foratura.Nessuna || fondo.Effetti.SiVedono);
-      using SKImage? contenuto = attraversa ? foglio.AParte(prima, t => DisegnaGruppo(t, livelli, da, posto, destinazione, aParte ? fori with { Base = prima, Dentro = null } : fori)) : null;
+      using SKImage? contenuto = attraversa ? foglio.AParte(prima, t => DisegnaGruppo(t, livelli, da, posto, destinazione, aParte ? fori with { Base = prima, Dentro = null, ConLivelli = fondo.Effetti.SiVedono } : fori)) : null;
       if (attraversa && !aParte && ConRegolazioni(livelli, da, posto))
       {
          //Il contenuto cambia anche quello che c'è sotto, dove da solo non coprirebbe niente: vale tutto, e del gruppo restano canali, opacità e maschera
@@ -589,7 +610,7 @@ public static partial class Fusione
          }
 
          MetodoFusione metodo = dissolvi ? MetodoFusione.Normale : fondo.Metodo;
-         ColoriDelGruppo? colori = ConMetodo(metodo) ? foglio.Colori(fondo) : null;
+         ColoriDelGruppo? colori = ConMetodo(metodo) && !regola ? foglio.Colori(fondo) : null;
          SKRuntimeEffect effetto = ProgrammaPieno(metodo, fondo, ritaglio: regola, aPuntini: dissolvi, colori is not null);
          Applica(dove, effetto, fondo, dietro, solo, partenza, formaInsieme, dissolvi: dissolvi, coperto: coperto, colori: colori);
       }
@@ -636,6 +657,7 @@ public static partial class Fusione
 
       void Ritagliati(Foglio dove)
       {
+         dove = dove.SenzaRegolazione;
          //Un ritagliato che buca arriva al suo fondo o, se si mescola da solo, a quello che c'è sotto al gruppo di ritaglio
          using SKImage? base_ = insieme && ritagliati.Exists(l => l.Avanzata.Foratura != Foratura.Nessuna) ? dove.Copia() : null;
          foreach (Livello livello in ritagliati)
@@ -664,7 +686,7 @@ public static partial class Fusione
       if (livello.Effetti.SiVedono && (!livello.Avanzata.EffettiInsieme || foglio.Sagome(livello) is not null))
       {
          //Gli effetti coprono il livello già mescolato con quello che c'è sotto, come se non avesse bordi: la forma e l'opacità valgono alla fine per tutto
-         ColoriDelGruppo? colori = ConMetodo(metodo) ? foglio.Colori(livello) : null;
+         ColoriDelGruppo? colori = ConMetodo(metodo) && !Regola(livello) ? foglio.Colori(livello) : null;
          SKRuntimeEffect mescola = ProgrammaPieno(metodo, livello, ritaglio, aPuntini: dissolvi, colori is not null);
          //Gli effetti di una regolazione, invece, si vedono anche dove sotto non c'è niente
          ritaglio &= !Regola(livello) || livello.Ritaglio;

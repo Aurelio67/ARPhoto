@@ -148,7 +148,15 @@ public static partial class Fusione
       public VelaturaTraccia? Velatura(Livello livello) => velatura is not null && _originali.TryGetValue(livello, out Livello? originale) && ReferenceEquals(originale, velatura.Livello) ? velatura : null;
 
       /// <summary>Sul foglio di un gruppo che attraversa, quello che serve per mescolare la traccia e il livello che si sta disegnando</summary>
-      public ColoriDelGruppo? Colori(Livello livello) => colori is not null && _originali.TryGetValue(livello, out Livello? originale) && ReferenceEquals(originale, colori.Livello) ? colori : null;
+      public ColoriDelGruppo? Colori(Livello livello) => colori is { DaSolo: true } ? Regola(livello) && !livello.Ritaglio ? colori : null : colori is not null && _originali.TryGetValue(livello, out Livello? originale) && ReferenceEquals(originale, colori.Livello) ? colori : null;
+
+      /// <summary>Quello che c'è sotto al gruppo che attraversa, se sul foglio c'è il gruppo da solo e una sua regolazione vi disegna i suoi effetti</summary>
+      public SKImage? SottoAlGruppo => colori is { DaSolo: true } ? colori.Sotto : null;
+
+      public bool GruppoVuoto => colori is { Vuoto: true };
+
+      /// <summary>Lo stesso foglio per altri livelli, che con quella regolazione non c'entrano</summary>
+      public Foglio SenzaRegolazione => colori is { DaSolo: true } ? new(superficie, conSuperfici, sagome, mescolati, velatura) : this;
 
       /// <summary>I colori dei gruppi che attraversano già mescolati con quello che c'è sotto</summary>
       public Mescolati Mescolati => mescolati;
@@ -214,6 +222,7 @@ public static partial class Fusione
    //a quel rettangolo. Un livello ritagliato si vede solo dov'è il primo livello, o gruppo, non ritagliato sotto di lui, e sparisce se quello è nascosto
    private static void Disegna(Foglio tela, IReadOnlyList<Livello> livelli, int da, int a, int profondita, SKRect? destinazione, Fori fori)
    {
+      tela = tela.SenzaRegolazione;
       SKImage? gia = null;
       int fino = da;
       for (int i = da; i < a;)
@@ -246,7 +255,7 @@ public static partial class Fusione
 
          if (fori.Base is not null && Regola(fondo))
          {
-            RegolaIlGruppo(tela, fori.Base, GiaDisegnato(tela), t => Tutto(t, fondo, fori));
+            RegolaIlGruppo(tela, fondo, fori.Base, GiaDisegnato(tela), vuoto: !fori.ConLivelli && !ConLivelliPrima(livelli, da, inizio), t => Tutto(t, fondo, fori with { Superficiale = null, Profondo = null }));
             continue;
          }
 
@@ -344,8 +353,8 @@ public static partial class Fusione
             if (livello.Gruppo)
             {
                //Il contenuto di un gruppo che attraversa continua sullo stesso foglio
-               SKImage? dentro = metodo == MetodoFusione.Attraversa && fori.Base is not null && livelli.Skip(inizio).Take(posto - inizio).Any(GuardaIlFoglio) ? GiaDisegnato(dove) : null;
-               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori with { Dentro = dentro } : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione, tinta, ConSorteggioSuo(livello, ritagliati.Count > 0));
+               SKImage? dentro = metodo == MetodoFusione.Attraversa && fori.Base is not null && livelli.Skip(inizio).Take(posto - inizio).Any(l => GuardaIlFoglio(l) || (l.Visibile && Regola(l))) ? GiaDisegnato(dove) : null;
+               Gruppo(dove, t => DisegnaGruppo(t, livelli, inizio, posto, destinazione, metodo == MetodoFusione.Attraversa ? fori with { Dentro = dentro, ConLivelli = fori.ConLivelli || ConLivelliPrima(livelli, da, inizio) } : null), metodo, opacita, riempimento, MascheraLivelli.Attiva(livello), destinazione, tinta, ConSorteggioSuo(livello, ritagliati.Count > 0));
             }
             else
             {

@@ -191,6 +191,13 @@ public static partial class Fusione
          return;
       }
 
+      //Le luci e le ombre di un rilievo guardano solo il gruppo, non quello che ha sotto
+      if (!ritaglio && effetto is not ParteSmusso && ConMetodo(effetto.Metodo) && foglio.SottoAlGruppo is SKImage sotto)
+      {
+         StendiNelGruppo(foglio, colori, effetto.Metodo, effetto.Opacita, sotto);
+         return;
+      }
+
       using SKPaint pennello = PennelloOmbra(effetto.Metodo, effetto.Opacita, ritaglio);
       pennello.Shader = colori;
       foglio.Tela.DrawRect(zona, pennello);
