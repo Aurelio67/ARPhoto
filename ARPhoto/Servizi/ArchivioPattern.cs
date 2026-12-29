@@ -44,7 +44,7 @@ public sealed class ArchivioPattern : JsonConverter<Pattern>
    }
 
    /// <summary>
-   /// Cambia le impostazioni che tengono dei pattern: gli elenchi dei pattern e degli stili, e i valori predefiniti degli effetti. I disegni che dopo nessuno usa più si cancellano
+   /// Cambia le impostazioni che tengono dei pattern: gli elenchi dei pattern e degli stili, i valori predefiniti degli effetti e l'ultimo riempimento. I disegni che dopo nessuno usa più si cancellano
    /// </summary>
    public static void Aggiorna(Impostazioni impostazioni, Action cambia)
    {
@@ -75,6 +75,7 @@ public sealed class ArchivioPattern : JsonConverter<Pattern>
    [
       .. (impostazioni.Pattern ?? []).SelectMany(g => g.Pattern ?? [])
          .Append(impostazioni.SovrapposizionePattern?.Stesura?.Pattern).Append(impostazioni.Traccia?.Disegno?.Pattern).Append(impostazioni.Smusso?.Trama?.Stesura?.Pattern)
+         .Append(impostazioni.RiempimentoPattern?.Pattern)
          .Concat((impostazioni.Stili ?? []).SelectMany(g => g.Stili ?? []).Concat(impostazioni.StiliRecenti ?? []).Where(s => s is not null).SelectMany(s => ArchivioStili.Pattern(s)))
          .OfType<Pattern>().Where(p => PatternInclusi.Trova(p.Nome) is null)
    ];

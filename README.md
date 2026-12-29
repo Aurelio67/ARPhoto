@@ -57,6 +57,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - Give a layer a **ready-made style** with one click, or by dropping it on the canvas: gold, glass, wood, neon signs, buttons. There are 34 of them: hover over one to preview it on the canvas, search them by name, make new ones from your own layers, and exchange them through `.asl` files.
 - Add a **Solid Color** fill layer to set a background or a mood: it always covers the whole canvas and comes with its own mask. Watch the color change on the canvas while you choose it, pick one straight from the image, and change it whenever you like, on several fills at once too. It stays a fill layer in PSD files.
 - Or fill with a **gradient**, for a sky, a background or a light that fades to one side: drag it on the canvas, let it follow the part the mask reveals, or fit it to the document with one click. Every option is also in the Properties panel, to change whenever you like.
+- Or with a **pattern**, for fabric, a wall or a starry sky: turn it, scale it, drag it on the canvas and change it whenever you like. Where the pattern is transparent, the layer below shows through.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
 - Hide part of a layer without deleting it, using masks: white, black or from transparency. You can disable them, move or copy them between layers, and view them on their own or as an overlay.
@@ -138,7 +139,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1338 features, and as of December 2026, 214 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1338 features, and as of December 2026, 215 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -154,7 +155,7 @@ The catalog lists 1338 features, and as of December 2026, 214 are ready. The app
 | 9 | Formats, color and printing | 0 / 130 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color and gradient fill layers have arrived. Pattern fills come next.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. Adjustment layers come next.
 
 ## Manuals
 

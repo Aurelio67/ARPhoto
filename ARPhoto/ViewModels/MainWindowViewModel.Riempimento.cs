@@ -2,6 +2,7 @@ using ARPhoto.Catalogo;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
+using ARPhoto.Servizi;
 using ARPhoto.ViewModels.Documenti;
 using Serilog;
 using SkiaSharp;
@@ -9,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>
-/// I livelli di riempimento: Nuovo livello di riempimento, Opzioni contenuto livello e Rasterizza. Il colore o la sfumatura si provano sul quadro e nei pannelli mentre si scelgono,
+/// I livelli di riempimento: Nuovo livello di riempimento, Opzioni contenuto livello e Rasterizza. Il colore, la sfumatura o il pattern si provano sul quadro e nei pannelli mentre si scelgono,
 /// e valgono alla conferma, in una sola operazione; annullando non resta niente
 /// </summary>
 public sealed partial class MainWindowViewModel
@@ -23,13 +24,19 @@ public sealed partial class MainWindowViewModel
    /// <summary>La finestra mostra la scelta della sfumatura di un riempimento, che si può trascinare sul quadro del documento: vero se si conferma</summary>
    public event Func<SceltaSfumaturaViewModel, DocumentoViewModel, Task<bool>>? RichiestaSfumatura;
 
+   /// <summary>La finestra mostra la scelta del pattern di un riempimento, che si può trascinare sul quadro del documento: vero se si conferma</summary>
+   public event Func<SceltaPatternViewModel, DocumentoViewModel, Task<bool>>? RichiestaPattern;
+
    private void InizializzaRiempimento()
    {
       //Dal pannello si sceglie subito il contenuto; con Alt, prima nome, metodo e opacità
       _factory.Livelli.NuovaTinta = () => _ = NuovaTinta(conFinestra: AltSullaVoce);
       _factory.Livelli.NuovaSfumatura = () => _ = NuovaSfumatura(conFinestra: AltSullaVoce);
+      _factory.Livelli.NuovoPattern = () => _ = NuovoPattern(conFinestra: AltSullaVoce);
       _factory.Proprieta.Gradiente.Elenco = () => new ElencoSfumatureViewModel(_impostazioni.Impostazioni, _impostazioni.Salva);
-      _factory.Proprieta.Gradiente.Usa = CambiaSfumatura;
+      _factory.Proprieta.Gradiente.Usa = (documento, come) => CambiaRiempimento<RiempimentoSfumatura>(documento, Lingua.Istanza.T("cronologia.modificaSfumatura", "Modifica riempimento sfumatura"), come);
+      _factory.Proprieta.Pattern.Elenco = () => new ElencoPatternViewModel(_impostazioni.Impostazioni, _impostazioni.Salva);
+      _factory.Proprieta.Pattern.Usa = (documento, come) => CambiaRiempimento<RiempimentoPattern>(documento, Lingua.Istanza.T("cronologia.modificaPattern", "Modifica riempimento pattern"), come);
       _factory.Proprieta.ColoriRecenti = () => ColoreRecente.Elenco(_impostazioni.Impostazioni);
       _factory.Proprieta.UsaTinta = colore =>
       {
@@ -50,6 +57,9 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.newFillLayer.sfumatura":
             _ = NuovaSfumatura(conFinestra: !AltSullaVoce);
+            return true;
+         case "layer.newFillLayer.pattern":
+            _ = NuovoPattern(conFinestra: !AltSullaVoce);
             return true;
          case "layer.contentOptions":
             _ = CambiaContenuto();
@@ -111,6 +121,10 @@ public sealed partial class MainWindowViewModel
       (_impostazioni.Impostazioni.RiempimentoSfumatura ?? new()).Sana(riempimento: true), Lingua.Istanza.T("riempimento.sfumatura.scegli", "Riempimento sfumatura"), maschera, nuovo,
       Lingua.Istanza.T("cronologia.nuovaSfumatura", "Nuovo riempimento sfumatura"), "layer.newFillLayer.sfumatura"));
 
+   private Task NuovoPattern(bool conFinestra) => NuovoRiempimento(conFinestra, Lingua.Istanza.T("riempimento.pattern.nome", "Pattern {0}"), (documento, maschera, nuovo) => ScegliPattern(documento,
+      (_impostazioni.Impostazioni.RiempimentoPattern ?? new()).Sana(), Lingua.Istanza.T("riempimento.pattern.scegli", "Riempimento pattern"), maschera, nuovo,
+      Lingua.Istanza.T("cronologia.nuovoPattern", "Nuovo riempimento pattern"), "layer.newFillLayer.pattern"));
+
    /// <summary>Opzioni contenuto livello: il contenuto dei livelli di riempimento selezionati dello stesso tipo del più alto, tutti insieme. Si parte da quello suo</summary>
    private async Task CambiaContenuto()
    {
@@ -142,6 +156,11 @@ public sealed partial class MainWindowViewModel
                indici.Count == 1 ? Lingua.Istanza.F("riempimento.sfumatura.scegliDi", livello.Nome) : Lingua.Istanza.F("riempimento.sfumatura.scegliPiu", indici.Count),
                livello.Maschera, Cambia, Lingua.Istanza.T("cronologia.modificaSfumatura", "Modifica riempimento sfumatura"), "layer.contentOptions");
             break;
+         case RiempimentoPattern pattern:
+            _ = await ScegliPattern(documento, pattern.Stesura,
+               indici.Count == 1 ? Lingua.Istanza.F("riempimento.pattern.scegliDi", livello.Nome) : Lingua.Istanza.F("riempimento.pattern.scegliPiu", indici.Count),
+               livello.Maschera, Cambia, Lingua.Istanza.T("cronologia.modificaPattern", "Modifica riempimento pattern"), "layer.contentOptions");
+            break;
       }
 
       StatoDocumento Cambia(StatoDocumento s, RiempimentoLivello contenuto) => RiempimentoLivelli.Cambia(s, indici, contenuto);
@@ -164,18 +183,18 @@ public sealed partial class MainWindowViewModel
       _factory.Proprieta.AggiornaTinta();
    }
 
-   //Una voce della sfumatura cambiata nel pannello Proprietà: ogni livello tiene le altre sue
-   private void CambiaSfumatura(DocumentoViewModel documento, Func<StatoDocumento, IReadOnlyList<int>, StatoDocumento> come)
+   //Una voce della sfumatura o del pattern cambiata nel pannello Proprietà: ogni livello tiene le altre sue
+   private void CambiaRiempimento<T>(DocumentoViewModel documento, string nome, Func<StatoDocumento, IReadOnlyList<int>, StatoDocumento> come) where T : RiempimentoLivello
    {
       StatoDocumento stato = documento.Documento.Stato;
-      IReadOnlyList<int> indici = RiempimentoLivelli.Di<RiempimentoSfumatura>(stato);
+      IReadOnlyList<int> indici = RiempimentoLivelli.Di<T>(stato);
       if (indici.Count == 0)
       {
          Messaggio = MotivoNoContenuto(stato);
          return;
       }
 
-      Modifica(documento, Lingua.Istanza.T("cronologia.modificaSfumatura", "Modifica riempimento sfumatura"), "layer.contentOptions", s => come(s, indici), indici);
+      Modifica(documento, nome, "layer.contentOptions", s => come(s, indici), indici);
    }
 
    /// <summary>La finestra del colore, con le prove sul quadro e nei pannelli. Vero se si è confermato</summary>
@@ -236,6 +255,32 @@ public sealed partial class MainWindowViewModel
       prova.Ferma();
       Modifica(documento, nome, idFunzione, s => con(s, new RiempimentoSfumatura(scelta.Scelta)));
       _impostazioni.Impostazioni.RiempimentoSfumatura = scelta.Scelta.AlCentro();
+      _impostazioni.Salva();
+      return true;
+   }
+
+   /// <summary>La finestra del pattern, con le prove sul quadro e nei pannelli. Vero se si è confermato; il prossimo riempimento partirà da questo</summary>
+   /// <param name="maschera">Quella del livello, da cui il pattern può cominciare</param>
+   /// <param name="con">Il documento con quel riempimento</param>
+   private async Task<bool> ScegliPattern(DocumentoViewModel documento, StesuraPattern iniziale, string titolo, MascheraLivello? maschera, Func<StatoDocumento, RiempimentoLivello, StatoDocumento> con, string nome, string idFunzione)
+   {
+      if (RichiestaPattern is null)
+      {
+         return false;
+      }
+
+      SceltaPatternViewModel? scelta = null;
+      using ProvaRiempimento prova = new(documento, s => con(s, new RiempimentoPattern(scelta!.Scelta)));
+      scelta = new(iniziale, maschera, new ElencoPatternViewModel(_impostazioni.Impostazioni, _impostazioni.Salva), prova.Aggiorna) { Titolo = titolo };
+      prova.Mostra();
+      if (!await RichiestaPattern(scelta, documento))
+      {
+         return false;
+      }
+
+      prova.Ferma();
+      Modifica(documento, nome, idFunzione, s => con(s, new RiempimentoPattern(scelta.Scelta)));
+      ArchivioPattern.Aggiorna(_impostazioni.Impostazioni, () => _impostazioni.Impostazioni.RiempimentoPattern = scelta.Scelta.DaCapo());
       _impostazioni.Salva();
       return true;
    }
@@ -348,7 +393,7 @@ public sealed partial class MainWindowViewModel
    {
       switch (funzione.Id)
       {
-         case "layer.newFillLayer.tintaUnita" or "layer.newFillLayer.sfumatura":
+         case "layer.newFillLayer.tintaUnita" or "layer.newFillLayer.sfumatura" or "layer.newFillLayer.pattern":
             voce.Attiva = stato is not null;
             break;
          case "layer.contentOptions":

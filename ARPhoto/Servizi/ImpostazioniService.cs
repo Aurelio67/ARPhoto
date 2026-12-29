@@ -96,6 +96,9 @@ public sealed class Impostazioni
    /// <summary>L'ultima sfumatura confermata per un livello di riempimento: da lì parte il prossimo</summary>
    public StesuraSfumatura? RiempimentoSfumatura { get; set; }
 
+   /// <summary>L'ultimo pattern confermato per un livello di riempimento: da lì parte il prossimo. Si cambia con <see cref="ArchivioPattern.Aggiorna"/></summary>
+   public StesuraPattern? RiempimentoPattern { get; set; }
+
    /// <summary>I gruppi di sfumature, se l'utente li ha cambiati; null = quelli inclusi</summary>
    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
    public List<GruppoGradienti>? Sfumature { get; set; }

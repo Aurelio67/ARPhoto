@@ -8,7 +8,7 @@ using SkiaSharp;
 
 namespace ARPhoto.ViewModels.Pannelli;
 
-/// <summary>Il contenuto di un livello di riempimento in piccolo, per la sua riga nel pannello Livelli: il colore, o la sfumatura stesa come sul quadro, sopra gli scacchi se è trasparente</summary>
+/// <summary>Il contenuto di un livello di riempimento in piccolo, per la sua riga nel pannello Livelli: il colore, la sfumatura stesa come sul quadro o il pattern, sopra gli scacchi se è trasparente</summary>
 internal static class CampioneRiempimento
 {
    private const int Lato = 96, Quadretto = 12;
@@ -24,7 +24,7 @@ internal static class CampioneRiempimento
          return new SolidColorBrush(Color.FromRgb(tinta.Colore.Red, tinta.Colore.Green, tinta.Colore.Blue));
       }
 
-      using SKBitmap disegno = contenuto.Dipingi(Lato, Lato, null), campione = StatoDocumento.NuovaBitmap(Lato, Lato);
+      using SKBitmap disegno = contenuto.InPiccolo(Lato), campione = StatoDocumento.NuovaBitmap(Lato, Lato);
       using (SKCanvas tela = new(campione))
       using (SKPaint scuro = new() { Color = new SKColor(204, 204, 204) })
       {

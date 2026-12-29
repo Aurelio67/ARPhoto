@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Pannello Proprietà del documento attivo. Con un livello di riempimento: il suo colore, o la sua sfumatura. Con una maschera di livello: densità e sfumatura, che si provano sul quadro, e i comandi per migliorarla, applicarla,
+/// Pannello Proprietà del documento attivo. Con un livello di riempimento: il suo colore, la sua sfumatura o il suo pattern. Con una maschera di livello: densità e sfumatura, che si provano sul quadro, e i comandi per migliorarla, applicarla,
 /// disattivarla ed eliminarla. Con più livelli selezionati vale per tutte le loro maschere. Le proprietà del livello e del documento arrivano con le loro funzioni
 /// </summary>
 public sealed partial class ProprietaViewModel : PannelloViewModel
@@ -33,6 +33,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Densita = new(this, sfumatura: false);
       Sfumatura = new(this, sfumatura: true);
       Gradiente = new(this);
+      Pattern = new(this);
       Scegli = new("layer.layerMask.edit", MaterialIconKind.CircleBoxOutline, _ => ScegliMaschera(), TestoScegli, () => HaMaschera ? Unica : PuoAggiungere, () => Attiva);
       Vettoriale = new("layer.vectorMask.add", MaterialIconKind.VectorSquarePlus, Esegui);
       Migliora =
@@ -138,7 +139,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    public bool HaTinta => Riempimento is not null;
 
    /// <summary>Sopra la maschera c'è il contenuto di un livello di riempimento</summary>
-   public bool HaContenuto => HaTinta || Gradiente.Ha;
+   public bool HaContenuto => HaTinta || Gradiente.Ha || Pattern.Ha;
 
    public IBrush? Tinta => Riempimento?.Contenuto is TintaUnita tinta ? new SolidColorBrush(Color.FromRgb(tinta.Colore.Red, tinta.Colore.Green, tinta.Colore.Blue)) : null;
 
@@ -188,6 +189,9 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
 
    /// <summary>La sfumatura di un livello di riempimento</summary>
    public ProprietaSfumaturaViewModel Gradiente { get; }
+
+   /// <summary>Il pattern di un livello di riempimento</summary>
+   public ProprietaPatternViewModel Pattern { get; }
 
    public CampoMaschera Densita { get; }
 
@@ -277,6 +281,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Densita.AggiornaTesti();
       Sfumatura.AggiornaTesti();
       Gradiente.AggiornaTesti();
+      Pattern.AggiornaTesti();
       foreach (PulsanteLivelli pulsante in _pulsanti)
       {
          pulsante.AggiornaTesti();
@@ -296,6 +301,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Densita.Lascia();
       Sfumatura.Lascia();
       Gradiente.Lascia();
+      Pattern.Lascia();
       LiberaProva([]);
       Aggiorna();
    }
@@ -306,6 +312,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Densita.Annulla();
       Sfumatura.Annulla();
       Gradiente.Annulla();
+      Pattern.Annulla();
       Aggiorna();
    }
 
@@ -314,6 +321,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Densita.Aggiorna();
       Sfumatura.Aggiorna();
       Gradiente.Aggiorna();
+      Pattern.Aggiorna();
       foreach (PulsanteLivelli pulsante in _pulsanti)
       {
          pulsante.AggiornaAttivo();
@@ -345,6 +353,7 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
       Densita.Conferma();
       Sfumatura.Conferma();
       Gradiente.ConfermaInSospeso();
+      Pattern.ConfermaInSospeso();
    }
 
    //Sfumare e comporre un'immagine grande richiede tempo: prima si muove il cursore, poi si mostra solo l'ultimo valore chiesto

@@ -152,6 +152,7 @@ public sealed partial class RigaLivello : ObservableObject
    {
       TintaUnita tinta => Lingua.Istanza.F("riempimento.tinta.suggerimento", ColoreRecente.CodiceDi(tinta.Colore)),
       RiempimentoSfumatura { Stesura: var s } => Lingua.Istanza.F("riempimento.sfumatura.suggerimento", StileLivelloViewModel.NomiStili(traccia: true)[(int)s.Stile], s.Angolo, s.Scala),
+      RiempimentoPattern { Stesura: var p } => Lingua.Istanza.F("riempimento.pattern.suggerimento", VocePattern.NomeDi(p.Pattern), p.Angolo, p.Scala),
       _ => null
    };
 
@@ -479,6 +480,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>Dal pulsante: un livello di riempimento sfumatura, scegliendo subito la sfumatura</summary>
    public Action? NuovaSfumatura { get; set; }
+
+   /// <summary>Dal pulsante: un livello di riempimento pattern, scegliendo subito il pattern</summary>
+   public Action? NuovoPattern { get; set; }
 
    /// <summary>La scopa: si spegne con il solo Sfondo</summary>
    public PulsanteLivelli Pulizia { get; }
@@ -1169,7 +1173,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       [
          Riempimento("layer.newFillLayer.tintaUnita", () => NuovaTinta?.Invoke()),
          Riempimento("layer.newFillLayer.sfumatura", () => NuovaSfumatura?.Invoke()),
-         Voce("layer.newFillLayer.pattern", HaDocumento),
+         Riempimento("layer.newFillLayer.pattern", () => NuovoPattern?.Invoke()),
          VoceMenu.Separatore,
          .. CatalogoFunzioni.IdRegolazioni.Select(id => id is null ? VoceMenu.Separatore : Voce(id, HaDocumento))
       ];

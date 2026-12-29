@@ -27,16 +27,17 @@ public static class RiempimentoLivelli
    /// <summary>I livelli indicati prendono quel contenuto. Se ce l'hanno già tutti è lo stesso stato</summary>
    public static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, RiempimentoLivello contenuto) => Cambia(stato, indici, _ => contenuto);
 
-   /// <summary>Le sfumature dei livelli indicati cambiano, ognuna a partire dalla sua: quello che non si tocca resta diverso da un livello all'altro</summary>
-   public static StatoDocumento CambiaSfumature(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<StesuraSfumatura, StesuraSfumatura> come) =>
-      Cambia(stato, indici, c => c is RiempimentoSfumatura sfumatura ? sfumatura with { Stesura = come(sfumatura.Stesura) } : c);
+   /// <summary>I contenuti dei livelli indicati cambiano, ognuno a partire dal suo: quello che non si tocca resta diverso da un livello all'altro</summary>
+   public static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<RiempimentoLivello, RiempimentoLivello> come) => Cambia(stato, indici, (_, c) => come(c));
+
+   /// <summary>I pattern dei livelli indicati cominciano dall'origine, ognuno dalla sua</summary>
+   public static StatoDocumento AllOrigine(StatoDocumento stato, IReadOnlyCollection<int> indici) =>
+      Cambia(stato, indici, (l, c) => c is RiempimentoPattern pattern ? pattern with { Stesura = RiempimentoPattern.AllOrigine(pattern.Stesura, l.Maschera) } : c);
 
    /// <summary>Le sfumature dei livelli indicati vanno da un bordo all'altro del documento, ognuna partendo da dove si misura</summary>
    public static StatoDocumento SulDocumento(StatoDocumento stato, IReadOnlyCollection<int> indici) =>
       Cambia(stato, indici, (l, c) => c is RiempimentoSfumatura sfumatura
          ? sfumatura with { Stesura = sfumatura.Stesura.SulDocumento(c.Misurato(stato.Larghezza, stato.Altezza, l.Maschera), stato.Larghezza, stato.Altezza) } : c);
-
-   private static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<RiempimentoLivello, RiempimentoLivello> come) => Cambia(stato, indici, (_, c) => come(c));
 
    private static StatoDocumento Cambia(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<Livello, RiempimentoLivello, RiempimentoLivello> come)
    {

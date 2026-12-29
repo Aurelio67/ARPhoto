@@ -2243,7 +2243,7 @@ La media vale per i colori se i punti di colore sono più di due, e per l'opacit
 | `Modello/StesaPattern.cs`, `Modello/IStesa.cs` | Il colore di ogni punto; `IStesa` è ciò che ha in comune con `StesaSfumatura` |
 | `Servizi/FilePattern.cs`, `Servizi/Descrittori.cs` | I file `.pat`, e i descrittori che usano con PSD e `.grd` |
 | `Servizi/ArchivioPattern.cs` | I pattern nelle impostazioni, con i disegni in file PNG |
-| `ViewModels/StileLivelloViewModel.Pattern.cs`, `Views/PatternEffettoView` | I comandi di un pattern, uguali nella sua pagina, in quella della Traccia e nella Texture del rilievo |
+| `ViewModels/StileLivelloViewModel.Pattern.cs`, `Views/PatternEffettoView` | I comandi di un pattern, uguali nella sua pagina, in quella della Traccia, nella Texture del rilievo e nella finestra di un riempimento (`ISceltaPattern`, § 9.46) |
 | `ViewModels/ElencoGruppiViewModel.cs`, `Views/ElencoGruppiView`, `Views/ElencoGruppiWindow` | L'elenco a gruppi, in comune con le sfumature |
 | `ViewModels/ElencoPatternViewModel.cs`, `Views/ElencoPatternView.cs` | Quello che l'elenco dei pattern ha di suo |
 
@@ -2676,8 +2676,9 @@ public abstract record RiempimentoLivello
    public SKBitmap Dipingi(int larghezza, int altezza, MascheraLivello? maschera);   //misura e dipinge
    public abstract SKBitmap Dipingi(int larghezza, int altezza, SKRectI su);
    public virtual SKRectI Misurato(int larghezza, int altezza, MascheraLivello? maschera);
-   public virtual RiempimentoLivello Girato(TipoRotazione tipo);
+   public virtual RiempimentoLivello Girato(TipoRotazione tipo, int larghezza, int altezza);   //le misure sono quelle di prima
    public virtual bool ConTrasparenza { get; }
+   public virtual SKBitmap InPiccolo(int lato);   //la miniatura nella riga del livello
 }
 
 public sealed record TintaUnita(SKColor Colore) : RiempimentoLivello { … }
@@ -2700,12 +2701,12 @@ documento.MostraInCorso(null, null);      //torna il documento
 
 **In PSD e PSB** il livello ha i suoi pixel, i bit `0x18` nei contrassegni (i pixel non sono il contenuto) e il blocco `8BIMSoCo`, prima del nome: la versione 16 e un descrittore con il colore. Senza quei bit il file si apre lo stesso, ma come livello di pixel.
 
-**Come si aggiunge un riempimento** (resta il pattern; la sfumatura è l'esempio completo, § 9.45):
+**Come si aggiunge un riempimento** (l'esempio completo è la sfumatura, § 9.45; il più breve il pattern, § 9.46):
 
 1. un `record` che deriva da `RiempimentoLivello`, con il suo `Dipingi` e, se servono, `Misurato`, `Girato` e `ConTrasparenza`;
 2. il comando in `EseguiRiempimento` e le condizioni in `AggiornaVociRiempimento`;
 3. il ramo in `CambiaContenuto`, che apre la finestra giusta;
-4. la sezione in `ProprietaView` e il disegno della riga in `CampioneRiempimento`;
+4. la sezione in `ProprietaView`, derivata da `ProprietaRiempimentoViewModel` se il contenuto ha un angolo e una scala, e `InPiccolo` se la miniatura della riga è diversa dal disegno intero;
 5. il blocco del PSD in `FormatoPsd.Contenuto`;
 6. se le misure dipendono dal documento, che cosa succede ruotandolo.
 
@@ -2724,10 +2725,11 @@ documento.MostraInCorso(null, null);      //torna il documento
 |---|---|
 | `Modello/RiempimentoLivello.cs` | `RiempimentoSfumatura`, con una `StesuraSfumatura` (§ 9.36) |
 | `Modello/Gradiente.cs` | In `StesuraSfumatura`: `Spostata`, `Girata`, `SulDocumento` e i limiti della scala di un riempimento |
-| `Modello/RiempimentoLivelli.cs` | `CambiaSfumature`, `SulDocumento`, `Rimisurato`, `Simili` |
+| `Modello/RiempimentoLivelli.cs` | `Cambia` (un contenuto a partire da quello di ogni livello), `SulDocumento`, `Rimisurato`, `Simili` |
 | `ViewModels/ISceltaSfumatura.cs` | Quello che serve a `SfumaturaEffettoView`: lo danno la finestra degli effetti e quella del riempimento |
 | `ViewModels/SceltaSfumaturaViewModel.cs`, `Views/SfumaturaRiempimentoWindow` | La finestra, con il trascinamento sul quadro |
-| `ViewModels/Pannelli/ProprietaSfumaturaViewModel.cs`, `CampoSfumatura.cs`, `Views/Pannelli/ProprietaSfumaturaView` | Le opzioni nelle Proprietà |
+| `ViewModels/Pannelli/ProprietaRiempimentoViewModel.cs`, `CampoStesura.cs` | Quello che la sfumatura e il pattern hanno in comune nelle Proprietà: i livelli, l'angolo, la scala, la prova |
+| `ViewModels/Pannelli/ProprietaSfumaturaViewModel.cs`, `Views/Pannelli/ProprietaSfumaturaView` | Le opzioni della sfumatura |
 | `ViewModels/Pannelli/CampioneRiempimento.cs` | La miniatura nella riga del livello, ricordata per contenuto |
 
 **Su che cosa si misura.** Con *Allinea al livello* il riquadro è quello dei punti in cui la maschera arriva almeno a metà (128), senza contare densità e sfumatura; lo dà `MascheraLivelli.Visibile`. Se la maschera manca, è disattivata, nasconde tutto o lascia vedere quello che è oltre il quadro, vale tutto il documento. I pixel dipendono quindi dalla maschera, e chi la cambia passa da `MascheraLivelli.Cambia`, che chiama `RiempimentoLivelli.Rimisurato`: ridipinge solo se il riquadro è diverso.
@@ -2737,12 +2739,14 @@ SKRectI su = contenuto.Misurato(larghezza, altezza, maschera);
 SKBitmap pixel = contenuto.Dipingi(larghezza, altezza, su);
 ```
 
+**Oltre il quadro.** Un riempimento continua fuori dal quadro, o come la sua maschera: ombre, bagliori, smussi, finitura e traccia non disegnano una cornice lungo i bordi. Anche questo lo fa `ConFormaIntera`, per i riempimenti pieni che hanno uno di quegli effetti.
+
 **Dove è trasparente.** Un riempimento ha la forma della sua maschera anche dove i colori sono trasparenti: la trasparenza vela solo il contenuto, come un *Riempimento* che cambia da un punto all'altro. È quello che succede a un livello con `TrasparenzaForma` spenta, quindi `Fusione.ConFormaIntera` la spegne prima di comporre, senza toccare il documento. Conta per gli effetti, per gli otto metodi in cui il riempimento ammorbidisce il colore, per *Dissolvi* e per le forature. `Fusione.Rasterizzato` la spegne davvero quando serve, così l'immagine resta la stessa.
 
-**La prova** è `ProvaRiempimento`, in `MainWindowViewModel.Riempimento.cs`, comune alla tinta e alla sfumatura: riceve come cambia lo stato, mostra l'ultima scelta e libera le bitmap delle altre. Con più livelli, le Proprietà cambiano solo la voce toccata:
+**La prova** è `ProvaRiempimento`, in `MainWindowViewModel.Riempimento.cs`, comune a tutti i riempimenti: riceve come cambia lo stato, mostra l'ultima scelta e libera le bitmap delle altre. Con più livelli, le Proprietà cambiano solo la voce toccata:
 
 ```csharp
-RiempimentoLivelli.CambiaSfumature(stato, indici, s => s with { Angolo = angolo });
+RiempimentoLivelli.Cambia(stato, indici, c => new RiempimentoSfumatura(((RiempimentoSfumatura)c).Stesura with { Angolo = angolo }));
 ```
 
 **In PSD e PSB** il blocco è `8BIMGdFl`: la versione 16 e il descrittore che usano anche gli effetti. Una sfumatura con più di 100 colori, o più di 100 opacità, farebbe perdere il riempimento a chi apre il file: `RampaSfumatura.ConMenoPunti` tiene i 100 che contano di più, partendo dagli estremi e aggiungendo ogni volta il punto più lontano da quello che si vedrebbe senza di lui. Serve alle sfumature a disturbo, che si scrivono con 129 punti, e vale anche per gli effetti.
@@ -2751,6 +2755,39 @@ RiempimentoLivelli.CambiaSfumature(stato, indici, s => s with { Angolo = angolo 
 > Confronto con un programma esterno, su 473 file: stili, angoli, scale da 1 a 1000, spostamenti, maschere, rotazioni, passaggi, 27 metodi in due contesti, effetti, ritagli, forature, gruppi e dieci PSB. Tutti si riaprono come riempimenti sfumatura; dopo averli fatti ridisegnare la geometria è uguale entro 3 livelli su 255. Fuori restano *Dissolvi*, casuale; pochi punti di metodi con soglie nette; i passaggi diversi da *Classico* con punti medi spostati (fino a 15, come negli effetti); il taglio netto di *Ad angolo* e i bordi delle *Strisce*, per meno di un pixel; il disturbo, che ha meno punti.
 >
 > Il resto dà gli stessi byte di prima: 102 documenti confrontati, immagine e PSD. A 21 megapixel la sfumatura si dipinge in 7–30 ms, secondo lo stile.
+
+### 9.46 I livelli di riempimento: Pattern (fase 5)
+
+**ID:** `layer.newFillLayer.pattern`; `layer.contentOptions` lo riconosce dal contenuto.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/RiempimentoLivello.cs` | `RiempimentoPattern`, con una `StesuraPattern` (§ 9.37), e la regola dell'origine |
+| `Modello/RiempimentoLivelli.cs` | `AllOrigine`, per ogni livello dalla sua maschera |
+| `ViewModels/ISceltaPattern.cs` | Quello che serve a `PatternEffettoView`: lo danno la finestra degli effetti e quella del riempimento |
+| `ViewModels/SceltaPatternViewModel.cs`, `Views/PatternRiempimentoWindow` | La finestra, con il trascinamento sul quadro |
+| `ViewModels/Pannelli/ProprietaPatternViewModel.cs`, `Views/Pannelli/ProprietaPatternView` | Le opzioni nelle Proprietà |
+
+**Che cosa è diverso dalla sfumatura.** Il disegno si stende contando dall'angolo del documento: i pixel non dipendono dalla maschera, e `Misurato` resta quello di base. La maschera conta solo quando si sceglie *Allinea all'origine*, che scrive l'inizio una volta per tutte:
+
+```csharp
+//Collegato: l'angolo della parte che la maschera lascia vedere; altrimenti quello del documento
+public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera) =>
+   stesura.Collegato && MascheraLivelli.Visibile(maschera) is SKRectI visibile ? visibile.Location : default;
+```
+
+**Girando il quadro** gira anche il disegno (`Pattern.Girato`) e si sposta l'inizio, che dipende dalle misure del documento: per questo `Girato` le riceve. L'immagine resta la stessa di un livello di pixel girato, punto per punto quando l'angolo è 0.
+
+**La miniatura** nella riga non è il quadro rimpicciolito, dove il disegno diventerebbe un grigio: `InPiccolo` mostra una ripetizione, con il suo angolo ma non con la sua scala.
+
+**L'ultimo pattern** sta in `Impostazioni.RiempimentoPattern`. Il suo disegno può essere un file della cartella `Pattern`, quindi si cambia con `ArchivioPattern.Aggiorna`, che cancella i file che nessuno usa più; `ArchivioPattern.Usati` conta anche lui.
+
+**In PSD e PSB** il blocco è `8BIMPtFl`: la versione 16 e un descrittore con il nome e l'identità del pattern, l'angolo, la scala, il collegamento e l'inizio in pixel. Il disegno va nel blocco `Patt` insieme a quelli degli effetti (`FormatoPsd.Pattern`).
+
+> [!NOTE]
+> Confronto con un programma esterno su 649 documenti PSD e PSB (scale da 1 a 1000, 27 metodi, 11 effetti, maschere, rotazioni, ritagli, forature, gruppi), più 140 per gli effetti lungo i bordi del quadro. Senza angolo un disegno pieno è uguale entro 1–3 livelli su 255, a ogni scala e posizione, e con gli effetti entro 8. Restano fuori: *Dissolvi*, che sorteggia i punti; pochi punti di *Colore più scuro* e *Colore più chiaro*, dove due colori quasi pari si scambiano; i disegni girati, che là hanno giunte seghettate fra una mattonella e l'altra (§ 9.37); la giunta di un disegno ingrandito che è pieno da una parte e trasparente dall'altra. A 21 megapixel il disegno si stende in 4–34 ms.
 
 <div style="page-break-after: always;"></div>
 
@@ -3025,7 +3062,9 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Views/SoloQuadro.cs`, `ViewModels/IScelteSulQuadro.cs` | Con la finestra Stile livello, o del colore di un riempimento, aperta risponde solo il quadro (§§ 9.34 e 9.44) |
 | `ARPhoto/ViewModels/SceltaTintaViewModel.cs` | Il colore di un livello di riempimento, con il contagocce (§ 9.44) |
 | `ARPhoto/ViewModels/SceltaSfumaturaViewModel.cs`, `ISceltaSfumatura.cs`, `Views/SfumaturaRiempimentoWindow.axaml` | La sfumatura di un livello di riempimento (§ 9.45) |
-| `ARPhoto/ViewModels/Pannelli/ProprietaSfumaturaViewModel.cs`, `CampoSfumatura.cs`, `CampioneRiempimento.cs`, `Views/Pannelli/ProprietaSfumaturaView.axaml` | La sfumatura nelle Proprietà e la miniatura di un riempimento (§ 9.45) |
+| `ARPhoto/ViewModels/SceltaPatternViewModel.cs`, `ISceltaPattern.cs`, `Views/PatternRiempimentoWindow.axaml` | Il pattern di un livello di riempimento (§ 9.46) |
+| `ARPhoto/ViewModels/Pannelli/ProprietaRiempimentoViewModel.cs`, `CampoStesura.cs`, `CampioneRiempimento.cs` | Le parti comuni ai riempimenti nelle Proprietà e la loro miniatura (§§ 9.45 e 9.46) |
+| `ARPhoto/ViewModels/Pannelli/ProprietaSfumaturaViewModel.cs`, `ProprietaPatternViewModel.cs`, `Views/Pannelli/ProprietaSfumaturaView.axaml`, `ProprietaPatternView.axaml` | La sfumatura e il pattern nelle Proprietà (§§ 9.45 e 9.46) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
@@ -3101,6 +3140,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Il riempimento pattern: § 9.46, `RiempimentoPattern`, `ISceltaPattern`, `ProprietaRiempimentoViewModel` e `CampoStesura` comuni alla sfumatura, `Girato` con le misure, `InPiccolo`, §§ 9.44 e 9.45 aggiornati, mappa dei file. Gli effetti di un riempimento pieno non seguono più i bordi del quadro (§ 9.45). |
 | Dicembre 2026 | Il riempimento sfumatura: § 9.45, `RiempimentoSfumatura`, `Misurato` e `Rimisurato`, `ISceltaSfumatura`, `ProvaRiempimento`, `Fusione.ConFormaIntera`, 100 punti al massimo nei PSD, § 9.44 aggiornato, mappa dei file. |
 | Dicembre 2026 | La sfumatura delle maschere ai bordi del quadro: § 9.29, `Linee.Prolunga`. |
 | Dicembre 2026 | I livelli di riempimento, Tinta unita: § 9.44, `Livello.Contenuto`, `RiempimentoLivelli`, `DocumentoViewModel.Visto` e `MostraInCorso`, `IScelteSulQuadro`, `BlocchiLivelli.Messo`, blocco `SoCo` del PSD, § 9.34 aggiornato, mappa dei file, prefisso `riempimento.`. |

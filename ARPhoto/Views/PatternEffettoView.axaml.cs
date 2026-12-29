@@ -4,7 +4,7 @@ using ARPhoto.ViewModels;
 
 namespace ARPhoto.Views;
 
-/// <summary>Il pattern di un effetto nella finestra Stile livello, uguale in ogni pagina che ne ha uno: quale, con che angolo e scala, e da dove comincia</summary>
+/// <summary>Il pattern di un effetto nella finestra Stile livello, uguale in ogni pagina che ne ha uno, e quello di un livello di riempimento (<see cref="ISceltaPattern"/>): quale, con che angolo e scala, e da dove comincia</summary>
 public partial class PatternEffettoView : UserControl
 {
    public PatternEffettoView()
@@ -17,7 +17,7 @@ public partial class PatternEffettoView : UserControl
 
    private void Elenco_Opened(object? sender, EventArgs e)
    {
-      if (Prepara() is StileLivelloViewModel vm)
+      if (Prepara() is ISceltaPattern vm)
       {
          vm.Patterns.Ricerca = string.Empty;
          vm.Patterns.Evidenzia(vm.PatternEffetto);
@@ -34,9 +34,9 @@ public partial class PatternEffettoView : UserControl
       }
    }
 
-   private StileLivelloViewModel? Prepara()
+   private ISceltaPattern? Prepara()
    {
-      if (DataContext is not StileLivelloViewModel vm)
+      if (DataContext is not ISceltaPattern vm)
       {
          return null;
       }

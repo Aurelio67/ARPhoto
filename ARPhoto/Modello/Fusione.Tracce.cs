@@ -225,11 +225,13 @@ public static partial class Fusione
       return pronti;
    }
 
-   //Un riempimento copre tutta la sua maschera anche dove la sfumatura è trasparente: gli effetti seguono quel bordo, e la trasparenza vela solo il contenuto
+   //Un riempimento copre tutta la sua maschera anche dove il contenuto è trasparente: gli effetti seguono quel bordo, e la trasparenza vela solo il contenuto.
+   //E continua oltre il quadro: anche con un contenuto pieno, un effetto non disegna una cornice lungo i bordi
    private static IReadOnlyList<Livello> ConFormaIntera(IReadOnlyList<Livello> livelli) =>
       livelli.Any(PerdeForma) ? [.. livelli.Select(l => PerdeForma(l) ? l with { Avanzata = l.Avanzata with { TrasparenzaForma = false } } : l)] : livelli;
 
-   private static bool PerdeForma(Livello livello) => livello is { Contenuto: not null, Avanzata.TrasparenzaForma: true } && livello.Contenuto.ConTrasparenza;
+   private static bool PerdeForma(Livello livello) => livello is { Contenuto: not null, Avanzata.TrasparenzaForma: true }
+      && (livello.Contenuto.ConTrasparenza || (livello.Effetti.SiVedono && livello.Effetti.DaDisegnare.Any(e => e is not (SovrapposizioneColore or SovrapposizioneSfumatura or SovrapposizionePattern))));
 
    /// <summary>Lo stesso livello con i suoi pixel al posto del contenuto. Se la trasparenza conta per gli effetti o per come si mescola, resta com'era: così l'immagine non cambia</summary>
    internal static Livello Rasterizzato(Livello livello) => livello with

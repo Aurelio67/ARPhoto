@@ -292,7 +292,7 @@ internal static partial class FormatoPsd
    //I pixel di un livello di riempimento ci sono, ma non sono loro il contenuto: chi sa leggerlo lo ridisegna
    private const int SenzaPixelSuoi = 0x18;
 
-   //Il contenuto di un livello di riempimento: il suo colore, o la sfumatura con tutto quello che dice come si stende
+   //Il contenuto di un livello di riempimento: il suo colore, o la sfumatura o il pattern con tutto quello che dice come si stende
    private static void Contenuto(Scrittore e, RiempimentoLivello? contenuto)
    {
       if (contenuto is null)
@@ -315,6 +315,15 @@ internal static partial class FormatoPsd
             chiave = "GdFl"u8;
             d.Inizio("null", 9);
             d.Stesura(sfumatura.Stesura, "gradientsInterpolationMethod");
+            break;
+         case RiempimentoPattern pattern:
+            chiave = "PtFl"u8;
+            d.Inizio("null", 5);
+            d.Pattern(pattern.Stesura.Pattern);
+            d.Gradi("Angl", pattern.Stesura.Angolo);
+            d.Percento("Scl ", pattern.Stesura.Scala);
+            d.Vero("Algn", pattern.Stesura.Collegato);
+            d.Punto("phase", pattern.Stesura.InizioX, pattern.Stesura.InizioY, percento: false);
             break;
          default:
             throw new NotSupportedException(contenuto.GetType().Name);

@@ -246,11 +246,10 @@ internal static partial class FormatoPsd
 
    private static string NomeScritto(Pattern pattern) => PatternInclusi.Testo(pattern.Nome)?.Italiano ?? (pattern.Nome.Length == 0 ? "ARPhoto" : pattern.Nome);
 
-   //I pattern usati dagli effetti, ognuno una volta sola; niente se non ce ne sono
+   //I pattern usati dagli effetti e dai livelli di riempimento, ognuno una volta sola; niente se non ce ne sono
    private static byte[] Pattern(IReadOnlyList<Livello> livelli)
    {
-      List<Pattern> usati = [.. livelli.SelectMany(l => l.Effetti.Elenco)
-         .Select(StilePronto.PatternDi).OfType<Pattern>().Distinct()];
+      List<Pattern> usati = [.. livelli.SelectMany(l => l.Effetti.Elenco.Select(StilePronto.PatternDi).Append((l.Contenuto as RiempimentoPattern)?.Stesura.Pattern)).OfType<Pattern>().Distinct()];
       if (usati.Count == 0)
       {
          return [];

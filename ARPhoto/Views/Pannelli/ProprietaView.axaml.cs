@@ -18,6 +18,7 @@ public partial class ProprietaView : UserControl
       Densita.Finito += (_, _) => _ = Focus();
       Sfumatura.Finito += (_, _) => _ = Focus();
       Gradiente.Finito += (_, _) => _ = Focus();
+      Pattern.Finito += (_, _) => _ = Focus();
       Focusable = true;
    }
 

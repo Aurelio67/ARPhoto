@@ -935,7 +935,7 @@ Ogni riga ha, da sinistra:
 | Elemento | Significato |
 |---|---|
 | **Occhio** | Il livello è visibile; con l'occhio barrato è nascosto e la riga è attenuata. |
-| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. Un quadratino di un colore, o con una sfumatura, è un **livello di riempimento** (§§ 15.37 e 15.38). |
+| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. Un quadratino di un colore, o con una sfumatura o un pattern, è un **livello di riempimento** (§§ 15.37–15.39). |
 | **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità, riempimento e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.23). |
 | **Cartella** | Al posto della miniatura, per un **gruppo** (§ 15.19). La freccia davanti lo apre e lo chiude. |
@@ -2964,12 +2964,59 @@ Con la finestra aperta la sfumatura si **trascina sul quadro**; rotellina e tast
 **Da sapere**
 
 - Ruotando o riflettendo l'immagine la sfumatura gira con lei.
-- Gli **effetti** (traccia, ombra…) seguono la maschera, o i bordi del quadro, anche dove la sfumatura è trasparente. Per farli seguire i colori si rasterizza il livello e, in *Stile livello*, si accende *La trasparenza dà forma al livello* (§ 15.24).
+- Gli **effetti** (traccia, ombra…) seguono la maschera anche dove la sfumatura è trasparente. I bordi del quadro non contano: con una maschera tutta bianca una traccia o un'ombra non si vede. Per farli seguire i colori si rasterizza il livello e, in *Stile livello*, si accende *La trasparenza dà forma al livello* (§ 15.24).
 - In **PSD** e **PSB** resta un riempimento sfumatura, da cambiare nei programmi che lo prevedono. Una sfumatura a disturbo ci arriva con al massimo 100 colori, quindi un po' semplificata.
 - Rasterizzare, unire, bloccare e filtrare: come per la tinta unita.
 
 > [!TIP]
 > Per scurire solo il cielo di una foto, usa *Dal primo piano a trasparente* (con il nero come primo piano), angolo −90° e metodo *Moltiplica*: il nero sta in alto e si perde scendendo.
+
+### 15.39 I livelli di riempimento: Pattern
+
+Come la tinta unita (§ 15.37), ma con un **pattern**: un disegno piccolo che si ripete, come mattoni, stoffa, carta o stelle. Copre sempre tutto il quadro, ha la sua maschera e si cambia quando si vuole. Dove il disegno è **trasparente** si vede il livello sotto.
+
+<p align="center">
+  <img src="immagini/riempimento-pattern.png" width="95%" alt="La finestra Riempimento pattern, con un cielo di stelle dietro il paesaggio">
+  <br><em>Figura 15.87 — Il pattern Stelle fra il cielo e il sole, girato di 15° e ingrandito al 150%. Il quadro, i Livelli e le Proprietà lo mostrano mentre si sceglie.</em>
+</p>
+
+**Crearne uno**
+
+Dal **cerchio a metà** in basso nei Livelli, o da **Livello › Nuovo livello di riempimento › Pattern…**. La finestra con nome, metodo e opacità, <kbd>Alt</kbd> e la maschera bianca funzionano come per la tinta unita. Si parte dall'ultimo pattern confermato, rimesso al suo inizio; la prima volta è *Tela*.
+
+**La finestra**
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Pattern** | Il disegno e la freccia aprono l'elenco, uguale a quello degli effetti: gruppi, ricerca, file `.pat`, pattern nuovi da un'immagine (§ 15.30). Con le frecce della tastiera si provano uno dopo l'altro |
+| **+** | Aggiunge all'elenco il pattern che si sta usando: serve quando arriva da un altro documento o da uno stile |
+| **Angolo** | Quanto è girato, in senso antiorario |
+| **Scala** | La grandezza, da **1 a 1000%**. Al 100% un punto del disegno è un pixel del documento: è lì che è più nitido |
+| **Collega al livello** | Acceso, il pattern segue il livello quando si sposta. Decide anche qual è l'origine |
+| **Allinea all'origine** | Il disegno ricomincia dall'angolo in alto a sinistra: quello della parte che la **maschera** lascia vedere, se è collegato, altrimenti quello del documento. È spento se comincia già da lì |
+
+Con la finestra aperta il pattern si **trascina sul quadro**; rotellina e tasto centrale spostano la vista, come sempre. **OK** conferma, **Annulla** o <kbd>Esc</kbd> non lasciano niente.
+
+**Cambiarlo dopo**
+
+<p align="center">
+  <img src="immagini/riempimento-pattern-proprieta.png" width="42%" alt="Le Proprietà di un riempimento pattern e la sua riga nei Livelli">
+  <br><em>Figura 15.88 — Tutte le opzioni nelle Proprietà, sopra quelle della maschera. Nella riga del livello la miniatura mostra il disegno.</em>
+</p>
+
+- **Doppio clic sulla miniatura** o **Livello › Opzioni contenuto livello…** riaprono la finestra. Lo fa anche un clic sul disegno nelle Proprietà.
+- Nelle **Proprietà** si cambia tutto senza aprire niente: la freccia apre l'elenco; *Angolo* e *Scala* hanno campo, cursore ed etichetta da trascinare (§ 15.22).
+- Con **più riempimenti pattern selezionati** le Proprietà cambiano solo quello che si tocca: con una scala nuova, ognuno tiene il suo disegno. *Allinea all'origine* usa per ognuno la sua maschera.
+
+**Da sapere**
+
+- Ruotando o riflettendo l'immagine il disegno gira con lei, e quello che si vede resta uguale.
+- Gli **effetti** (traccia, ombra…) seguono la maschera anche dove il disegno è trasparente. I bordi del quadro non contano: con una maschera tutta bianca una traccia o un'ombra non si vede. Per farli seguire il disegno si rasterizza il livello e, in *Stile livello*, si accende *La trasparenza dà forma al livello* (§ 15.24).
+- In **PSD** e **PSB** resta un riempimento pattern, con il suo disegno dentro il file. Con un angolo, altri programmi possono mostrare sottili giunte fra una ripetizione e l'altra: ARPhoto no.
+- Rasterizzare, unire, bloccare e filtrare: come per la tinta unita.
+
+> [!TIP]
+> Per dare a una foto la grana della carta o della tela, metti sopra a tutto un riempimento pattern con metodo *Luce soffusa* o *Moltiplica* e abbassa l'opacità finché si nota appena.
 
 <div style="page-break-after: always;"></div>
 
@@ -3073,8 +3120,8 @@ Con la finestra aperta la sfumatura si **trascina sul quadro**; rotellina e tast
 | Clic sotto le righe dei Livelli | Nessun livello selezionato |
 | Doppio clic sul nome di un livello | Rinomina |
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
-| Doppio clic sulla miniatura di un livello di riempimento | Cambia il suo colore o la sua sfumatura |
-| Trascinare sul quadro, con la finestra di un riempimento sfumatura aperta | Sposta la sfumatura |
+| Doppio clic sulla miniatura di un livello di riempimento | Cambia il suo colore, la sua sfumatura o il suo pattern |
+| Trascinare sul quadro, con la finestra di un riempimento sfumatura o pattern aperta | Sposta la sfumatura o il pattern |
 | <kbd>Alt</kbd>+clic su *Tinta unita…*, dal pannello / dal menu | Prima la finestra con le opzioni / subito il colore |
 | Clic o trascinamento sul quadro, scegliendo il colore di un riempimento | Prende il colore dell'immagine |
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
@@ -3157,7 +3204,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Risoluzione | da 1 a 10.000 pixel per pollice |
 | Zoom | dall'1% al 6400% |
 | Sfumatura di una maschera | da 0 a 1000 pixel |
-| Scala di un riempimento sfumatura | da 1 a 1000% |
+| Scala di un riempimento sfumatura o pattern | da 1 a 1000% |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3186,7 +3233,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 |---|---|
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
-| **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37) o una sfumatura (§ 15.38). |
+| **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
 | **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
 | **Gruppo** | Una cartella che contiene livelli e altri gruppi (§ 15.19). |
 | **Livelli collegati** | Livelli che restano insieme quando si spostano o si trasformano, anche in gruppi diversi (§ 15.20). |
@@ -3231,6 +3278,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantaquattresima edizione: il riempimento pattern (§ 15.39, figure 15.87 e 15.88); § 15.1, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantatreesima edizione: il riempimento sfumatura (§ 15.38, figure 15.85 e 15.86); §§ 15.1 e 15.37, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantaduesima edizione: la sfumatura delle maschere ai bordi del quadro (§ 15.22). |
 | Dicembre 2026 | 0.5.0 | Quarantunesima edizione: i livelli di riempimento, Tinta unita (§ 15.37, figure 15.82–15.84); §§ 15.1, 15.4, 15.12, 15.13, 15.15 e 15.21, gesti del mouse e glossario aggiornati; figura 15.4 rifatta. |

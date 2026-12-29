@@ -1,4 +1,5 @@
 using ARPhoto.Enums;
+using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 using ARPhoto.Servizi;
 using SkiaSharp;
@@ -6,7 +7,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels;
 
 /// <summary>La pagina della Sovrapposizione pattern, e le voci che ha in comune con una traccia riempita con un pattern e con la texture del rilievo: valgono per l'effetto che si vede</summary>
-public sealed partial class StileLivelloViewModel
+public sealed partial class StileLivelloViewModel : ISceltaPattern
 {
    //Il cursore della scala: la prima metà va fino al 100%, la seconda fino al massimo
    private const double MetaCorsa = 100;
@@ -113,14 +114,16 @@ public sealed partial class StileLivelloViewModel
    /// <summary>La texture di un rilievo non si gira</summary>
    public bool ConAngoloPattern => !PaginaTrama;
 
+   public string SuggerimentoOrigine => Lingua.Istanza.T("effetti.pattern.origine.descrizione");
+
    private StesuraPattern Disposto
    {
       get => PaginaTrama ? Trama.Stesura : PaginaTraccia ? Traccia.Disegno : Ripetuta.Stesura;
       set => Cambia(Con(value));
    }
 
-   //Se il pattern è collegato, dove cominciano i pixel del livello; altrimenti l'angolo del documento
-   private SKPointI Origine => !Disposto.Collegato || _livello.Gruppo ? default : _origineLivello ??= StesaSfumatura.Riquadro(_livello.Pixel, almeno: 1) is SKRectI pixel ? pixel.Location : default;
+   //Se il pattern è collegato, dove cominciano i pixel del livello o, per un riempimento, la parte che la sua maschera lascia vedere; altrimenti l'angolo del documento
+   private SKPointI Origine => !Disposto.Collegato || _livello.Gruppo ? default : _origineLivello ??= (_livello.Contenuto is null ? StesaSfumatura.Riquadro(_livello.Pixel, almeno: 1) : MascheraLivelli.Visibile(_livello.Maschera)) is SKRectI pixel ? pixel.Location : default;
 
    /// <summary>Il disegno comincia dall'origine: quella del livello, se è collegato, o quella del documento</summary>
    [RelayCommand]

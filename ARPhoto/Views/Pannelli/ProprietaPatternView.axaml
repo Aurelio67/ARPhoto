@@ -1,0 +1,93 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.ProprietaPatternView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:ProprietaPatternViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.ProprietaPattern" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button, CheckBox">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="CheckBox">
+         <Setter Property="MinHeight" Value="22" />
+      </Style>
+      <Style Selector="Button.comando">
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="Padding" Value="5,0" />
+         <Setter Property="HorizontalAlignment" Value="Stretch" />
+         <Setter Property="HorizontalContentAlignment" Value="Center" />
+         <Setter Property="FontWeight" Value="Normal" />
+      </Style>
+      <Style Selector="TextBlock.etichetta">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Margin="10,8" Spacing="6">
+      <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Titolo}" />
+      <TextBlock Classes="secondario"
+         FontSize="12"
+         Text="{Binding DiChi}"
+         TextTrimming="CharacterEllipsis" />
+      <!--  Il disegno: un clic apre la finestra con tutte le opzioni, la freccia l'elenco  -->
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+         <Button MinWidth="0"
+            MinHeight="0"
+            Padding="0"
+            AutomationProperties.Name="{Binding Titolo}"
+            Command="{Binding ModificaCommand}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{Binding Suggerimento}">
+            <v:MiniaturaPattern Width="48"
+               Height="48"
+               Bordo="{DynamicResource SemiColorBorder}"
+               Pattern="{Binding Pattern}" />
+         </Button>
+         <TextBlock Grid.Column="1"
+            Classes="etichetta secondario"
+            MaxLines="3"
+            Text="{Binding Nome}"
+            TextTrimming="CharacterEllipsis"
+            TextWrapping="Wrap" />
+         <Button x:Name="Apri"
+            Grid.Column="2"
+            VerticalAlignment="Center"
+            AutomationProperties.Name="{loc:T patterns.elenco}"
+            Classes="icona"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T patterns.scegli}">
+            <mi:MaterialIcon Kind="ChevronDown" />
+            <Button.Flyout>
+               <Flyout Opening="Elenco_Opening" Opened="Elenco_Opened" Placement="BottomEdgeAlignedRight">
+                  <v:ElencoPatternView x:Name="Elenco" MaxHeight="430" />
+               </Flyout>
+            </Button.Flyout>
+         </Button>
+      </Grid>
+      <pan:CampoNumericoView x:Name="Angolo" DataContext="{Binding Angolo}" />
+      <pan:CampoNumericoView x:Name="Scala" DataContext="{Binding Scala}" />
+      <CheckBox Content="{loc:T effetti.pattern.collega}"
+         IsChecked="{Binding Collegato}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Tip="{loc:T effetti.pattern.collega.descrizione}" />
+      <Button Classes="comando"
+         Command="{Binding AllOrigineCommand}"
+         IsEnabled="{Binding Spostato}"
+         ToolTip.Tip="{Binding SuggerimentoOrigine}">
+         <TextBlock Text="{loc:T effetti.pattern.origine}" TextTrimming="CharacterEllipsis" />
+      </Button>
+   </StackPanel>
+</UserControl>

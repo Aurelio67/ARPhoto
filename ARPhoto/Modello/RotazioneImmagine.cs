@@ -14,7 +14,7 @@ public enum TipoRotazione
 }
 
 /// <summary>
-/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere, le ombre, che restano dalla stessa parte del disegno, i pattern degli effetti e le sfumature dei livelli di riempimento. Con 90° larghezza e altezza si scambiano.
+/// Immagine › Rotazione immagine: ruota o riflette tutti i livelli insieme, con le loro maschere, le ombre, che restano dalla stessa parte del disegno, i pattern degli effetti, le sfumature e i pattern dei livelli di riempimento. Con 90° larghezza e altezza si scambiano.
 /// I pixel si spostano senza ricampionare: l'immagine ruotata è identica, pixel per pixel.
 /// </summary>
 public static class RotazioneImmagine
@@ -32,7 +32,7 @@ public static class RotazioneImmagine
          Livello livello = stato.Livelli[i];
          MascheraLivello? girata = livello.Maschera is not MascheraLivello maschera ? null
             : maschera.ConPixel(Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo), maschera.Fuori);
-         RiempimentoLivello? contenuto = livello.Contenuto?.Girato(tipo);
+         RiempimentoLivello? contenuto = livello.Contenuto?.Girato(tipo, stato.Larghezza, stato.Altezza);
          ruotati[i] = livello with
          {
             Contenuto = contenuto,

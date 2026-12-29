@@ -5,7 +5,7 @@
    xmlns:mi="using:Material.Icons.Avalonia"
    xmlns:v="using:ARPhoto.Views"
    xmlns:vm="using:ARPhoto.ViewModels"
-   x:DataType="vm:StileLivelloViewModel">
+   x:DataType="vm:ISceltaPattern">
    <StackPanel Spacing="10">
       <!--  Il pattern: il disegno e la freccia aprono l'elenco, il più ce lo aggiunge  -->
       <Grid ColumnDefinitions="110,Auto,Auto,Auto,*" ColumnSpacing="8">
@@ -52,7 +52,7 @@
 
          <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Spacing="10">
             <CheckBox Content="{loc:T effetti.pattern.collega}" IsChecked="{Binding PatternCollegato}" ToolTip.Tip="{loc:T effetti.pattern.collega.descrizione}" />
-            <Button HorizontalAlignment="Left" Command="{Binding AllineaPatternCommand}" Content="{loc:T effetti.pattern.origine}" IsEnabled="{Binding PatternSpostato}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{loc:T effetti.pattern.origine.descrizione}" />
+            <Button HorizontalAlignment="Left" Command="{Binding AllineaPatternCommand}" Content="{loc:T effetti.pattern.origine}" IsEnabled="{Binding PatternSpostato}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SuggerimentoOrigine}" />
          </StackPanel>
       </Grid>
       <TextBlock Classes="secondario" FontSize="12" Text="{loc:T effetti.trascina.pattern}" TextWrapping="Wrap" />

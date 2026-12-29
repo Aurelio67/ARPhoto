@@ -185,6 +185,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaStileLivello -= MostraStileLivello;
          _viewModel.RichiestaTinta -= ScegliTinta;
          _viewModel.RichiestaSfumatura -= ScegliSfumatura;
+         _viewModel.RichiestaPattern -= ScegliPattern;
          _viewModel.RichiestaNuovoRiempimento -= ChiediNuovoRiempimento;
          _viewModel.RichiestaLuceGlobale -= MostraLuceGlobale;
          _viewModel.RichiestaScalaEffetti -= MostraScalaEffetti;
@@ -223,6 +224,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaStileLivello += MostraStileLivello;
          _viewModel.RichiestaTinta += ScegliTinta;
          _viewModel.RichiestaSfumatura += ScegliSfumatura;
+         _viewModel.RichiestaPattern += ScegliPattern;
          _viewModel.RichiestaNuovoRiempimento += ChiediNuovoRiempimento;
          _viewModel.RichiestaLuceGlobale += MostraLuceGlobale;
          _viewModel.RichiestaScalaEffetti += MostraScalaEffetti;
@@ -387,6 +389,12 @@ public partial class MainWindow : Window
    {
       SfumaturaRiempimentoWindow finestra = new(sfumatura);
       return ConIlQuadro(finestra, sfumatura, documento, () => finestra.Mostra(this));
+   }
+
+   private Task<bool> ScegliPattern(SceltaPatternViewModel pattern, DocumentoViewModel documento)
+   {
+      PatternRiempimentoWindow finestra = new(pattern);
+      return ConIlQuadro(finestra, pattern, documento, () => finestra.Mostra(this));
    }
 
    //Finché la finestra è aperta risponde solo lei, e il quadro

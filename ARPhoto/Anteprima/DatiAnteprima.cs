@@ -132,6 +132,22 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Il pattern di un livello di riempimento nel pannello Proprietà</summary>
+   public static ProprietaPatternViewModel ProprietaPattern
+   {
+      get
+      {
+         ProprietaViewModel proprieta = (ProprietaViewModel)PannelloDellaDisposizione("proprieta");
+         DocumentoViewModel documento = DocumentoViewModel.Nuovo(Lingua.Istanza.F("documento.senzaTitolo", 1), 640, 480, 72);
+         documento.Documento.Esegui("Pattern", null, s => RiempimentoLivelli.Nuovo(s, new OpzioniNuovoLivello(Lingua.Istanza.F("riempimento.pattern.nome", 1)), new RiempimentoPattern(new()), null));
+         proprieta.Documento = documento;
+         return proprieta.Pattern;
+      }
+   }
+
+   /// <summary>La finestra del pattern di un livello di riempimento</summary>
+   public static SceltaPatternViewModel PatternRiempimento => new(new(), null, new ElencoPatternViewModel(new Impostazioni()), () => { });
+
    /// <summary>La finestra della sfumatura di un livello di riempimento</summary>
    public static SceltaSfumaturaViewModel SfumaturaRiempimento => new(new(), new SkiaSharp.SKSizeI(640, 480), _ => SkiaSharp.SKRectI.Create(640, 480), new ElencoSfumatureViewModel(new Impostazioni()), () => { });
 
