@@ -171,6 +171,9 @@ public static partial class CatalogoFunzioni
       "Inverti", "Posterizza…", "Soglia…", "Mappa sfumatura…", "Colore selettivo…"
    ];
 
+   /// <summary>Gli ID dei livelli di regolazione nell'ordine del menu; null = una riga di separazione</summary>
+   public static IReadOnlyList<string?> IdRegolazioni { get; } = [.. _regolazioni.Select(t => t == "-" ? null : "layer.newAdjustmentLayer." + Slug(t))];
+
    private static GruppoCatalogo MenuFile() => G("File",
       F("file.new", "Nuovo…", 2, "Ctrl+N", MaterialIconKind.FilePlusOutline, stato: StatoFunzione.Completata),
       F("file.newFromClipboard", "Nuovo dagli appunti", 3),
@@ -490,7 +493,9 @@ public static partial class CatalogoFunzioni
          F("layer.smartFilter.move", "Sposta filtro avanzato", 6),
          F("layer.smartFilter.transfer", "Sposta o copia filtri avanzati", 6)]),
       S,
-      G("Nuovo livello di riempimento", L("layer.newFillLayer", 5, "Tinta unita…", "Sfumatura…", "Pattern…")),
+      G("Nuovo livello di riempimento", [
+         F("layer.newFillLayer.tintaUnita", "Tinta unita…", 5, icona: MaterialIconKind.FormatColorFill, stato: StatoFunzione.Completata),
+         .. L("layer.newFillLayer", 5, "Sfumatura…", "Pattern…")]),
       G("Nuovo livello di regolazione", [
          .. L("layer.newAdjustmentLayer", 5, _regolazioni), S,
          F("layer.newAdjustmentLayer.light", "Luce…", 5),
@@ -498,7 +503,7 @@ public static partial class CatalogoFunzioni
          F("layer.newAdjustmentLayer.clarityDehaze", "Chiarezza e rimozione foschia…", 5),
          F("layer.newAdjustmentLayer.grain", "Grana…", 5),
          F("layer.newAdjustmentLayer.openColorIO", "Trasformazione OpenColorIO…", 9)]),
-      F("layer.contentOptions", "Opzioni contenuto livello…", 5),
+      F("layer.contentOptions", "Opzioni contenuto livello…", 5, stato: StatoFunzione.Completata),
       S,
       G("Maschera di livello",
          F("layer.layerMask.mostraTutto", "Mostra tutto", 5, icona: MaterialIconKind.CircleBoxOutline, stato: StatoFunzione.Completata),
@@ -563,10 +568,13 @@ public static partial class CatalogoFunzioni
          F("layer.videoLayers.reloadFrame", "Ricarica fotogramma", 9), S,
          .. L("layer.videoLayers", 9, "Rasterizza")]),
       G("Rasterizza", [
-         .. L("layer.rasterize", 5, "Testo", "Forma", "Riempimento", "Maschera vettoriale", "Oggetto avanzato", "Video"),
+         .. L("layer.rasterize", 5, "Testo", "Forma"),
+         F("layer.rasterize.riempimento", "Riempimento", 5, stato: StatoFunzione.Completata),
+         .. L("layer.rasterize", 5, "Maschera vettoriale", "Oggetto avanzato", "Video"),
          F("layer.rasterize.layerStyle", "Stile livello", 5),
          F("layer.rasterize.dynamic", "Testo dinamico", 8), S,
-         .. L("layer.rasterize", 5, "Livello", "Tutti i livelli")]),
+         F("layer.rasterize.livello", "Livello", 5, stato: StatoFunzione.Completata),
+         F("layer.rasterize.tuttiILivelli", "Tutti i livelli", 5, stato: StatoFunzione.Completata)]),
       S,
       F("layer.newSlice", "Nuova sezione basata su livelli", 9),
       S,

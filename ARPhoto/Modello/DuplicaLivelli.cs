@@ -96,6 +96,13 @@ public static class DuplicaLivelli
             continue;
          }
 
+         //Un riempimento copre tutto il quadro anche nell'altro documento
+         if (nodo.Livello.Contenuto is RiempimentoLivello contenuto)
+         {
+            nodo.Livello = nodo.Livello with { Pixel = contenuto.Dipingi(destinazione.Larghezza, destinazione.Altezza) };
+            continue;
+         }
+
          SKBitmap pixel = StatoDocumento.NuovaBitmap(destinazione.Larghezza, destinazione.Altezza);
          pixel.Erase(SKColors.Transparent);
          using SKCanvas tela = new(pixel);

@@ -935,7 +935,7 @@ Ogni riga ha, da sinistra:
 | Elemento | Significato |
 |---|---|
 | **Occhio** | Il livello è visibile; con l'occhio barrato è nascosto e la riga è attenuata. |
-| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. |
+| **Miniatura** | Il contenuto del livello; la scacchiera indica le parti trasparenti. Un quadratino di un colore solo è un **livello di riempimento** (§ 15.37). |
 | **Nome** | Fermando il puntatore sul nome si leggono metodo di fusione, opacità, riempimento e memoria occupata. Con un doppio clic si cambia (§ 15.7). |
 | **Freccia e rientro** | Il livello è **ritagliato**: si vede solo dov'è il livello sotto, che ha il nome sottolineato (§ 15.23). |
 | **Cartella** | Al posto della miniatura, per un **gruppo** (§ 15.19). La freccia davanti lo apre e lo chiude. |
@@ -1039,7 +1039,7 @@ Dal menu ☰, **Opzioni pannello…**. Valgono per tutti i documenti e vengono r
 | **Chiedi conferma prima di sostituire una maschera** | Accesa all'inizio. Spenta, una maschera trascinata su un livello che ne ha già una la sostituisce subito. |
 | **Aggiungi "copia" ai livelli e ai gruppi copiati** | Accesa all'inizio. Spenta, le copie tengono il nome dell'originale (§ 15.6). |
 | **Anteprima sul quadro durante il riordino dei livelli** | Accesa all'inizio: mentre si trascina una riga, l'immagine si vede già con il nuovo ordine. Spenta, cambia solo al rilascio; conviene con immagini enormi (§ 15.10). |
-| **Usa maschere predefinite sui livelli di riempimento** | Arriva con i livelli di riempimento. |
+| **Usa maschere predefinite sui livelli di riempimento** | Accesa all'inizio: un riempimento nasce con una maschera bianca. Spenta, senza (§ 15.37). |
 | **Espandi i nuovi effetti** | Accesa all'inizio: le righe di un effetto nuovo si aprono da sole. Spenta, restano chiuse (§ 15.25). |
 | **Mostra i segni delle maschere di livello** | Arriva più avanti. |
 
@@ -1333,6 +1333,7 @@ Un blocco, *Tutto* compreso, non impedisce di rinominare un livello, nasconderlo
 **Da sapere**
 
 - **Lo Sfondo** ha blocchi fissi (trasparenza, posizione e annidamento). Se è selezionato solo lui i pulsanti sono grigi; insieme ad altri livelli, i blocchi vanno agli altri.
+- **Un livello di riempimento** non ha pixel da proteggere: *Trasparenza* e *Immagine* per lui sono grigi (§ 15.37).
 - **Le copie** hanno i blocchi dell'originale. Fa eccezione <kbd>Ctrl</kbd>+<kbd>J</kbd> su un livello solo, che dà una copia sbloccata, pronta da modificare.
 - Ogni cambio è una riga della Cronologia (*Blocca livello* o *Sblocca livello*) e si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
 
@@ -1369,7 +1370,7 @@ I primi tre sono **una voce sola**, che cambia nome secondo i livelli selezionat
 
 | Comando | Il livello che resta |
 |---|---|
-| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta, blocchi ed effetti. Opacità e riempimento passano nei pixel e tornano al 100% (con degli effetti il riempimento resta); se il livello unito era ritagliato su di lui, resta com'è. Se ha una maschera, si chiede se applicarla (§ 15.21) |
+| **Unisci sotto** | Quello sotto, con il suo nome, metodo di fusione, etichetta, blocchi ed effetti. Opacità e riempimento passano nei pixel e tornano al 100% (con degli effetti il riempimento resta); se il livello unito era ritagliato su di lui, resta com'è. Se ha una maschera, si chiede se applicarla (§ 15.21). Non può essere un livello di riempimento (§ 15.37) |
 | **Unisci maschera di ritaglio** | Quello che ritagliava, con tutte le sue proprietà |
 | **Unisci livelli** | Uno nuovo con il nome e il posto del più alto: metodo *Normale*, 100%, senza etichetta né blocchi. Se fra i selezionati c'è lo *Sfondo* visibile, si unisce tutto lì |
 | **Unisci visibili** | Uno con il nome, l'etichetta e il posto del livello attivo, in *Normale* e senza blocchi. Se lo *Sfondo* è visibile, si unisce tutto lì |
@@ -1466,7 +1467,7 @@ Nella prima riga del pannello ci sono, da sinistra: il **criterio**, i suoi cont
 
 | Criterio | Si vedono |
 |---|---|
-| **Tipo** | I livelli del tipo scelto con i pulsanti; se ne può accendere più di uno. Oggi i livelli sono tutti di pixel: regolazione, testo, forma e oggetto avanzato sono grigi |
+| **Tipo** | I livelli del tipo scelto con i pulsanti; se ne può accendere più di uno. Oggi ci sono i livelli di pixel e quelli di riempimento (§ 15.37), che stanno con le regolazioni: testo, forma e oggetto avanzato sono grigi |
 | **Nome** | I livelli che nel nome hanno **tutte le parole** scritte, in qualunque ordine, anche solo in parte e senza badare a maiuscole e accenti. L'elenco cambia mentre si scrive |
 | **Metodo** | I livelli con un metodo di fusione (§ 15.17) |
 | **Attributo** | I livelli che hanno una caratteristica, o che non l'hanno |
@@ -1820,7 +1821,7 @@ Queste due viste non cambiano il documento e non si salvano. Finiscono scegliend
 
 | Comando | Effetto |
 |---|---|
-| **Applica** | Cancella dai pixel quello che la maschera nasconde, anche se era disattivata. Non per i gruppi, che non hanno pixel |
+| **Applica** | Cancella dai pixel quello che la maschera nasconde, anche se era disattivata. Non per i gruppi e i livelli di riempimento, che non hanno pixel |
 | **Elimina** | Toglie la maschera e il livello si vede per intero |
 
 Con la maschera scelta il **cestino** lo chiede; <kbd>Canc</kbd> e <kbd>Alt</kbd>+clic sul cestino la eliminano subito. Accendendo *Non chiedere più* il cestino ripete la stessa scelta: la domanda si riaccende nelle Opzioni pannello (§ 15.4).
@@ -1848,7 +1849,7 @@ Il pannello **Proprietà** regola la maschera del livello selezionato: quanto na
 | Comando | Effetto |
 |---|---|
 | **Densità** | Da 0 a 100%. Al 100% il nero nasconde del tutto; più scende, più si intravede quello che era nascosto. A 0% la maschera non nasconde niente |
-| **Sfumatura** | Da 0 a 1000 pixel, con un decimale. Ammorbidisce i bordi della maschera |
+| **Sfumatura** | Da 0 a 1000 pixel, con un decimale. Ammorbidisce i passaggi fra chiaro e scuro della maschera. Oltre i bordi del quadro continuano i grigi che ci sono lì: una parte nera che arriva al bordo resta nera |
 | **Inverti maschera** | Il bianco diventa nero e viceversa: si vede quello che era nascosto. Anche <kbd>Ctrl</kbd>+<kbd>I</kbd>, quando si lavora sulla maschera |
 
 <p align="center">
@@ -2844,6 +2845,81 @@ Due comandi di **Livello › Stile livello** lavorano su tutti gli effetti del l
 > [!TIP]
 > Uno stile con le sole opzioni di fusione è comodo per dare lo stesso metodo e la stessa opacità a molti livelli, lasciando a ognuno i suoi effetti.
 
+### 15.37 I livelli di riempimento: Tinta unita
+
+Un **livello di riempimento** non contiene pixel dipinti, ma una regola: qui, *tutto il quadro di questo colore*. Il colore si cambia quando si vuole, il livello copre sempre l'immagine intera e la sua maschera decide dove si vede. Serve per un fondo, per dare un'atmosfera a una foto o per colorare un livello su cui è ritagliato.
+
+<p align="center">
+  <img src="immagini/riempimento-tinta.png" width="95%" alt="La scelta del colore di una tinta unita, con il quadro in anteprima">
+  <br><em>Figura 15.82 — Un tramonto con un solo livello: una tinta arancione al 45%, sopra tutti gli altri. Il quadro cambia mentre si sceglie il colore.</em>
+</p>
+
+**Crearne uno**
+
+<p align="center">
+  <img src="immagini/riempimento-menu.png" width="50%" alt="Il menu dei livelli di riempimento e di regolazione">
+  <br><em>Figura 15.83 — Il menu del cerchio a metà, in basso nel pannello Livelli. Le voci grigie arrivano con le loro funzioni.</em>
+</p>
+
+| Da dove | Che cosa succede |
+|---|---|
+| Il **cerchio a metà** in basso nei Livelli › **Tinta unita…** | Si sceglie subito il colore |
+| <kbd>Alt</kbd>+clic sulla stessa voce | Prima la finestra *Nuovo livello di riempimento*, poi il colore |
+| **Livello › Nuovo livello di riempimento › Tinta unita…** | Come sopra: prima la finestra. Con <kbd>Alt</kbd>, subito il colore |
+
+La finestra ha le stesse scelte di *Nuovo livello* (§ 15.5): nome, etichetta, ritaglio sul livello sotto, metodo, opacità, posizione. Il livello nasce sopra quello attivo, con una **maschera bianca** pronta; per non averla si spegne *Usa maschere predefinite sui livelli di riempimento* in **Opzioni pannello…** (§ 15.4).
+
+**Scegliere il colore**
+
+Finché la finestra è aperta il livello si vede già sul quadro, nei Livelli e nelle Proprietà, ma nel documento non c'è ancora: **OK** lo crea, **Annulla** o <kbd>Esc</kbd> non lasciano niente, nemmeno una riga nella Cronologia.
+
+| Per | Fare |
+|---|---|
+| Scegliere a occhio | La barra della luminosità e il campo dei colori, o le tinte più chiare e più scure sotto |
+| Scrivere un colore | La terza scheda: valori e codice esadecimale; il codice vale appena è completo |
+| Riprenderne uno usato | **Recenti**: gli ultimi dieci, in comune con gli effetti |
+| **Prenderlo dall'immagine** | Clic sul quadro. Finché si tiene premuto il riempimento si nasconde, così si vede che cosa si prende; si può anche trascinare |
+| Spostare la vista | Rotellina e tasto centrale sul quadro, come sempre |
+
+Fuori dall'immagine, o dove è trasparente, il contagocce lascia il colore di prima. Si parte dall'ultimo colore usato, o dal nero.
+
+**Cambiarlo dopo**
+
+<p align="center">
+  <img src="immagini/riempimento-proprieta.png" width="42%" alt="Le Proprietà di una tinta unita e la sua riga nei Livelli">
+  <br><em>Figura 15.84 — Il colore in cima alle Proprietà, sopra i comandi della maschera, e la riga del livello con il suo quadratino.</em>
+</p>
+
+- **Doppio clic sulla miniatura**, **Livello › Opzioni contenuto livello…**, la stessa voce del tasto destro, o clic sul colore nelle **Proprietà**: si riapre la scelta.
+- Un clic su un colore **recente** delle Proprietà lo dà subito.
+- Con **più riempimenti selezionati** cambiano tutti insieme, in una riga sola della Cronologia. Si parte dal colore del più alto; gli altri livelli selezionati non cambiano, e nemmeno i riempimenti bloccati del tutto.
+
+**Trasformarlo in pixel**
+
+Per dipingerci sopra, o per unirci altri livelli, un riempimento va **rasterizzato**: l'immagine non cambia, ma il colore non si sceglie più.
+
+| Livello › Rasterizza | Che cosa trasforma |
+|---|---|
+| **Riempimento**, **Livello** | I riempimenti selezionati, e quelli dentro i gruppi selezionati. *Rasterizza livello* è anche nel tasto destro |
+| **Tutti i livelli** | Tutti quelli del documento, anche nascosti |
+
+Maschera, effetti, metodo e opacità restano.
+
+**Da sapere**
+
+- Un riempimento copre il quadro **anche se cambia**: ruotando l'immagine, o copiandolo in un documento più grande, non restano parti scoperte.
+- I blocchi **Trasparenza** e **Immagine** sono grigi: non ci sono pixel da proteggere. Gli altri funzionano come sempre (§ 15.12).
+- **Unisci sotto**: un riempimento si può unire al livello sotto, ma non riceverne altri. La barra di stato lo dice.
+- La sua maschera si può regolare, copiare e togliere, ma non **applicare**: prima va rasterizzato.
+- Il filtro **Tipo** ha un pulsante per i livelli di riempimento (§ 15.15).
+- In **PSD** e **PSB** resta un livello di riempimento, con il colore ancora da cambiare nei programmi che lo prevedono. Negli altri formati conta l'immagine.
+
+> [!TIP]
+> Per cambiare la tinta di un solo oggetto, metti il riempimento sopra il suo livello, ritaglialo (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd>) e prova i metodi *Colore* o *Luce soffusa*.
+
+> [!NOTE]
+> Dipingere sulla maschera arriva con i pennelli, e così far nascere la maschera da una selezione. I colori delle raccolte (il pulsante grigio accanto ai recenti) arrivano con il pannello *Campioni*.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -2946,6 +3022,9 @@ Due comandi di **Livello › Stile livello** lavorano su tutti gli effetti del l
 | Clic sotto le righe dei Livelli | Nessun livello selezionato |
 | Doppio clic sul nome di un livello | Rinomina |
 | Doppio clic sulla miniatura o sullo spazio vuoto della riga | Stile livello, con le opzioni di fusione |
+| Doppio clic sulla miniatura di un livello di riempimento | Cambia il suo colore |
+| <kbd>Alt</kbd>+clic su *Tinta unita…*, dal pannello / dal menu | Prima la finestra con le opzioni / subito il colore |
+| Clic o trascinamento sul quadro, scegliendo il colore di un riempimento | Prende il colore dell'immagine |
 | Doppio clic su un effetto / trascinarlo sul cestino | Apre la sua pagina / lo elimina |
 | Trascinare un effetto, *fx* o la riga *Effetti* su un altro livello | Lo sposta; con <kbd>Alt</kbd> ne porta una copia |
 | Clic su uno stile del pannello Stili | Lo dà ai livelli selezionati |
@@ -3054,6 +3133,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 |---|---|
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
+| **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole, come una tinta unita (§ 15.37). |
+| **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
 | **Gruppo** | Una cartella che contiene livelli e altri gruppi (§ 15.19). |
 | **Livelli collegati** | Livelli che restano insieme quando si spostano o si trasformano, anche in gruppi diversi (§ 15.20). |
 | **Attraversa** | Il metodo dei gruppi che lascia i loro livelli mescolarsi con quelli sotto (§ 15.19). |
@@ -3097,6 +3178,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantaduesima edizione: la sfumatura delle maschere ai bordi del quadro (§ 15.22). |
+| Dicembre 2026 | 0.5.0 | Quarantunesima edizione: i livelli di riempimento, Tinta unita (§ 15.37, figure 15.82–15.84); §§ 15.1, 15.4, 15.12, 15.13, 15.15 e 15.21, gesti del mouse e glossario aggiornati; figura 15.4 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantesima edizione: gli stili già pronti (§ 15.36, figure 15.78–15.81); §§ 15.24 e 15.25, gesti del mouse, dati conservati e glossario aggiornati; figure 15.41 e della finestra Stile livello aggiornate. |
 | Dicembre 2026 | 0.5.0 | Trentanovesima edizione: versione 0.5.0; § 15.35 aggiornato (livelli con altri già ritagliati, *Dissolvi*). |
 | Dicembre 2026 | 0.4.0 | Trentottesima edizione: trasformare gli effetti in livelli (§ 15.35, figure 15.76 e 15.77); §§ 15.4 e 15.25 aggiornati; figura 15.4 rifatta. |

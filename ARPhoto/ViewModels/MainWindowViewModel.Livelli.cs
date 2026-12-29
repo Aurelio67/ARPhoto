@@ -112,6 +112,7 @@ public sealed partial class MainWindowViewModel
          _impostazioni.Salva();
       };
       InizializzaMaschere();
+      InizializzaRiempimento();
       pannello.ImpostaOpzioni(_impostazioni.Impostazioni.PannelloLivelli);
    }
 
@@ -1173,6 +1174,7 @@ public sealed partial class MainWindowViewModel
          : sotto is null ? Lingua.Istanza.T("livelli.unisci.nienteSotto", "Sotto non c'è nessun livello con cui unirlo")
          : sotto.Gruppo ? Lingua.Istanza.F("livelli.unisci.sottoGruppo", sotto.Nome)
          : !sotto.Visibile ? Lingua.Istanza.F("livelli.unisci.nascosto", sotto.Nome)
+         : sotto.Contenuto is not null ? Lingua.Istanza.F("livelli.unisci.sottoRiempimento", sotto.Nome)
          : BlocchiLivelli.Vale(sotto, BlocchiLivello.Immagine) ? Lingua.Istanza.F("livelli.unisci.bloccato", sotto.Nome)
          : Lingua.Istanza.F("livelli.unisci.sottoRitagliato", sotto.Nome);
    }

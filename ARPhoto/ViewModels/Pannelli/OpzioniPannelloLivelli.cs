@@ -46,6 +46,9 @@ public sealed class OpzioniPannelloLivelli
    /// <summary>Il primo effetto di un livello apre le righe dei suoi effetti</summary>
    public bool EspandiEffetti { get; set; } = true;
 
+   /// <summary>Un livello di riempimento nasce con una maschera bianca, pronta da dipingere</summary>
+   public bool MaschereRiempimento { get; set; } = true;
+
    /// <summary>La riga del filtro in cima al pannello (☰ › Opzioni filtro)</summary>
    public bool MostraFiltro { get; set; } = true;
 

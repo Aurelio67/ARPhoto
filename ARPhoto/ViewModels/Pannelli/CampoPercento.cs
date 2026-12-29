@@ -14,7 +14,7 @@ public sealed class CampoPercento(LivelliViewModel pannello, PercentualeLivelli 
    /// <summary>Dà il valore ai livelli selezionati di un documento, in una sola operazione</summary>
    public Action<Documenti.DocumentoViewModel, int>? Imposta { get; set; }
 
-   private StatoDocumento? Stato => pannello.Documento?.Documento.Stato;
+   private StatoDocumento? Stato => pannello.Documento?.Visto;
 
    public override string Etichetta => Testo("etichetta");
 

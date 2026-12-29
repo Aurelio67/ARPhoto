@@ -56,7 +56,7 @@ public sealed record MascheraLivello(SKBitmap Pixel, byte Fuori)
 
    /// <summary>La stessa maschera con altri bordi; OutOfMemoryException se non c'è memoria</summary>
    public MascheraLivello ConSfumatura(double sfumatura) =>
-      this with { Sfumatura = sfumatura, Sfumata = sfumatura > 0 ? SfumaMaschera.Crea(Pixel, Fuori, sfumatura) : null };
+      this with { Sfumatura = sfumatura, Sfumata = sfumatura > 0 ? SfumaMaschera.Crea(Pixel, sfumatura) : null };
 
    /// <summary>La stessa maschera con altri grigi: densità, sfumatura e il resto restano</summary>
    public MascheraLivello ConPixel(SKBitmap pixel, byte fuori) => (this with { Pixel = pixel, Fuori = fuori }).ConSfumatura(Sfumatura);

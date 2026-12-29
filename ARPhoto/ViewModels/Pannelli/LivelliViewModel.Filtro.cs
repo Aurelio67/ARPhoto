@@ -233,7 +233,7 @@ public sealed partial class LivelliViewModel
       Tipi =
       [
          Tipo(TipoLivello.Pixel, MaterialIconKind.ImageOutline, null),
-         Tipo(TipoLivello.Regolazione, MaterialIconKind.CircleHalfFull, "layer.newAdjustmentLayer.curve"),
+         Tipo(TipoLivello.Regolazione, MaterialIconKind.CircleHalfFull, "layer.newFillLayer.tintaUnita"),
          Tipo(TipoLivello.Testo, MaterialIconKind.FormatText, "tool.typeHorizontal"),
          Tipo(TipoLivello.Forma, MaterialIconKind.VectorSquare, "tool.rectangle"),
          Tipo(TipoLivello.OggettoAvanzato, MaterialIconKind.FileLinkOutline, "layer.smartObjects.convertiInOggettoAvanzato")

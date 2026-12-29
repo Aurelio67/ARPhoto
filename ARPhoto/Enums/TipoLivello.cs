@@ -1,6 +1,6 @@
 namespace ARPhoto.Enums;
 
-/// <summary>Che cosa contiene un livello: per ora tutti sono di pixel</summary>
+/// <summary>Che cosa contiene un livello: Regolazione comprende i livelli di riempimento</summary>
 [Flags]
 public enum TipoLivello
 {

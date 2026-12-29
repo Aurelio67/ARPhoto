@@ -132,7 +132,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
       Log.Debug("Comando {Comando}", funzione.Id);
       ConfermaPannelli();
-      if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiMaschere(funzione) || EseguiLivelli(funzione) || EseguiStili(funzione))
+      if (EseguiModoSchermo(funzione) || EseguiVista(funzione) || EseguiCronologia(funzione) || EseguiMaschere(funzione) || EseguiRiempimento(funzione) || EseguiLivelli(funzione) || EseguiStili(funzione))
       {
          return;
       }
@@ -624,6 +624,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
          AggiornaVociCronologia(voce, f);
          AggiornaVociLivelli(voce, f);
          AggiornaVociMaschere(voce, f);
+         AggiornaVociRiempimento(voce, f, DocumentoPerCronologia?.Documento.Stato);
          if (f.Id.StartsWith("window.panel.", StringComparison.Ordinal))
          {
             voce.Spuntata = _factory.PannelloAperto(f.Id["window.panel.".Length..]);

@@ -44,7 +44,7 @@ public partial class BloccaLivelliWindow : Window
       foreach (BlocchiLivello blocco in BlocchiLivelli.Tutti.Where(b => BlocchiLivelli.Possibile(stato, b)))
       {
          _valori[blocco] = BlocchiLivelli.ComuneProprio(stato, blocco);
-         //Un gruppo ha solo Annidamento e Tutto
+         //Un gruppo ha solo Annidamento e Tutto, un riempimento anche Posizione
          StackPanel contenuto = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
          contenuto.Children.Add(new MaterialIcon { Kind = NomiLivelli.Icona(blocco), Width = 16, Height = 16 });
          contenuto.Children.Add(new TextBlock { Text = NomiLivelli.Blocco(blocco), VerticalAlignment = VerticalAlignment.Center });
@@ -83,6 +83,11 @@ public partial class BloccaLivelliWindow : Window
       if (_valori.Count > 2 && stato.HaSelezionato(l => l.Gruppo))
       {
          note.Add(Lingua.Istanza.T("bloccaLivelli.conGruppi", "Trasparenza, immagine e posizione non valgono per i gruppi selezionati"));
+      }
+
+      if (_valori.ContainsKey(BlocchiLivello.Immagine) && stato.HaSelezionato(l => l.Contenuto is not null))
+      {
+         note.Add(Lingua.Istanza.T("bloccaLivelli.conRiempimenti", "Trasparenza e immagine non valgono per i livelli di riempimento selezionati"));
       }
 
       Note.Text = string.Join(Environment.NewLine, note);

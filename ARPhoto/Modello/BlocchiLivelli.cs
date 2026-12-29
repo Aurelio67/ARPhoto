@@ -14,15 +14,19 @@ public static class BlocchiLivelli
 
    private const BlocchiLivello DelloSfondo = BlocchiLivello.Trasparenza | BlocchiLivello.Posizione | BlocchiLivello.Annidamento;
    private const BlocchiLivello DeiGruppi = BlocchiLivello.Annidamento | BlocchiLivello.Tutto;
+   private const BlocchiLivello DeiPixel = BlocchiLivello.Trasparenza | BlocchiLivello.Immagine;
 
    /// <summary>I blocchi scritti nel livello; per lo Sfondo, i suoi</summary>
    public static BlocchiLivello Di(Livello livello) => livello.Sfondo ? DelloSfondo : livello.Blocchi;
 
    /// <summary>
    /// Il blocco vale per il livello, da solo o perché è compreso in un altro (la trasparenza nell'immagine, tutti in Tutto).
-   /// È la domanda da fare prima di dipingere, spostare o annidare
+   /// È la domanda da fare prima di dipingere, spostare o annidare. I pixel di un livello di riempimento non si toccano mai, senza bisogno di un blocco
    /// </summary>
-   public static bool Vale(Livello livello, BlocchiLivello blocco)
+   public static bool Vale(Livello livello, BlocchiLivello blocco) => Messo(livello, blocco) || (livello.Contenuto is not null && (blocco & DeiPixel) != 0);
+
+   /// <summary>Come <see cref="Vale(Livello, BlocchiLivello)"/>, ma conta solo i blocchi scritti nel livello</summary>
+   public static bool Messo(Livello livello, BlocchiLivello blocco)
    {
       BlocchiLivello bastano = blocco | BlocchiLivello.Tutto | (blocco == BlocchiLivello.Trasparenza ? BlocchiLivello.Immagine : BlocchiLivello.Nessuno);
       return (Di(livello) & bastano) != 0;
@@ -35,8 +39,10 @@ public static class BlocchiLivelli
    public static int GruppoBloccato(StatoDocumento stato, int indice) =>
       GruppiLivelli.Contenitori(stato, indice).Where(i => Vale(stato.Livelli[i], BlocchiLivello.Tutto)).DefaultIfEmpty(-1).First();
 
-   /// <summary>Il blocco si può mettere: un gruppo non ha pixel suoi, quindi ha solo Annidamento e Tutto</summary>
-   public static bool Adatto(Livello livello, BlocchiLivello blocco) => !livello.Sfondo && (!livello.Gruppo || (blocco & DeiGruppi) != 0);
+   /// <summary>Il blocco si può mettere: un gruppo non ha pixel suoi, quindi ha solo Annidamento e Tutto; un livello di riempimento non ha pixel da proteggere</summary>
+   public static bool Adatto(Livello livello, BlocchiLivello blocco) => !livello.Sfondo && (blocco & Adatti(livello)) != 0;
+
+   private static BlocchiLivello Adatti(Livello livello) => livello.Gruppo ? DeiGruppi : livello.Contenuto is null ? (BlocchiLivello)~0 : ~DeiPixel;
 
    /// <summary>Posti dei livelli selezionati che si possono bloccare: tutti tranne lo Sfondo</summary>
    public static IReadOnlyList<int> Modificabili(StatoDocumento stato) => [.. stato.Selezionati.Where(i => !stato.Livelli[i].Sfondo)];
@@ -47,7 +53,7 @@ public static class BlocchiLivelli
    public static bool Possibile(StatoDocumento stato, BlocchiLivello blocco) => stato.HaSelezionato(l => Adatto(l, blocco));
 
    /// <summary>Il blocco vale per tutti i livelli selezionati (true), per nessuno (false) o solo per alcuni (null)</summary>
-   public static bool? Comune(StatoDocumento stato, BlocchiLivello blocco) => Comune(stato, blocco, l => Vale(l, blocco));
+   public static bool? Comune(StatoDocumento stato, BlocchiLivello blocco) => Comune(stato, blocco, l => Messo(l, blocco));
 
    /// <summary>Come <see cref="Comune(StatoDocumento, BlocchiLivello)"/>, ma conta solo il blocco messo apposta, non quello compreso in un altro</summary>
    public static bool? ComuneProprio(StatoDocumento stato, BlocchiLivello blocco) => Comune(stato, blocco, l => l.Blocchi.HasFlag(blocco));
@@ -58,9 +64,9 @@ public static class BlocchiLivelli
       return valori.Length switch { 0 => false, 1 => valori[0], _ => null };
    }
 
-   /// <summary>Ai livelli selezionati si mettono e si tolgono i blocchi indicati; gli altri di ognuno restano com'erano. Un gruppo prende solo quelli che può avere</summary>
+   /// <summary>Ai livelli selezionati si mettono e si tolgono i blocchi indicati; gli altri di ognuno restano com'erano. Un gruppo e un livello di riempimento prendono solo quelli che possono avere</summary>
    public static StatoDocumento Imposta(StatoDocumento stato, BlocchiLivello metti, BlocchiLivello togli) =>
-      Con(stato, Modificabili(stato), l => (l.Blocchi & ~togli) | (l.Gruppo ? metti & DeiGruppi : metti));
+      Con(stato, Modificabili(stato), l => (l.Blocchi & ~togli) | (metti & Adatti(l)));
 
    /// <summary>Un pulsante: se il blocco vale già per tutti si toglie, altrimenti lo prendono tutti</summary>
    public static StatoDocumento Commuta(StatoDocumento stato, BlocchiLivello blocco) => Comune(stato, blocco) == true
@@ -69,14 +75,14 @@ public static class BlocchiLivelli
 
    /// <summary>
    /// Il tasto /: se i livelli selezionati hanno tutti almeno un blocco si tolgono tutti, e si restituiscono quelli del più alto, da rimettere la prossima volta;
-   /// altrimenti si aggiungono i <paramref name="ricordati"/> (Tutto, se sono solo gruppi)
+   /// altrimenti si aggiungono i <paramref name="ricordati"/> (Tutto, se nessuno può averli)
    /// </summary>
    public static (StatoDocumento Stato, BlocchiLivello Ricordati) CommutaUltimi(StatoDocumento stato, BlocchiLivello ricordati)
    {
       IReadOnlyList<int> indici = Modificabili(stato);
       return indici.Count == 0 ? (stato, ricordati)
          : indici.All(i => stato.Livelli[i].Blocchi != 0) ? (Con(stato, indici, _ => BlocchiLivello.Nessuno), stato.Livelli[indici[^1]].Blocchi)
-         : (Imposta(stato, stato.HaSelezionato(l => !l.Sfondo && !l.Gruppo) ? ricordati : BlocchiLivello.Tutto, BlocchiLivello.Nessuno), ricordati);
+         : (Imposta(stato, stato.HaSelezionato(l => Adatto(l, ricordati)) ? ricordati : BlocchiLivello.Tutto, BlocchiLivello.Nessuno), ricordati);
    }
 
    /// <summary>Toglie tutti i blocchi ai livelli indicati (lucchetto della riga)</summary>

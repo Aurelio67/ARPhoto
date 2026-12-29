@@ -106,7 +106,7 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
    public FiltroLivelli Filtro { get; set; } = new();
 
    /// <summary>Posti dal basso dei livelli che il pannello mostra: i comandi che scelgono i livelli si muovono fra loro</summary>
-   public IReadOnlyList<int> Mostrati => Filtro.Mostrati(Documento.Stato);
+   public IReadOnlyList<int> Mostrati => Filtro.Mostrati(Visto);
 
    /// <summary>La domanda sulle modifiche ha già avuto risposta: la scheda si chiude senza chiedere di nuovo</summary>
    public bool ChiusuraConfermata { get; set; }
@@ -385,6 +385,7 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
    private void DocumentoCambiato()
    {
       _anteprima = null;
+      _inCorso = null;
       //L'immagine si ricompone comunque
       _ = LasciaMaschera();
       if (Immagine.PixelSize.Width != Larghezza || Immagine.PixelSize.Height != Altezza)
@@ -425,6 +426,29 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
       {
          _anteprima = stato;
          Ridisegna();
+      }
+   }
+
+   private StatoDocumento? _inCorso;
+
+   /// <summary>Lo stato che mostrano i pannelli: quello del documento o, con la finestra di un livello di riempimento aperta, come diventerebbe</summary>
+   public StatoDocumento Visto => _inCorso ?? Documento.Stato;
+
+   /// <summary>È cambiato <see cref="Visto"/> ma non il documento</summary>
+   public event Action? VistoCambiato;
+
+   /// <summary>
+   /// Un'operazione che si sta ancora scegliendo si vede già sul quadro e nei pannelli, senza che il documento cambi; null = torna il documento.
+   /// Finché dura non si possono dare comandi: i pannelli mostrano livelli che il documento può non avere
+   /// </summary>
+   /// <param name="quadro">Che cosa mostra il quadro, se non la stessa cosa</param>
+   public void MostraInCorso(StatoDocumento? stato, StatoDocumento? quadro)
+   {
+      MostraAnteprima(quadro);
+      if (stato != _inCorso)
+      {
+         _inCorso = stato;
+         VistoCambiato?.Invoke();
       }
    }
 

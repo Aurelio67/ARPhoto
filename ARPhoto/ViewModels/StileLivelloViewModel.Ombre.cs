@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Input;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
@@ -161,6 +163,16 @@ public sealed partial class StileLivelloViewModel
       (int angolo, int distanza) = LuceGlobale.DaSpostamento(_daX + x, _daY + y);
       //Sul livello l'angolo non si può calcolare: resta quello di prima
       ConAngolo(Ombra with { Distanza = distanza }, distanza == 0 ? Ombra.AngoloVisto : angolo);
+   }
+
+   StandardCursorType? IScelteSulQuadro.Puntatore => Trascinabile ? StandardCursorType.SizeAll : null;
+
+   bool IScelteSulQuadro.PremiQuadro(Point punto) => InizioTrascinamento();
+
+   void IScelteSulQuadro.TrascinaQuadro(Point punto, Vector spostamento) => Trascina(spostamento.X, spostamento.Y);
+
+   void IScelteSulQuadro.RilasciaQuadro()
+   {
    }
 
    private void ConAngolo(Ombra ombra, int angolo)

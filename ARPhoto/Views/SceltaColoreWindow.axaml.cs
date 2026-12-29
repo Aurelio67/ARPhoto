@@ -1,17 +1,66 @@
+using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
+using ARPhoto.ViewModels;
 
 namespace ARPhoto.Views;
 
 /// <summary>Finestra di scelta di un colore: restituisce il colore confermato, oppure null se si annulla</summary>
 public partial class SceltaColoreWindow : Window
 {
+   private const int CifreEsadecimali = 6;
+
+   private bool _confermata;
+
    public SceltaColoreWindow()
    {
       InitializeComponent();
+      //Il codice esadecimale vale appena è intero, senza Invio e senza lasciare il campo
+      Selettore.AddHandler(TextBox.TextChangedEvent, Codice_TextChanged);
    }
+
+   /// <summary>Il colore di un livello di riempimento: con gli ultimi colori scelti e il contagocce sul quadro</summary>
+   public SceltaColoreWindow(SceltaTintaViewModel vm) : this()
+   {
+      DataContext = vm;
+      Title = vm.Titolo;
+      Riempimento.IsVisible = true;
+      Prepara(vm.Colore, colore => vm.Colore = colore);
+      Attuale.Background = new SolidColorBrush(vm.Iniziale);
+      vm.PropertyChanged += Tinta_PropertyChanged;
+      Closed += (_, _) => vm.PropertyChanged -= Tinta_PropertyChanged;
+   }
+
+   //Preso dal quadro o dai recenti
+   private void Tinta_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+   {
+      if (e.PropertyName == nameof(SceltaTintaViewModel.Colore) && sender is SceltaTintaViewModel vm)
+      {
+         Selettore.Color = vm.Colore;
+      }
+   }
+
+   /// <summary>Vero se si preme OK: il colore è nel ViewModel. Non blocca da sola la finestra che la apre: lo fa <see cref="SoloQuadro"/>, che lascia lavorare sul quadro</summary>
+   public Task<bool> Mostra(Window proprietaria)
+   {
+      TaskCompletionSource<bool> esito = new();
+      Closed += (_, _) => esito.TrySetResult(_confermata);
+      //In alto a destra, sopra i pannelli del colore e delle proprietà: il quadro resta libero per il contagocce e la riga del livello si vede.
+      //Dopo l'apertura, che la mette al centro
+      Opened += (_, _) => Dispatcher.UIThread.Post(() =>
+      {
+         PixelPoint angolo = proprietaria.PointToScreen(new Point(proprietaria.ClientSize.Width - ClientSize.Width - MargineDestro, MargineAlto));
+         Position = new PixelPoint(Math.Max(proprietaria.Position.X, angolo.X), angolo.Y);
+      }, DispatcherPriority.Background);
+      Show(proprietaria);
+      return esito.Task;
+   }
+
+   private const double MargineDestro = 48, MargineAlto = 96;
 
    /// <summary>
    /// Apre la finestra sopra <paramref name="proprietaria"/> partendo da <paramref name="iniziale"/>. A ogni cambio avvisa <paramref name="prova"/>:
@@ -21,19 +70,37 @@ public partial class SceltaColoreWindow : Window
    {
       SceltaColoreWindow finestra = new();
       finestra.Title = titolo ?? finestra.Title;
-      finestra.Selettore.Color = iniziale;
-      finestra.Confronto.IsVisible = prova is not null;
-      finestra.Nuovo.Background = new SolidColorBrush(iniziale);
-      finestra.Attuale.Background = new SolidColorBrush(iniziale);
-      finestra.Selettore.ColorChanged += (_, e) =>
-      {
-         finestra.Nuovo.Background = new SolidColorBrush(e.NewColor);
-         prova?.Invoke(e.NewColor);
-      };
+      finestra.Prepara(iniziale, prova);
       return finestra.ShowDialog<Color?>(proprietaria);
    }
 
-   private void Conferma_Click(object? sender, RoutedEventArgs e) => Close(Selettore.Color);
+   private void Prepara(Color iniziale, Action<Color>? prova)
+   {
+      Selettore.Color = iniziale;
+      Confronto.IsVisible = prova is not null;
+      Nuovo.Background = new SolidColorBrush(iniziale);
+      Attuale.Background = new SolidColorBrush(iniziale);
+      Selettore.ColorChanged += (_, e) =>
+      {
+         Nuovo.Background = new SolidColorBrush(e.NewColor);
+         prova?.Invoke(e.NewColor);
+      };
+   }
+
+   private void Codice_TextChanged(object? sender, TextChangedEventArgs e)
+   {
+      if (e.Source is TextBox { Name: "PART_HexTextBox", IsFocused: true, Text: string testo } && testo.TrimStart('#') is { Length: CifreEsadecimali } codice
+          && Color.TryParse("#" + codice, out Color colore) && colore != Selettore.Color)
+      {
+         Selettore.Color = colore;
+      }
+   }
+
+   private void Conferma_Click(object? sender, RoutedEventArgs e)
+   {
+      _confermata = true;
+      Close(Selettore.Color);
+   }
 
    private void Attuale_PointerPressed(object? sender, PointerPressedEventArgs e) => Selettore.Color = (Attuale.Background as ISolidColorBrush)?.Color ?? Selettore.Color;
 

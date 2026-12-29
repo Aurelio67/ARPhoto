@@ -89,7 +89,7 @@ public sealed partial class VoceStile(string idFunzione, string? titolo = null, 
 /// La finestra Stile livello: a sinistra l'elenco delle pagine, al centro le opzioni di fusione del livello o quelle di un effetto.
 /// Ogni scelta passa da <paramref name="prova"/>, che la mostra sul quadro; il documento cambia solo alla conferma
 /// </summary>
-public sealed partial class StileLivelloViewModel : ObservableObject
+public sealed partial class StileLivelloViewModel : ObservableObject, IScelteSulQuadro
 {
    private const int LatoEsempio = 96;
 

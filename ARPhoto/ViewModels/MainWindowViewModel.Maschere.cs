@@ -199,7 +199,7 @@ public sealed partial class MainWindowViewModel
       Modifica(documento, applica ? Lingua.Istanza.T("cronologia.maschera.applica", "Applica maschera di livello") : Lingua.Istanza.T("cronologia.maschera.elimina", "Elimina maschera di livello"),
          applica ? "layer.layerMask.applica" : "layer.layerMask.elimina", s => applica ? MascheraLivelli.Applica(s, indici) : MascheraLivelli.Elimina(s, indici));
 
-   /// <summary>Dal cestino: prima di togliere la maschera di un livello si chiede se applicarla; quella di un gruppo si può solo eliminare</summary>
+   /// <summary>Dal cestino: prima di togliere la maschera di un livello si chiede se applicarla; quella di un gruppo o di un riempimento si può solo eliminare</summary>
    private async Task TogliMaschera(int indice, bool chiedi)
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento)
@@ -216,19 +216,19 @@ public sealed partial class MainWindowViewModel
 
       Livello livello = stato.Livelli[indice];
       OpzioniPannelloLivelli opzioni = _impostazioni.Impostazioni.PannelloLivelli;
-      bool applica = chiedi && !livello.Gruppo && opzioni.ApplicaMascheraTolta;
+      bool conPixel = livello is { Gruppo: false, Contenuto: null }, applica = chiedi && conPixel && opzioni.ApplicaMascheraTolta;
       if (chiedi && opzioni.ChiediEliminaMaschera && RichiestaDomanda is not null)
       {
          string titolo = Lingua.Istanza.T("cronologia.maschera.elimina", "Elimina maschera di livello"), elimina = Lingua.Istanza.T("livelli.maschera.elimina", "Elimina");
-         RispostaDomanda risposta = await RichiestaDomanda(livello.Gruppo
-            ? new Domanda(titolo, Lingua.Istanza.F("livelli.maschera.domandaGruppo", livello.Nome), elimina, Spegnibile: true)
+         RispostaDomanda risposta = await RichiestaDomanda(!conPixel
+            ? new Domanda(titolo, livello.Gruppo ? Lingua.Istanza.F("livelli.maschera.domandaGruppo", livello.Nome) : Lingua.Istanza.F("livelli.maschera.domandaRiempimento", livello.Nome), elimina, Spegnibile: true)
             : new Domanda(titolo, Lingua.Istanza.F("livelli.maschera.domanda", livello.Nome), Lingua.Istanza.T("livelli.maschera.applica", "Applica"), elimina, Spegnibile: true));
          if (risposta.Scelta == SceltaDomanda.Annulla)
          {
             return;
          }
 
-         applica = !livello.Gruppo && risposta.Scelta == SceltaDomanda.Prima;
+         applica = conPixel && risposta.Scelta == SceltaDomanda.Prima;
          if (risposta.NonChiederePiu)
          {
             opzioni.ChiediEliminaMaschera = false;
@@ -413,7 +413,9 @@ public sealed partial class MainWindowViewModel
       IReadOnlyList<int> con = MascheraLivelli.ConMaschera(stato);
       return stato.Selezionati.Count == 0 ? Lingua.Istanza.T("livelli.nessunoSelezionato", "Nessun livello è selezionato")
          : con.Count == 0 ? Lingua.Istanza.T("livelli.maschera.nessuna", "Nessuno dei livelli selezionati ha una maschera")
-         : applica && MascheraLivelli.Eliminabili(stato).Count > 0 ? Lingua.Istanza.T("livelli.maschera.gruppo", "La maschera di un gruppo non si può applicare: il gruppo non ha pixel suoi")
+         : applica && MascheraLivelli.Eliminabili(stato).Count > 0 ? MascheraLivelli.Eliminabili(stato).Any(i => stato.Livelli[i].Contenuto is not null)
+            ? Lingua.Istanza.T("livelli.maschera.riempimento", "La maschera di un livello di riempimento non si può applicare finché non lo si rasterizza: il suo contenuto copre sempre tutto il quadro")
+            : Lingua.Istanza.T("livelli.maschera.gruppo", "La maschera di un gruppo non si può applicare: il gruppo non ha pixel suoi")
          : Lingua.Istanza.F("livelli.maschera.bloccato", stato.Livelli[con[^1]].Nome);
    }
 

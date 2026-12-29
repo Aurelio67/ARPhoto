@@ -157,7 +157,7 @@ internal static partial class FormatoPsd
          //Attraversa si scrive solo nella sezione del gruppo: qui i programmi che non la leggono trovano Normale
          lv.Byte(Encoding.ASCII.GetBytes(Metodo(livello.Metodo)));
          lv.Byte([(byte)Math.Clamp(Math.Round(livello.Opacita * 255), 0, 255), (byte)(livello.Ritaglio ? 1 : 0),
-            (byte)((BlocchiLivelli.Vale(livello, BlocchiLivello.Trasparenza) ? 0x01 : 0) | (livello.Visibile ? 0 : 0x02)), 0]);
+            (byte)((BlocchiLivelli.Messo(livello, BlocchiLivello.Trasparenza) ? 0x01 : 0) | (livello.Visibile ? 0 : 0x02) | (livello.Contenuto is null ? 0 : SenzaPixelSuoi)), 0]);
 
          using MemoryStream extra = new();
          Scrittore e = new(extra);
@@ -169,6 +169,7 @@ internal static partial class FormatoPsd
          pascal[0] = (byte)nome.Length;
          nome.CopyTo(pascal, 1);
          e.Byte(pascal);
+         Contenuto(e, livello.Contenuto);
          using (MemoryStream unicode = new())
          {
             Scrittore u = new(unicode);
@@ -286,6 +287,33 @@ internal static partial class FormatoPsd
       }
 
       return file.ToArray();
+   }
+
+   //I pixel di un livello di riempimento ci sono, ma non sono loro il contenuto: chi sa leggerlo lo ridisegna
+   private const int SenzaPixelSuoi = 0x18;
+
+   //Il contenuto di un livello di riempimento: per una tinta unita il suo colore
+   private static void Contenuto(Scrittore e, RiempimentoLivello? contenuto)
+   {
+      if (contenuto is not TintaUnita tinta)
+      {
+         return;
+      }
+
+      using MemoryStream blocco = new();
+      Scrittore s = new(blocco);
+      s.U32(16);
+      Descrittore d = new(s);
+      d.Inizio("null", 1);
+      d.Colore("Clr ", tinta.Colore);
+      while (blocco.Length % 4 != 0)
+      {
+         blocco.WriteByte(0);
+      }
+
+      e.Byte("8BIMSoCo"u8);
+      e.U32((uint)blocco.Length);
+      e.Byte(blocco.ToArray());
    }
 
    //Livelli collegati: per ognuno il numero del suo collegamento (0 = nessuno) e, a parte, se è attivo. Conta anche la riga che chiude un gruppo

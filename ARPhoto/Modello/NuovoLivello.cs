@@ -31,23 +31,33 @@ public static class NuovoLivello
    /// Lo stato con il livello nuovo, che diventa l'attivo: in cima al gruppo selezionato, se è aperto, altrimenti accanto ai selezionati. Sotto lo Sfondo non si può andare: in quel caso va sopra.
    /// In mezzo a livelli già ritagliati il nuovo entra nel ritaglio, altrimenti quelli sopra cambierebbero fondo
    /// </summary>
-   public static StatoDocumento Aggiungi(StatoDocumento stato, OpzioniNuovoLivello opzioni)
+   /// <param name="contenuto">Per un livello di riempimento (<see cref="RiempimentoLivelli.Nuovo"/>)</param>
+   public static StatoDocumento Aggiungi(StatoDocumento stato, OpzioniNuovoLivello opzioni, RiempimentoLivello? contenuto = null, MascheraLivello? maschera = null)
    {
       AlberoLivelli albero = AlberoLivelli.Da(stato);
       (NodoLivello padre, int posto) = albero.PostoNuovo(stato, opzioni.Sotto);
-      SKBitmap pixel = StatoDocumento.NuovaBitmap(stato.Larghezza, stato.Altezza);
-      pixel.Erase(opzioni.RiempiNeutro ? Fusione.ColoreNeutro(opzioni.Metodo) ?? SKColors.Transparent : SKColors.Transparent);
+      SKBitmap pixel = contenuto?.Dipingi(stato.Larghezza, stato.Altezza) ?? Vuota(stato, opzioni);
       Livello nuovo = new(opzioni.Nome, pixel, Sfondo: false)
       {
          Ritaglio = posto > 0 && (opzioni.Ritaglio || DentroRitaglio(padre, posto)),
          Colore = opzioni.Colore,
          Metodo = opzioni.Metodo,
-         Opacita = Math.Clamp(opzioni.Opacita, 0, 1)
+         Opacita = Math.Clamp(opzioni.Opacita, 0, 1),
+         Contenuto = contenuto,
+         Maschera = maschera
       };
 
       NodoLivello nodo = new(nuovo, -1);
       padre.Inserisci(posto, [nodo]);
       return albero.Stato(stato, [nodo]);
+   }
+
+   //Trasparente, o piena del colore neutro del metodo
+   private static SKBitmap Vuota(StatoDocumento stato, OpzioniNuovoLivello opzioni)
+   {
+      SKBitmap pixel = StatoDocumento.NuovaBitmap(stato.Larghezza, stato.Altezza);
+      pixel.Erase(opzioni.RiempiNeutro ? Fusione.ColoreNeutro(opzioni.Metodo) ?? SKColors.Transparent : SKColors.Transparent);
+      return pixel;
    }
 
    /// <summary>Il livello nuovo capita fra un fondo e i suoi ritagliati (o fra due ritagliati): sarà ritagliato anche lui</summary>

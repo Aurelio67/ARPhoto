@@ -19,6 +19,12 @@ public sealed record Livello(string Nome, SKBitmap Pixel, bool Sfondo)
    /// <summary>Riconosce il livello mentre cambia: resta lo stesso con <c>with</c> (anche nelle copie), un livello nuovo ne ha uno suo</summary>
    public long Id { get; init; } = Interlocked.Increment(ref _ultimoId);
 
+   /// <summary>
+   /// Un livello di riempimento: che cosa contiene. I <see cref="Pixel"/> sono il suo disegno e cambiano insieme a lui (<see cref="RiempimentoLivelli"/>):
+   /// chi dà al livello pixel diversi mette null. null = un livello di pixel
+   /// </summary>
+   public RiempimentoLivello? Contenuto { get; init; }
+
    public bool Visibile { get; init; } = true;
 
    /// <summary>Opacità da 0 a 1</summary>

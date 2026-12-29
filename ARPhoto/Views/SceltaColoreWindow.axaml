@@ -2,12 +2,24 @@
    xmlns="https://github.com/avaloniaui"
    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
    xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   x:DataType="vm:SceltaTintaViewModel"
    Title="{loc:T colore.titolo}"
    CanResize="False"
    ShowInTaskbar="False"
    SizeToContent="WidthAndHeight"
    WindowStartupLocation="CenterOwner">
-   <!--  Scelta di un colore (colore personale del tavolo, della maschera, di un effetto). Il pannello Colore della fase 4 avrà la versione completa  -->
+   <Window.Styles>
+      <Style Selector="Button.campione">
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
+      </Style>
+   </Window.Styles>
+   <!--  Scelta di un colore (colore personale del tavolo, della maschera, di un effetto, di un livello di riempimento). Il pannello Colore della fase 4 avrà la versione completa  -->
    <StackPanel Margin="16" Spacing="14">
       <ColorView x:Name="Selettore"
          IsAlphaEnabled="False"
@@ -29,6 +41,57 @@
             PointerPressed="Attuale_PointerPressed"
             ToolTip.Tip="{loc:T colore.attuale.descrizione}" />
       </Grid>
+      <!--  Solo per un livello di riempimento: gli ultimi colori scelti e il contagocce sul quadro  -->
+      <StackPanel x:Name="Riempimento" IsVisible="False" Spacing="10">
+         <DockPanel>
+            <Button Classes="icona"
+               DockPanel.Dock="Right"
+               IsEnabled="False"
+               ToolTip.ShowOnDisabled="True"
+               ToolTip.Tip="{Binding SuggerimentoCampioni}">
+               <mi:MaterialIcon Kind="PaletteSwatchOutline" />
+            </Button>
+            <TextBlock Margin="0,0,10,0"
+               VerticalAlignment="Center"
+               FontSize="12"
+               IsVisible="{Binding ConRecenti}"
+               Text="{loc:T effetti.recenti}" />
+            <ItemsControl VerticalAlignment="Center" ItemsSource="{Binding Recenti}">
+               <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                     <StackPanel Orientation="Horizontal" Spacing="4" />
+                  </ItemsPanelTemplate>
+               </ItemsControl.ItemsPanel>
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ColoreRecente">
+                     <Button AutomationProperties.Name="{Binding Codice}"
+                        Classes="campione"
+                        Command="{Binding $parent[ItemsControl].((vm:SceltaTintaViewModel)DataContext).UsaRecenteCommand}"
+                        CommandParameter="{Binding}"
+                        ToolTip.Tip="{Binding Codice}">
+                        <Border Width="20"
+                           Height="20"
+                           Background="{Binding Pennello}"
+                           CornerRadius="2" />
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+         </DockPanel>
+         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <mi:MaterialIcon Width="16"
+               Height="16"
+               VerticalAlignment="Top"
+               Kind="Eyedropper" />
+            <TextBlock Grid.Column="1"
+               MaxWidth="{Binding #Selettore.Bounds.Width}"
+               HorizontalAlignment="Left"
+               Classes="secondario"
+               FontSize="12"
+               Text="{loc:T riempimento.tinta.contagocce}"
+               TextWrapping="Wrap" />
+         </Grid>
+      </StackPanel>
       <StackPanel HorizontalAlignment="Right"
          Orientation="Horizontal"
          Spacing="8">

@@ -84,8 +84,8 @@ public sealed record FiltroLivelli
    /// <summary>Dei livelli selezionati, quelli che si vedono: gli altri smettono di esserlo</summary>
    public IReadOnlyList<int> Selezione(StatoDocumento stato) => [.. stato.Selezionati.Where(i => Mostra(stato, i))];
 
-   /// <summary>Un gruppo non è di nessun tipo. Testo, forme, regolazioni e oggetti avanzati arrivano con le loro funzioni</summary>
-   public static TipoLivello TipoDi(Livello livello) => livello.Gruppo ? TipoLivello.Nessuno : TipoLivello.Pixel;
+   /// <summary>Un gruppo non è di nessun tipo. I riempimenti stanno con le regolazioni; queste, testo, forme e oggetti avanzati arrivano con le loro funzioni</summary>
+   public static TipoLivello TipoDi(Livello livello) => livello.Gruppo ? TipoLivello.Nessuno : livello.Contenuto is null ? TipoLivello.Pixel : TipoLivello.Regolazione;
 
    /// <summary>Il livello ha l'attributo. Lo Sfondo è sempre bloccato, un gruppo è vuoto se non contiene niente; per gli attributi che arrivano con altre funzioni la risposta è no</summary>
    public static bool Ha(StatoDocumento stato, int indice, AttributoLivello attributo) => Ha(stato, indice, stato.Livelli[indice], attributo);

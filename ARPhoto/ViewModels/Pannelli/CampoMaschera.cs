@@ -20,7 +20,7 @@ public sealed class CampoMaschera(ProprietaViewModel pannello, bool sfumatura) :
    /// <summary>Dà il valore alle maschere dei livelli selezionati di un documento, in una sola operazione</summary>
    public Action<DocumentoViewModel, double>? Imposta { get; set; }
 
-   private StatoDocumento? Stato => pannello.Documento?.Documento.Stato;
+   private StatoDocumento? Stato => pannello.Documento?.Visto;
 
    private IReadOnlyList<MascheraLivello> Maschere => Stato is StatoDocumento s ? [.. ProprietaMaschera.Mostrate(s).Select(i => s.Livelli[i].Maschera!)] : [];
 

@@ -25,6 +25,8 @@ public sealed partial class RigaLivello : ObservableObject
       {
          field = value;
          OnPropertyChanged(nameof(Nome));
+         OnPropertyChanged(nameof(Tinta));
+         OnPropertyChanged(nameof(SuggerimentoMiniatura));
          OnPropertyChanged(nameof(Etichetta));
          OnPropertyChanged(nameof(ConEtichetta));
          OnPropertyChanged(nameof(Bloccato));
@@ -137,6 +139,17 @@ public sealed partial class RigaLivello : ObservableObject
    public bool ConEtichetta => Livello.Colore != ColoreLivello.Nessuno;
 
    public Bitmap? Miniatura { get; init; }
+
+   /// <summary>Il colore di un livello di riempimento, al posto della miniatura; null per gli altri</summary>
+   public IBrush? Tinta => Livello.Contenuto is TintaUnita tinta ? new SolidColorBrush(Color.FromRgb(tinta.Colore.Red, tinta.Colore.Green, tinta.Colore.Blue)) : null;
+
+   public bool Riempimento => Livello.Contenuto is not null;
+
+   /// <summary>Lo spazio fra il bordo della miniatura e il colore: così non sembra un livello di pixel</summary>
+   public Avalonia.Thickness BordoTinta => new(Math.Round(Lato / 6.0));
+
+   public string? SuggerimentoMiniatura => Livello.Contenuto is TintaUnita tinta
+      ? Lingua.Istanza.F("riempimento.tinta.suggerimento", ColoreRecente.CodiceDi(tinta.Colore)) : null;
 
    /// <summary>Lato del riquadro della miniatura (0 = senza miniature)</summary>
    public int Lato { get; init; }
@@ -330,7 +343,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
             () => Stato is StatoDocumento s && StileLivello.Possibile(s)),
          Maschera = new("layer.layerMask.mostraTutto", MaterialIconKind.CircleBoxOutline, id => Esegui(ConAlt ? "layer.layerMask.nascondiTutto" : id),
             SuggerimentoPulsanteMaschera, () => MascheraPossibile(Documento, "layer.layerMask.mostraTutto") == true),
-         new("layer.newAdjustmentLayer.curve", MaterialIconKind.CircleHalfFull, Esegui),
+         //Anche questo apre un menu
+         Regolazione = new("layer.newFillLayer.tintaUnita", MaterialIconKind.CircleHalfFull, _ => { },
+            () => Lingua.Istanza.T("livelli.regolazione.pulsante", "Nuovo livello di riempimento o di regolazione · Alt+clic su una voce: con la finestra delle opzioni"), () => HaDocumento),
          Gruppo = new("layer.new.group", MaterialIconKind.FolderOutline, _ => NuovoGruppoDalPulsante?.Invoke(ConAlt),
             () => Lingua.Istanza.T("livelli.nuovoGruppo.pulsante", "Nuovo gruppo · Alt+clic: con la finestra delle opzioni · trascina qui i livelli per metterli in un gruppo (con Alt: scegliendo le opzioni)")),
          Nuovo = new("layer.new.layer", MaterialIconKind.PlusBoxOutline, _ => NuovoLivelloDalPulsante?.Invoke(ConAlt, ConCtrl),
@@ -452,6 +467,12 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    /// <summary>Il pulsante che apre il menu delle opzioni di fusione e degli effetti</summary>
    public PulsanteLivelli Stile { get; }
 
+   /// <summary>Il pulsante che apre il menu dei livelli di riempimento e di regolazione</summary>
+   public PulsanteLivelli Regolazione { get; }
+
+   /// <summary>Dal pulsante: un livello di tinta unita, scegliendo subito il colore</summary>
+   public Action? NuovaTinta { get; set; }
+
    /// <summary>La scopa: si spegne con il solo Sfondo</summary>
    public PulsanteLivelli Pulizia { get; }
 
@@ -481,6 +502,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
             field.Documento.Cambiato -= Aggiorna;
             field.Documento.AttivoCambiato -= AggiornaRighe;
             field.MascheraCambiata -= MascheraCambiata;
+            field.VistoCambiato -= Aggiorna;
          }
 
          field = value;
@@ -489,6 +511,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
             value.Documento.Cambiato += Aggiorna;
             value.Documento.AttivoCambiato += AggiornaRighe;
             value.MascheraCambiata += MascheraCambiata;
+            value.VistoCambiato += Aggiorna;
          }
 
          _ancora = -1;
@@ -497,7 +520,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       }
    }
 
-   private StatoDocumento? Stato => Documento?.Documento.Stato;
+   private StatoDocumento? Stato => Documento?.Visto;
 
    public bool HaDocumento => Documento is not null;
 
@@ -520,7 +543,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       string testo = NomiLivelli.SpiegaBlocco(blocco);
       return Stato is not StatoDocumento s ? testo
          : !BlocchiLivelli.Possibile(s) ? testo + Environment.NewLine + MainWindowViewModel.MotivoNoBlocchi(s)
-         : !BlocchiLivelli.Possibile(s, blocco) ? testo + Environment.NewLine + Lingua.Istanza.T("livelli.blocchi.soloLivelli", "Non vale per i gruppi")
+         : !BlocchiLivelli.Possibile(s, blocco) ? testo + Environment.NewLine + (s.HaSelezionato(l => l.Contenuto is not null)
+            ? Lingua.Istanza.T("livelli.blocchi.riempimento", "Non serve a un livello di riempimento, che non ha pixel da proteggere") : Lingua.Istanza.T("livelli.blocchi.soloLivelli", "Non vale per i gruppi"))
          : Compreso(blocco) is BlocchiLivello altro ? testo + Environment.NewLine + Lingua.Istanza.F("livelli.blocchi.compreso", NomiLivelli.Blocco(altro))
          : BlocchiLivelli.Comune(s, blocco) is null ? testo + Environment.NewLine + Lingua.Istanza.T("livelli.blocchi.misto", "Ora vale solo per alcuni dei livelli selezionati · Clic: vale per tutti")
          : testo;
@@ -591,7 +615,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Righe.Clear();
          foreach (int i in mostrati.Reverse())
          {
-            Righe.Add(new RigaLivello { Indice = i, Livello = livelli[i], Lato = Opzioni.Lato, Miniatura = MiniaturaDi(livelli[i]), MiniaturaMaschera = MiniaturaDi(livelli[i].Maschera) });
+            Righe.Add(new RigaLivello { Indice = i, Livello = livelli[i], Lato = Opzioni.Lato, Miniatura = livelli[i].Contenuto is null ? MiniaturaDi(livelli[i]) : null, MiniaturaMaschera = MiniaturaDi(livelli[i].Maschera) });
          }
       }
 
@@ -653,6 +677,8 @@ public sealed partial class LivelliViewModel : PannelloViewModel
    //Quello che nella riga non cambia da solo: se è diverso la riga si rifà
    private static Livello PerLaRiga(Livello livello) => livello with
    {
+      //Il colore di un riempimento cambia senza rifare la riga; il contenuto, se diventa un altro, no
+      Contenuto = livello.Contenuto is TintaUnita ? new TintaUnita(SKColors.Black) : livello.Contenuto, Pixel = livello.Contenuto is null ? livello.Pixel : null!,
       Aperto = false, EffettiAperti = true, Effetti = EffettiLivello.Nessuno, Nome = string.Empty, Visibile = true, Opacita = 1, Riempimento = 1, Metodo = MetodoFusione.Normale, Avanzata = FusioneAvanzata.Predefinita, Blocchi = BlocchiLivello.Nessuno, Colore = ColoreLivello.Nessuno,
       Collegamento = 0, CollegamentoDisattivato = false, Ritaglio = false, Maschera = livello.Maschera is MascheraLivello m ? m with { Disattivata = false, Scollegata = false } : null
    };
@@ -713,6 +739,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       Cestino.AggiornaAttivo();
       Collega.AggiornaAttivo();
       Stile.AggiornaAttivo();
+      Regolazione.AggiornaAttivo();
       Pulizia.AggiornaAttivo();
       foreach (PulsanteLivelli blocco in Blocchi)
       {
@@ -1128,6 +1155,20 @@ public sealed partial class LivelliViewModel : PannelloViewModel
       Voce("layer.panelOptions")
    ];
 
+   /// <summary>Il menu del pulsante dei riempimenti e delle regolazioni: quelle che arrivano dopo si vedono già, e dicono quando</summary>
+   public IReadOnlyList<VoceMenu> VociRegolazione()
+   {
+      VoceMenu tinta = Voce("layer.newFillLayer.tintaUnita", HaDocumento);
+      return
+      [
+         new VoceMenu { Titolo = tinta.Titolo, Icona = tinta.Icona, Attiva = tinta.Attiva, Comando = new RelayCommand(() => NuovaTinta?.Invoke()) },
+         Voce("layer.newFillLayer.sfumatura", HaDocumento),
+         Voce("layer.newFillLayer.pattern", HaDocumento),
+         VoceMenu.Separatore,
+         .. CatalogoFunzioni.IdRegolazioni.Select(id => id is null ? VoceMenu.Separatore : Voce(id, HaDocumento))
+      ];
+   }
+
    /// <summary>Le voci che lavorano sui livelli selezionati: menu ☰ e tasto destro su una riga</summary>
    public IReadOnlyList<VoceMenu> VociLivello()
    {
@@ -1184,6 +1225,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.new.artboard", HaDocumento),
          Voce("layer.new.artboardFromLayers", HaDocumento),
          VoceMenu.Separatore,
+         Voce("layer.contentOptions", Stato is StatoDocumento co && RiempimentoLivelli.Modificabili(co).Count > 0),
+         Voce("layer.rasterize.livello", Stato is StatoDocumento ra && RiempimentoLivelli.Rasterizzabili(ra, tutti: false).Count > 0, Selezionati.Count > 1
+            ? Lingua.Istanza.T("cronologia.rasterizza.livelli", "Rasterizza livelli") : Lingua.Istanza.T("cronologia.rasterizza.livello", "Rasterizza livello")),
          Voce("layer.smartObjects.convertiInOggettoAvanzato", HaDocumento),
          Voce("layer.maskAllObjects", HaDocumento),
          VoceMenu.Separatore,

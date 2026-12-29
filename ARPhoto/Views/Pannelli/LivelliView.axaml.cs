@@ -213,8 +213,9 @@ public partial class LivelliView : UserControl
       }
       else if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && clic == 2 && e.KeyModifiers == KeyModifiers.None && !riga.Sfondo)
       {
-         //Sulla miniatura o dove la riga è vuota. Dopo il clic: la finestra non deve aprirsi con il tasto ancora premuto
-         Dispatcher.UIThread.Post(() => vm.Comando?.Invoke("layer.layerStyle.opzioniDiFusione"), DispatcherPriority.Background);
+         //Sulla miniatura di un riempimento il suo contenuto; sulle altre, o dove la riga è vuota, lo stile. Dopo il clic: la finestra non deve aprirsi con il tasto ancora premuto
+         string comando = suiPixel && riga.Riempimento ? "layer.contentOptions" : "layer.layerStyle.opzioniDiFusione";
+         Dispatcher.UIThread.Post(() => vm.Comando?.Invoke(comando), DispatcherPriority.Background);
       }
       else if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && sender is Control controllo)
       {
@@ -1295,12 +1296,12 @@ public partial class LivelliView : UserControl
       }
    }
 
-   //Il pulsante dello stile non ha un comando suo: apre il menu degli effetti
+   //Due pulsanti non hanno un comando loro: aprono il menu degli effetti e quello dei riempimenti e delle regolazioni
    private void Pulsante_Click(object? sender, RoutedEventArgs e)
    {
-      if (ViewModel is LivelliViewModel vm && sender is Control { DataContext: PulsanteLivelli pulsante } bottone && pulsante == vm.Stile)
+      if (ViewModel is LivelliViewModel vm && sender is Control { DataContext: PulsanteLivelli pulsante } bottone && (pulsante == vm.Stile || pulsante == vm.Regolazione))
       {
-         MostraMenu(bottone, vm.VociStile(), PlacementMode.TopEdgeAlignedLeft);
+         MostraMenu(bottone, pulsante == vm.Stile ? vm.VociStile() : vm.VociRegolazione(), PlacementMode.TopEdgeAlignedLeft);
       }
    }
 

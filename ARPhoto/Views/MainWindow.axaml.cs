@@ -98,13 +98,13 @@ public partial class MainWindow : Window
    /// <summary>Scorciatoie, tasti della vista, strumenti, numeri dell'opacità e del riempimento e metodi di fusione valgono nella finestra principale e in quelle dei pannelli staccati</summary>
    public void AscoltaTasti(Window finestra)
    {
-      //Con la finestra Stile livello aperta i tasti sono suoi
+      //Con la finestra Stile livello, o del colore di un riempimento, aperta i tasti sono suoi
       finestra.AddHandler(KeyDownEvent, (_, e) =>
       {
          if (_soloQuadro is not null)
          {
             e.Handled = true;
-            _soloQuadro.TornaAlloStile();
+            _soloQuadro.TornaAlleScelte();
          }
       }, RoutingStrategies.Tunnel);
 
@@ -183,6 +183,8 @@ public partial class MainWindow : Window
          _viewModel.RichiestaDomanda -= ChiediDomanda;
          _viewModel.RichiestaOpzioniMaschera -= MostraOpzioniMaschera;
          _viewModel.RichiestaStileLivello -= MostraStileLivello;
+         _viewModel.RichiestaTinta -= ScegliTinta;
+         _viewModel.RichiestaNuovoRiempimento -= ChiediNuovoRiempimento;
          _viewModel.RichiestaLuceGlobale -= MostraLuceGlobale;
          _viewModel.RichiestaScalaEffetti -= MostraScalaEffetti;
          _viewModel.RichiestaContorni -= MostraContorni;
@@ -218,6 +220,8 @@ public partial class MainWindow : Window
          _viewModel.RichiestaDomanda += ChiediDomanda;
          _viewModel.RichiestaOpzioniMaschera += MostraOpzioniMaschera;
          _viewModel.RichiestaStileLivello += MostraStileLivello;
+         _viewModel.RichiestaTinta += ScegliTinta;
+         _viewModel.RichiestaNuovoRiempimento += ChiediNuovoRiempimento;
          _viewModel.RichiestaLuceGlobale += MostraLuceGlobale;
          _viewModel.RichiestaScalaEffetti += MostraScalaEffetti;
          _viewModel.RichiestaContorni += MostraContorni;
@@ -363,14 +367,28 @@ public partial class MainWindow : Window
 
    private Task<SKColor?> MostraOpzioniMaschera(SKColor attuale, Action<SKColor> prova) => OpzioniMascheraWindow.Mostra(this, attuale, prova);
 
-   private async Task<bool> MostraStileLivello(StileLivelloViewModel stile, DocumentoViewModel documento)
+   private Task<OpzioniNuovoLivello?> ChiediNuovoRiempimento(StatoDocumento stato, string nome) => NuovoLivelloWindow.ChiediRiempimento(this, stato, nome);
+
+   private Task<bool> MostraStileLivello(StileLivelloViewModel stile, DocumentoViewModel documento)
    {
       StileLivelloWindow finestra = new(stile);
-      using (_soloQuadro = new SoloQuadro(this, finestra, stile, documento))
+      return ConIlQuadro(finestra, stile, documento, () => finestra.Mostra(this));
+   }
+
+   private Task<bool> ScegliTinta(SceltaTintaViewModel tinta, DocumentoViewModel documento)
+   {
+      SceltaColoreWindow finestra = new(tinta);
+      return ConIlQuadro(finestra, tinta, documento, () => finestra.Mostra(this));
+   }
+
+   //Finché la finestra è aperta risponde solo lei, e il quadro
+   private async Task<bool> ConIlQuadro(Window finestra, IScelteSulQuadro scelte, DocumentoViewModel documento, Func<Task<bool>> mostra)
+   {
+      using (_soloQuadro = new SoloQuadro(this, finestra, scelte, documento))
       {
          try
          {
-            return await finestra.Mostra(this);
+            return await mostra();
          }
          finally
          {
@@ -401,7 +419,7 @@ public partial class MainWindow : Window
       if (_soloQuadro is not null && e.CloseReason != WindowCloseReason.OSShutdown)
       {
          e.Cancel = true;
-         _soloQuadro.TornaAlloStile();
+         _soloQuadro.TornaAlleScelte();
          return;
       }
 

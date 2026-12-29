@@ -37,8 +37,8 @@ public partial class OpzioniLivelliWindow : Window
       finestra.AggiungiCopia.IsChecked = attuali.AggiungiCopia;
       finestra.AnteprimaRiordino.IsChecked = attuali.AnteprimaRiordino;
       finestra.EspandiEffetti.IsChecked = attuali.EspandiEffetti;
+      finestra.MaschereRiempimento.IsChecked = attuali.MaschereRiempimento;
 
-      Spegni(finestra.MaschereRiempimento, "layer.newFillLayer.tintaUnita");
       Spegni(finestra.SegniMaschere, "layer.layerMask.mostraTutto");
 
       return await finestra.ShowDialog<bool>(proprietaria) ? finestra.Scelte(attuali) : null;
@@ -72,6 +72,7 @@ public partial class OpzioniLivelliWindow : Window
       AggiungiCopia = AggiungiCopia.IsChecked == true,
       AnteprimaRiordino = AnteprimaRiordino.IsChecked == true,
       EspandiEffetti = EspandiEffetti.IsChecked == true,
+      MaschereRiempimento = MaschereRiempimento.IsChecked == true,
       //Si scelgono altrove: Opzioni filtro e Opzioni maschera
       MostraFiltro = attuali.MostraFiltro,
       ColoreMaschera = attuali.ColoreMaschera,

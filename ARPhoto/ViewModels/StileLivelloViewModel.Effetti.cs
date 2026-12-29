@@ -13,7 +13,6 @@ namespace ARPhoto.ViewModels;
 /// </summary>
 public sealed partial class StileLivelloViewModel
 {
-   private const int ColoriRecentiMassimi = 10;
 
    //I valori dell'ultimo effetto di ogni tipo: il prossimo livello parte da qui, finché l'app è aperta
    private static readonly Dictionary<TipoEffetto, EffettoLivello> _ultimi = [];
@@ -157,7 +156,7 @@ public sealed partial class StileLivelloViewModel
    private SKColor ColoreEffetto => Sfumato is EffettoSfumato effetto ? effetto.Colore : PaginaTraccia ? Traccia.Colore : Colore.Colore;
 
    /// <summary>Gli ultimi colori scelti per un effetto</summary>
-   public IReadOnlyList<ColoreRecente> Recenti => [.. _impostazioni.ColoriRecenti.Where(c => Color.TryParse(c, out _)).Select(c => new ColoreRecente(c, Color.Parse(c)))];
+   public IReadOnlyList<ColoreRecente> Recenti => ColoreRecente.Elenco(_impostazioni);
 
    public bool ConRecenti => Recenti.Count > 0;
 
@@ -168,8 +167,7 @@ public sealed partial class StileLivelloViewModel
    /// <summary>Un colore confermato entra fra i recenti, per primo</summary>
    public void Ricorda(Color colore)
    {
-      string codice = Codice(new SKColor(colore.R, colore.G, colore.B));
-      _impostazioni.ColoriRecenti = [codice, .. _impostazioni.ColoriRecenti.Where(c => !c.Equals(codice, StringComparison.OrdinalIgnoreCase)).Take(ColoriRecentiMassimi - 1)];
+      ColoreRecente.Ricorda(_impostazioni, new SKColor(colore.R, colore.G, colore.B));
       _salva?.Invoke();
       OnPropertyChanged(nameof(Recenti));
       OnPropertyChanged(nameof(ConRecenti));
@@ -370,11 +368,26 @@ public sealed partial class StileLivelloViewModel
       _aggiornaCaselle = false;
    }
 
-   private static string Codice(SKColor colore) => $"#{colore.Red:X2}{colore.Green:X2}{colore.Blue:X2}";
+   private static string Codice(SKColor colore) => ColoreRecente.CodiceDi(colore);
 }
 
-/// <summary>Un colore scelto da poco, da riprendere con un clic</summary>
+/// <summary>Un colore scelto da poco, da riprendere con un clic: l'elenco è uno per tutto il programma, dal più nuovo</summary>
 public sealed record ColoreRecente(string Codice, Color Colore)
 {
+   private const int Massimi = 10;
+
    public IBrush Pennello { get; } = new SolidColorBrush(Colore);
+
+   public static IReadOnlyList<ColoreRecente> Elenco(Impostazioni impostazioni) =>
+      [.. impostazioni.ColoriRecenti.Where(c => Color.TryParse(c, out _)).Select(c => new ColoreRecente(c, Color.Parse(c)))];
+
+   /// <summary>Il colore passa per primo; chi chiama salva le impostazioni</summary>
+   public static void Ricorda(Impostazioni impostazioni, SKColor colore)
+   {
+      string codice = CodiceDi(colore);
+      impostazioni.ColoriRecenti = [codice, .. impostazioni.ColoriRecenti.Where(c => !c.Equals(codice, StringComparison.OrdinalIgnoreCase)).Take(Massimi - 1)];
+   }
+
+   /// <summary>#RRGGBB</summary>
+   public static string CodiceDi(SKColor colore) => $"#{colore.Red:X2}{colore.Green:X2}{colore.Blue:X2}";
 }

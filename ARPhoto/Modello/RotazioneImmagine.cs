@@ -32,7 +32,7 @@ public static class RotazioneImmagine
          Livello livello = stato.Livelli[i];
          ruotati[i] = livello with
          {
-            Pixel = livello.Gruppo ? livello.Pixel : Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
+            Pixel = livello.Gruppo ? livello.Pixel : livello.Contenuto?.Dipingi(larghezza, altezza) ?? Ruota(livello.Pixel, StatoDocumento.NuovaBitmap(larghezza, altezza), tipo),
             Maschera = livello.Maschera is not MascheraLivello maschera ? null
                : maschera.ConPixel(Ruota(maschera.Pixel, MascheraLivello.NuovaBitmap(larghezza, altezza, 0), tipo), maschera.Fuori),
             Effetti = livello.Effetti.Vuoto ? livello.Effetti

@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using ARPhoto.Localizzazione;
@@ -9,10 +10,10 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Pannello Proprietà del documento attivo. Con una maschera di livello: densità e sfumatura, che si provano sul quadro, e i comandi per migliorarla, applicarla,
+/// Pannello Proprietà del documento attivo. Con un livello di riempimento: il suo colore. Con una maschera di livello: densità e sfumatura, che si provano sul quadro, e i comandi per migliorarla, applicarla,
 /// disattivarla ed eliminarla. Con più livelli selezionati vale per tutte le loro maschere. Le proprietà del livello e del documento arrivano con le loro funzioni
 /// </summary>
-public sealed class ProprietaViewModel : PannelloViewModel
+public sealed partial class ProprietaViewModel : PannelloViewModel
 {
    //Il doppio del riquadro, per gli schermi ad alta densità
    private const int LatoMiniatura = 80;
@@ -75,6 +76,7 @@ public sealed class ProprietaViewModel : PannelloViewModel
             field.Documento.Cambiato -= Cambiato;
             field.Documento.AttivoCambiato -= SelezioneCambiata;
             field.MascheraCambiata -= Aggiorna;
+            field.VistoCambiato -= Aggiorna;
          }
 
          field = value;
@@ -83,6 +85,7 @@ public sealed class ProprietaViewModel : PannelloViewModel
             value.Documento.Cambiato += Cambiato;
             value.Documento.AttivoCambiato += SelezioneCambiata;
             value.MascheraCambiata += Aggiorna;
+            value.VistoCambiato += Aggiorna;
          }
 
          Aggiorna();
@@ -92,7 +95,7 @@ public sealed class ProprietaViewModel : PannelloViewModel
    /// <summary>Un messaggio per la barra di stato</summary>
    public Action<string>? Avvisa { get; set; }
 
-   private StatoDocumento? Stato => Documento?.Documento.Stato;
+   private StatoDocumento? Stato => Documento?.Visto;
 
    private IReadOnlyList<int> Posti => Stato is StatoDocumento s ? ProprietaMaschera.Mostrate(s) : [];
 
@@ -117,6 +120,62 @@ public sealed class ProprietaViewModel : PannelloViewModel
    //Perché le maschere non si possono cambiare; null se almeno una può
    private string? Motivo => Stato is not StatoDocumento s ? string.Empty
       : ProprietaMaschera.Modificabili(s).Count == 0 ? MainWindowViewModel.MotivoNoTogliMaschera(s, applica: false) : null;
+
+   #endregion
+
+   #region Riempimento
+
+   /// <summary>Dà quel colore ai livelli di riempimento selezionati</summary>
+   public Action<SKColor>? UsaTinta { get; set; }
+
+   /// <summary>Gli ultimi colori scelti: li tiene chi ha le impostazioni</summary>
+   public Func<IReadOnlyList<ColoreRecente>>? ColoriRecenti { get; set; }
+
+   //Il più alto dei livelli di riempimento selezionati: quello di cui si vede il colore
+   private Livello? Riempimento => Stato is StatoDocumento s && s.Selezionati.LastOrDefault(i => s.Livelli[i].Contenuto is TintaUnita, -1) is >= 0 and int posto ? s.Livelli[posto] : null;
+
+   public bool HaTinta => Riempimento is not null;
+
+   public IBrush? Tinta => Riempimento?.Contenuto is TintaUnita tinta ? new SolidColorBrush(Color.FromRgb(tinta.Colore.Red, tinta.Colore.Green, tinta.Colore.Blue)) : null;
+
+   public string CodiceTinta => Riempimento?.Contenuto is TintaUnita tinta ? ColoreRecente.CodiceDi(tinta.Colore) : string.Empty;
+
+   public string TitoloTinta => Lingua.Istanza.T("riempimento.tinta", "Tinta unita");
+
+   /// <summary>Di quale livello è il colore, o quanti sono</summary>
+   public string DiChiTinta => Stato?.Selezionati.Count(i => Stato.Livelli[i].Contenuto is not null) is > 1 and int quanti
+      ? Lingua.Istanza.F("riempimento.quanti", quanti) : Riempimento?.Nome ?? string.Empty;
+
+   public bool PuoTinta => Stato is StatoDocumento s && RiempimentoLivelli.Modificabili(s).Count > 0;
+
+   public string SuggerimentoTinta => PuoTinta || Stato is not StatoDocumento s ? Lingua.Istanza.T("riempimento.tinta.cambia", "Il colore del livello · Clic: scegline un altro, vedendolo subito sul quadro") : MainWindowViewModel.MotivoNoContenuto(s);
+
+   public IReadOnlyList<ColoreRecente> RecentiTinta => ColoriRecenti?.Invoke() ?? [];
+
+   public bool ConRecentiTinta => RecentiTinta.Count > 0;
+
+   public string TestoRecenti => Lingua.Istanza.T("effetti.recenti", "Colori recenti");
+
+   [RelayCommand]
+   private void CambiaTinta() => Esegui("layer.contentOptions");
+
+   [RelayCommand]
+   private void UsaRecente(ColoreRecente recente) => UsaTinta?.Invoke(new SKColor(recente.Colore.R, recente.Colore.G, recente.Colore.B));
+
+   /// <summary>Un colore nuovo è entrato fra i recenti</summary>
+   public void AggiornaTinta()
+   {
+      OnPropertyChanged(nameof(HaTinta));
+      OnPropertyChanged(nameof(Tinta));
+      OnPropertyChanged(nameof(CodiceTinta));
+      OnPropertyChanged(nameof(TitoloTinta));
+      OnPropertyChanged(nameof(DiChiTinta));
+      OnPropertyChanged(nameof(PuoTinta));
+      OnPropertyChanged(nameof(SuggerimentoTinta));
+      OnPropertyChanged(nameof(RecentiTinta));
+      OnPropertyChanged(nameof(ConRecentiTinta));
+      OnPropertyChanged(nameof(TestoRecenti));
+   }
 
    #endregion
 
@@ -248,6 +307,7 @@ public sealed class ProprietaViewModel : PannelloViewModel
          pulsante.AggiornaAttivo();
       }
 
+      AggiornaTinta();
       OnPropertyChanged(nameof(HaMaschera));
       OnPropertyChanged(nameof(SenzaMaschera));
       OnPropertyChanged(nameof(Attiva));

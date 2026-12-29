@@ -1803,7 +1803,9 @@ MascheraLivello nuova = maschera.ConPixel(pixel, fuori);   //rifà anche la copi
 
 **La densità** attenua il nero dopo la sfumatura: `255 − (255 − grigio) × densità / 255`, con la densità da 0 a 255.
 
-**La sfumatura** è una gaussiana con quella deviazione, fatta con tre medie mobili per direzione: il tempo non dipende dal raggio (da 60 a 115 ms su 21 megapixel). La larghezza della media può avere una parte frazionaria, così valgono anche i decimali. Oltre il quadro la maschera continua con `Fuori`.
+**La sfumatura** è una gaussiana con quella deviazione, fatta con tre medie mobili per direzione: il tempo non dipende dal raggio (da 60 a 115 ms su 21 megapixel). La larghezza della media può avere una parte frazionaria, così valgono anche i decimali.
+
+**Ai bordi del quadro** ogni riga e ogni colonna continua con il suo primo e il suo ultimo grigio (`Linee.Prolunga`). `Fuori` non c'entra: serve ai file, a chi porta la maschera in un documento più grande e agli effetti di un livello la cui trasparenza non dà la forma. Una maschera di un solo grigio quindi resta com'è, con qualunque sfumatura. Le medie lasciano fuori dal calcolo i punti più esterni, perciò il prolungamento va scritto in tutti e due gli spazi di lavoro.
 
 **La prova sul quadro.** Muovendo il cursore arrivano più valori di quanti se ne possano calcolare: `ProprietaViewModel.Anteprima` tiene solo l'ultimo e lo calcola con priorità bassa, dopo i movimenti del mouse già arrivati. Le bitmap delle prove non sono nella cronologia: le libera il pannello.
 
@@ -1814,7 +1816,7 @@ MascheraLivello nuova = maschera.ConPixel(pixel, fuori);   //rifà anche la copi
 **Nel PSD** i dati della maschera hanno anche il bit 16, che annuncia i parametri: un byte che dice quali ci sono (1 densità, 2 sfumatura), la densità in un byte e la sfumatura in un `double` big endian. Il canale contiene i grigi originali.
 
 > [!NOTE]
-> La composizione con densità e sfumatura è stata verificata su 13 maschere di prova: scarto massimo 1 su 255, e 8 con sfumature sotto i 5 pixel, dove qui la gaussiana è quella esatta.
+> La composizione con densità e sfumatura è stata verificata ridisegnando 304 file (288 PSD e 16 PSB) con un programma esterno: quattro maschere che toccano i bordi, `Fuori` nero e bianco, su livelli, gruppi, riempimenti e ombre, anche invertite, ruotate, applicate e con la densità a metà. Scarto massimo 2 su 255, e 7 con una sfumatura di 2,5 pixel: sotto i 5 pixel qui la gaussiana è quella esatta. Senza sfumatura i file hanno gli stessi byte di prima. A 21 megapixel la sfumatura richiede circa 70 millisecondi, con qualunque raggio.
 
 ### 9.30 Maschera di ritaglio (fase 5)
 
@@ -2093,7 +2095,7 @@ Modifica(documento, nome, "layer.layerStyle.globalLight", s => s.ConLuce(new Luc
 - Gli effetti in *Normale* si stendono con `PennelloEffetto`, che ha un programma suo: la tela farebbe i conti a 8 bit, arrotondando sempre per eccesso, e con sei o sette effetti l'errore arriva a cinque livelli su 255. Un effetto nuovo passa da `Stendi`, non da `Pennello`.
 - Se un livello ha più ombre dello stesso tipo se ne disegna una sola.
 
-**La finestra non è modale.** Per trascinare l'ombra il quadro deve ricevere il mouse, quindi `StileLivelloWindow` si apre con `Mostra(proprietaria)`, che si può attendere come `ShowDialog`. `SoloQuadro` mette un velo trasparente sopra la finestra principale e i pannelli staccati: lascia passare trascinamento e rotellina sul quadro, il resto riporta davanti lo stile. Scorciatoie, chiusura e file trascinati li ferma `MainWindow` finché c'è `_soloQuadro`. Un altro effetto che si sposta con il mouse passa da `InizioTrascinamento` e `Trascina` del ViewModel.
+**La finestra non è modale.** Per trascinare l'ombra il quadro deve ricevere il mouse, quindi `StileLivelloWindow` si apre con `Mostra(proprietaria)`, che si può attendere come `ShowDialog`. `SoloQuadro` mette un velo trasparente sopra la finestra principale e i pannelli staccati: lascia passare trascinamento e rotellina sul quadro, il resto riporta davanti lo stile. Scorciatoie, chiusura e file trascinati li ferma `MainWindow` finché c'è `_soloQuadro`. Un altro effetto che si sposta con il mouse passa da `InizioTrascinamento` e `Trascina` del ViewModel. `SoloQuadro` serve anche alla scelta del colore di un riempimento (§ 9.44): parla con la finestra attraverso `IScelteSulQuadro`.
 
 **Un angolo in un campo.** `Angolo_ValueChanged` riporta il numero scritto fra −179 e 180: 360 diventa 0. Lo cambia nel campo, dopo l'evento, perché un binding non rilegge un valore che nel ViewModel è rimasto uguale.
 
@@ -2649,6 +2651,65 @@ CambiaStili(documento, nome, "style.presets.apply", s => GestioneStile.Applica(s
 >
 > Chi non usa gli stili ottiene gli stessi byte di prima: 10.995 composizioni, con i loro PSD e PSB.
 
+### 9.44 I livelli di riempimento: Tinta unita (fase 5)
+
+**ID:** `layer.newFillLayer.tintaUnita`, `layer.contentOptions`, `layer.rasterize.riempimento`, `.livello`, `.tuttiILivelli`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/RiempimentoLivello.cs` | Il contenuto: `RiempimentoLivello` (`Dipingi`) e `TintaUnita` |
+| `Modello/RiempimentoLivelli.cs` | `Nuovo`, `Cambia`, `Senza`, `Rasterizza`, e su quali livelli si può (`Modificabili`, `Rasterizzabili`) |
+| `ViewModels/MainWindowViewModel.Riempimento.cs` | I comandi, la prova, i messaggi |
+| `ViewModels/SceltaTintaViewModel.cs` | Il colore che si sceglie, i recenti, il contagocce |
+| `ViewModels/IScelteSulQuadro.cs`, `Views/SoloQuadro.cs` | Una finestra che riceve il mouse dal quadro |
+| `Views/SceltaColoreWindow` | La stessa finestra degli effetti, con i recenti e il contagocce se riceve una `SceltaTintaViewModel` |
+| `ViewModels/Pannelli/ProprietaViewModel.cs` | Il colore nelle Proprietà |
+| `Servizi/Salvataggio/FormatoPsd.cs` | Il contenuto nei PSD e PSB |
+
+**Il contenuto accanto ai pixel.** `Livello.Contenuto` dice che cosa contiene il livello, e `Pixel` è il suo disegno, grande quanto il documento. Chi compone, mostra o salva legge `Pixel` come per ogni altro livello e non sa nulla dei riempimenti:
+
+```csharp
+public abstract record RiempimentoLivello
+{
+   public abstract SKBitmap Dipingi(int larghezza, int altezza);
+}
+
+public sealed record TintaUnita(SKColor Colore) : RiempimentoLivello { … }
+```
+
+I due cambiano sempre insieme. Chi cambia misura al documento o porta il livello in un altro richiama `Dipingi` (`RotazioneImmagine`, `DuplicaLivelli`); chi dà al livello pixel diversi mette `Contenuto` a `null`. Cambiando più riempimenti insieme la bitmap è una sola, condivisa.
+
+**I pixel non si toccano.** `BlocchiLivelli.Vale` risponde vero per *Trasparenza* e *Immagine* anche senza un blocco, quindi *Unisci sotto*, i timbri e i prossimi pennelli si fermano da soli. `BlocchiLivelli.Messo` conta invece solo i blocchi scritti nel livello: serve ai pulsanti del pannello e al salvataggio.
+
+**La prova.** Il livello che si sta creando si vede anche nei pannelli, ma il documento non cambia finché non si conferma:
+
+```csharp
+documento.MostraInCorso(prova, quadro);   //pannelli e quadro; il quadro può mostrare altro, come l'immagine scoperta
+documento.MostraInCorso(null, null);      //torna il documento
+```
+
+`DocumentoViewModel.Visto` è lo stato da mostrare: quello in corso o, di solito, quello del documento. I pannelli leggono `Visto` e ascoltano `VistoCambiato`; i comandi leggono sempre `Documento.Stato`. La bitmap di ogni prova si libera quando arriva la successiva, e `SoloUltima` salta quelle superate. Maschera e identificativo del livello restano gli stessi da una prova all'altra, o il pannello vedrebbe ogni volta un livello nuovo.
+
+**Il mouse sul quadro.** `SoloQuadro` (§ 9.34) lavora ora con qualunque finestra e con un `IScelteSulQuadro`: `PremiQuadro`, `TrascinaQuadro`, `RilasciaQuadro` e il `Puntatore`. Lo realizzano `StileLivelloViewModel`, per trascinare gli effetti, e `SceltaTintaViewModel`, per il contagocce, che legge l'immagine composta senza il riempimento (`RiempimentoLivelli.Senza`): altrimenti prenderebbe il proprio colore.
+
+**In PSD e PSB** il livello ha i suoi pixel, i bit `0x18` nei contrassegni (i pixel non sono il contenuto) e il blocco `8BIMSoCo`, prima del nome: la versione 16 e un descrittore con il colore. Senza quei bit il file si apre lo stesso, ma come livello di pixel.
+
+**Come si aggiunge un riempimento** (sfumatura, pattern):
+
+1. un `record` che deriva da `RiempimentoLivello`, con il suo `Dipingi`;
+2. il comando in `EseguiRiempimento` e le condizioni in `AggiornaVociRiempimento`;
+3. il ramo in `CambiaContenuto`, che apre la finestra giusta;
+4. la sezione in `ProprietaView` e il disegno della riga in `RigaLivello`;
+5. il blocco del PSD in `FormatoPsd.Contenuto`;
+6. se le misure dipendono dal documento, che cosa succede ruotandolo.
+
+> [!NOTE]
+> Confronto con un programma esterno, su 125 file: 27 metodi in quattro contesti, colori, maschere, blocchi, rotazione e quattro PSB. Tutti si riaprono come livelli di riempimento con il loro colore; 110 su 125 sono uguali entro 4 livelli su 255 dopo averli fatti ridisegnare. Gli altri sono *Dissolvi*, casuale, pochi punti di metodi con soglie nette, e una maschera con la sfumatura, per una differenza ai bordi del quadro che è stata poi corretta (§ 9.29).
+>
+> Chi non usa i riempimenti ottiene gli stessi byte di prima: 59 PSD confrontati.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -2875,7 +2936,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia`, `ParteEffetto` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `RiempimentoLivello`, `RiempimentoLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -2919,7 +2980,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/ElencoStiliViewModel.cs`, `Pannelli/StiliViewModel.cs` | L'elenco degli stili e il pannello che lo tiene (§ 9.43) |
 | `ARPhoto/Views/ElencoStiliView.cs`, `MiniaturaStile.cs`, `NuovoStileWindow.axaml`, `Pannelli/StiliView.axaml` | Gli stili a video (§ 9.43) |
 | `ARPhoto/Servizi/FileStili.cs`, `ArchivioStili.cs` | I file di stili `.asl`, gli stili nelle impostazioni (§ 9.43) |
-| `ARPhoto/Views/SoloQuadro.cs` | Con la finestra Stile livello aperta risponde solo il quadro (§ 9.34) |
+| `ARPhoto/Views/SoloQuadro.cs`, `ViewModels/IScelteSulQuadro.cs` | Con la finestra Stile livello, o del colore di un riempimento, aperta risponde solo il quadro (§§ 9.34 e 9.44) |
+| `ARPhoto/ViewModels/SceltaTintaViewModel.cs` | Il colore di un livello di riempimento, con il contagocce (§ 9.44) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
 | `ARPhoto/Views/Pannelli/CursoreRitaglio.cs` | I puntatori di Alt sul bordo fra due righe dei Livelli (§ 9.30) |
 | `ARPhoto/Views/FinestraPannello.cs` | Finestra di un pannello staccato: proprietario e tasti |
@@ -2963,6 +3025,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
+| `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
 | `proprieta.<chiave>` | Pannello Proprietà: campi, pulsanti, messaggi |
 | `gruppo.<chiave>`, `nuovoGruppo.<chiave>`, `livelli.gruppo.<chiave>`, `livelli.eliminaGruppo.<chiave>` | Gruppi di livelli: nomi proposti, finestra, pannello, domanda di Elimina gruppo |
@@ -2994,6 +3057,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La sfumatura delle maschere ai bordi del quadro: § 9.29, `Linee.Prolunga`. |
+| Dicembre 2026 | I livelli di riempimento, Tinta unita: § 9.44, `Livello.Contenuto`, `RiempimentoLivelli`, `DocumentoViewModel.Visto` e `MostraInCorso`, `IScelteSulQuadro`, `BlocchiLivelli.Messo`, blocco `SoCo` del PSD, § 9.34 aggiornato, mappa dei file, prefisso `riempimento.`. |
 | Dicembre 2026 | Gli stili: § 9.43, `StilePronto`, `FileStili`, `ElencoStiliViewModel`, elenco a gruppi con trascinamento e recenti, mappa dei file, prefissi `stileIncluso.` e `stili.`. |
 | Dicembre 2026 | Pagina delle versioni e novità in inglese e in italiano: §§ 2.2 e 9.24, `crea-pagina.sh`, `VersionePubblicata.Novita`. |
 | Dicembre 2026 | Effetti disegnati senza arrotondare per eccesso: § 9.34, `PennelloEffetto`. Trasformare gli effetti in livelli, colori più vicini all'originale: § 9.42, `Cambiato`, `Sciolti`. |

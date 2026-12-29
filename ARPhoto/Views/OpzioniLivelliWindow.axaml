@@ -85,13 +85,13 @@
          <CheckBox x:Name="AggiungiCopia" Content="{loc:T livelli.opzioni.aggiungiCopia}" />
          <CheckBox x:Name="AnteprimaRiordino" Content="{loc:T livelli.opzioni.anteprimaRiordino}" />
 
-         <!--  Opzioni di funzioni che arrivano dopo: visibili e spente, il codice dice in che fase  -->
          <CheckBox x:Name="MaschereRiempimento"
             Content="{loc:T livelli.opzioni.maschereRiempimento}"
             IsChecked="True" />
          <CheckBox x:Name="EspandiEffetti"
             Content="{loc:T livelli.opzioni.espandiEffetti}"
             IsChecked="True" />
+         <!--  Di una funzione che arriva dopo: visibile e spenta, il codice dice in che fase  -->
          <CheckBox x:Name="SegniMaschere" Content="{loc:T livelli.opzioni.segniMaschere}" />
       </StackPanel>
 

@@ -443,8 +443,22 @@
                                  VerticalAlignment="Center"
                                  Background="{StaticResource ScacchieraTrasparenza}"
                                  Classes="miniatura"
-                                 Classes.scelta="{Binding SuiPixel}">
-                                 <Image Source="{Binding Miniatura}" Stretch="Uniform" />
+                                 Classes.scelta="{Binding SuiPixel}"
+                                 ToolTip.Placement="Left"
+                                 ToolTip.Tip="{Binding SuggerimentoMiniatura}">
+                                 <Panel>
+                                    <Image Source="{Binding Miniatura}" Stretch="Uniform" />
+                                    <!--  Un riempimento: il suo colore, più piccolo del riquadro  -->
+                                    <Border Width="{Binding Lato}"
+                                       Height="{Binding Lato}"
+                                       Background="{DynamicResource SemiColorBackground1}"
+                                       IsVisible="{Binding Riempimento}">
+                                       <Border Margin="{Binding BordoTinta}"
+                                          Background="{Binding Tinta}"
+                                          BorderBrush="{DynamicResource SemiColorBorder}"
+                                          BorderThickness="1" />
+                                    </Border>
+                                 </Panel>
                               </Border>
                            </Panel>
                            <!--  Clic: si lavora sulla maschera. La catena fra le due miniature dice se la maschera segue il livello  -->

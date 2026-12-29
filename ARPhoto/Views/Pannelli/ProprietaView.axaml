@@ -5,6 +5,7 @@
    xmlns:mi="using:Material.Icons.Avalonia"
    xmlns:pan="using:ARPhoto.Views.Pannelli"
    xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   xmlns:vme="using:ARPhoto.ViewModels"
    x:DataType="vm:ProprietaViewModel">
    <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
    <Design.DataContext>
@@ -29,6 +30,13 @@
          <Setter Property="HorizontalContentAlignment" Value="Left" />
          <Setter Property="FontSize" Value="12" />
          <Setter Property="FontWeight" Value="Normal" />
+      </Style>
+      <Style Selector="Button.campione">
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="MinHeight" Value="0" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
       </Style>
       <!--  Dicono anche quando arriva un comando spento  -->
       <Style Selector="Button">
@@ -79,7 +87,60 @@
       </Border>
 
       <ScrollViewer>
-         <Panel>
+         <StackPanel>
+            <!--  Un livello di riempimento: il suo colore, che si sceglie o si prende fra gli ultimi usati  -->
+            <StackPanel Margin="10,8" IsVisible="{Binding HaTinta}" Spacing="8">
+               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <Button AutomationProperties.Name="{Binding TitoloTinta}"
+                     Classes="campione"
+                     Command="{Binding CambiaTintaCommand}"
+                     IsEnabled="{Binding PuoTinta}"
+                     ToolTip.Tip="{Binding SuggerimentoTinta}">
+                     <Border Width="56"
+                        Height="38"
+                        Background="{Binding Tinta}"
+                        CornerRadius="2" />
+                  </Button>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                     <TextBlock FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding TitoloTinta, Mode=OneWay}" />
+                        <Run Text="{Binding CodiceTinta, Mode=OneWay}" />
+                     </TextBlock>
+                     <TextBlock Classes="secondario"
+                        FontSize="12"
+                        Text="{Binding DiChiTinta}"
+                        TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+               </Grid>
+               <StackPanel IsVisible="{Binding ConRecentiTinta}" Spacing="4">
+                  <TextBlock Classes="secondario" FontSize="12" Text="{Binding TestoRecenti}" />
+                  <ItemsControl IsEnabled="{Binding PuoTinta}" ItemsSource="{Binding RecentiTinta}">
+                     <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                           <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                        </ItemsPanelTemplate>
+                     </ItemsControl.ItemsPanel>
+                     <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vme:ColoreRecente">
+                           <Button AutomationProperties.Name="{Binding Codice}"
+                              Classes="campione"
+                              Command="{Binding $parent[ItemsControl].((vm:ProprietaViewModel)DataContext).UsaRecenteCommand}"
+                              CommandParameter="{Binding}"
+                              ToolTip.Tip="{Binding Codice}">
+                              <Border Width="20"
+                                 Height="20"
+                                 Background="{Binding Pennello}"
+                                 CornerRadius="2" />
+                           </Button>
+                        </DataTemplate>
+                     </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+               </StackPanel>
+            </StackPanel>
+            <Border Height="1"
+               Margin="10,0"
+               Background="{DynamicResource SemiColorBorder}"
+               IsVisible="{Binding HaTinta}" />
             <StackPanel Margin="10,8" IsVisible="{Binding HaMaschera}" Spacing="6">
                <!--  Di quale maschera si tratta; clic sulla miniatura: si lavora su di lei. L'altezza non cambia con la forma dell'immagine  -->
                <Grid Height="42" ColumnDefinitions="Auto,*,Auto,Auto">
@@ -212,7 +273,7 @@
                   </ItemsControl.ItemTemplate>
                </ItemsControl>
             </StackPanel>
-         </Panel>
+         </StackPanel>
       </ScrollViewer>
    </DockPanel>
 </UserControl>

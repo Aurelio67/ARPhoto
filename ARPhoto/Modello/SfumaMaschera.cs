@@ -5,7 +5,7 @@ namespace ARPhoto.Modello;
 
 /// <summary>
 /// Ammorbidisce i bordi di una maschera: tre medie mobili di seguito, prima lungo le righe e poi lungo le colonne, che insieme danno una sfocatura gaussiana.
-/// Il tempo non dipende dal raggio. Oltre i bordi del quadro la maschera continua con il suo grigio esterno
+/// Il tempo non dipende dal raggio. Oltre i bordi del quadro continuano i grigi del bordo: una maschera uniforme resta com'è, qualunque sia il suo grigio esterno
 /// </summary>
 internal static class SfumaMaschera
 {
@@ -15,11 +15,11 @@ internal static class SfumaMaschera
    private const int Blocco = 32;
 
    /// <summary>Una bitmap nuova con i grigi sfumati; <paramref name="raggio"/> è la deviazione della gaussiana, in pixel. OutOfMemoryException se non c'è memoria</summary>
-   public static SKBitmap Crea(SKBitmap maschera, byte fuori, double raggio)
+   public static SKBitmap Crea(SKBitmap maschera, double raggio)
    {
       int larghezza = maschera.Width, altezza = maschera.Height;
       Media media = new(raggio);
-      SKBitmap risultato = MascheraLivello.NuovaBitmap(larghezza, altezza, fuori);
+      SKBitmap risultato = MascheraLivello.NuovaBitmap(larghezza, altezza, 0);
       try
       {
          //Fra le due direzioni i grigi hanno 16 bit: arrotondare due volte a 8 farebbe gradini
@@ -28,25 +28,22 @@ internal static class SfumaMaschera
          {
             int inizio = n * Blocco, quante = Math.Min(Blocco, altezza - inizio);
             ReadOnlySpan<byte> tutti = maschera.GetPixelSpan();
-            linee.Prepara(fuori);
+            byte primo = tutti[inizio * maschera.RowBytes];
             Span<float> righe = linee.Contenuto;
             bool uniforme = true;
             for (int i = 0; i < quante; i++)
             {
                ReadOnlySpan<byte> da = tutti.Slice((inizio + i) * maschera.RowBytes, larghezza);
-               if (da.ContainsAnyExcept(fuori))
+               uniforme = uniforme && !da.ContainsAnyExcept(primo);
+               for (int x = 0; x < da.Length; x++)
                {
-                  uniforme = false;
-                  for (int x = 0; x < da.Length; x++)
-                  {
-                     righe[(x * Blocco) + i] = da[x];
-                  }
+                  righe[(x * Blocco) + i] = da[x];
                }
             }
 
             if (uniforme)
             {
-               mezzo.AsSpan(inizio * larghezza, quante * larghezza).Fill((ushort)(fuori * 257));
+               mezzo.AsSpan(inizio * larghezza, quante * larghezza).Fill((ushort)(primo * 257));
                return linee;
             }
 
@@ -67,7 +64,6 @@ internal static class SfumaMaschera
          _ = Parallel.For(0, (larghezza + Blocco - 1) / Blocco, () => new Linee(media, altezza), (n, _, linee) =>
          {
             int inizio = n * Blocco, quante = Math.Min(Blocco, larghezza - inizio);
-            linee.Prepara(fuori);
             Span<float> colonne = linee.Contenuto;
             for (int y = 0; y < altezza; y++)
             {
@@ -124,7 +120,7 @@ internal static class SfumaMaschera
       public double Bordo { get; }
    }
 
-   /// <summary>Lo spazio di lavoro di un'attività: linee affiancate, con attorno i punti oltre il quadro che entrano nelle medie</summary>
+   /// <summary>Lo spazio di lavoro di un'attività: linee affiancate, con attorno i punti oltre il quadro che entrano nelle medie: ripetono il primo e l'ultimo di ogni linea</summary>
    private sealed class Linee(Media media, int lunghezza)
    {
       private readonly int _margine = (media.Raggio + 1) * Passate;
@@ -135,19 +131,28 @@ internal static class SfumaMaschera
       /// <summary>I punti dentro il quadro: per ogni punto, uno di seguito all'altro, i valori delle linee</summary>
       public Span<float> Contenuto => _da.AsSpan(_margine * Blocco, lunghezza * Blocco);
 
-      public void Prepara(byte fuori)
+      //In tutti e due: a ogni passata i punti più esterni non si calcolano, e restano questi
+      private void Prolunga()
       {
-         _da.AsSpan().Fill(fuori);
-         _a.AsSpan().Fill(fuori);
+         ReadOnlySpan<float> prima = Contenuto[..Blocco], ultima = Contenuto[^Blocco..];
+         for (int p = 0; p < _margine; p++)
+         {
+            int dopo = _margine + lunghezza + p;
+            prima.CopyTo(_da.AsSpan(p * Blocco));
+            prima.CopyTo(_a.AsSpan(p * Blocco));
+            ultima.CopyTo(_da.AsSpan(dopo * Blocco));
+            ultima.CopyTo(_a.AsSpan(dopo * Blocco));
+         }
       }
 
       public void Sfuma()
       {
          int raggio = media.Raggio, punti = _da.Length / Blocco;
+         Prolunga();
          float bordo = (float)media.Bordo, parte = (float)(1 / ((2 * raggio) + 1 + (2 * media.Bordo)));
          for (int passata = 0; passata < Passate; passata++)
          {
-            //I punti ai due estremi non si calcolano: restano il grigio di fuori
+            //I punti ai due estremi non si calcolano: restano il grigio del bordo
             Array.Clear(_somme);
             for (int p = 1; p <= (2 * raggio) + 1; p++)
             {

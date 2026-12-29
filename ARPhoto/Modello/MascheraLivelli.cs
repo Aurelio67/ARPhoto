@@ -24,7 +24,7 @@ public static class MascheraLivelli
    /// </summary>
    public static IReadOnlyList<int> Aggiungibili(StatoDocumento stato, TipoMaschera tipo) => [.. stato.Selezionati.Where(i =>
       stato.Livelli[i] is { Maschera: null } livello && !BlocchiLivelli.Vale(stato, i, BlocchiLivello.Tutto)
-      && (tipo != TipoMaschera.DaTrasparenza || (livello is { Gruppo: false, Sfondo: false } && !Pieno(livello.Pixel))))];
+      && (tipo != TipoMaschera.DaTrasparenza || (livello is { Gruppo: false, Sfondo: false, Contenuto: null } && !Pieno(livello.Pixel))))];
 
    /// <summary>Aggiunge la maschera ai livelli selezionati. Lo Sfondo non può averne: diventa un livello con il nome indicato</summary>
    public static StatoDocumento Aggiungi(StatoDocumento stato, TipoMaschera tipo, string nomeSfondo) => Cambia(stato, Aggiungibili(stato, tipo), livello =>
@@ -51,8 +51,8 @@ public static class MascheraLivelli
    /// <summary>Fra questi, quelli a cui si può togliere: non sono bloccati del tutto</summary>
    public static IReadOnlyList<int> Eliminabili(StatoDocumento stato) => [.. ConMaschera(stato).Where(i => !BlocchiLivelli.Vale(stato, i, BlocchiLivello.Tutto))];
 
-   /// <summary>Fra questi, quelli a cui si può applicare: un gruppo non ha pixel in cui metterla</summary>
-   public static IReadOnlyList<int> Applicabili(StatoDocumento stato) => [.. Eliminabili(stato).Where(i => !stato.Livelli[i].Gruppo)];
+   /// <summary>Fra questi, quelli a cui si può applicare: un gruppo e un livello di riempimento non hanno pixel in cui metterla</summary>
+   public static IReadOnlyList<int> Applicabili(StatoDocumento stato) => [.. Eliminabili(stato).Where(i => stato.Livelli[i] is { Gruppo: false, Contenuto: null })];
 
    /// <summary>Toglie la maschera: il livello torna a vedersi per intero</summary>
    public static StatoDocumento Elimina(StatoDocumento stato, IReadOnlyCollection<int> indici) => Cambia(stato, indici, l => l with { Maschera = null });
