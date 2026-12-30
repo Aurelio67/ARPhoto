@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.5.0** · Edizione di dicembre 2026
+**Versione 0.6.0** · Edizione di dicembre 2026
 
 <br><br>
 
@@ -24,7 +24,7 @@
 
 *ARPhoto — Manuale dell'utente*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.5.0 dell'applicazione
+Riferita alla versione 0.6.0 dell'applicazione
 
 </div>
 
@@ -3787,6 +3787,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Cinquantatreesima edizione: versione 0.6.0. |
 | Dicembre 2026 | 0.5.0 | Cinquantaduesima edizione: la regolazione Bilanciamento colore (§ 15.47, figura 15.99); §§ 15.40 e 15.42, scorciatoie, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Cinquantunesima edizione: la regolazione Tonalità/saturazione (§ 15.46, figura 15.98); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Cinquantesima edizione: la regolazione Vividezza (§ 15.45, figura 15.97); §§ 15.40 e 15.42, limiti e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
