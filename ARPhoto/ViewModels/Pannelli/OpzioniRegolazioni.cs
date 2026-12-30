@@ -35,6 +35,9 @@ public sealed class OpzioniRegolazioni
    /// <summary>I valori di Tonalità/saturazione salvati dall'utente</summary>
    public List<PredefinitoTonalita> PredefinitiTonalita { get; set; } = [];
 
+   /// <summary>I valori di Bilanciamento colore salvati dall'utente</summary>
+   public List<PredefinitoBilanciamento> PredefinitiBilanciamento { get; set; } = [];
+
    /// <summary>Selezionando una Tonalità/saturazione si accende subito lo strumento che la regola sull'immagine</summary>
    public bool TonalitaSullImmagine { get; set; }
 

@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza** o **Tonalità/saturazione** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione** o **Bilanciamento colore** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza* o *Tonalità/saturazione*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione* o *Bilanciamento colore*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3435,6 +3435,62 @@ L'elenco in alto ha *Cianotipia*, *Più saturazione*, *Molta più saturazione*, 
 > [!TIP]
 > Per cambiare il colore di un oggetto usa la mano con <kbd>Ctrl</kbd>. Se si muove anche qualcos'altro stringi la fascia col contagocce −, o dipingi di nero la maschera.
 
+### 15.47 La regolazione Bilanciamento colore
+
+**Bilanciamento colore** sposta i colori verso una tinta o verso quella opposta: dal ciano al rosso, dal magenta al verde, dal giallo al blu. Lo fa separatamente nelle ombre, nei mezzi toni e nelle luci. Serve a togliere una dominante, o a darne una: una scena più calda, ombre fredde con luci calde. Si crea, si ritaglia e si elimina come le altre (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-bilanciamento.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Bilanciamento colore, accanto alle sue Proprietà">
+  <br><em>Figura 15.99 — A sinistra il paesaggio com'era, a destra i mezzi toni verso il rosso e il giallo: la stessa scena con la luce della sera.</em>
+</p>
+
+**Quali toni**
+
+I tre cerchi scelgono la parte da regolare: **Ombre**, **Mezzi toni** e **Luci**. Si parte dai mezzi toni, che sono quelli che si vedono di più. Un puntino accanto al nome dice che i suoi valori sono cambiati. <kbd>Alt</kbd>+<kbd>3</kbd>, <kbd>4</kbd> e <kbd>5</kbd> passano da un cerchio all'altro. Le tre parti sfumano una nell'altra, senza salti.
+
+**I valori**
+
+| Opzione | Verso sinistra, fino a −100 | Verso destra, fino a 100 |
+|---|---|---|
+| **Ciano/rosso** | Ciano | Rosso |
+| **Magenta/verde** | Magenta | Verde |
+| **Giallo/blu** | Giallo | Blu |
+
+Si scrivono, si cambiano con le frecce e la rotellina, o si trascinano il cursore e l'etichetta (§ 15.22). La striscia colorata sotto ogni cursore dice dove porta.
+
+**Mantieni luminosità**
+
+Con la spunta, che c'è dall'inizio, i colori cambiano e la luce dell'immagine resta quasi la stessa: conta la differenza fra i tre valori, e tre valori uguali non cambiano niente. Senza spunta, ogni valore verso destra schiarisce e ogni valore verso sinistra scurisce.
+
+**I contagocce**
+
+Tolgono una dominante partendo da un punto che dovrebbe essere grigio: un muro, l'asfalto, una nuvola. Si preme un contagocce e poi si clicca sull'immagine; trascinando si prova, e <kbd>Esc</kbd> lo spegne.
+
+| Contagocce | Quali valori cambia | Dove si clicca |
+|---|---|---|
+| **Nero** | Le ombre | Su un grigio scuro |
+| **Grigio** | I mezzi toni | Su un grigio medio |
+| **Bianco** | Le luci | Su un grigio chiaro |
+
+Il punto cliccato diventa grigio, tenendo conto degli altri valori. Se è troppo colorato, o i suoi toni non sono quelli del contagocce, la barra di stato lo dice e non cambia niente.
+
+**I valori pronti**
+
+L'elenco in alto ha *Più caldo*, *Più freddo*, *Ombre fredde, luci calde*, *Ombre calde, luci fredde*, *Meno verde*, *Meno magenta* e *Predefinito*, che rimette tutto a posto. *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41); i file sono `.arbc`, di ARPhoto, e si aprono anche con un editor di testo.
+
+**Auto**
+
+*Auto* cerca i punti quasi grigi nelle ombre, nei mezzi toni e nelle luci, e sceglie i valori che li rendono grigi. Dove quei punti sono troppo pochi non cambia niente. La spunta di *Mantieni luminosità* resta com'è.
+
+**Da sapere**
+
+- **Ripristina solo questi toni**, nel menu **☰**, rimette a zero la parte che si vede e lascia le altre.
+- Con **più regolazioni Bilanciamento colore selezionate** cambia in tutte solo il valore che si tocca.
+- In **PSD** e **PSB** resta un livello di regolazione, con tutti i suoi valori.
+
+> [!TIP]
+> Per una luce da tramonto porta le luci verso il rosso e il giallo, e le ombre un po' verso il blu: il contrasto fra caldo e freddo dà profondità.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -3486,6 +3542,7 @@ L'elenco in alto ha *Cianotipia*, *Più saturazione*, *Molta più saturazione*, 
 | Riempimento dei livelli selezionati | <kbd>Shift</kbd> e i numeri in alto, come l'opacità |
 | Regolazioni *Livelli* e *Curve*: tutti i canali / rosso / verde / blu | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | *Tonalità/saturazione*: tutte le tinte / rossi / gialli / verdi / cianici / blu / magenta | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd> / <kbd>7</kbd> / <kbd>8</kbd> |
+| *Bilanciamento colore*: ombre / mezzi toni / luci | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | Metodo di fusione dopo / prima | <kbd>Shift</kbd>+<kbd>più</kbd> / <kbd>Shift</kbd>+<kbd>meno</kbd> |
 | Un metodo di fusione preciso | <kbd>Shift</kbd>+<kbd>Alt</kbd> e una lettera (§ 15.17) |
 | Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
@@ -3646,6 +3703,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Esposizione / spostamento / gamma | da −20 a 20 stop / da −0,5 a 0,5 / da 0,01 a 9,99 |
 | Vividezza / saturazione | da −100 a 100 tutte e due |
 | Tonalità / saturazione / luminosità | da −180 a 180 gradi / da −100 a 100 tutte e due; con *Colora* da 0 a 360, da 0 a 100 e da −100 a 100 |
+| I valori di Bilanciamento colore | da −100 a 100, per ombre, mezzi toni e luci |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3657,7 +3715,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione* e di *Tonalità/saturazione* | in `impostazioni.json` |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione* e di *Bilanciamento colore* | in `impostazioni.json` |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -3675,7 +3733,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.46). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.47). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -3689,6 +3747,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
 | **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
 | **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22). |
+| **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§ 15.47). |
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
@@ -3726,6 +3785,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Cinquantaduesima edizione: la regolazione Bilanciamento colore (§ 15.47, figura 15.99); §§ 15.40 e 15.42, scorciatoie, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Cinquantunesima edizione: la regolazione Tonalità/saturazione (§ 15.46, figura 15.98); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Cinquantesima edizione: la regolazione Vividezza (§ 15.45, figura 15.97); §§ 15.40 e 15.42, limiti e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Quarantanovesima edizione: la regolazione Esposizione (§ 15.44, figura 15.96); §§ 15.40 e 15.42, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

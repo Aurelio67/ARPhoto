@@ -45,6 +45,7 @@ internal static class NomiRegolazioni
       EsposizioneLuce => _icone["esposizione"],
       VividezzaColori => _icone["vividezza"],
       TonalitaColori => _icone["tonalitaSaturazione"],
+      BilanciamentoColore => _icone["bilanciamentoColore"],
       _ => MaterialIconKind.Tune
    };
 
@@ -56,6 +57,7 @@ internal static class NomiRegolazioni
       EsposizioneLuce => Lingua.Istanza.T("regolazione.esposizione", "Esposizione"),
       VividezzaColori => Lingua.Istanza.T("regolazione.vividezza", "Vividezza"),
       TonalitaColori => Lingua.Istanza.T("regolazione.tonalita", "Tonalità/saturazione"),
+      BilanciamentoColore => Lingua.Istanza.T("regolazione.bilanciamento", "Bilanciamento colore"),
       _ => string.Empty
    };
 
@@ -68,6 +70,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.esposizione" => EsposizioneLuce.Neutre,
       "layer.newAdjustmentLayer.vividezza" => VividezzaColori.Neutri,
       "layer.newAdjustmentLayer.tonalitaSaturazione" => TonalitaColori.Neutri,
+      "layer.newAdjustmentLayer.bilanciamentoColore" => BilanciamentoColore.Neutri,
       _ => null
    };
 
@@ -110,6 +113,7 @@ internal static class NomiRegolazioni
       EsposizioneLuce => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Esposizione {0}", "Exposure {0}"),
       VividezzaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Vividezza {0}", "Vibrance {0}"),
       TonalitaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Tonalità/saturazione {0}", "Hue/Saturation {0}"),
+      BilanciamentoColore => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Bilanciamento colore {0}", "Color Balance {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -127,6 +131,9 @@ internal static class NomiRegolazioni
       TonalitaColori { Neutra: true } => Lingua.Istanza.T("regolazione.tonalita.neutra", "Tonalità/saturazione: valori di partenza"),
       TonalitaColori { Colora: true } tinta => Valori(Lingua.Istanza.T("regolazione.tonalita.colora.nome", "Colora"), tinta.Unica),
       TonalitaColori tinte => string.Join(" · ", Enum.GetValues<FasciaTinte>().Where(f => !tinte.Valori(f).Neutri).Select(f => Valori(TonalitaRegolazioneViewModel.Nome(f), tinte.Valori(f)))),
+      BilanciamentoColore bilanciamento => string.Join(" · ", [.. Enum.GetValues<FasciaToni>().Where(f => !bilanciamento.Di(f).Neutro).Select(f => Valori(f, bilanciamento.Di(f)))
+         .DefaultIfEmpty(Lingua.Istanza.T("regolazione.bilanciamento.neutro", "Bilanciamento colore: valori di partenza")),
+         .. bilanciamento.MantieniLuminosita ? Array.Empty<string>() : [Lingua.Istanza.T("regolazione.bilanciamento.senzaLuminosita", "senza mantenere la luminosità")]]),
       _ => Nome(regolazione)
    };
 
@@ -138,6 +145,7 @@ internal static class NomiRegolazioni
       EsposizioneLuce => Lingua.Istanza.T("regolazione.esposizione.nome", "Esposizione {0}"),
       VividezzaColori => Lingua.Istanza.T("regolazione.vividezza.nome", "Vividezza {0}"),
       TonalitaColori => Lingua.Istanza.T("regolazione.tonalita.nome", "Tonalità/saturazione {0}"),
+      BilanciamentoColore => Lingua.Istanza.T("regolazione.bilanciamento.nome", "Bilanciamento colore {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -149,6 +157,7 @@ internal static class NomiRegolazioni
       EsposizioneLuce => Lingua.Istanza.T("cronologia.nuovaEsposizione", "Nuova esposizione"),
       VividezzaColori => Lingua.Istanza.T("cronologia.nuovaVividezza", "Nuova vividezza"),
       TonalitaColori => Lingua.Istanza.T("cronologia.nuovaTonalita", "Nuova tonalità/saturazione"),
+      BilanciamentoColore => Lingua.Istanza.T("cronologia.nuovoBilanciamento", "Nuovo bilanciamento colore"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -160,6 +169,7 @@ internal static class NomiRegolazioni
       EsposizioneLuce => Lingua.Istanza.T("cronologia.modificaEsposizione", "Modifica esposizione"),
       VividezzaColori => Lingua.Istanza.T("cronologia.modificaVividezza", "Modifica vividezza"),
       TonalitaColori => Lingua.Istanza.T("cronologia.modificaTonalita", "Modifica tonalità/saturazione"),
+      BilanciamentoColore => Lingua.Istanza.T("cronologia.modificaBilanciamento", "Modifica bilanciamento colore"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 
@@ -174,6 +184,10 @@ internal static class NomiRegolazioni
 
    //"Rossi: tonalità 10, saturazione 20, luminosità 0"
    private static string Valori(string dove, ValoriTinta valori) => Lingua.Istanza.F("regolazione.tonalita.valori", dove, valori.Tonalita, valori.Saturazione, valori.Luminosita);
+
+   //"Ombre: rosso −15, verde 0, blu 15"
+   private static string Valori(FasciaToni fascia, SpostamentoColori valori) =>
+      Lingua.Istanza.F("regolazione.bilanciamento.valori", BilanciamentoRegolazioneViewModel.Nome(fascia), valori.Rosso, valori.Verde, valori.Blu);
 
    private static string Numero(double valore, int decimali) => valore.ToString("F" + decimali, CultureInfo.CurrentCulture);
 

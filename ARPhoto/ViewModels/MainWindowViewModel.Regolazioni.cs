@@ -39,6 +39,7 @@ public sealed partial class MainWindowViewModel
       regolazione.Curve.Salvati = () => OpzioniRegolazioni.PredefinitiCurve.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Esposizione.Salvati = () => OpzioniRegolazioni.PredefinitiEsposizione.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Tonalita.Salvati = () => OpzioniRegolazioni.PredefinitiTonalita.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
+      regolazione.Bilanciamento.Salvati = () => OpzioniRegolazioni.PredefinitiBilanciamento.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Tonalita.SubitoSullImmagine = () => OpzioniRegolazioni.TonalitaSullImmagine;
       regolazione.Tonalita.ChiediColore = (prima, titolo, prova) => RichiestaColoreTinte?.Invoke(prima, titolo, prova) ?? Task.FromResult<Avalonia.Media.Color?>(null);
       regolazione.Curve.Vista = () => OpzioniRegolazioni.Curve;
@@ -66,7 +67,7 @@ public sealed partial class MainWindowViewModel
       switch (funzione.Id)
       {
          case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve" or "layer.newAdjustmentLayer.esposizione" or "layer.newAdjustmentLayer.vividezza"
-              or "layer.newAdjustmentLayer.tonalitaSaturazione":
+              or "layer.newAdjustmentLayer.tonalitaSaturazione" or "layer.newAdjustmentLayer.bilanciamentoColore":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":
@@ -98,6 +99,9 @@ public sealed partial class MainWindowViewModel
             return true;
          case string id when id.StartsWith("layer.adjustment.hue.", StringComparison.Ordinal):
             EseguiTonalita(id);
+            return true;
+         case string id when id.StartsWith("layer.adjustment.balance.", StringComparison.Ordinal):
+            EseguiBilanciamento(id);
             return true;
          case string id when id.StartsWith("layer.adjustment.curve.", StringComparison.Ordinal):
             EseguiCurve(id);

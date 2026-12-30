@@ -1,0 +1,93 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.BilanciamentoRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:BilanciamentoRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.BilanciamentoRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <!--  Una fascia: quanto sono chiari i suoi toni e il nome, con un anello intorno a quella scelta  -->
+      <Style Selector="Button.fascia">
+         <Setter Property="Height" Value="44" />
+         <Setter Property="MinHeight" Value="44" />
+         <Setter Property="Padding" Value="4,0" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="FontWeight" Value="Normal" />
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="BorderThickness" Value="0" />
+         <Setter Property="HorizontalAlignment" Value="Stretch" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+      </Style>
+      <Style Selector="Border.anello">
+         <Setter Property="Width" Value="20" />
+         <Setter Property="Height" Value="20" />
+         <Setter Property="CornerRadius" Value="10" />
+         <Setter Property="BorderThickness" Value="2" />
+         <Setter Property="BorderBrush" Value="Transparent" />
+      </Style>
+      <Style Selector="Border.anello.acceso">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="2">
+      <!--  Valori pronti e contagocce  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" Margin="0,0,0,2" />
+
+      <!--  Quali toni si regolano  -->
+      <ItemsControl ItemsSource="{Binding Fasce}">
+         <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+               <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+         </ItemsControl.ItemsPanel>
+         <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:VoceFasciaToni">
+               <Button AutomationProperties.Name="{Binding Nome}"
+                  Classes="fascia"
+                  Command="{Binding ScegliCommand}"
+                  ToolTip.Tip="{Binding Suggerimento}">
+                  <StackPanel Spacing="1">
+                     <Border HorizontalAlignment="Center" Classes="anello" Classes.acceso="{Binding Acceso}">
+                        <Border Margin="2"
+                           Background="{Binding Tinta}"
+                           BorderBrush="{DynamicResource SemiColorText2}"
+                           BorderThickness="1"
+                           CornerRadius="6" />
+                     </Border>
+                     <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="{Binding Nome}" />
+                        <!--  I suoi valori sono cambiati  -->
+                        <Border Width="5"
+                           Height="5"
+                           VerticalAlignment="Center"
+                           Background="{DynamicResource SemiColorText1}"
+                           CornerRadius="2.5"
+                           IsVisible="{Binding Modificato}" />
+                     </StackPanel>
+                  </StackPanel>
+               </Button>
+            </DataTemplate>
+         </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <pan:CampoNumericoView x:Name="Rosso" DataContext="{Binding Rosso}" />
+      <pan:CampoNumericoView x:Name="Verde" DataContext="{Binding Verde}" />
+      <pan:CampoNumericoView x:Name="Blu" DataContext="{Binding Blu}" />
+
+      <CheckBox MinHeight="22"
+         Content="{loc:T regolazione.bilanciamento.luminosita}"
+         FontSize="12"
+         IsChecked="{Binding MantieniLuminosita}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Placement="Left"
+         ToolTip.Tip="{loc:T regolazione.bilanciamento.luminosita.suggerimento}" />
+   </StackPanel>
+</UserControl>

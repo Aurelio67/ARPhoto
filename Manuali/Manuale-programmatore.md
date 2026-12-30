@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54.
 
 **File:**
 
@@ -3150,6 +3150,49 @@ Così sei fasce costano come una. `ToRawShader` serve a leggere i numeri come so
 > [!NOTE]
 > **Confronto con un programma esterno.** La formula è uguale su 361 casi di *Colora* e, senza *Colora*, lo è in 1019 casi su 1022, con gli altri entro 1 livello; con le fasce, su 1,2 milioni di colori, lo è in 61 casi su 76, e negli altri la differenza massima è 3. Dei 456 PSD ridisegnati di là, 234 restano entro 4 livelli e 398 entro 8. Le differenze grandi stanno dove il metodo ha una soglia: con *Miscela dura* cambia tutto un canale quando la somma passa per 255, con *Colore più scuro* si sceglie l'altro colore quando le due luminosità sono quasi uguali. *Dissolvi* ha una grana diversa, con gli stessi colori medi.
 
+### 9.54 La regolazione Bilanciamento colore (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.bilanciamentoColore` e, nel gruppo *Pannello Bilanciamento colore*, `layer.adjustment.balance.shadows`, `.midtones`, `.highlights`, `.preserveLuminosity`, `.resetRange`. I comandi dei canali `layer.adjustment.channel.red`, `.green` e `.blue` scelgono ombre, mezzi toni e luci, quindi con <kbd>Alt</kbd>+<kbd>3</kbd>, <kbd>4</kbd> e <kbd>5</kbd>; `.reset` rimette a zero la fascia che si vede.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/BilanciamentoColore.cs` | `SpostamentoColori` (tre valori), le tre fasce, le tabelle, i valori pronti, i contagocce e *Auto* |
+| `Modello/PredefinitoBilanciamento.cs`, `Servizi/FileBilanciamento.cs` | Un valore pronto dell'utente; i file `.arbc` e il blocco del PSD |
+| `Enums/FasciaToni.cs`, `ViewModels/Pannelli/VoceFasciaToni.cs` | Ombre, mezzi toni e luci; il loro pulsante |
+| `ViewModels/Pannelli/BilanciamentoRegolazioneViewModel.cs`, `Views/Pannelli/BilanciamentoRegolazioneView` | Le Proprietà |
+| `ViewModels/MainWindowViewModel.Bilanciamento.cs` | `EseguiBilanciamento`: i comandi |
+| `Modello/ToniSotto.cs`, `RegolazioneLivelli.cs` | `QuasiGrigi`: il colore medio dei punti quasi grigi, per *Auto* |
+
+**Le tabelle.** Ogni canale cambia senza guardare gli altri, come nei Livelli, e la sua tabella è proprio quella di un `ToniCanale` (§ 9.48): le ombre spostano il nero, le luci il bianco, i mezzi toni la gamma. `Toni` trova i tre numeri di un canale:
+
+```csharp
+return MantieniLuminosita
+   ? (Alto(Ombre) - ombre, mezzi - ((Alto(Mezzitoni) + Basso(Mezzitoni)) / 2), ToniCanale.Massimo - (luci - Basso(Luci)))
+   : (Math.Max(0, -ombre), mezzi + ((ombre + luci) / 2), ToniCanale.Massimo - Math.Max(0, luci));
+```
+
+| | Con *Mantieni luminosità* | Senza |
+|---|---|---|
+| Nero | Quanto il canale resta indietro rispetto al più alto dei tre | Il valore, se è negativo |
+| Bianco | Scende di quanto il canale supera il più basso dei tre | Scende del valore, se è positivo |
+| Mezzi toni | Il valore, contato dal centro fra il più alto e il più basso | Il valore, più metà della somma di ombre e luci |
+
+Il numero dei mezzi toni diventa gamma con `2^(numero / 100)`, arrotondata a due decimali. Se il nero raggiunge il bianco la tabella è un gradino. Le tabelle si ricordano per questi tre numeri, non per i nove valori: trascinando un cursore se ne rifanno al massimo tre.
+
+**I contagocce.** `SenzaDominante` cerca i valori di una sola fascia che rendono grigio un colore, tenendo ferme le altre due. `Cerca` prova tutti i grigi da 0 a 255: per ognuno prende, canale per canale, il valore che ci arriva più vicino, e sceglie il grigio con meno colore residuo, poi quello più vicino alla luce di partenza, poi quello con i valori più piccoli. Con *Mantieni luminosità* le ombre possono solo scurire e le luci solo schiarire, e un canale deve restare fermo. Se fra i canali restano più di 3 livelli il risultato è `null`, e il pannello lo dice.
+
+**Auto** è una regola di ARPhoto. `RegolazioneLivelli.Toni` divide i toni in tre parti uguali e in ognuna fa la media dei punti in cui i canali distano meno di 64 livelli, pesata di più dove distano meno; non contano i toni entro 8 livelli dal nero e dal bianco. Una fascia in cui questi punti, contati con il loro peso, sono meno del 5% dell'immagine resta a zero: così un solo oggetto poco colorato non passa per una dominante. Poi la stessa ricerca dei contagocce rende grigie le tre medie, con valori fino a ±50, per tre giri: ogni fascia sposta un po' anche le altre.
+
+**Il file `.arbc`** è un JSON di ARPhoto, perché per questa regolazione non c'è un formato comune: `bilanciamentoColore` è la versione (1), poi `ombre`, `mezzitoni` e `luci`, ognuna con `rosso`, `verde` e `blu`, e `mantieniLuminosita`. Nel PSD il blocco `blnc` è di 20 byte: nove numeri interi a 16 bit con il byte più alto per primo, un byte per *Mantieni luminosità* e uno vuoto.
+
+> [!IMPORTANT]
+> Un `record` che finisce nelle impostazioni deve avere un costruttore solo, o uno segnato con `[JsonConstructor]`: con due il file si scrive ma non si rilegge. Per questo `PredefinitoBilanciamento` si crea dai valori con il metodo `Di`.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Su 390 tabelle, 375 sono uguali; nelle altre 15 cambiano di 1 livello 16 toni in tutto. Dei 462 PSD ridisegnati di là, 381 restano entro 4 livelli e 429 entro 8, e i valori riletti sono uguali in tutti. Le differenze grandi stanno dove il metodo ha una soglia: con *Miscela dura* cambia tutto un canale quando la somma passa per 255, con *Colore più scuro* e *Colore più chiaro* si sceglie l'altro colore quando le due luminosità sono quasi uguali. *Dissolvi* ha una grana diversa, con gli stessi colori medi.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -3432,6 +3475,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/EsposizioneLuce.cs`, `PredefinitoEsposizione.cs`, `Servizi/FileEsposizione.cs`, `ViewModels/Pannelli/EsposizioneRegolazioneViewModel.cs`, `Views/Pannelli/EsposizioneRegolazioneView.axaml` | La regolazione Esposizione: valori, file `.eap`, Proprietà (§ 9.51) |
 | `ARPhoto/Modello/VividezzaColori.cs` | La regolazione Vividezza: valori, filtro che mescola i canali, *Auto* (§ 9.52) |
 | `ARPhoto/Modello/TonalitaColori.cs`, `ValoriTinta.cs`, `BandaTinte.cs`, `IntervalloTinte.cs`, `TintaHsl.cs`, `TintePrevalenti.cs`, `PredefinitoTonalita.cs`, `Servizi/FileTonalita.cs` | La regolazione Tonalità/saturazione: valori, fasce, filtri, colori principali, file `.ahu` (§ 9.53) |
+| `ARPhoto/Modello/BilanciamentoColore.cs`, `PredefinitoBilanciamento.cs`, `Enums/FasciaToni.cs`, `Servizi/FileBilanciamento.cs` | La regolazione Bilanciamento colore: valori, tabelle, contagocce e *Auto*, file `.arbc` (§ 9.54) |
+| `ARPhoto/ViewModels/MainWindowViewModel.Bilanciamento.cs`, `ViewModels/Pannelli/BilanciamentoRegolazioneViewModel.cs`, `VoceFasciaToni.cs`, `Views/Pannelli/BilanciamentoRegolazioneView.axaml` | La regolazione Bilanciamento colore: comandi e Proprietà (§ 9.54) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3480,7 +3525,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3515,6 +3560,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Bilanciamento colore: § 9.54, `BilanciamentoColore` sulle tabelle dei Livelli, contagocce e *Auto* che tolgono la dominante, `ToniSotto.QuasiGrigi`, file `.arbc` e blocco `blnc` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Tonalità/saturazione: § 9.53, `TonalitaColori` con le fasce in una tabella letta dal filtro, `BarraTinte`, striscia colorata sotto i cursori, file `.ahu` e blocco `hue2` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Vividezza: § 9.52, `VividezzaColori` con un filtro che mescola i canali, `ToniSotto.Intensita`, blocco `vibA` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Esposizione: § 9.51, `EsposizioneLuce`, `ParteRegolazioneViewModel` in comune con Livelli e Curve, `CampoRegolazione.Curva`, file `.eap` e blocco `expA` del PSD; §§ 9.47, 9.48 e 9.50, mappa dei file e prefissi aggiornati. |

@@ -202,6 +202,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Bilanciamento colore nel pannello Proprietà</summary>
+   public static BilanciamentoRegolazioneViewModel BilanciamentoRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => BilanciamentoColore.Neutri with { Mezzitoni = new(20, 0, -20) });
+         return regolazione.Bilanciamento;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

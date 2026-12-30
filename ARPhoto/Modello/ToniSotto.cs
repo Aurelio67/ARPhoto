@@ -1,3 +1,5 @@
+using SkiaSharp;
+
 namespace ARPhoto.Modello;
 
 /// <summary>I toni di quello che un livello ha sotto, dove la sua maschera lo lascia vedere: per ogni tono da 0 a 255, quanto pesa</summary>
@@ -8,6 +10,9 @@ public sealed record ToniSotto(double[] Grigi, double[][] Canali, double[][] Som
 {
    /// <summary>Quanto è intenso il colore di ogni punto, da 0 (grigio) a 255, misurato sulla luce e non sui toni; i punti quasi neri non contano</summary>
    public double[] Intensita { get; init; } = new double[ToniCanale.Toni];
+
+   /// <summary>Il colore medio dei punti quasi grigi, che dice se c'è una dominante: quelli scuri, quelli di mezzo e quelli chiari; null = ce ne sono troppo pochi</summary>
+   public SKColor?[] QuasiGrigi { get; init; } = new SKColor?[3];
 
    /// <summary>I tre canali insieme</summary>
    public double[] Insieme => [.. Enumerable.Range(0, ToniCanale.Toni).Select(v => Canali.Sum(c => c[v]))];

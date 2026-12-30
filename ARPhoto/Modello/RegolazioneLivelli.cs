@@ -12,6 +12,12 @@ public static class RegolazioneLivelli
    //Sotto questo tono un colore non si riconosce
    private const int Buio = 25;
 
+   //Fino a questa differenza fra i canali un punto può essere un grigio con una dominante: più è colorato e meno conta. I toni agli estremi sono tagliati e non dicono niente
+   private const int QuasiGrigio = 64, Estremo = 8;
+
+   //Una fascia con meno di questa parte dei punti non basta per dire che c'è una dominante
+   private const double PocoGrigio = 0.05;
+
    /// <summary>Posti dei livelli selezionati con una regolazione dello stesso tipo della più alta, anche se bloccati</summary>
    public static IReadOnlyList<int> Selezionate(StatoDocumento stato)
    {
@@ -60,7 +66,7 @@ public static class RegolazioneLivelli
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false })
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore)
          {
             ToniSotto toni = (toniDi ?? Toni)(stato, indice);
             stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
@@ -71,6 +77,7 @@ public static class RegolazioneLivelli
                EsposizioneLuce => EsposizioneLuce.Automatica(toni),
                VividezzaColori => VividezzaColori.Automatica(toni.Intensita),
                TonalitaColori => TonalitaColori.Automatica(toni.Intensita),
+               BilanciamentoColore valori => BilanciamentoColore.Automatica(toni.QuasiGrigi, valori.MantieniLuminosita),
                _ => c
             });
          }
@@ -98,6 +105,8 @@ public static class RegolazioneLivelli
       SKBitmap? grigi = maschera?.Visti;
       double[] istogramma = new double[Quanti], intensita = new double[Quanti];
       double[][] canali = [new double[Quanti], new double[Quanti], new double[Quanti]], somme = [new double[Quanti], new double[Quanti], new double[Quanti]];
+      double[] grigiastri = new double[3 * 4], colore = new double[3];
+      double visti = 0;
       ReadOnlySpan<byte> pixel = sotto.GetPixelSpan(), velo = grigi is null ? default : grigi.GetPixelSpan();
       for (int y = 0; y < sotto.Height; y++)
       {
@@ -131,11 +140,29 @@ public static class RegolazioneLivelli
                int valore = Math.Min(((punto[2 - c] * (Quanti - 1)) + (punto[3] / 2)) / punto[3], Quanti - 1);
                canali[c][valore] += peso;
                somme[c][grigioTondo] += peso * valore;
+               colore[c] = valore;
+            }
+
+            visti += peso;
+            double scarto = Math.Max(colore[0], Math.Max(colore[1], colore[2])) - Math.Min(colore[0], Math.Min(colore[1], colore[2]));
+            if (scarto < QuasiGrigio && grigioTondo is >= Estremo and < Quanti - Estremo)
+            {
+               int fascia = grigioTondo * 3 / Quanti * 4;
+               double conta = peso * (1 - (scarto / QuasiGrigio));
+               for (int c = 0; c < colore.Length; c++)
+               {
+                  grigiastri[fascia + c] += conta * colore[c];
+               }
+
+               grigiastri[fascia + 3] += conta;
             }
          }
       }
 
-      return new(istogramma, canali, somme) { Intensita = intensita };
+      return new(istogramma, canali, somme) { Intensita = intensita, QuasiGrigi = [.. Enumerable.Range(0, 3).Select(f => Medio(grigiastri.AsSpan(f * 4, 4), visti))] };
+
+      static SKColor? Medio(ReadOnlySpan<double> s, double tutti) =>
+         s[3] > tutti * PocoGrigio ? new SKColor((byte)Math.Round(s[0] / s[3]), (byte)Math.Round(s[1] / s[3]), (byte)Math.Round(s[2] / s[3])) : null;
    }
 
    /// <summary>L'immagine sotto il livello, a grandezza piena: da qui i contagocce prendono i colori, com'erano prima della regolazione. La libera chi la chiede</summary>

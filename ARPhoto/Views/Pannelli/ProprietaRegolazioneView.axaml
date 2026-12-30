@@ -79,6 +79,7 @@
       <pan:CurveRegolazioneView x:Name="Curve" DataContext="{Binding Curve}" IsVisible="{Binding Ha}" />
       <pan:EsposizioneRegolazioneView x:Name="Esposizione" DataContext="{Binding Esposizione}" IsVisible="{Binding Ha}" />
       <pan:TonalitaRegolazioneView x:Name="Tonalita" DataContext="{Binding Tonalita}" IsVisible="{Binding Ha}" />
+      <pan:BilanciamentoRegolazioneView x:Name="Bilanciamento" DataContext="{Binding Bilanciamento}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>
