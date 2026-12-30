@@ -24,6 +24,11 @@ public static class CursoriVista
 
    public static Cursor Riduci => _riduci ??= Crea(MaterialIconKind.MagnifyMinus, centro: false);
 
+   /// <summary>Un puntatore del sistema</summary>
+   public static Cursor Di(StandardCursorType tipo) => _sistema.TryGetValue(tipo, out Cursor? pronto) ? pronto : _sistema[tipo] = new Cursor(tipo);
+
+   private static readonly Dictionary<StandardCursorType, Cursor> _sistema = [];
+
    //32×32 pixel; la lente ha il punto caldo al centro del vetro, la mano al centro
    private static Cursor Crea(MaterialIconKind icona, bool centro)
    {

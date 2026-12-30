@@ -1,0 +1,94 @@
+<Window x:Class="ARPhoto.Views.OpzioniToniWindow"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:vm="using:ARPhoto.ViewModels"
+   Title="{loc:T opzioniToni.titolo}"
+   x:DataType="vm:OpzioniToniViewModel"
+   CanMaximize="False"
+   CanMinimize="False"
+   CanResize="False"
+   ShowInTaskbar="False"
+   SizeToContent="WidthAndHeight"
+   WindowStartupLocation="CenterOwner">
+   <Window.Styles>
+      <Style Selector="Button.campione">
+         <Setter Property="Padding" Value="2" />
+         <Setter Property="Width" Value="44" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+         <Setter Property="VerticalContentAlignment" Value="Stretch" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+         <Setter Property="BorderThickness" Value="1" />
+      </Style>
+   </Window.Styles>
+   <Grid Margin="20" ColumnDefinitions="Auto,Auto" ColumnSpacing="24">
+      <StackPanel Width="360" Spacing="12">
+         <TextBlock FontWeight="SemiBold" Text="{loc:T opzioniToni.algoritmo}" />
+         <ItemsControl ItemsSource="{Binding Algoritmi}">
+            <ItemsControl.ItemsPanel>
+               <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+               </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+               <DataTemplate x:DataType="vm:SceltaAlgoritmo">
+                  <RadioButton GroupName="algoritmo" IsChecked="{Binding Scelto}">
+                     <StackPanel>
+                        <TextBlock Text="{Binding Titolo}" />
+                        <TextBlock MaxWidth="320"
+                           Classes="secondario"
+                           FontSize="12"
+                           Text="{Binding Descrizione}"
+                           TextWrapping="Wrap" />
+                     </StackPanel>
+                  </RadioButton>
+               </DataTemplate>
+            </ItemsControl.ItemTemplate>
+         </ItemsControl>
+         <CheckBox Content="{loc:T opzioniToni.neutri}"
+            IsChecked="{Binding MezziToniNeutri}"
+            IsEnabled="{Binding ConColori}"
+            ToolTip.ShowOnDisabled="True"
+            ToolTip.Tip="{loc:T opzioniToni.neutri.suggerimento}" />
+
+         <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="{loc:T opzioniToni.colori}" />
+         <Grid ColumnDefinitions="110,Auto,*,Auto,Auto"
+            ColumnSpacing="8"
+            RowDefinitions="Auto,Auto,Auto"
+            RowSpacing="8">
+            <TextBlock VerticalAlignment="Center" Text="{loc:T opzioniToni.ombre}" />
+            <Button Grid.Column="1" AutomationProperties.Name="{loc:T opzioniToni.ombre}" Classes="campione" Click="Ombre_Click" ToolTip.Tip="{loc:T opzioniToni.colore}">
+               <Border Background="{Binding Ombre}" CornerRadius="2" />
+            </Button>
+            <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{loc:T opzioniToni.taglio}" />
+            <NumericUpDown Grid.Column="3" Width="70" AutomationProperties.Name="{loc:T opzioniToni.taglioOmbre}" ClipValueToMinMax="True" FormatString="0.00" Increment="0.01" Maximum="9.99" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T opzioniToni.taglio.suggerimento}" Value="{Binding TaglioOmbre}" />
+            <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="%" />
+            <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{loc:T opzioniToni.mezziToni}" />
+            <Button Grid.Row="1" Grid.Column="1" AutomationProperties.Name="{loc:T opzioniToni.mezziToni}" Classes="campione" Click="MezziToni_Click" ToolTip.Tip="{loc:T opzioniToni.colore}">
+               <Border Background="{Binding MezziToni}" CornerRadius="2" />
+            </Button>
+            <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{loc:T opzioniToni.luci}" />
+            <Button Grid.Row="2" Grid.Column="1" AutomationProperties.Name="{loc:T opzioniToni.luci}" Classes="campione" Click="Luci_Click" ToolTip.Tip="{loc:T opzioniToni.colore}">
+               <Border Background="{Binding Luci}" CornerRadius="2" />
+            </Button>
+            <TextBlock Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{loc:T opzioniToni.taglio}" />
+            <NumericUpDown Grid.Row="2" Grid.Column="3" Width="70" AutomationProperties.Name="{loc:T opzioniToni.taglioLuci}" ClipValueToMinMax="True" FormatString="0.00" Increment="0.01" Maximum="9.99" Minimum="0" ShowButtonSpinner="False" ToolTip.Tip="{loc:T opzioniToni.taglio.suggerimento}" Value="{Binding TaglioLuci}" />
+            <TextBlock Grid.Row="2" Grid.Column="4" VerticalAlignment="Center" Text="%" />
+         </Grid>
+         <TextBlock Classes="secondario"
+            FontSize="12"
+            Text="{loc:T opzioniToni.nota}"
+            TextWrapping="Wrap" />
+         <CheckBox Content="{loc:T opzioniToni.predefinite}" IsChecked="{Binding Predefinite}" ToolTip.Tip="{loc:T opzioniToni.predefinite.suggerimento}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="8">
+         <Button MinWidth="90" Click="Ok_Click" Content="{loc:T colore.ok}" IsDefault="True" Theme="{DynamicResource SolidButton}" />
+         <Button MinWidth="90" Click="Annulla_Click" Content="{loc:T colore.annulla}" IsCancel="True" />
+         <Button MinWidth="90" Click="Ripristina_Click" Content="{loc:T opzioniToni.ripristina}" ToolTip.Tip="{loc:T opzioniToni.ripristina.suggerimento}" />
+         <CheckBox Margin="0,8,0,0" Content="{loc:T stileLivello.anteprima}" IsChecked="{Binding Anteprima}" ToolTip.Tip="{loc:T stileLivello.anteprima.descrizione}" />
+      </StackPanel>
+   </Grid>
+</Window>

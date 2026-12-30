@@ -16,29 +16,39 @@ public static class RegolazioneLivelli
       return posti.Length == 0 ? [] : [.. posti.Where(i => stato.Livelli[i].Contenuto!.GetType() == stato.Livelli[posti[^1]].Contenuto!.GetType())];
    }
 
+   /// <summary>Riconosce il livello mentre cambia, anche fra le sue copie, che hanno lo stesso numero: conta quante ne ha sotto</summary>
+   public static (long Id, int Copia) Chiave(StatoDocumento stato, int indice) => (stato.Livelli[indice].Id, stato.Livelli.Take(indice).Count(l => l.Id == stato.Livelli[indice].Id));
+
    /// <summary>Fra queste, quelle che non sono bloccate del tutto</summary>
    public static IReadOnlyList<int> Modificabili(StatoDocumento stato) => [.. Selezionate(stato).Where(i => !BlocchiLivelli.Vale(stato, i, BlocchiLivello.Tutto))];
 
    /// <summary>Ogni livello indicato prende i valori automatici per quello che ha sotto</summary>
-   public static StatoDocumento Automatiche(StatoDocumento stato, IReadOnlyCollection<int> indici)
+   /// <param name="opzioni">Come si scelgono quelli dei livelli tonali</param>
+   /// <param name="toniDi">Da dove si prendono i toni sotto un livello, se qualcuno li ha già misurati</param>
+   public static StatoDocumento Automatiche(StatoDocumento stato, IReadOnlyCollection<int> indici, OpzioniToni opzioni, Func<StatoDocumento, int, ToniSotto>? toniDi = null)
    {
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto valori)
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali)
          {
-            double[] istogramma = Istogramma(stato, indice);
-            stato = RiempimentoLivelli.Cambia(stato, [indice], _ => LuminositaContrasto.Automatica(istogramma, valori.ModoPrecedente));
+            ToniSotto toni = (toniDi ?? Toni)(stato, indice);
+            stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
+            {
+               LuminositaContrasto valori => LuminositaContrasto.Automatica(toni.Grigi, valori.ModoPrecedente),
+               LivelliTonali => ToniAutomatici.Di(toni, opzioni),
+               _ => c
+            });
          }
       }
 
       return stato;
    }
 
-   /// <summary>I grigi di quello che il livello ha sotto, dove la sua maschera lascia vedere: per ogni tono, quanto pesa</summary>
-   public static double[] Istogramma(StatoDocumento stato, int indice)
+   /// <summary>I toni di quello che il livello ha sotto, dove la sua maschera lascia vedere</summary>
+   public static ToniSotto Toni(StatoDocumento stato, int indice)
    {
-      const int Toni = 256;
+      const int Quanti = ToniCanale.Toni;
       double scala = Math.Min(1, (double)LatoIstogramma / Math.Max(stato.Larghezza, stato.Altezza));
       using SKBitmap sotto = StatoDocumento.NuovaBitmap(Math.Max(1, (int)(stato.Larghezza * scala)), Math.Max(1, (int)(stato.Altezza * scala)));
       if (scala < 1)
@@ -52,7 +62,8 @@ public static class RegolazioneLivelli
 
       MascheraLivello? maschera = MascheraLivelli.Attiva(stato.Livelli[indice]);
       SKBitmap? grigi = maschera?.Visti;
-      double[] istogramma = new double[Toni];
+      double[] istogramma = new double[Quanti];
+      double[][] canali = [new double[Quanti], new double[Quanti], new double[Quanti]], somme = [new double[Quanti], new double[Quanti], new double[Quanti]];
       ReadOnlySpan<byte> pixel = sotto.GetPixelSpan(), velo = grigi is null ? default : grigi.GetPixelSpan();
       for (int y = 0; y < sotto.Height; y++)
       {
@@ -72,12 +83,45 @@ public static class RegolazioneLivelli
             }
 
             //I colori sono premoltiplicati
-            double tono = ((0.3 * punto[2]) + (0.59 * punto[1]) + (0.11 * punto[0])) * (Toni - 1) / punto[3];
-            istogramma[(int)Math.Clamp(Math.Round(tono), 0, Toni - 1)] += peso;
+            double tono = ((0.3 * punto[2]) + (0.59 * punto[1]) + (0.11 * punto[0])) * (Quanti - 1) / punto[3];
+            int grigioTondo = (int)Math.Clamp(Math.Round(tono), 0, Quanti - 1);
+            istogramma[grigioTondo] += peso;
+            for (int c = 0; c < canali.Length; c++)
+            {
+               int valore = Math.Min(((punto[2 - c] * (Quanti - 1)) + (punto[3] / 2)) / punto[3], Quanti - 1);
+               canali[c][valore] += peso;
+               somme[c][grigioTondo] += peso * valore;
+            }
          }
       }
 
-      return istogramma;
+      return new(istogramma, canali, somme);
+   }
+
+   /// <summary>L'immagine sotto il livello, a grandezza piena: da qui i contagocce prendono i colori, com'erano prima della regolazione. La libera chi la chiede</summary>
+   public static SKBitmap ImmagineSotto(StatoDocumento stato, int indice)
+   {
+      SKBitmap immagine = StatoDocumento.NuovaBitmap(stato.Larghezza, stato.Altezza);
+      Fusione.Componi(Sotto(stato, indice), immagine);
+      return immagine;
+   }
+
+   /// <summary>Due stati in cui il livello, che può avere valori diversi, ha sotto le stesse cose: i toni non cambiano</summary>
+   public static bool StessiToni(StatoDocumento uno, StatoDocumento altro, int indice)
+   {
+      if (uno == altro)
+      {
+         return true;
+      }
+
+      if (uno.Livelli.Count != altro.Livelli.Count || uno.Larghezza != altro.Larghezza || uno.Altezza != altro.Altezza || indice >= uno.Livelli.Count)
+      {
+         return false;
+      }
+
+      Livello qui = uno.Livelli[indice], la = altro.Livelli[indice];
+      return qui.Id == la.Id && qui.Maschera == la.Maschera && qui.Ritaglio == la.Ritaglio && qui.Profondita == la.Profondita
+         && Enumerable.Range(0, uno.Livelli.Count).All(i => i == indice || ReferenceEquals(uno.Livelli[i], altro.Livelli[i]));
    }
 
    //La pila com'è appena sotto il livello. Dentro un gruppo che si unisce da solo conta solo il suo contenuto, e di un livello ritagliato solo il suo fondo con i ritagliati più bassi

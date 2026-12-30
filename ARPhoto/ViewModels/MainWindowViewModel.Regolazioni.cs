@@ -21,7 +21,25 @@ public sealed partial class MainWindowViewModel
       ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
       regolazione.SelezionaParametro = () => OpzioniRegolazioni.SelezionaParametro;
       regolazione.Usa = CambiaRegolazione;
+      ToniRegolazioneViewModel toni = regolazione.Toni;
+      toni.Opzioni = () => _toni;
+      toni.Salvati = () => OpzioniRegolazioni.PredefinitiToni;
+      toni.MostraTaglio = () => OpzioniRegolazioni.MostraTaglio;
+      toni.CambiaDestinazione = punto => _ = CambiaDestinazioneContagocce(punto);
+      toni.ContagocceSpento = suggerimento => Messaggio = Messaggio == suggerimento ? string.Empty : Messaggio;
+      _toni = OpzioniRegolazioni.Toni.NeiLimiti();
+      //Con un altro strumento il quadro torna suo
+      PropertyChanged += (_, e) =>
+      {
+         if (e.PropertyName == nameof(StrumentoAttivo))
+         {
+            toni.LasciaContagocce();
+         }
+      };
    }
+
+   /// <summary>Esc: annulla quello che un contagocce del pannello Proprietà sta provando, o lo spegne; falso se non ce n'è uno acceso</summary>
+   public bool AnnullaContagocce() => _factory.Proprieta.Regolazione.Toni.AnnullaContagocce();
 
    /// <summary>Comandi dei livelli di regolazione; false se la funzione non è di questa parte</summary>
    private bool EseguiRegolazioni(Funzione funzione)
@@ -29,7 +47,7 @@ public sealed partial class MainWindowViewModel
       ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
       switch (funzione.Id)
       {
-         case "layer.newAdjustmentLayer.luminositaContrasto":
+         case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":
@@ -37,6 +55,15 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.adjustment.auto":
             RegolazioneAutomatica();
+            return true;
+         case "layer.adjustment.autoOptions" or "layer.adjustment.preset.save" or "layer.adjustment.preset.delete" or "layer.adjustment.preset.load" or "layer.adjustment.preset.export"
+              or "layer.adjustment.channel.rgb" or "layer.adjustment.channel.red" or "layer.adjustment.channel.green" or "layer.adjustment.channel.blue"
+              or "layer.adjustment.dropper.black" or "layer.adjustment.dropper.gray" or "layer.adjustment.dropper.white":
+            EseguiToni(funzione.Id);
+            return true;
+         case "layer.adjustment.showClipping":
+            CambiaOpzioneRegolazioni(o => o.MostraTaglio = !o.MostraTaglio);
+            regolazione.Toni.AggiornaTaglio();
             return true;
          case "layer.adjustment.reset":
             if (DocumentoPerCronologia is DocumentoViewModel documento && RegolazioniDaCambiare(documento) is { Count: > 0 } indici)
@@ -77,7 +104,7 @@ public sealed partial class MainWindowViewModel
    /// <summary>Un livello di regolazione nuovo, con la finestra di Nuovo livello o subito; poi il pannello Proprietà</summary>
    private async Task NuovaRegolazione(string idFunzione, bool conFinestra)
    {
-      if (idFunzione != "layer.newAdjustmentLayer.luminositaContrasto")
+      if (NeutraDi(idFunzione) is not RegolazioneLivello neutra)
       {
          Esegui(CatalogoFunzioni.Trova(idFunzione));
          return;
@@ -86,10 +113,10 @@ public sealed partial class MainWindowViewModel
       ConfermaPannelli();
       bool fatto = false;
       OpzioniRegolazioni opzioni = OpzioniRegolazioni;
-      await NuovoRiempimento(conFinestra, Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}"), (documento, _, nuovo) =>
+      await NuovoRiempimento(conFinestra, NomiRegolazioni.NomeLivello(neutra), (documento, _, nuovo) =>
       {
          StatoDocumento prima = documento.Documento.Stato;
-         Modifica(documento, Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto"), idFunzione, s => nuovo(s, new LuminositaContrasto(0, 0)));
+         Modifica(documento, NomiRegolazioni.Nuova(neutra), idFunzione, s => nuovo(s, neutra));
          fatto = documento.Documento.Stato != prima;
          return Task.FromResult(fatto);
       }, conMaschera: opzioni.Maschera, ritaglia: opzioni.Ritaglia);
@@ -98,6 +125,14 @@ public sealed partial class MainWindowViewModel
          VaiRegolazione(scrivi: opzioni.SelezionaParametro);
       }
    }
+
+   //La regolazione che aggiunge quella funzione, con i valori di partenza; null se non è ancora realizzata
+   private static RegolazioneLivello? NeutraDi(string idFunzione) => idFunzione switch
+   {
+      "layer.newAdjustmentLayer.luminositaContrasto" => new LuminositaContrasto(0, 0),
+      "layer.newAdjustmentLayer.livelli" => LivelliTonali.Neutri,
+      _ => null
+   };
 
    /// <summary>Mostra i valori della regolazione selezionata nel pannello Proprietà</summary>
    /// <param name="scrivi">Il cursore va nel primo campo</param>
@@ -116,10 +151,10 @@ public sealed partial class MainWindowViewModel
 
       MostraAreaDiLavoro();
       _factory.MostraPannello("proprieta");
-      if (scrivi && _factory.Proprieta.Regolazione.Luminosita.Possibile)
+      if (scrivi && _factory.Proprieta.Regolazione.PrimoCampo.Possibile)
       {
          //Se il pannello era dietro un altro i suoi campi non ci sono ancora: si aspetta che si veda
-         Dispatcher.UIThread.Post(_factory.Proprieta.Regolazione.Luminosita.Scrivi, DispatcherPriority.Background);
+         Dispatcher.UIThread.Post(_factory.Proprieta.Regolazione.PrimoCampo.Scrivi, DispatcherPriority.Background);
       }
    }
 
@@ -140,7 +175,7 @@ public sealed partial class MainWindowViewModel
    {
       if (RegolazioniDaCambiare(documento) is { Count: > 0 } indici)
       {
-         Modifica(documento, Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto"), "layer.setAdjustment", s => come(s, indici), indici, continua);
+         Modifica(documento, NomiRegolazioni.Modifica((RegolazioneLivello)documento.Documento.Stato.Livelli[indici[^1]].Contenuto!), "layer.setAdjustment", s => come(s, indici), indici, continua);
       }
    }
 
@@ -151,7 +186,12 @@ public sealed partial class MainWindowViewModel
          return;
       }
 
-      StatoDocumento prima = documento.Documento.Stato, dopo = RegolazioneLivelli.Automatiche(prima, indici);
+      StatoDocumento prima = documento.Documento.Stato, dopo = RegolazioneLivelli.Automatiche(prima, indici, _toni);
+      ApplicaAutomatici(documento, indici, prima, dopo);
+   }
+
+   private void ApplicaAutomatici(DocumentoViewModel documento, IReadOnlyList<int> indici, StatoDocumento prima, StatoDocumento dopo)
+   {
       if (indici.All(i => prima.Livelli[i].Contenuto == dopo.Livelli[i].Contenuto))
       {
          Messaggio = Lingua.Istanza.T("regolazione.auto.niente", "I valori automatici sono già questi");
@@ -176,7 +216,7 @@ public sealed partial class MainWindowViewModel
    /// <summary>Prima di aprire il menu: le voci delle regolazioni secondo i livelli selezionati</summary>
    private static void AggiornaVociRegolazioni(VoceMenu voce, Funzione funzione, StatoDocumento? stato)
    {
-      if (funzione.Id == "layer.newAdjustmentLayer.luminositaContrasto")
+      if (NeutraDi(funzione.Id) is not null)
       {
          voce.Attiva = stato is not null;
       }

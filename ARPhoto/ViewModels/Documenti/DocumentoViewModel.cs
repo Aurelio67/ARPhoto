@@ -87,6 +87,10 @@ public sealed partial class DocumentoViewModel : Document, IDisposable
    [ObservableProperty]
    public partial WriteableBitmap Immagine { get; private set; }
 
+   /// <summary>Chi prende i clic sul quadro al posto dello strumento, per esempio un contagocce del pannello Proprietà; null = nessuno</summary>
+   [ObservableProperty]
+   public partial IScelteSulQuadro? Scelte { get; set; }
+
    /// <summary>Il documento o la sua cronologia sono cambiati (operazione, annulla, clic nella cronologia): dimensioni, immagine, titolo</summary>
    public event Action? ContenutoCambiato;
 

@@ -22,6 +22,8 @@ public partial class CampoNumericoView : UserControl
       Campo.AddHandler(KeyDownEvent, Campo_KeyDown, RoutingStrategies.Tunnel);
       Campo.AddHandler(TextInputEvent, Campo_TextInput, RoutingStrategies.Tunnel);
       Campo.AddHandler(PointerWheelChangedEvent, Campo_PointerWheelChanged, RoutingStrategies.Tunnel);
+      //Il doppio clic prende tutto il numero, non solo la parte prima o dopo la virgola
+      Campo.DoubleTapped += (_, _) => Campo.SelectAll();
       Cursore.AddHandler(KeyDownEvent, Cursore_KeyDown, RoutingStrategies.Tunnel);
       Cursore.AddHandler(PointerWheelChangedEvent, Campo_PointerWheelChanged, RoutingStrategies.Tunnel);
       CursoreFisso.AddHandler(KeyDownEvent, CursoreFisso_KeyDown, RoutingStrategies.Tunnel);

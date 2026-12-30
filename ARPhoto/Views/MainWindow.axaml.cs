@@ -188,6 +188,10 @@ public partial class MainWindow : Window
          _viewModel.RichiestaPattern -= ScegliPattern;
          _viewModel.RichiestaNuovoRiempimento -= ChiediNuovoRiempimento;
          _viewModel.RichiestaLuceGlobale -= MostraLuceGlobale;
+         _viewModel.RichiestaOpzioniToni -= MostraOpzioniToni;
+         _viewModel.RichiestaColoreToni -= ScegliColoreToni;
+         _viewModel.RichiestaNomeToni -= ChiediNomeToni;
+         _viewModel.RichiestaFileToni -= ScegliFileToni;
          _viewModel.RichiestaScalaEffetti -= MostraScalaEffetti;
          _viewModel.RichiestaContorni -= MostraContorni;
          _viewModel.RichiestaElenco -= MostraElenco;
@@ -227,6 +231,10 @@ public partial class MainWindow : Window
          _viewModel.RichiestaPattern += ScegliPattern;
          _viewModel.RichiestaNuovoRiempimento += ChiediNuovoRiempimento;
          _viewModel.RichiestaLuceGlobale += MostraLuceGlobale;
+         _viewModel.RichiestaOpzioniToni += MostraOpzioniToni;
+         _viewModel.RichiestaColoreToni += ScegliColoreToni;
+         _viewModel.RichiestaNomeToni += ChiediNomeToni;
+         _viewModel.RichiestaFileToni += ScegliFileToni;
          _viewModel.RichiestaScalaEffetti += MostraScalaEffetti;
          _viewModel.RichiestaContorni += MostraContorni;
          _viewModel.RichiestaElenco += MostraElenco;
@@ -421,6 +429,29 @@ public partial class MainWindow : Window
 
    private Task<bool> MostraLuceGlobale(LuceGlobaleViewModel luce) => LuceGlobaleWindow.Mostra(this, luce);
 
+   private Task<bool> MostraOpzioniToni(OpzioniToniViewModel opzioni) => OpzioniToniWindow.Mostra(this, opzioni);
+
+   private Task<Color?> ScegliColoreToni(Color iniziale, string titolo) => SceltaColoreWindow.Scegli(this, iniziale, titolo: titolo);
+
+   private Task<string?> ChiediNomeToni(string titolo, string proposto) => NomeVoceWindow.Chiedi(this, titolo, proposto);
+
+   /// <summary>Il file con i valori dei livelli tonali, da leggere o (con <paramref name="nome"/>) da scrivere</summary>
+   private async Task<string?> ScegliFileToni(string titolo, string? nome)
+   {
+      FilePickerFileType tipo = new(Lingua.Istanza.T("regolazione.livelli.file", "Valori dei livelli") + " (*." + FileToni.Estensione + ")") { Patterns = ["*." + FileToni.Estensione] };
+      if (nome is null)
+      {
+         IReadOnlyList<IStorageFile> scelti = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = titolo, FileTypeFilter = [tipo] });
+         return scelti.Count == 0 ? null : scelti[0].TryGetLocalPath();
+      }
+
+      IStorageFile? scelto = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+      {
+         Title = titolo, SuggestedFileName = string.Concat(nome.Split(Path.GetInvalidFileNameChars())), DefaultExtension = FileToni.Estensione, FileTypeChoices = [tipo], ShowOverwritePrompt = true
+      });
+      return scelto?.TryGetLocalPath();
+   }
+
    private Task<bool> MostraScalaEffetti(ScalaEffettiViewModel scala) => ScalaEffettiWindow.Mostra(this, scala);
 
    private Task<RispostaChiusura> ConfermaChiusura(DocumentoViewModel documento, bool altri) => DomandaChiusuraWindow.Chiedi(this, documento.Nome, altri);
@@ -518,6 +549,13 @@ public partial class MainWindow : Window
    {
       if (_viewModel is null || SiStaScrivendo(sender))
       {
+         return;
+      }
+
+      //Un contagocce del pannello Proprietà si spegne prima di ogni altra cosa
+      if (e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None } && _viewModel.AnnullaContagocce())
+      {
+         e.Handled = true;
          return;
       }
 

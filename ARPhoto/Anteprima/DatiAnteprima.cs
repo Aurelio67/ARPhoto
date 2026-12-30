@@ -158,6 +158,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>I livelli tonali nel pannello Proprietà</summary>
+   public static ToniRegolazioneViewModel ToniRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => LivelliTonali.Neutri with { Rgb = new(20, 1.2, 235) });
+         return regolazione.Toni;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

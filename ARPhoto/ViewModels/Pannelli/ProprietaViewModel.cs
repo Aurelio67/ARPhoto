@@ -269,6 +269,9 @@ public sealed partial class ProprietaViewModel : PannelloViewModel
    /// <summary>Menu ☰ dei valori di una regolazione</summary>
    public IReadOnlyList<VoceMenu> VociRegolazione() => Regolazione.VociMenu((id, attiva) => Voce(id, attiva));
 
+   /// <summary>L'elenco dei valori pronti dei livelli tonali</summary>
+   public IReadOnlyList<VoceMenu> VociToniPronti() => Regolazione.Toni.VociPredefiniti((id, attiva) => Voce(id, attiva));
+
    /// <summary>Menu ☰ del pannello</summary>
    public IReadOnlyList<VoceMenu> VociMenu() =>
    [

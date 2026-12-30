@@ -22,6 +22,12 @@ public abstract partial class CampoNumerico : ObservableObject
    /// <summary>Il cursore sta sempre sotto il campo, invece che in una tendina</summary>
    public virtual bool CursoreInVista => false;
 
+   /// <summary>Accanto al campo c'è la freccia che apre il cursore nella sua tendina</summary>
+   public virtual bool ConFreccia => !CursoreInVista;
+
+   /// <summary>L'etichetta sta sopra il campo, invece che a sinistra: così più campi stanno in una riga</summary>
+   public virtual bool EtichettaSopra => false;
+
    /// <summary>Larghezza del campo: quanto serve al valore più lungo</summary>
    public virtual double Larghezza => 46;
 

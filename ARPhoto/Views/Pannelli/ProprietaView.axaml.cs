@@ -22,6 +22,7 @@ public partial class ProprietaView : UserControl
       Pattern.Finito += (_, _) => _ = Focus();
       Regolazione.Finito += (_, _) => _ = Focus();
       Regolazione.Menu += pulsante => MostraMenu(pulsante, ViewModel?.VociRegolazione());
+      Regolazione.Pronti += pulsante => MostraMenu(pulsante, ViewModel?.VociToniPronti(), PlacementMode.BottomEdgeAlignedLeft);
       Focusable = true;
    }
 
@@ -47,11 +48,11 @@ public partial class ProprietaView : UserControl
       }
    }
 
-   private static void MostraMenu(Control pulsante, IReadOnlyList<VoceMenu>? voci)
+   private static void MostraMenu(Control pulsante, IReadOnlyList<VoceMenu>? voci, PlacementMode dove = PlacementMode.TopEdgeAlignedRight)
    {
       if (voci is not null)
       {
-         MenuFlyout menu = new() { ItemsSource = voci, Placement = PlacementMode.TopEdgeAlignedRight };
+         MenuFlyout menu = new() { ItemsSource = voci, Placement = dove };
          menu.FlyoutPresenterClasses.Add("vociMenu");
          menu.ShowAt(pulsante);
       }

@@ -1,0 +1,27 @@
+namespace ARPhoto.Modello;
+
+/// <summary>I toni di quello che un livello ha sotto, dove la sua maschera lo lascia vedere: per ogni tono da 0 a 255, quanto pesa</summary>
+/// <param name="Grigi">Quanto è chiaro ogni punto</param>
+/// <param name="Canali">Rosso, verde e blu, ognuno per conto suo</param>
+/// <param name="Somme">Per ogni tono di grigio, la somma del rosso, del verde e del blu dei suoi punti: diviso il peso, il loro colore medio</param>
+public sealed record ToniSotto(double[] Grigi, double[][] Canali, double[][] Somme)
+{
+   /// <summary>I tre canali insieme</summary>
+   public double[] Insieme => [.. Enumerable.Range(0, ToniCanale.Toni).Select(v => Canali.Sum(c => c[v]))];
+
+   /// <summary>I tre canali insieme dopo che ognuno è cambiato: è quello che arriva ai valori di tutti</summary>
+   public double[] Dopo(LivelliTonali livelli)
+   {
+      double[] insieme = new double[ToniCanale.Toni];
+      for (int c = 0; c < Canali.Length; c++)
+      {
+         byte[] tabella = livelli.Canali[c + 1].Tabella();
+         for (int v = 0; v < tabella.Length; v++)
+         {
+            insieme[tabella[v]] += Canali[c][v];
+         }
+      }
+
+      return insieme;
+   }
+}

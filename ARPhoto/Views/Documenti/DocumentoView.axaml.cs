@@ -39,7 +39,8 @@ public partial class DocumentoView : UserControl
    {
       Nessuna,
       Sposta,
-      Zoom
+      Zoom,
+      Scelta
    }
 
    public DocumentoView()
@@ -134,6 +135,10 @@ public partial class DocumentoView : UserControl
       {
          //Stessa immagine con i pixel cambiati (annulla, rotazione): il controllo non se ne accorge da solo
          Immagine.InvalidateVisual();
+      }
+      else if (e.PropertyName == nameof(DocumentoViewModel.Scelte))
+      {
+         AggiornaCursore(_finestra?.ModificatoriVista ?? KeyModifiers.None);
       }
    }
 
@@ -243,7 +248,7 @@ public partial class DocumentoView : UserControl
       Operazione operazione = tasti.IsMiddleButtonPressed ? Operazione.Sposta
          : tasti.IsLeftButtonPressed ? OperazioneDelTastoSinistro(e.KeyModifiers)
          : Operazione.Nessuna;
-      if (operazione == Operazione.Nessuna)
+      if (operazione == Operazione.Nessuna || (operazione == Operazione.Scelta && _documento.Scelte?.PremiQuadro(_documento.PuntoDocumento(e.GetPosition(Tavolo))) != true))
       {
          return;
       }
@@ -274,6 +279,9 @@ public partial class DocumentoView : UserControl
             //A destra ingrandisce, a sinistra riduce, attorno al punto di partenza
             _documento?.ImpostaZoom(_zoomIniziale * Math.Pow(2, (punto.X - _inizio.X) / 150), _inizio);
             break;
+         case Operazione.Scelta when _documento is not null:
+            _documento.Scelte?.TrascinaQuadro(_documento.PuntoDocumento(punto), (punto - _inizio) / _documento.Fattore);
+            break;
          case Operazione.Nessuna:
             AggiornaCursore(e.KeyModifiers);
             break;
@@ -300,7 +308,15 @@ public partial class DocumentoView : UserControl
       AggiornaCursore(e.KeyModifiers);
    }
 
-   private void FineOperazione() => _operazione = Operazione.Nessuna;
+   private void FineOperazione()
+   {
+      bool scelta = _operazione == Operazione.Scelta;
+      _operazione = Operazione.Nessuna;
+      if (scelta)
+      {
+         _documento?.Scelte?.RilasciaQuadro();
+      }
+   }
 
    //Barra spaziatrice: mano, o zoom se si tiene anche Ctrl (ingrandisce) o Alt (riduce); poi lo strumento scelto
    private Operazione OperazioneDelTastoSinistro(KeyModifiers modificatori)
@@ -308,6 +324,11 @@ public partial class DocumentoView : UserControl
       if (_finestra?.ManoTemporanea == true)
       {
          return (modificatori & (KeyModifiers.Control | KeyModifiers.Alt)) != 0 ? Operazione.Zoom : Operazione.Sposta;
+      }
+
+      if (_documento?.Scelte is not null)
+      {
+         return Operazione.Scelta;
       }
 
       return _finestra?.StrumentoAttivo.Id switch
@@ -329,6 +350,7 @@ public partial class DocumentoView : UserControl
       {
          Operazione.Sposta => CursoriVista.Mano,
          Operazione.Zoom => modificatori.HasFlag(KeyModifiers.Alt) ? CursoriVista.Riduci : CursoriVista.Ingrandisci,
+         Operazione.Scelta when _documento?.Scelte?.Puntatore is StandardCursorType puntatore => CursoriVista.Di(puntatore),
          _ => Cursor.Default
       };
    }

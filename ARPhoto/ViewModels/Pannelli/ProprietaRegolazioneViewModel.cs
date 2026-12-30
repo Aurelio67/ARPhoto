@@ -13,16 +13,17 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    private readonly ProprietaViewModel _pannello;
 
    //Com'era ogni regolazione quando si è selezionato il livello: è lo stato precedente, da rivedere o a cui tornare
-   private Dictionary<long, RegolazioneLivello> _prima = [];
+   private Dictionary<(long, int), RegolazioneLivello> _prima = [];
 
    /// <param name="pannello">Il pannello che dà il documento e mostra la prova</param>
    public ProprietaRegolazioneViewModel(ProprietaViewModel pannello)
    {
       _pannello = pannello;
       Luminosita = new(this, "regolazione.luminosita.campo", r => (r as LuminositaContrasto)?.Luminosita,
-         (r, v) => r is LuminositaContrasto l ? (l with { Luminosita = v }).NeiLimiti() : r, r => LuminositaContrasto.LimitiLuminosita(((LuminositaContrasto)r).ModoPrecedente));
+         (r, v) => r is LuminositaContrasto l ? (l with { Luminosita = (int)v }).NeiLimiti() : r, r => LuminositaContrasto.LimitiLuminosita(((LuminositaContrasto)r).ModoPrecedente));
       Contrasto = new(this, "regolazione.contrasto.campo", r => (r as LuminositaContrasto)?.Contrasto,
-         (r, v) => r is LuminositaContrasto l ? (l with { Contrasto = v }).NeiLimiti() : r, r => LuminositaContrasto.LimitiContrasto(((LuminositaContrasto)r).ModoPrecedente));
+         (r, v) => r is LuminositaContrasto l ? (l with { Contrasto = (int)v }).NeiLimiti() : r, r => LuminositaContrasto.LimitiContrasto(((LuminositaContrasto)r).ModoPrecedente));
+      Toni = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -54,6 +55,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    public CampoRegolazione Contrasto { get; }
 
+   /// <summary>I valori dei livelli tonali</summary>
+   public ToniRegolazioneViewModel Toni { get; }
+
+   private IEnumerable<CampoRegolazione> Campi => [Luminosita, Contrasto, .. Toni.Campi];
+
+   /// <summary>Il campo in cui si comincia a scrivere</summary>
+   public CampoRegolazione PrimoCampo => Toni.Ha ? Toni.Nero : Luminosita;
+
    /// <summary>I pulsanti in fondo; quello dello stato precedente è a parte, perché vale finché resta premuto</summary>
    public IReadOnlyList<PulsanteLivelli> Comandi { get; }
 
@@ -64,8 +73,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    private IReadOnlyList<int> Modificabili => Stato is StatoDocumento s ? RegolazioneLivelli.Modificabili(s) : [];
 
    //Le regolazioni che si possono cambiare o, se sono tutte bloccate, loro
-   private IReadOnlyList<Livello> Livelli => Stato is not StatoDocumento s ? []
-      : [.. (Modificabili is { Count: > 0 } liberi ? liberi : RegolazioneLivelli.Selezionate(s)).Select(i => s.Livelli[i])];
+   private IReadOnlyList<int> Posti => Stato is not StatoDocumento s ? [] : Modificabili is { Count: > 0 } liberi ? liberi : RegolazioneLivelli.Selezionate(s);
+
+   private IReadOnlyList<Livello> Livelli => Stato is StatoDocumento s ? [.. Posti.Select(i => s.Livelli[i])] : [];
 
    internal IReadOnlyList<RegolazioneLivello> Regolazioni => [.. Livelli.Select(l => (RegolazioneLivello)l.Contenuto!)];
 
@@ -85,7 +95,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Sono Luminosità/contrasto: si vedono i loro campi</summary>
    public bool ConLuminosita => Regolazioni is { Count: > 0 } r && r[^1] is LuminositaContrasto;
 
-   public string SuggerimentoAuto => Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
+   /// <summary>Sono livelli tonali: si vedono il loro istogramma e i loro campi</summary>
+   public bool ConToni => Toni.Ha;
+
+   public string SuggerimentoAuto => Puo && ConToni
+      ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
 
    private bool Ritagliata => Stato is StatoDocumento s && Ha && RitaglioLivelli.Rilascia(s);
 
@@ -94,7 +108,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    private bool Ripristinabile => Puo && Regolazioni.Any(r => r != r.Ripristinata);
 
    /// <summary>Almeno una non è più com'era quando si è selezionata</summary>
-   public bool Cambiata => Puo && Livelli.Any(l => _prima.TryGetValue(l.Id, out RegolazioneLivello? prima) && prima != l.Contenuto);
+   public bool Cambiata => Puo && Stato is StatoDocumento s && Posti.Any(i => _prima.TryGetValue(RegolazioneLivelli.Chiave(s, i), out RegolazioneLivello? prima) && prima != s.Livelli[i].Contenuto);
 
    public string SuggerimentoPrecedente => Cambiata
       ? Lingua.Istanza.T("regolazione.precedente", "Tieni premuto: rivedi l'immagine con i valori che c'erano quando hai selezionato il livello")
@@ -118,8 +132,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       }
    }
 
-   [RelayCommand]
-   private void Auto() => Esegui("layer.adjustment.auto");
+   /// <summary>I valori automatici o, se si vogliono scegliere, prima la finestra che dice come</summary>
+   public void Auto(bool conOpzioni) => Esegui(conOpzioni && ConToni ? "layer.adjustment.autoOptions" : "layer.adjustment.auto");
+
+   /// <summary>La prossima modifica non continua quella di prima, anche se è dello stesso campo</summary>
+   internal void AltroValore() => _ultimo = null;
+
+   /// <summary>Quali livelli si stanno regolando</summary>
+   internal IReadOnlyList<(long, int)> Chiavi => Stato is StatoDocumento s ? [.. Posti.Select(i => RegolazioneLivelli.Chiave(s, i))] : [];
 
    /// <param name="campo">Il campo che cambia; null se è un'altra voce</param>
    internal void Cambia(Func<RegolazioneLivello, RegolazioneLivello> come, object? campo = null)
@@ -137,7 +157,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       : RiempimentoLivelli.Cambia(stato, indici, c => c is RegolazioneLivello r ? r.Ripristinata : c);
 
    private StatoDocumento Precedente(StatoDocumento stato, IReadOnlyList<int> indici) =>
-      indici.Aggregate(stato, (s, i) => _prima.TryGetValue(s.Livelli[i].Id, out RegolazioneLivello? prima) ? RiempimentoLivelli.Cambia(s, [i], prima) : s);
+      indici.Aggregate(stato, (s, i) => _prima.TryGetValue(RegolazioneLivelli.Chiave(s, i), out RegolazioneLivello? prima) ? RiempimentoLivelli.Cambia(s, [i], prima) : s);
 
    /// <summary>Finché si tiene premuto il pulsante si vede lo stato precedente</summary>
    public void MostraPrecedente(bool si)
@@ -158,7 +178,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       VoceMenu modo = voce("layer.adjustment.legacy", Puo && ConLuminosita), scrivi = voce("layer.adjustment.autoSelect", true);
       modo.Spuntata = ModoPrecedente;
       scrivi.Spuntata = SelezionaParametro?.Invoke() == true;
-      return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), modo, VoceMenu.Separatore, scrivi, voce("layer.replaceAdjustment", Puo)];
+      VoceMenu taglio = voce("layer.adjustment.showClipping", true);
+      taglio.Spuntata = Toni.TaglioSempre;
+      IReadOnlyList<VoceMenu> sue = !ConToni ? [modo] :
+      [
+         voce("layer.adjustment.autoOptions", Puo), taglio, VoceMenu.Separatore,
+         voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", Toni.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
+      ];
+      return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, voce("layer.replaceAdjustment", Puo)];
    }
 
    internal void Prova(Func<RegolazioneLivello, RegolazioneLivello>? come) => _pannello.Anteprima(come is null ? null
@@ -176,20 +203,26 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    internal void ConfermaInSospeso()
    {
-      Luminosita.Conferma();
-      Contrasto.Conferma();
+      foreach (CampoRegolazione campo in Campi)
+      {
+         campo.Conferma();
+      }
    }
 
    internal void Lascia()
    {
-      Luminosita.Lascia();
-      Contrasto.Lascia();
+      foreach (CampoRegolazione campo in Campi)
+      {
+         campo.Lascia();
+      }
    }
 
    internal void Annulla()
    {
-      Luminosita.Annulla();
-      Contrasto.Annulla();
+      foreach (CampoRegolazione campo in Campi)
+      {
+         campo.Annulla();
+      }
    }
 
    internal void Aggiorna()
@@ -197,6 +230,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Ricorda();
       Luminosita.Aggiorna();
       Contrasto.Aggiorna();
+      Toni.Aggiorna();
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaAttivo();
@@ -209,6 +243,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    {
       Luminosita.AggiornaTesti();
       Contrasto.AggiornaTesti();
+      Toni.AggiornaTesti();
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaTesti();
@@ -218,10 +253,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    //Un livello appena selezionato entra com'è, uno non più selezionato si dimentica
    private void Ricorda()
    {
-      Dictionary<long, RegolazioneLivello> adesso = [];
-      foreach (Livello livello in Stato is StatoDocumento s ? RegolazioneLivelli.Selezionate(s).Select(i => s.Livelli[i]) : [])
+      Dictionary<(long, int), RegolazioneLivello> adesso = [];
+      if (Stato is StatoDocumento s)
       {
-         adesso[livello.Id] = _prima.GetValueOrDefault(livello.Id, (RegolazioneLivello)livello.Contenuto!);
+         foreach (int i in RegolazioneLivelli.Selezionate(s))
+         {
+            (long, int) chiave = RegolazioneLivelli.Chiave(s, i);
+            adesso[chiave] = _prima.GetValueOrDefault(chiave, (RegolazioneLivello)s.Livelli[i].Contenuto!);
+         }
       }
 
       _prima = adesso;

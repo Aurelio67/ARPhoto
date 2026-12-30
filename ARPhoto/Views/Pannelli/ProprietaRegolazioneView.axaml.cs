@@ -13,6 +13,10 @@ public partial class ProprietaRegolazioneView : UserControl
       InitializeComponent();
       Luminosita.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Contrasto.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Toni.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Toni.Pronti += pulsante => Pronti?.Invoke(pulsante);
+      //Il clic non dice i tasti: si guardano quando si preme e quando si lascia
+      Auto.AddHandler(PointerReleasedEvent, (_, e) => _alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel);
       //Il pulsante si prende i clic: si ascolta prima di lui
       Precedente.AddHandler(PointerPressedEvent, (_, e) => Mostra(e.GetCurrentPoint(this).Properties.IsLeftButtonPressed), RoutingStrategies.Tunnel);
       Precedente.AddHandler(PointerReleasedEvent, (_, _) => Mostra(false), RoutingStrategies.Tunnel);
@@ -28,6 +32,18 @@ public partial class ProprietaRegolazioneView : UserControl
 
    /// <summary>Si è premuto ☰: il menu lo apre il pannello</summary>
    public event Action<Control>? Menu;
+
+   /// <summary>Si è premuto l'elenco dei valori pronti: il menu lo apre il pannello</summary>
+   public event Action<Control>? Pronti;
+
+   private bool _alt;
+
+   /// <summary>Con Alt, prima come si scelgono i valori</summary>
+   private void Auto_Click(object? sender, RoutedEventArgs e)
+   {
+      (DataContext as ProprietaRegolazioneViewModel)?.Auto(conOpzioni: _alt);
+      _alt = false;
+   }
 
    private bool _mostrato;
 

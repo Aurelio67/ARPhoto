@@ -26,14 +26,24 @@
          <Setter Property="MinHeight" Value="24" />
          <Setter Property="Padding" Value="0" />
       </Style>
+      <!--  Il campo sta a destra dell'etichetta, o sotto  -->
+      <Style Selector="StackPanel.campo">
+         <Setter Property="Grid.Column" Value="1" />
+      </Style>
+      <Style Selector="StackPanel.sopra StackPanel.campo">
+         <Setter Property="Grid.Column" Value="0" />
+         <Setter Property="Grid.Row" Value="1" />
+         <Setter Property="Margin" Value="0,2,0,0" />
+      </Style>
    </UserControl.Styles>
 
    <!--  L'etichetta si trascina, il campo si scrive, la freccia apre il cursore; o il cursore sta sempre sotto. Il suggerimento sta a sinistra di tutto: sopra una parte ne prenderebbe i clic  -->
    <StackPanel x:Name="Gruppo"
       Background="Transparent"
+      Classes.sopra="{Binding EtichettaSopra}"
       ToolTip.Placement="Left"
       ToolTip.Tip="{Binding Suggerimento}">
-      <Grid ColumnDefinitions="*,Auto">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
          <TextBlock x:Name="Etichetta"
             Margin="0,0,4,0"
             HorizontalAlignment="Left"
@@ -48,7 +58,7 @@
             PointerPressed="Etichetta_PointerPressed"
             PointerReleased="Etichetta_PointerReleased"
             Text="{Binding Etichetta}" />
-         <StackPanel Grid.Column="1" Orientation="Horizontal">
+         <StackPanel Classes="campo" Orientation="Horizontal">
             <TextBox x:Name="Campo"
                Width="{Binding Larghezza}"
                Classes="valore"
@@ -60,7 +70,7 @@
                Classes="icona freccia"
                Click="Freccia_Click"
                IsEnabled="{Binding Possibile}"
-               IsVisible="{Binding !CursoreInVista}">
+               IsVisible="{Binding ConFreccia}">
                <mi:MaterialIcon Kind="ChevronDown" />
             </Button>
          </StackPanel>

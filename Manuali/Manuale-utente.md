@@ -3022,7 +3022,7 @@ Con la finestra aperta il pattern si **trascina sul quadro**; rotellina e tasto 
 
 ### 15.40 I livelli di regolazione: Luminosità/contrasto
 
-Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. La prima regolazione pronta è **Luminosità/contrasto**.
+Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. Le regolazioni pronte sono **Luminosità/contrasto**, che è qui, e **Livelli** (§ 15.41).
 
 <p align="center">
   <img src="immagini/regolazione-luminosita.png" width="95%" alt="Il paesaggio di giorno diventato una sera, con una regolazione Luminosità/contrasto">
@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto** o **Livelli** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3089,6 +3089,86 @@ Con **più regolazioni selezionate** cambiano tutte insieme, solo nel valore che
 > [!NOTE]
 > I tre pulsanti in fondo al pannello, per salvare i propri predefiniti e raccoglierli in gruppi, arrivano con la loro funzione, e così *Sostituisci regolazione*.
 
+### 15.41 La regolazione Livelli
+
+**Livelli** decide quali toni dell'immagine diventano neri, quali bianchi e quanto sono chiari i mezzi toni. Serve per un'immagine spenta, troppo scura o con una dominante di colore. È un livello di regolazione: si crea, si corregge, si ritaglia e si elimina come *Luminosità/contrasto* (§ 15.40), e i suoi pulsanti sotto i valori sono gli stessi.
+
+<p align="center">
+  <img src="immagini/regolazione-livelli.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Livelli, accanto alle sue Proprietà">
+  <br><em>Figura 15.91 — A sinistra il paesaggio com'era, a destra al tramonto: nel canale blu il bianco esce a 150, e in tutti i canali i mezzi toni sono a 0,80. Il punto sotto un canale dice che i suoi valori sono cambiati.</em>
+</p>
+
+**L'istogramma e le maniglie**
+
+L'istogramma mostra quanti punti ha ogni tono, dal nero a sinistra al bianco a destra, prima della regolazione e dove la maschera la lascia vedere. Si misura da solo, e di nuovo quando cambia quello che c'è sotto.
+
+| Maniglia e campo | Che cosa fa |
+|---|---|
+| **Nero** | Da **0 a 253**. I toni fino a questo diventano neri: spostandolo a destra le ombre si fanno più scure |
+| **Mezzi toni** | Da **9,99 a 0,01**. Sopra 1 schiarisce, sotto scurisce; il nero e il bianco restano fermi |
+| **Bianco** | Da **2 a 255**, sempre almeno 2 sopra il nero. I toni da questo in su diventano bianchi |
+| **Uscita nero**, **Uscita bianco** | Da **0 a 255**. Il tono che prendono il nero e il bianco: avvicinandoli il contrasto cala, scambiandoli l'immagine si inverte |
+
+- **Trascinare** una maniglia cambia subito il quadro; <kbd>Esc</kbd>, prima di lasciarla, la rimette dov'era.
+- **<kbd>Alt</kbd> mentre si trascina** il nero o il bianco mostra al posto dell'immagine i **punti tagliati**, cioè quelli che perdono i dettagli. Con *Mostra i punti tagliati*, nel menu **☰**, si vedono sempre mentre si trascina.
+- Un **doppio clic** su una maniglia la riporta al suo posto.
+- Le frecce spostano l'ultima maniglia toccata di 1, con <kbd>Shift</kbd> di 10.
+
+**I canali**
+
+I quattro cerchi scelgono su che cosa si lavora: tutti i canali insieme (<kbd>Alt</kbd>+<kbd>2</kbd>), il rosso (<kbd>Alt</kbd>+<kbd>3</kbd>), il verde (<kbd>Alt</kbd>+<kbd>4</kbd>) o il blu (<kbd>Alt</kbd>+<kbd>5</kbd>). Istogramma e campi seguono la scelta. I valori di un canale solo cambiano la tinta dell'immagine, e agiscono prima di quelli di tutti insieme.
+
+**I valori pronti**
+
+L'elenco in alto ha otto valori pronti, da *Più scuro* ad *Aumenta contrasto 3*, e *Predefinito*, che rimette tutto a posto. In fondo ci sono:
+
+| Voce | Che cosa fa |
+|---|---|
+| **Salva predefinito…** | Mette i valori di adesso nell'elenco, con un nome |
+| **Elimina predefinito** | Toglie dall'elenco quello scelto, se è tuo |
+| **Carica valori da un file…** | Legge un file `.alv` |
+| **Salva valori in un file…** | Scrive un file `.alv`, che anche altri programmi sanno leggere |
+
+**I contagocce**
+
+I tre contagocce prendono il colore di un punto del quadro, com'è prima della regolazione. Si preme un contagocce e poi si clicca sull'immagine; trascinando si prova, e <kbd>Esc</kbd> lo spegne.
+
+| Contagocce | Il punto cliccato diventa |
+|---|---|
+| **Nero** | Il più scuro dell'immagine |
+| **Grigio** | Grigio: se nell'immagine c'era una dominante, se ne va |
+| **Bianco** | Il più chiaro dell'immagine |
+
+I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno sceglie il colore a cui portare il punto, invece del nero, del grigio o del bianco.
+
+**Auto**
+
+*Auto* sceglie i valori guardando quello che c'è sotto. <kbd>Alt</kbd>+clic su *Auto*, o *Opzioni dei valori automatici…* nel menu **☰**, apre la finestra che dice come.
+
+<p align="center">
+  <img src="immagini/regolazione-livelli-opzioni.png" width="70%" alt="La finestra Opzioni dei valori automatici">
+  <br><em>Figura 15.92 — Le opzioni di Auto. Il quadro cambia mentre si sceglie.</em>
+</p>
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Contrasto uguale per i tre canali** | Allarga la scala dei toni senza cambiare i colori |
+| **Contrasto di ogni canale** | L'effetto più forte: ogni canale va da nero a bianco, e può togliere o aggiungere una dominante |
+| **Trova i colori scuri e chiari** | I punti più scuri e più chiari dell'immagine diventano il colore delle ombre e quello delle luci |
+| **Luminosità e contrasto** | Regola anche i mezzi toni secondo quanto l'immagine è chiara. È quella di partenza |
+| **Mezzi toni neutri** | Porta il colore medio dell'immagine a quello dei mezzi toni. Non serve con *Luminosità e contrasto* |
+| **Ombre**, **Mezzi toni**, **Luci** | I colori a cui si arriva, anche con i contagocce |
+| **Taglio** | Quanti punti si possono perdere, da **0 a 9,99%**: qualche punto isolato non deve decidere per tutti |
+| **Usa come predefinite** | Le scelte valgono anche la prossima volta che si apre ARPhoto; spenta, finché resta aperto |
+
+**Da sapere**
+
+- Con **più regolazioni Livelli selezionate** cambia in tutte solo il valore che si tocca. Se i valori sono diversi il campo mostra un trattino.
+- In **PSD** e **PSB** resta un livello di regolazione, con i valori di ogni canale.
+
+> [!TIP]
+> Per un'immagine spenta porta il nero dove l'istogramma comincia e il bianco dove finisce. Tieni premuto <kbd>Alt</kbd> mentre trascini: fermati quando compaiono i primi punti.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -3138,6 +3218,7 @@ Con **più regolazioni selezionate** cambiano tutte insieme, solo nel valore che
 | Porta in primo piano / in fondo | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> |
 | Opacità dei livelli selezionati | <kbd>1</kbd>…<kbd>9</kbd> (10–90%), <kbd>0</kbd> (100%), due cifre veloci (numero intero) |
 | Riempimento dei livelli selezionati | <kbd>Shift</kbd> e i numeri in alto, come l'opacità |
+| Regolazione *Livelli*: tutti i canali / rosso / verde / blu | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | Metodo di fusione dopo / prima | <kbd>Shift</kbd>+<kbd>più</kbd> / <kbd>Shift</kbd>+<kbd>meno</kbd> |
 | Un metodo di fusione preciso | <kbd>Shift</kbd>+<kbd>Alt</kbd> e una lettera (§ 15.17) |
 | Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
@@ -3195,6 +3276,11 @@ Con **più regolazioni selezionate** cambiano tutte insieme, solo nel valore che
 | Doppio clic sul simbolo di un livello di regolazione | Apre le Proprietà e scrive nel primo valore |
 | Clic / <kbd>Alt</kbd>+clic su una regolazione del pannello Regolazioni | La aggiunge subito / prima chiede nome, metodo e opacità |
 | Tenere premuto l'occhio con la freccia, nelle Proprietà di una regolazione | Mostra l'immagine con i valori di prima |
+| <kbd>Alt</kbd> trascinando il nero o il bianco dei *Livelli* | Mostra i punti tagliati |
+| Doppio clic su una maniglia dei *Livelli* | La riporta al suo posto |
+| Clic o trascinamento sul quadro, con un contagocce dei *Livelli* acceso | Usa quel punto come nero, grigio o bianco |
+| Doppio clic su un contagocce dei *Livelli* | Sceglie il colore a cui portare il punto |
+| <kbd>Alt</kbd>+clic su *Auto*, nei *Livelli* | Le opzioni dei valori automatici |
 | Trascinare sul quadro, con la finestra di un riempimento sfumatura o pattern aperta | Sposta la sfumatura o il pattern |
 | <kbd>Alt</kbd>+clic su *Tinta unita…*, dal pannello / dal menu | Prima la finestra con le opzioni / subito il colore |
 | Clic o trascinamento sul quadro, scegliendo il colore di un riempimento | Prende il colore dell'immagine |
@@ -3280,6 +3366,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Sfumatura di una maschera | da 0 a 1000 pixel |
 | Scala di un riempimento sfumatura o pattern | da 1 a 1000% |
 | Luminosità / contrasto di una regolazione | da −150 a 150 / da −50 a 100; nel modo precedente da −100 a 100 tutti e due |
+| Livelli: nero / bianco / mezzi toni / uscite | da 0 a 253 / da 2 a 255 / da 0,01 a 9,99 / da 0 a 255 |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3291,7 +3378,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco | in `impostazioni.json` |
+| Stili aggiunti all'elenco, valori pronti dei *Livelli* salvati | in `impostazioni.json` |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -3309,7 +3396,9 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere o togliere quando si vuole (§ 15.40). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere o togliere quando si vuole (§§ 15.40 e 15.41). |
+| **Istogramma** | Il grafico di quanti punti ha ogni tono, dal nero al bianco (§ 15.41). |
+| **Mezzi toni (gamma)** | I toni fra il nero e il bianco: la gamma li schiarisce o li scurisce senza muovere gli estremi (§ 15.41). |
 | **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
 | **Gruppo** | Una cartella che contiene livelli e altri gruppi (§ 15.19). |
 | **Livelli collegati** | Livelli che restano insieme quando si spostano o si trasformano, anche in gruppi diversi (§ 15.20). |
@@ -3354,6 +3443,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantaseiesima edizione: la regolazione Livelli (§ 15.41, figure 15.91 e 15.92); § 15.40, scorciatoie, gesti del mouse, limiti e glossario aggiornati; figura 15.90 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantacinquesima edizione: i livelli di regolazione, Luminosità/contrasto, e il pannello Regolazioni (§ 15.40, figure 15.89 e 15.90); §§ 15.1 e 15.15, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantaquattresima edizione: il riempimento pattern (§ 15.39, figure 15.87 e 15.88); § 15.1, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantatreesima edizione: il riempimento sfumatura (§ 15.38, figure 15.85 e 15.86); §§ 15.1 e 15.37, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |

@@ -52,9 +52,10 @@
                Text="{Binding DiChi}"
                TextTrimming="CharacterEllipsis" />
          </StackPanel>
-         <Button Grid.Column="2"
+         <Button x:Name="Auto"
+            Grid.Column="2"
             Classes="comando"
-            Command="{Binding AutoCommand}"
+            Click="Auto_Click"
             Content="{loc:T regolazione.auto}"
             IsEnabled="{Binding Puo}"
             ToolTip.Tip="{Binding SuggerimentoAuto}" />
@@ -68,6 +69,8 @@
             IsEnabled="{Binding Puo}"
             ToolTip.Tip="{loc:T regolazione.luminosita.precedente.suggerimento}" />
       </StackPanel>
+
+      <pan:ToniRegolazioneView x:Name="Toni" DataContext="{Binding Toni}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>

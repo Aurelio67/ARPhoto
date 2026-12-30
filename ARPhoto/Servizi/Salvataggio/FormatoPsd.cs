@@ -304,6 +304,17 @@ internal static partial class FormatoPsd
    private static void Regolazione(Scrittore e, RegolazioneLivello regolazione)
    {
       const int Media = 127;
+      if (regolazione is LivelliTonali livelli)
+      {
+         byte[] dati = FileToni.InByte(livelli);
+         int vuoti = (4 - (dati.Length % 4)) % 4;
+         e.Byte("8BIMlevl"u8);
+         e.U32((uint)(dati.Length + vuoti));
+         e.Byte(dati);
+         e.Byte(new byte[vuoti]);
+         return;
+      }
+
       if (regolazione is not LuminositaContrasto valori)
       {
          throw new NotSupportedException(regolazione.GetType().Name);
