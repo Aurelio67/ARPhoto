@@ -23,16 +23,21 @@ public sealed partial class MainWindowViewModel
       regolazione.SelezionaParametro = () => OpzioniRegolazioni.SelezionaParametro;
       regolazione.Usa = CambiaRegolazione;
       regolazione.Sostituisci = SostituisciRegolazione;
-      foreach (CanaliRegolazioneViewModel parte in regolazione.Parti)
+      foreach (ParteRegolazioneViewModel parte in regolazione.Parti)
       {
-         parte.Opzioni = () => _toni;
-         parte.MostraTaglio = () => OpzioniRegolazioni.MostraTaglio;
-         parte.CambiaDestinazione = punto => _ = CambiaDestinazioneContagocce(punto);
+         if (parte is CanaliRegolazioneViewModel canali)
+         {
+            canali.Opzioni = () => _toni;
+            canali.MostraTaglio = () => OpzioniRegolazioni.MostraTaglio;
+            canali.CambiaDestinazione = punto => _ = CambiaDestinazioneContagocce(punto);
+         }
+
          parte.ContagocceSpento = suggerimento => Messaggio = Messaggio == suggerimento ? string.Empty : Messaggio;
       }
 
       regolazione.Toni.Salvati = () => OpzioniRegolazioni.PredefinitiToni.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Curve.Salvati = () => OpzioniRegolazioni.PredefinitiCurve.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
+      regolazione.Esposizione.Salvati = () => OpzioniRegolazioni.PredefinitiEsposizione.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Curve.Vista = () => OpzioniRegolazioni.Curve;
       _toni = OpzioniRegolazioni.Toni.NeiLimiti();
       //Con un altro strumento il quadro torna suo
@@ -40,7 +45,7 @@ public sealed partial class MainWindowViewModel
       {
          if (e.PropertyName == nameof(StrumentoAttivo))
          {
-            foreach (CanaliRegolazioneViewModel parte in regolazione.Parti)
+            foreach (ParteRegolazioneViewModel parte in regolazione.Parti)
             {
                parte.LasciaContagocce();
             }
@@ -57,7 +62,7 @@ public sealed partial class MainWindowViewModel
       ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
       switch (funzione.Id)
       {
-         case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve":
+         case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve" or "layer.newAdjustmentLayer.esposizione":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":

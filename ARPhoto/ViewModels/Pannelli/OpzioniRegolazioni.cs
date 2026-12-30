@@ -29,6 +29,9 @@ public sealed class OpzioniRegolazioni
    /// <summary>Le curve salvate dall'utente</summary>
    public List<PredefinitoCurve> PredefinitiCurve { get; set; } = [];
 
+   /// <summary>I valori dell'esposizione salvati dall'utente</summary>
+   public List<PredefinitoEsposizione> PredefinitiEsposizione { get; set; } = [];
+
    /// <summary>Il pannello mostra un elenco con i nomi per intero, invece della griglia</summary>
    public bool InElenco { get; set; }
 }

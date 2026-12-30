@@ -435,8 +435,8 @@ public partial class MainWindow : Window
 
    private Task<string?> ChiediNomeToni(string titolo, string proposto) => NomeVoceWindow.Chiedi(this, titolo, proposto);
 
-   /// <summary>Il file con i valori dei livelli tonali o delle curve, da leggere o (con <paramref name="nome"/>) da scrivere</summary>
-   private async Task<string?> ScegliFileToni(string titolo, string? nome, CanaliRegolazioneViewModel regolazione)
+   /// <summary>Il file con i valori della regolazione che si vede, da leggere o (con <paramref name="nome"/>) da scrivere</summary>
+   private async Task<string?> ScegliFileToni(string titolo, string? nome, ParteRegolazioneViewModel regolazione)
    {
       string testo = Lingua.Istanza.T(regolazione.Chiave + ".file");
       if (nome is null)

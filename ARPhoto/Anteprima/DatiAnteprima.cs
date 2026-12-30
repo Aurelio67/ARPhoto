@@ -180,6 +180,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>L'esposizione nel pannello Proprietà</summary>
+   public static EsposizioneRegolazioneViewModel EsposizioneRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => new EsposizioneLuce(1, -0.01, 1.2));
+         return regolazione.Esposizione;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

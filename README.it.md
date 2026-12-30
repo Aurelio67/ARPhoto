@@ -59,6 +59,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Correggere **luminosità e contrasto** con un livello di regolazione, che cambia tutto quello che ha sotto, o un livello solo, senza toccarne i pixel. I valori si trovano a mano o con *Auto*, si rivede com'era tenendo premuto un pulsante, e si cambiano quando si vuole. Nei PSD resta un livello di regolazione.
 - Regolare i **livelli** di nero, bianco e mezzi toni, di tutta l'immagine o di un canale, su un istogramma: *Auto* con quattro modi di scegliere, contagocce per nero, grigio e bianco, punti tagliati in vista, valori pronti da salvare e file `.alv`.
 - Modellare i toni con le **curve**, di tutta l'immagine o di un canale: fino a 16 punti da trascinare o una linea disegnata a mano, oppure prendendo un colore direttamente sull'immagine e tirandolo in su o in giù. Ci sono valori pronti da salvare e i file `.acv` e `.amp`.
+- Correggere la luce con l'**Esposizione**, in stop, come sulla fotocamera: si clicca un punto dell'immagine per farlo diventare nero, grigio medio o il più chiaro possibile, o si lascia ad *Auto* l'esposizione giusta. Ci sono valori pronti da salvare e i file `.eap`.
 - **Sostituire una regolazione** con un'altra senza perdere maschera, metodo, effetti e posto, anche su più livelli insieme.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
@@ -141,7 +142,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1377 funzioni, e a dicembre 2026 ne sono pronte 260. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1377 funzioni, e a dicembre 2026 ne sono pronte 261. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -150,14 +151,14 @@ Il catalogo contiene 1377 funzioni, e a dicembre 2026 ne sono pronte 260. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 107 |
-| 5 | Livelli avanzati | 133 / 222 |
+| 5 | Livelli avanzati | 134 / 222 |
 | 6 | Regolazioni e filtri | 3 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli e Curve, e si può passare dall'uno all'altro; seguono gli altri.
+Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli, Curve ed Esposizione, e si può passare dall'uno all'altro; seguono gli altri.
 
 ## Manuali
 

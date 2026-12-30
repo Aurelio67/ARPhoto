@@ -5,7 +5,7 @@ using ARPhoto.ViewModels.Pannelli;
 
 namespace ARPhoto.Views.Pannelli;
 
-/// <summary>Le righe che hanno sia i livelli tonali sia le curve: i valori pronti, i canali e i tre contagocce</summary>
+/// <summary>Le righe in comune fra livelli tonali, curve ed esposizione: i valori pronti, i canali, se si scelgono, e i tre contagocce</summary>
 public partial class CanaliRegolazioneView : UserControl
 {
    public CanaliRegolazioneView() => InitializeComponent();

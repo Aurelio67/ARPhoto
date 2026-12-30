@@ -42,6 +42,7 @@ internal static class NomiRegolazioni
       LuminositaContrasto => _icone["luminositaContrasto"],
       LivelliTonali => _icone["livelli"],
       CurveTonali => _icone["curve"],
+      EsposizioneLuce => _icone["esposizione"],
       _ => MaterialIconKind.Tune
    };
 
@@ -50,6 +51,7 @@ internal static class NomiRegolazioni
       LuminositaContrasto => Lingua.Istanza.T("regolazione.luminosita", "Luminosità/contrasto"),
       LivelliTonali => Lingua.Istanza.T("regolazione.livelli", "Livelli"),
       CurveTonali => Lingua.Istanza.T("regolazione.curve", "Curve"),
+      EsposizioneLuce => Lingua.Istanza.T("regolazione.esposizione", "Esposizione"),
       _ => string.Empty
    };
 
@@ -59,6 +61,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.luminositaContrasto" => new LuminositaContrasto(0, 0),
       "layer.newAdjustmentLayer.livelli" => LivelliTonali.Neutri,
       "layer.newAdjustmentLayer.curve" => CurveTonali.Neutre,
+      "layer.newAdjustmentLayer.esposizione" => EsposizioneLuce.Neutre,
       _ => null
    };
 
@@ -98,6 +101,7 @@ internal static class NomiRegolazioni
    {
       LivelliTonali => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Livelli {0}", "Levels {0}"),
       CurveTonali => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Curve {0}", "Curves {0}"),
+      EsposizioneLuce => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Esposizione {0}", "Exposure {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -110,6 +114,7 @@ internal static class NomiRegolazioni
       LivelliTonali livelli => string.Join(" · ", Enum.GetValues<CanaleToni>().Where(c => livelli.Di(c) != ToniCanale.Neutro).Select(c => Valori(c, livelli.Di(c)))),
       CurveTonali { Neutra: true } => Lingua.Istanza.T("regolazione.curve.neutre", "Curve: valori di partenza"),
       CurveTonali curve => string.Join(" · ", Enum.GetValues<CanaleToni>().Where(c => !curve.Di(c).Equals(CurvaCanale.Neutra)).Select(c => Valori(c, curve.Di(c)))),
+      EsposizioneLuce luce => Lingua.Istanza.F("regolazione.esposizione.valori", Numero(luce.Esposizione, EsposizioneLuce.DecimaliEsposizione), Numero(luce.Spostamento, EsposizioneLuce.DecimaliSpostamento), Numero(luce.Gamma, 2)),
       _ => Nome(regolazione)
    };
 
@@ -118,6 +123,7 @@ internal static class NomiRegolazioni
    {
       LivelliTonali => Lingua.Istanza.T("regolazione.livelli.nome", "Livelli {0}"),
       CurveTonali => Lingua.Istanza.T("regolazione.curve.nome", "Curve {0}"),
+      EsposizioneLuce => Lingua.Istanza.T("regolazione.esposizione.nome", "Esposizione {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -126,6 +132,7 @@ internal static class NomiRegolazioni
    {
       LivelliTonali => Lingua.Istanza.T("cronologia.nuoviLivelli", "Nuovi livelli"),
       CurveTonali => Lingua.Istanza.T("cronologia.nuoveCurve", "Nuove curve"),
+      EsposizioneLuce => Lingua.Istanza.T("cronologia.nuovaEsposizione", "Nuova esposizione"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -134,6 +141,7 @@ internal static class NomiRegolazioni
    {
       LivelliTonali => Lingua.Istanza.T("cronologia.modificaLivelli", "Modifica livelli"),
       CurveTonali => Lingua.Istanza.T("cronologia.modificaCurve", "Modifica curve"),
+      EsposizioneLuce => Lingua.Istanza.T("cronologia.modificaEsposizione", "Modifica esposizione"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 
@@ -145,6 +153,8 @@ internal static class NomiRegolazioni
       CanaleToni.Blu => Lingua.Istanza.T("stileLivello.blu", "Blu"),
       _ => "RGB"
    };
+
+   private static string Numero(double valore, int decimali) => valore.ToString("F" + decimali, CultureInfo.CurrentCulture);
 
    //"RGB 0 → 0, 64 → 48, 255 → 255": con tanti punti solo quanti sono
    private static string Valori(CanaleToni canale, CurvaCanale curva)

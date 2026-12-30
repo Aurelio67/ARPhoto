@@ -3022,7 +3022,7 @@ Con la finestra aperta il pattern si **trascina sul quadro**; rotellina e tasto 
 
 ### 15.40 I livelli di regolazione: Luminosità/contrasto
 
-Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. Le regolazioni pronte sono **Luminosità/contrasto**, che è qui, **Livelli** (§ 15.41) e **Curve** (§ 15.43).
+Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. Le regolazioni pronte sono **Luminosità/contrasto**, che è qui, **Livelli** (§ 15.41), **Curve** (§ 15.43) ed **Esposizione** (§ 15.44).
 
 <p align="center">
   <img src="immagini/regolazione-luminosita.png" width="95%" alt="Il paesaggio di giorno diventato una sera, con una regolazione Luminosità/contrasto">
@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli** o **Curve** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve** o **Esposizione** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli* o *Curve*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve* o *Esposizione*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3279,6 +3279,54 @@ Nel menu **☰**, in **Vista del grafico**. Le scelte restano per le volte dopo.
 
 > [!TIP]
 > Per dare contrasto fai una S: un punto a un quarto della curva tirato un po' giù, uno a tre quarti tirato un po' su.
+
+### 15.44 La regolazione Esposizione
+
+**Esposizione** corregge la luce come si farebbe al momento dello scatto. Le altre regolazioni lavorano sui colori così come si vedono; questa li trasforma in quantità di luce, la aumenta o la diminuisce, e torna ai colori. Serve per una foto troppo scura o troppo chiara, o per cambiare l'ora del giorno. Si crea, si ritaglia e si elimina come le altre (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-esposizione.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Esposizione, accanto alle sue Proprietà">
+  <br><em>Figura 15.96 — A sinistra il paesaggio com'era, a destra due stop in meno e la gamma a 0,80: la stessa scena al crepuscolo.</em>
+</p>
+
+**I valori**
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Esposizione** | Da **−20 a 20** stop. Uno stop in più raddoppia la luce, uno in meno la dimezza. Agisce soprattutto sulle luci; il nero resta nero |
+| **Spostamento** | Da **−0,5 a 0,5**. Aggiunge o toglie la stessa luce a tutti i punti: si vede soprattutto nelle ombre, e bastano pochi millesimi |
+| **Gamma** | Da **0,01 a 9,99**. Sopra 1 schiarisce i mezzi toni, sotto 1 li scurisce; il nero e il bianco restano fermi |
+
+Si scrivono, si cambiano con le frecce e la rotellina, o si trascinano il cursore e l'etichetta (§ 15.22). A metà del cursore c'è il valore che non cambia niente, e lì vicino il cursore si muove più piano: i valori piccoli si scelgono con precisione, e quelli grandi si raggiungono lo stesso.
+
+**I valori pronti**
+
+L'elenco in alto ha *Meno 1 stop*, *Meno 2 stop*, *Più 1 stop*, *Più 2 stop* e *Predefinito*, che rimette tutto a posto. *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41); i file sono `.eap`, e anche altri programmi li sanno leggere.
+
+**I contagocce**
+
+Si preme un contagocce e poi si clicca sull'immagine; trascinando si prova, e <kbd>Esc</kbd> lo spegne.
+
+| Contagocce | Che cosa cambia | Il punto cliccato diventa |
+|---|---|---|
+| **Nero** | Lo spostamento | Nero, almeno nel suo canale più scuro |
+| **Grigio** | L'esposizione | Luminoso come un grigio medio, quello su cui si regolano gli esposimetri |
+| **Bianco** | L'esposizione | Il più chiaro possibile senza perdere il suo colore |
+
+Tengono conto dei valori che ci sono già. Cambiano la luce, non la tinta: per togliere una dominante servono quelli dei *Livelli* o delle *Curve*. Su un punto nero il grigio e il bianco non possono fare niente, e la barra di stato lo dice.
+
+**Auto**
+
+*Auto* porta la luce media dell'immagine a un grigio medio, e si ferma prima di bruciare più di un punto su cento. Spostamento e gamma tornano ai valori di partenza.
+
+**Da sapere**
+
+- I tre valori sono gli stessi per rosso, verde e blu: i canali non si scelgono.
+- Con **più regolazioni Esposizione selezionate** cambia in tutte solo il valore che si tocca.
+- In **PSD** e **PSB** resta un livello di regolazione, con i suoi tre valori.
+
+> [!TIP]
+> Comincia dall'esposizione, guardando le luci. Se le ombre restano grigie abbassa lo spostamento di qualche millesimo, e lascia la gamma per ultima.
 
 <div style="page-break-after: always;"></div>
 
@@ -3389,7 +3437,7 @@ Nel menu **☰**, in **Vista del grafico**. Le scelte restano per le volte dopo.
 | Tenere premuto l'occhio con la freccia, nelle Proprietà di una regolazione | Mostra l'immagine con i valori di prima |
 | <kbd>Alt</kbd> trascinando il nero o il bianco dei *Livelli* | Mostra i punti tagliati |
 | Doppio clic su una maniglia dei *Livelli* | La riporta al suo posto |
-| Clic o trascinamento sul quadro, con un contagocce dei *Livelli* o delle *Curve* acceso | Usa quel punto come nero, grigio o bianco |
+| Clic o trascinamento sul quadro, con un contagocce di una regolazione acceso | Usa quel punto come nero, grigio o bianco |
 | Doppio clic su un contagocce dei *Livelli* o delle *Curve* | Sceglie il colore a cui portare il punto |
 | Clic vicino alla curva, nel grafico delle *Curve* | Aggiunge un punto, che si trascina |
 | <kbd>Shift</kbd>+clic su un punto della curva | Lo aggiunge a quelli scelti, o lo toglie |
@@ -3484,6 +3532,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Scala di un riempimento sfumatura o pattern | da 1 a 1000% |
 | Luminosità / contrasto di una regolazione | da −150 a 150 / da −50 a 100; nel modo precedente da −100 a 100 tutti e due |
 | Livelli: nero / bianco / mezzi toni / uscite | da 0 a 253 / da 2 a 255 / da 0,01 a 9,99 / da 0 a 255 |
+| Esposizione / spostamento / gamma | da −20 a 20 stop / da −0,5 a 0,5 / da 0,01 a 9,99 |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3495,7 +3544,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti dei *Livelli* e delle *Curve* salvati | in `impostazioni.json` |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve* e dell'*Esposizione* | in `impostazioni.json` |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -3513,10 +3562,11 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.43). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.44). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
+| **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Istogramma** | Il grafico di quanti punti ha ogni tono, dal nero al bianco (§ 15.41). |
-| **Mezzi toni (gamma)** | I toni fra il nero e il bianco: la gamma li schiarisce o li scurisce senza muovere gli estremi (§ 15.41). |
+| **Mezzi toni (gamma)** | I toni fra il nero e il bianco: la gamma li schiarisce o li scurisce senza muovere gli estremi (§§ 15.41 e 15.44). |
 | **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
 | **Gruppo** | Una cartella che contiene livelli e altri gruppi (§ 15.19). |
 | **Livelli collegati** | Livelli che restano insieme quando si spostano o si trasformano, anche in gruppi diversi (§ 15.20). |
@@ -3561,6 +3611,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantanovesima edizione: la regolazione Esposizione (§ 15.44, figura 15.96); §§ 15.40 e 15.42, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Quarantottesima edizione: la regolazione Curve (§ 15.43, figure 15.94 e 15.95); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Quarantasettesima edizione: sostituire una regolazione con un'altra (§ 15.42, figura 15.93); § 15.40 e glossario aggiornati. |
 | Dicembre 2026 | 0.5.0 | Quarantaseiesima edizione: la regolazione Livelli (§ 15.41, figure 15.91 e 15.92); § 15.40, scorciatoie, gesti del mouse, limiti e glossario aggiornati; figura 15.90 rifatta. |

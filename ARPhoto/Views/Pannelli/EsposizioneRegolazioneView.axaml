@@ -1,0 +1,20 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.EsposizioneRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:EsposizioneRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.EsposizioneRegolazione" />
+   </Design.DataContext>
+
+   <StackPanel Spacing="2">
+      <!--  Valori pronti e contagocce  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" Margin="0,0,0,4" />
+      <pan:CampoNumericoView x:Name="Esposizione" DataContext="{Binding Esposizione}" />
+      <pan:CampoNumericoView x:Name="Spostamento" DataContext="{Binding Spostamento}" />
+      <pan:CampoNumericoView x:Name="Gamma" DataContext="{Binding Gamma}" />
+   </StackPanel>
+</UserControl>

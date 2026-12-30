@@ -7,7 +7,7 @@ using ARPhoto.ViewModels.Pannelli;
 
 namespace ARPhoto.ViewModels;
 
-/// <summary>I comandi dei livelli tonali e delle curve: canali, contagocce, come si scelgono i valori automatici, i valori salvati e i loro file</summary>
+/// <summary>I comandi dei livelli tonali, delle curve e dell'esposizione: canali, contagocce, come si scelgono i valori automatici, i valori salvati e i loro file</summary>
 public sealed partial class MainWindowViewModel
 {
    //Come si scelgono i valori automatici finché il programma è aperto; nelle impostazioni ci sono quelli della prossima volta
@@ -23,7 +23,7 @@ public sealed partial class MainWindowViewModel
    public event Func<string, string, Task<string?>>? RichiestaNomeToni;
 
    /// <summary>La finestra chiede un file di valori, con quel titolo e della regolazione che si vede: da leggere se il nome proposto è null, altrimenti da scrivere; null se si rinuncia</summary>
-   public event Func<string, string?, CanaliRegolazioneViewModel, Task<string?>>? RichiestaFileToni;
+   public event Func<string, string?, ParteRegolazioneViewModel, Task<string?>>? RichiestaFileToni;
 
    private void EseguiToni(string idFunzione)
    {
@@ -32,17 +32,29 @@ public sealed partial class MainWindowViewModel
          return;
       }
 
-      if (_factory.Proprieta.Regolazione.ACanali is not CanaliRegolazioneViewModel toni)
+      ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
+      if (idFunzione == "layer.adjustment.autoOptions" || idFunzione.StartsWith("layer.adjustment.channel.", StringComparison.Ordinal))
       {
-         Messaggio = Lingua.Istanza.T("regolazione.livelli.nessuno", "Serve un livello di regolazione Livelli o Curve");
+         if (regolazione.ACanali is CanaliRegolazioneViewModel canali)
+         {
+            EseguiCanali(documento, canali, idFunzione);
+         }
+         else
+         {
+            Messaggio = Lingua.Istanza.T("regolazione.livelli.nessuno", "Serve un livello di regolazione Livelli o Curve");
+         }
+
+         return;
+      }
+
+      if (regolazione.Parte is not ParteRegolazioneViewModel toni)
+      {
+         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve o Esposizione");
          return;
       }
 
       switch (idFunzione)
       {
-         case "layer.adjustment.autoOptions":
-            _ = OpzioniAutomatiche(documento);
-            break;
          case "layer.adjustment.preset.save":
             _ = SalvaPredefinitoToni(toni);
             break;
@@ -55,18 +67,28 @@ public sealed partial class MainWindowViewModel
          case "layer.adjustment.preset.export":
             _ = EsportaToni(toni);
             break;
-         case "layer.adjustment.channel.reset":
-            if (RegolazioniDaCambiare(documento).Count > 0)
-            {
-               toni.RipristinaCanale();
-            }
-
-            break;
          case "layer.adjustment.dropper.black" or "layer.adjustment.dropper.gray" or "layer.adjustment.dropper.white":
             if (RegolazioniDaCambiare(documento).Count > 0)
             {
                _factory.MostraPannello("proprieta");
                toni.UsaContagocce(idFunzione switch { "layer.adjustment.dropper.black" => PuntoToni.Nero, "layer.adjustment.dropper.white" => PuntoToni.Bianco, _ => PuntoToni.Grigio });
+            }
+
+            break;
+      }
+   }
+
+   private void EseguiCanali(DocumentoViewModel documento, CanaliRegolazioneViewModel toni, string idFunzione)
+   {
+      switch (idFunzione)
+      {
+         case "layer.adjustment.autoOptions":
+            _ = OpzioniAutomatiche(documento);
+            break;
+         case "layer.adjustment.channel.reset":
+            if (RegolazioniDaCambiare(documento).Count > 0)
+            {
+               toni.RipristinaCanale();
             }
 
             break;
@@ -147,7 +169,7 @@ public sealed partial class MainWindowViewModel
       }
    }
 
-   private async Task SalvaPredefinitoToni(CanaliRegolazioneViewModel toni)
+   private async Task SalvaPredefinitoToni(ParteRegolazioneViewModel toni)
    {
       _factory.Proprieta.Regolazione.ConfermaInSospeso();
       string titolo = Lingua.Istanza.T(toni.Chiave + ".salva");
@@ -173,6 +195,9 @@ public sealed partial class MainWindowViewModel
             case CurveTonali curve:
                Metti(o.PredefinitiCurve, new(nome, curve.Canali), p => p.Nome);
                break;
+            case EsposizioneLuce esposizione:
+               Metti(o.PredefinitiEsposizione, new(nome, esposizione), p => p.Nome);
+               break;
          }
       });
       toni.Aggiorna();
@@ -193,7 +218,7 @@ public sealed partial class MainWindowViewModel
       }
    }
 
-   private async Task EliminaPredefinitoToni(CanaliRegolazioneViewModel toni)
+   private async Task EliminaPredefinitoToni(ParteRegolazioneViewModel toni)
    {
       if (toni.Salvato is not string nome)
       {
@@ -203,12 +228,17 @@ public sealed partial class MainWindowViewModel
 
       if (RichiestaConferma is null || await RichiestaConferma(Lingua.Istanza.T("layer.adjustment.preset.delete", "Elimina predefinito"), Lingua.Istanza.F("regolazione.livelli.elimina.domanda", nome)))
       {
-         CambiaOpzioneRegolazioni(o => _ = toni.Attuali is CurveTonali ? o.PredefinitiCurve.RemoveAll(p => p.Nome == nome) : o.PredefinitiToni.RemoveAll(p => p.Nome == nome));
+         CambiaOpzioneRegolazioni(o => _ = toni.Attuali switch
+         {
+            CurveTonali => o.PredefinitiCurve.RemoveAll(p => p.Nome == nome),
+            EsposizioneLuce => o.PredefinitiEsposizione.RemoveAll(p => p.Nome == nome),
+            _ => o.PredefinitiToni.RemoveAll(p => p.Nome == nome)
+         });
          toni.Aggiorna();
       }
    }
 
-   private async Task CaricaToni(DocumentoViewModel documento, CanaliRegolazioneViewModel toni)
+   private async Task CaricaToni(DocumentoViewModel documento, ParteRegolazioneViewModel toni)
    {
       string titolo = Lingua.Istanza.T(toni.Chiave + ".carica");
       if (RegolazioniDaCambiare(documento).Count == 0 || RichiestaFileToni is null || await RichiestaFileToni(titolo, null, toni) is not string percorso)
@@ -228,7 +258,7 @@ public sealed partial class MainWindowViewModel
       }
    }
 
-   private async Task EsportaToni(CanaliRegolazioneViewModel toni)
+   private async Task EsportaToni(ParteRegolazioneViewModel toni)
    {
       _factory.Proprieta.Regolazione.ConfermaInSospeso();
       string titolo = Lingua.Istanza.T(toni.Chiave + ".esporta");

@@ -4,7 +4,7 @@ using ARPhoto.Modello;
 
 namespace ARPhoto.ViewModels.Pannelli;
 
-/// <summary>Un valore dei livelli di regolazione selezionati, nel pannello Proprietà: un numero intero con lo zero in mezzo al cursore o, senza cursore, anche con i decimali</summary>
+/// <summary>Un valore dei livelli di regolazione selezionati, nel pannello Proprietà: un numero intero o con i decimali, con il valore che non cambia niente in mezzo al cursore</summary>
 /// <param name="regolazione">Da dove si leggono i livelli e chi li cambia</param>
 /// <param name="etichetta">La chiave del nome; con ".suggerimento", ".limite" e ".nonValida" in fondo, quelle degli altri testi</param>
 /// <param name="valore">Il valore di una regolazione; null se non è di quelle che lo hanno</param>
@@ -21,8 +21,14 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
    /// <summary>Ha il cursore sotto. Senza, lo muovono le maniglie di un'altra parte del pannello</summary>
    public bool ConCursore { get; init; } = true;
 
-   /// <summary>Il valore della regolazione che non cambia niente</summary>
+   /// <summary>Il valore della regolazione che non cambia niente: sta a metà del cursore</summary>
    public double Neutro { get; init; }
+
+   /// <summary>Come va il cursore: 1 sempre uguale, sopra 1 piano vicino a metà e più in fretta verso i limiti</summary>
+   public double Curva { get; init; } = 1;
+
+   /// <summary>La larghezza del campo</summary>
+   public double Largo { get; init; } = 52;
 
    /// <summary>Che cosa si vede sul quadro mentre si prova, se non è la regolazione con quel valore</summary>
    public Func<RegolazioneLivello, RegolazioneLivello>? InProva { get; init; }
@@ -48,7 +54,7 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
 
    public override bool EtichettaSopra => !ConCursore;
 
-   public override double Larghezza => 52;
+   public override double Larghezza => Largo;
 
    public override double Minimo => Limiti.Minimo;
 
@@ -56,7 +62,7 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
 
    public override double PassoFreccia => Math.Pow(10, -Decimali);
 
-   public override string Segni => ConCursore ? "-+" : Decimali > 0 ? ",." : string.Empty;
+   public override string Segni => (ConCursore ? "-+" : string.Empty) + (Decimali > 0 ? ",." : string.Empty);
 
    protected override double? DelDocumento => Valori is { Count: > 0 } valori ? valori[^1] : null;
 
@@ -73,13 +79,15 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
 
    public override void Esegui(string idFunzione) => regolazione.Esegui(idFunzione);
 
-   protected override double DaCursore(double posto) => !ConCursore ? Valore : posto < MetaCursore ? Minimo * (1 - (posto / MetaCursore)) : Massimo * ((posto / MetaCursore) - 1);
+   protected override double DaCursore(double posto) => !ConCursore ? Valore
+      : posto < MetaCursore ? Neutro + ((Minimo - Neutro) * Math.Pow(1 - (posto / MetaCursore), Curva)) : Neutro + ((Massimo - Neutro) * Math.Pow((posto / MetaCursore) - 1, Curva));
 
-   protected override double InCursore(double valore) => ConCursore ? MetaCursore * (1 + (valore < 0 ? -valore / Minimo : valore / Massimo)) : 0;
+   protected override double InCursore(double valore) => !ConCursore ? 0
+      : valore < Neutro ? MetaCursore * (1 - Math.Pow((valore - Neutro) / (Minimo - Neutro), 1 / Curva)) : MetaCursore * (1 + Math.Pow((valore - Neutro) / (Massimo - Neutro), 1 / Curva));
 
    protected override string Scritto(double valore) => valore.ToString("F" + Decimali, CultureInfo.CurrentCulture);
 
-   protected override double Arrotonda(double valore) => Math.Round(valore, Decimali, MidpointRounding.AwayFromZero);
+   protected override double Arrotonda(double valore) => Math.Round(valore, Decimali, MidpointRounding.AwayFromZero) + 0.0;
 
    protected override double? Leggi(string testo) => ProprietaMaschera.Leggi(testo.TrimStart('+')) is double letto ? Arrotonda(letto) : null;
 

@@ -25,6 +25,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          (r, v) => r is LuminositaContrasto l ? (l with { Contrasto = (int)v }).NeiLimiti() : r, r => LuminositaContrasto.LimitiContrasto(((LuminositaContrasto)r).ModoPrecedente));
       Toni = new(this, () => _pannello.Documento);
       Curve = new(this, () => _pannello.Documento);
+      Esposizione = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -65,11 +66,17 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Le curve</summary>
    public CurveRegolazioneViewModel Curve { get; }
 
-   /// <summary>Le parti delle regolazioni che cambiano un canale alla volta</summary>
-   public IReadOnlyList<CanaliRegolazioneViewModel> Parti => [Toni, Curve];
+   /// <summary>I tre valori dell'esposizione</summary>
+   public EsposizioneRegolazioneViewModel Esposizione { get; }
+
+   /// <summary>Le parti delle regolazioni che hanno valori pronti, file e contagocce</summary>
+   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione];
 
    /// <summary>Quella che si vede; null se la regolazione è un'altra</summary>
-   public CanaliRegolazioneViewModel? ACanali => Parti.FirstOrDefault(p => p.Ha);
+   public ParteRegolazioneViewModel? Parte => Parti.FirstOrDefault(p => p.Ha);
+
+   /// <summary>Quella che si vede, se cambia un canale alla volta</summary>
+   public CanaliRegolazioneViewModel? ACanali => Parte as CanaliRegolazioneViewModel;
 
    private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto];
 
@@ -82,7 +89,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       }
       else
       {
-         (Toni.Ha ? Toni.Nero : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Luminosita).Scrivi();
       }
    }
 
@@ -203,10 +210,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       scrivi.Spuntata = SelezionaParametro?.Invoke() == true;
       VoceMenu taglio = voce("layer.adjustment.showClipping", true);
       taglio.Spuntata = Toni.TaglioSempre;
-      IReadOnlyList<VoceMenu> sue = ACanali is not CanaliRegolazioneViewModel parte ? [modo] :
+      IReadOnlyList<VoceMenu> aCanali = ACanali is not CanaliRegolazioneViewModel canali ? [] :
       [
-         voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && parte.CanaleModificato), taglio, VoceMenu.Separatore,
-         .. Curve.Ha ? Curve.VociMenu(voce) : [],
+         voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && canali.CanaleModificato), taglio, VoceMenu.Separatore,
+         .. Curve.Ha ? Curve.VociMenu(voce) : []
+      ];
+      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? [modo] :
+      [
+         .. aCanali.Count > 0 ? aCanali : [VoceMenu.Separatore],
          voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", parte.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
       ];
       return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];
@@ -232,7 +243,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          campo.Conferma();
       }
 
-      foreach (CanaliRegolazioneViewModel parte in Parti)
+      foreach (ParteRegolazioneViewModel parte in Parti)
       {
          parte.ConfermaInSospeso();
       }
@@ -245,7 +256,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          campo.Lascia();
       }
 
-      foreach (CanaliRegolazioneViewModel parte in Parti)
+      foreach (ParteRegolazioneViewModel parte in Parti)
       {
          parte.Lascia();
       }
@@ -258,7 +269,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          campo.Annulla();
       }
 
-      foreach (CanaliRegolazioneViewModel parte in Parti)
+      foreach (ParteRegolazioneViewModel parte in Parti)
       {
          parte.Annulla();
       }
@@ -271,6 +282,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Contrasto.Aggiorna();
       Toni.Aggiorna();
       Curve.Aggiorna();
+      Esposizione.Aggiorna();
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaAttivo();
@@ -285,6 +297,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Contrasto.AggiornaTesti();
       Toni.AggiornaTesti();
       Curve.AggiornaTesti();
+      Esposizione.AggiornaTesti();
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaTesti();
