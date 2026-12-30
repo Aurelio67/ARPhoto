@@ -1,0 +1,132 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.BiancoENeroRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:BiancoENeroRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.BiancoENeroRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="CheckBox">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="MinHeight" Value="22" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+      </Style>
+      <Style Selector="Button.icona.strumento">
+         <Setter Property="Width" Value="28" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Button.campione">
+         <Setter Property="Width" Value="52" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+         <Setter Property="VerticalContentAlignment" Value="Stretch" />
+         <Setter Property="Padding" Value="3" />
+      </Style>
+      <!--  Un colore pronto: il cerchio pieno, con un anello intorno a quello di adesso  -->
+      <Style Selector="Button.pronta">
+         <Setter Property="Width" Value="28" />
+         <Setter Property="Height" Value="28" />
+         <Setter Property="MinHeight" Value="28" />
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="BorderThickness" Value="0" />
+      </Style>
+      <Style Selector="Border.anello">
+         <Setter Property="Width" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="CornerRadius" Value="12" />
+         <Setter Property="BorderThickness" Value="2" />
+         <Setter Property="BorderBrush" Value="Transparent" />
+      </Style>
+      <Style Selector="Border.anello.acceso">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="4">
+      <!--  Valori pronti  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <!--  Quanto diventano chiari i sei colori  -->
+      <DockPanel>
+         <Button AutomationProperties.Name="{loc:T regolazione.biancoNero.sullImmagine}"
+            Classes="icona strumento"
+            Classes.acceso="{Binding SullImmagine}"
+            Command="{Binding UsaSullImmagineCommand}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.biancoNero.sullImmagine}">
+            <mi:MaterialIcon Width="16" Height="16" Kind="GestureSwipeHorizontal" />
+         </Button>
+         <TextBlock VerticalAlignment="Center"
+            FontSize="12"
+            FontWeight="SemiBold"
+            Text="{loc:T regolazione.biancoNero.colori}" />
+      </DockPanel>
+      <pan:CampoNumericoView x:Name="Rossi" DataContext="{Binding Colori[0]}" />
+      <pan:CampoNumericoView x:Name="Gialli" DataContext="{Binding Colori[1]}" />
+      <pan:CampoNumericoView x:Name="Verdi" DataContext="{Binding Colori[2]}" />
+      <pan:CampoNumericoView x:Name="Cianici" DataContext="{Binding Colori[3]}" />
+      <pan:CampoNumericoView x:Name="Blu" DataContext="{Binding Colori[4]}" />
+      <pan:CampoNumericoView x:Name="Magenta" DataContext="{Binding Colori[5]}" />
+
+      <!--  Il colore dei grigi  -->
+      <DockPanel>
+         <Button AutomationProperties.Name="{loc:T regolazione.biancoNero.tinta.campione}"
+            Classes="campione"
+            Command="{Binding ScegliTintaCommand}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.biancoNero.tinta.campione}">
+            <Border Background="{Binding Campione}" CornerRadius="3" />
+         </Button>
+         <CheckBox Content="{loc:T regolazione.biancoNero.tinta}"
+            IsChecked="{Binding ConTinta}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.biancoNero.tinta.suggerimento}" />
+      </DockPanel>
+      <StackPanel IsVisible="{Binding ConTinta}" Spacing="4">
+         <ItemsControl HorizontalAlignment="Left" ItemsSource="{Binding TintePronte}">
+            <ItemsControl.ItemsPanel>
+               <ItemsPanelTemplate>
+                  <WrapPanel />
+               </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+               <DataTemplate x:DataType="vm:VoceTintaPronta">
+                  <Button AutomationProperties.Name="{Binding Nome}"
+                     Classes="pronta"
+                     Command="{Binding ScegliCommand}"
+                     ToolTip.Tip="{Binding Nome}">
+                     <Border Classes="anello" Classes.acceso="{Binding Acceso}">
+                        <Border Margin="2" Background="{Binding Pennello}" CornerRadius="8" />
+                     </Border>
+                  </Button>
+               </DataTemplate>
+            </ItemsControl.ItemTemplate>
+         </ItemsControl>
+         <pan:CampoNumericoView x:Name="Tonalita" DataContext="{Binding Tonalita}" />
+         <pan:CampoNumericoView x:Name="Saturazione" DataContext="{Binding Saturazione}" />
+      </StackPanel>
+   </StackPanel>
+</UserControl>

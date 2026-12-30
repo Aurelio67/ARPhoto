@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione e bilanciamento colore): i valori pronti e salvati, i loro file
+/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore e bianco e nero): i valori pronti e salvati, i loro file
 /// e i tre contagocce, che prendono i colori dal quadro
 /// </summary>
 public abstract partial class ParteRegolazioneViewModel : ObservableObject, IScelteSulQuadro
@@ -86,11 +86,20 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
    /// <summary>Due regolazioni hanno gli stessi valori, per l'elenco di quelli pronti</summary>
    protected virtual bool Stessi(RegolazioneLivello uno, RegolazioneLivello altro) => uno.Equals(altro);
 
+   /// <summary>Una regolazione ha quei valori pronti, anche se il resto è diverso</summary>
+   protected virtual bool StessiPronti(RegolazioneLivello pronto, RegolazioneLivello altro) => Stessi(pronto, altro);
+
+   /// <summary>Che cosa diventa una regolazione con quei valori pronti</summary>
+   protected virtual RegolazioneLivello DaPronto(RegolazioneLivello adesso, RegolazioneLivello pronto) => pronto;
+
+   //Il nome dei valori di partenza o di quelli pronti che sono gli stessi; null se non ce ne sono
+   private string? NomeTra(Func<RegolazioneLivello, RegolazioneLivello, bool> stessi, RegolazioneLivello valori) =>
+      stessi(valori.Ripristinata, valori) ? Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito")
+      : Pronti.FirstOrDefault(p => stessi(p.Valori, valori)) is { Chiave: string chiave } ? NomePronto(chiave) : null;
+
    /// <summary>Il nome dei valori di adesso, se sono fra quelli pronti o salvati</summary>
    public string Predefinito => Attuali is not RegolazioneLivello valori ? string.Empty
-      : valori.Neutra && Stessi(valori, valori.Ripristinata) ? Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito")
-      : Pronti.FirstOrDefault(p => Stessi(p.Valori, valori)) is { Chiave: string chiave } ? NomePronto(chiave)
-      : Salvato ?? Lingua.Istanza.T("regolazione.livelli.pronti.personale", "Personale");
+      : NomeTra(Stessi, valori) ?? Salvato ?? NomeTra(StessiPronti, valori) ?? Lingua.Istanza.T("regolazione.livelli.pronti.personale", "Personale");
 
    /// <summary>Il nome dei valori salvati dall'utente che sono quelli di adesso</summary>
    internal string? Salvato => Attuali is RegolazioneLivello valori ? Salvati().FirstOrDefault(p => p.Valori is not null && Stessi(p.Valori, valori)).Nome : null;
@@ -104,27 +113,30 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
       IReadOnlyList<(string Nome, RegolazioneLivello? Valori)> salvati = [.. Salvati().Where(p => p.Valori is not null)];
       return
       [
-         Uno(Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito"), Neutri),
+         Uno(Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito"), Neutri, pronti: true),
          VoceMenu.Separatore,
-         .. Pronti.Select(p => Uno(NomePronto(p.Chiave), p.Valori)),
-         .. salvati.Count > 0 ? [VoceMenu.Separatore, .. salvati.Select(p => Uno(p.Nome, p.Valori!))] : Array.Empty<VoceMenu>(),
+         .. Pronti.Select(p => Uno(NomePronto(p.Chiave), p.Valori, pronti: true)),
+         .. salvati.Count > 0 ? [VoceMenu.Separatore, .. salvati.Select(p => Uno(p.Nome, p.Valori!, pronti: false))] : Array.Empty<VoceMenu>(),
          VoceMenu.Separatore,
          voce("layer.adjustment.preset.save", Ha), voce("layer.adjustment.preset.delete", Salvato is not null),
          VoceMenu.Separatore,
          voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", Ha)
       ];
 
-      VoceMenu Uno(string nome, RegolazioneLivello valori) => new()
+      VoceMenu Uno(string nome, RegolazioneLivello valori, bool pronti) => new()
       {
-         Titolo = nome, Spuntata = adesso is not null && Stessi(valori, adesso), Attiva = Puo, Comando = new RelayCommand(() => Usa(valori))
+         Titolo = nome, Attiva = Puo, Comando = new RelayCommand(() => Usa(r => pronti ? DaPronto(r, valori) : valori)),
+         Spuntata = adesso is not null && (Stessi(valori, adesso) || (pronti && Salvato is null && StessiPronti(valori, adesso)))
       };
    }
 
    /// <summary>I livelli selezionati prendono tutti quei valori</summary>
-   internal void Usa(RegolazioneLivello valori)
+   internal void Usa(RegolazioneLivello valori) => Usa(_ => valori);
+
+   private void Usa(Func<RegolazioneLivello, RegolazioneLivello> come)
    {
       _regolazione.ConfermaInSospeso();
-      _regolazione.Cambia(r => Sua(r) ? valori : r);
+      _regolazione.Cambia(r => Sua(r) ? come(r) : r);
    }
 
    #endregion

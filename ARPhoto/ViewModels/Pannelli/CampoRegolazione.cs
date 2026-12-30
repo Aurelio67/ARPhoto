@@ -19,6 +19,9 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
    /// <summary>Quanti decimali ha; con i decimali una freccia muove l'ultimo</summary>
    public int Decimali { get; init; }
 
+   /// <summary>L'unità dopo il numero ("%" o "°"); si può anche non scrivere</summary>
+   public string Unita { get; init; } = string.Empty;
+
    /// <summary>Ha il cursore sotto. Senza, lo muovono le maniglie di un'altra parte del pannello</summary>
    public bool ConCursore { get; init; } = true;
 
@@ -75,7 +78,7 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
 
    public override double PassoFreccia => Math.Pow(10, -Decimali);
 
-   public override string Segni => (ConCursore ? "-+" : string.Empty) + (Decimali > 0 ? ",." : string.Empty);
+   public override string Segni => (ConCursore ? "-+" : string.Empty) + (Decimali > 0 ? ",." : string.Empty) + Unita;
 
    protected override double? DelDocumento => Valori is { Count: > 0 } valori ? valori[^1] : null;
 
@@ -98,11 +101,11 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
    protected override double InCursore(double valore) => !ConCursore ? 0
       : valore < Neutro ? MetaCursore * (1 - Math.Pow((valore - Neutro) / (Minimo - Neutro), 1 / Curva)) : MetaCursore * (1 + Math.Pow((valore - Neutro) / (Massimo - Neutro), 1 / Curva));
 
-   protected override string Scritto(double valore) => valore.ToString("F" + Decimali, CultureInfo.CurrentCulture);
+   protected override string Scritto(double valore) => valore.ToString("F" + Decimali, CultureInfo.CurrentCulture) + Unita;
 
    protected override double Arrotonda(double valore) => Math.Round(valore, Decimali, MidpointRounding.AwayFromZero) + 0.0;
 
-   protected override double? Leggi(string testo) => ProprietaMaschera.Leggi(testo.TrimStart('+')) is double letto ? Arrotonda(letto) : null;
+   protected override double? Leggi(string testo) => ProprietaMaschera.Leggi((Unita.Length > 0 ? testo.Replace(Unita, string.Empty) : testo).TrimStart('+')) is double letto ? Arrotonda(letto) : null;
 
    protected override void MostraProva(double valore) => regolazione.Prova(r => InProva is null ? con(r, valore) : InProva(con(r, valore)));
 

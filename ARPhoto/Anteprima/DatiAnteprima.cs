@@ -213,6 +213,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Bianco e nero nel pannello Proprietà</summary>
+   public static BiancoENeroRegolazioneViewModel BiancoENeroRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => BiancoENero.Neutri with { ConTinta = true });
+         return regolazione.BiancoENero;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

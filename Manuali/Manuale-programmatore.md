@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55.
 
 **File:**
 
@@ -3195,6 +3195,52 @@ Il numero dei mezzi toni diventa gamma con `2^(numero / 100)`, arrotondata a due
 
 <div style="page-break-after: always;"></div>
 
+### 9.55 La regolazione Bianco e nero (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.biancoENero` e, nel gruppo *Pannello Bianco e nero*, `layer.adjustment.bw.tint`, `.onImage` e `.autoOnImage`. I comandi `layer.adjustment.channel.red`, `.green`, `.blue` e `layer.adjustment.hue.cyans`, `.blues`, `.magentas`, cioè da <kbd>Alt</kbd>+<kbd>3</kbd> ad <kbd>Alt</kbd>+<kbd>8</kbd>, portano al campo di un colore: gli stessi tasti che altrove scelgono canali e fasce.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/BiancoENero.cs` | I sei valori, la tinta, il filtro, *Auto*, i valori pronti e le tinte pronte |
+| `Modello/PredefinitoBiancoENero.cs`, `Servizi/FileBiancoENero.cs` | Un valore pronto dell'utente; i file `.blw` e il blocco del PSD |
+| `ViewModels/Pannelli/BiancoENeroRegolazioneViewModel.cs`, `VoceTintaPronta.cs`, `Views/Pannelli/BiancoENeroRegolazioneView` | Le Proprietà e lo strumento sull'immagine |
+| `ViewModels/MainWindowViewModel.BiancoENero.cs` | `EseguiBiancoENero`: i comandi |
+| `Modello/ToniSotto.cs`, `RegolazioneLivelli.cs` | `Colori`: quanti punti ha ogni colore, per *Auto* |
+
+**Il grigio.** Ogni colore si divide in tre parti: un grigio, alto quanto il canale più scuro; un po' di un colore fatto da due canali (giallo, ciano o magenta); un po' di uno fatto da un canale solo (rosso, verde o blu). Il grigio resta, le altre due si moltiplicano per il valore del loro colore:
+
+```csharp
+double somma = basso + (((secondo * (double)Peso(valori[(int)dueCanali - 1])) + (primo * (double)Peso(valori[(int)uno - 1]))) / Parti);
+```
+
+`secondo` è la distanza fra il canale più scuro e quello di mezzo, `primo` quella fra quello di mezzo e il più chiaro. I pesi sono in 4096 parti, troncati. Un canale dipende dagli altri, quindi il filtro è un programma per punto come quello della Vividezza (§ 9.52). `Cambiato` fa lo stesso conto in C#, e serve a *Auto* e alle verifiche.
+
+**La tinta** è un colore a tonalità, saturazione e luminosità. `Tinte` prepara i 256 colori che prendono i grigi: toglie al colore la sua luce (30% di rosso, 59% di verde, 11% di blu) e aggiunge a ogni grigio quello che resta; dove un canale uscirebbe dai limiti il colore si spegne in proporzione, così la luce non cambia. Dipende dal solo grigio, quindi sta in una tabella che il filtro legge come figlio (§ 9.53). I filtri sono due, con e senza tabella.
+
+**I valori pronti** cambiano solo i sei colori. Per questo `ParteRegolazioneViewModel` ha due metodi che chi deriva può cambiare:
+
+```csharp
+protected override bool StessiPronti(RegolazioneLivello pronto, RegolazioneLivello altro) => pronto is BiancoENero a && altro is BiancoENero b && a.StessiValori(b);
+protected override RegolazioneLivello DaPronto(RegolazioneLivello adesso, RegolazioneLivello pronto) => ((BiancoENero)adesso).ConValoriDi((BiancoENero)pronto);
+```
+
+`StessiPronti` dice se l'elenco deve mostrare quel nome, `DaPronto` che cosa succede scegliendolo. Se un valore pronto salvato dall'utente è identico in tutto, tinta compresa, l'elenco mostra il suo nome. Questa regolazione cambia l'immagine anche con i valori di partenza: `Neutra` è sempre falsa, e la voce *Predefinito* si riconosce confrontando i valori, non da `Neutra`.
+
+**Lo strumento sull'immagine.** `Prevalente` dà il colore che pesa di più in un punto, cioè la più grande fra `primo` e `secondo`. Un punto dello schermo è un'unità del valore, qualunque sia lo zoom.
+
+**Auto** è una regola di ARPhoto. `Automatica` cerca i sei valori, fra 0 e 130, con cui i grigi si distribuiscono meglio dal nero al bianco: confronta la loro somma progressiva con una retta e aggiunge una penalità per chi si allontana dai valori di partenza. Prova un valore alla volta, con passi da 16 a 1. Lavora sui colori contati da `ToniSotto.Colori`, non sui punti: a 21 megapixel, con la lettura dell'immagine, costa circa 95 millisecondi. Un'immagine senza colori torna ai valori di partenza.
+
+**I campi.** `CampoRegolazione` ha la proprietà nuova `Unita` (`%` o `°`), che si vede accanto al numero e che chi scrive può mettere o no.
+
+**Il file `.blw`** è un descrittore (`Servizi/Descrittori`) dopo un numero di versione a 32 bit: i sei valori interi, `useTint`, `tintColor` in rosso, verde e blu, e `bwPresetKind` (1 per i valori di partenza, 4 per gli altri). Nel PSD lo stesso descrittore sta nel blocco `blwh`.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Il filtro contro 47 casi misurati: 2.191 canali diversi su 2.820.000, tutti di 1; i grigi sono identici. PSD fatti ridisegnare: 461; 350 sono entro 4 livelli e 418 entro 8. Spostando di ±1 i colori che entrano in ogni regolazione, 359 file sono dentro del tutto e fuori resta lo 0,3% dei punti: *Dissolvi*, che sorteggia, pochi punti di *Miscela dura*, *Colore più scuro* e *Colore più chiaro*, dove si passa una soglia, e differenze di pochi livelli altrove. Valori riletti uguali in tutte le 575 regolazioni; 58 PSB uguali ai PSD punto per punto; un file `.blw` salvato da ARPhoto dà di là gli stessi punti dei valori scritti a mano. 4.800 documenti a caso senza Bianco e nero danno gli stessi byte di prima. A 21 megapixel una regolazione costa 72 millisecondi, 80 con la tinta, contro 6 del solo Sfondo.
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3477,6 +3523,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/TonalitaColori.cs`, `ValoriTinta.cs`, `BandaTinte.cs`, `IntervalloTinte.cs`, `TintaHsl.cs`, `TintePrevalenti.cs`, `PredefinitoTonalita.cs`, `Servizi/FileTonalita.cs` | La regolazione Tonalità/saturazione: valori, fasce, filtri, colori principali, file `.ahu` (§ 9.53) |
 | `ARPhoto/Modello/BilanciamentoColore.cs`, `PredefinitoBilanciamento.cs`, `Enums/FasciaToni.cs`, `Servizi/FileBilanciamento.cs` | La regolazione Bilanciamento colore: valori, tabelle, contagocce e *Auto*, file `.arbc` (§ 9.54) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Bilanciamento.cs`, `ViewModels/Pannelli/BilanciamentoRegolazioneViewModel.cs`, `VoceFasciaToni.cs`, `Views/Pannelli/BilanciamentoRegolazioneView.axaml` | La regolazione Bilanciamento colore: comandi e Proprietà (§ 9.54) |
+| `ARPhoto/Modello/BiancoENero.cs`, `PredefinitoBiancoENero.cs`, `Servizi/FileBiancoENero.cs` | La regolazione Bianco e nero: valori, tinta, filtro e *Auto*, file `.blw` (§ 9.55) |
+| `ARPhoto/ViewModels/MainWindowViewModel.BiancoENero.cs`, `ViewModels/Pannelli/BiancoENeroRegolazioneViewModel.cs`, `VoceTintaPronta.cs`, `Views/Pannelli/BiancoENeroRegolazioneView.axaml` | La regolazione Bianco e nero: comandi, Proprietà e strumento sull'immagine (§ 9.55) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3525,7 +3573,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3560,6 +3608,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Bianco e nero: § 9.55, `BiancoENero` con un filtro che pesa i colori e una tabella per la tinta, `StessiPronti` e `DaPronto` in `ParteRegolazioneViewModel`, `CampoRegolazione.Unita`, `ToniSotto.Colori`, file `.blw` e blocco `blwh` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Bilanciamento colore: § 9.54, `BilanciamentoColore` sulle tabelle dei Livelli, contagocce e *Auto* che tolgono la dominante, `ToniSotto.QuasiGrigi`, file `.arbc` e blocco `blnc` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Tonalità/saturazione: § 9.53, `TonalitaColori` con le fasce in una tabella letta dal filtro, `BarraTinte`, striscia colorata sotto i cursori, file `.ahu` e blocco `hue2` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Vividezza: § 9.52, `VividezzaColori` con un filtro che mescola i canali, `ToniSotto.Intensita`, blocco `vibA` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |

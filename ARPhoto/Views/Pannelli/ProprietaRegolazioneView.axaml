@@ -80,6 +80,7 @@
       <pan:EsposizioneRegolazioneView x:Name="Esposizione" DataContext="{Binding Esposizione}" IsVisible="{Binding Ha}" />
       <pan:TonalitaRegolazioneView x:Name="Tonalita" DataContext="{Binding Tonalita}" IsVisible="{Binding Ha}" />
       <pan:BilanciamentoRegolazioneView x:Name="Bilanciamento" DataContext="{Binding Bilanciamento}" IsVisible="{Binding Ha}" />
+      <pan:BiancoENeroRegolazioneView x:Name="BiancoENero" DataContext="{Binding BiancoENero}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>

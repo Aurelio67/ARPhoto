@@ -66,7 +66,7 @@ public static class RegolazioneLivelli
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore)
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore or BiancoENero)
          {
             ToniSotto toni = (toniDi ?? Toni)(stato, indice);
             stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
@@ -78,6 +78,7 @@ public static class RegolazioneLivelli
                VividezzaColori => VividezzaColori.Automatica(toni.Intensita),
                TonalitaColori => TonalitaColori.Automatica(toni.Intensita),
                BilanciamentoColore valori => BilanciamentoColore.Automatica(toni.QuasiGrigi, valori.MantieniLuminosita),
+               BiancoENero valori => BiancoENero.Automatica(toni.Colori, valori),
                _ => c
             });
          }
@@ -105,7 +106,7 @@ public static class RegolazioneLivelli
       SKBitmap? grigi = maschera?.Visti;
       double[] istogramma = new double[Quanti], intensita = new double[Quanti];
       double[][] canali = [new double[Quanti], new double[Quanti], new double[Quanti]], somme = [new double[Quanti], new double[Quanti], new double[Quanti]];
-      double[] grigiastri = new double[3 * 4], colore = new double[3];
+      double[] grigiastri = new double[3 * 4], colore = new double[3], colori = new double[ToniSotto.QuantiColori];
       double visti = 0;
       ReadOnlySpan<byte> pixel = sotto.GetPixelSpan(), velo = grigi is null ? default : grigi.GetPixelSpan();
       for (int y = 0; y < sotto.Height; y++)
@@ -144,6 +145,7 @@ public static class RegolazioneLivelli
             }
 
             visti += peso;
+            colori[ToniSotto.PostoDi((int)colore[0], (int)colore[1], (int)colore[2])] += peso;
             double scarto = Math.Max(colore[0], Math.Max(colore[1], colore[2])) - Math.Min(colore[0], Math.Min(colore[1], colore[2]));
             if (scarto < QuasiGrigio && grigioTondo is >= Estremo and < Quanti - Estremo)
             {
@@ -159,7 +161,7 @@ public static class RegolazioneLivelli
          }
       }
 
-      return new(istogramma, canali, somme) { Intensita = intensita, QuasiGrigi = [.. Enumerable.Range(0, 3).Select(f => Medio(grigiastri.AsSpan(f * 4, 4), visti))] };
+      return new(istogramma, canali, somme) { Intensita = intensita, Colori = colori, QuasiGrigi = [.. Enumerable.Range(0, 3).Select(f => Medio(grigiastri.AsSpan(f * 4, 4), visti))] };
 
       static SKColor? Medio(ReadOnlySpan<double> s, double tutti) =>
          s[3] > tutti * PocoGrigio ? new SKColor((byte)Math.Round(s[0] / s[3]), (byte)Math.Round(s[1] / s[3]), (byte)Math.Round(s[2] / s[3])) : null;

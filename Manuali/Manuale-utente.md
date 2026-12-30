@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione** o **Bilanciamento colore** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore** o **Bianco e nero** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione* o *Bilanciamento colore*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore* o *Bianco e nero*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3493,6 +3493,70 @@ L'elenco in alto ha *Più caldo*, *Più freddo*, *Ombre fredde, luci calde*, *Om
 
 <div style="page-break-after: always;"></div>
 
+### 15.48 La regolazione Bianco e nero
+
+**Bianco e nero** toglie i colori e lascia decidere quanto diventa chiaro ognuno: un cielo azzurro può restare chiaro o farsi quasi nero, un volto può schiarirsi senza toccare lo sfondo. Se vuoi, dà ai grigi una tinta, come il seppia. I colori dei livelli sotto restano dove sono. Si crea, si ritaglia e si elimina come le altre (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-bianco-nero.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Bianco e nero, accanto alle sue Proprietà">
+  <br><em>Figura 15.100 — A sinistra il paesaggio com'era, a destra in bianco e nero con il filtro rosso e una tinta seppia: il cielo si scurisce e la casa spicca.</em>
+</p>
+
+**I sei colori**
+
+| Opzione | Si parte da | Che cosa schiarisce o scurisce |
+|---|---|---|
+| **Rossi** | 40% | Rossi e, in parte, arancioni e rosa |
+| **Gialli** | 60% | Gialli, arancioni e buona parte del verde delle foglie |
+| **Verdi** | 40% | Verdi pieni |
+| **Cianici** | 60% | Cianici e azzurri |
+| **Blu** | 20% | Blu e viola |
+| **Magenta** | 80% | Magenta, rosa e fucsia |
+
+Ogni valore va da **−200% a 300%**: più è alto, più quel colore diventa chiaro. Si scrivono, si cambiano con le frecce e la rotellina, o si trascinano il cursore e l'etichetta (§ 15.22). <kbd>Alt</kbd>+<kbd>3</kbd>…<kbd>8</kbd> portano dritto a un campo, nell'ordine della tabella. I grigi dell'immagine non hanno colore, quindi restano come sono.
+
+**Regolare un colore sull'immagine**
+
+La **mano** accanto al titolo dei colori accende lo strumento:
+
+- **trascina** un punto a destra per schiarirlo, a sinistra per scurirlo: cambia il valore del colore che in quel punto pesa di più;
+- **clicca** un punto per andare al suo campo;
+- <kbd>Esc</kbd> annulla il trascinamento, o spegne lo strumento.
+
+Su un punto già grigio la barra di stato avvisa che non c'è niente da cambiare. Con **Bianco e nero: accendi subito lo strumento sull'immagine**, nel menu **☰**, la mano è già accesa ogni volta che si sceglie una di queste regolazioni.
+
+**La tinta**
+
+La spunta **Tinta** dà un colore ai grigi, che restano chiari o scuri com'erano. Si sceglie in quattro modi:
+
+| Dove | Che cosa si fa |
+|---|---|
+| Il **campione** accanto alla spunta | Apre la scelta del colore, con la prova sul quadro; se la tinta era spenta la accende |
+| I **sei cerchi** | *Seppia*, *Seppia intensa*, *Oro*, *Selenio*, *Cianotipia* e *Platino* |
+| **Tonalità**, da 0° a 359° | Il colore, sulla ruota |
+| **Saturazione**, da 0% a 100% | Quanto è intenso; a zero restano i grigi |
+
+**I valori pronti**
+
+L'elenco in alto imita i filtri colorati che si montavano davanti all'obiettivo e alcune pellicole: *Filtro blu*, *Più scuro*, *Filtro verde*, *Filtro blu, contrasto alto*, *Filtro rosso, contrasto alto*, *Infrarosso*, *Più chiaro*, *Nero massimo*, *Bianco massimo*, *Densità neutra*, *Filtro rosso*, *Filtro giallo* e *Predefinito*. Cambiano solo i sei colori: la tinta che hai scelto resta.
+
+*Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41), e conservano anche la tinta. I file sono `.blw`, e si scambiano con altri programmi.
+
+**Auto**
+
+*Auto* guarda i colori sotto la regolazione e sceglie i sei valori che separano meglio i grigi, così due colori diversi ma ugualmente chiari si distinguono più facilmente. La tinta resta com'è.
+
+**Da sapere**
+
+- **Ripristina regolazione** torna ai valori di partenza e toglie la tinta.
+- Con **più regolazioni Bianco e nero selezionate** cambia in tutte solo il valore che si tocca.
+- In **PSD** e **PSB** resta un livello di regolazione, con tutti i suoi valori.
+
+> [!TIP]
+> Per un cielo drammatico parti da *Filtro rosso*, poi abbassa ancora i cianici e i blu. Per un ritratto alza un po' rossi e gialli: la pelle diventa più luminosa.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -3543,6 +3607,7 @@ L'elenco in alto ha *Più caldo*, *Più freddo*, *Ombre fredde, luci calde*, *Om
 | Regolazioni *Livelli* e *Curve*: tutti i canali / rosso / verde / blu | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | *Tonalità/saturazione*: tutte le tinte / rossi / gialli / verdi / cianici / blu / magenta | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd> / <kbd>7</kbd> / <kbd>8</kbd> |
 | *Bilanciamento colore*: ombre / mezzi toni / luci | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
+| *Bianco e nero*: scrive nel campo di rossi / gialli / verdi / cianici / blu / magenta | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd> / <kbd>7</kbd> / <kbd>8</kbd> |
 | Metodo di fusione dopo / prima | <kbd>Shift</kbd>+<kbd>più</kbd> / <kbd>Shift</kbd>+<kbd>meno</kbd> |
 | Un metodo di fusione preciso | <kbd>Shift</kbd>+<kbd>Alt</kbd> e una lettera (§ 15.17) |
 | Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
@@ -3612,6 +3677,7 @@ L'elenco in alto ha *Più caldo*, *Più freddo*, *Ombre fredde, luci calde*, *Om
 | <kbd>Ctrl</kbd>+clic sul quadro, con *Regola sull'immagine* acceso | Aggiunge un punto alla curva di ogni canale |
 | <kbd>Alt</kbd>+clic su *Auto*, nei *Livelli* | Le opzioni dei valori automatici |
 | Trascinare un colore sul quadro, con la mano di *Tonalità/saturazione* | Lo rende più o meno saturo; con <kbd>Ctrl</kbd> ne gira la tonalità |
+| Trascinare un colore sul quadro / clic, con la mano di *Bianco e nero* | Lo schiarisce o lo scurisce / va al suo campo |
 | Doppio clic / tasto destro su una fascia di *Tonalità/saturazione* | Sceglie il colore di partenza / che cosa deve diventare |
 | Clic o trascinamento sul quadro, con un contagocce di *Tonalità/saturazione* | Sceglie la tinta della fascia; con <kbd>Shift</kbd> la aggiunge, con <kbd>Alt</kbd> la toglie |
 | Trascinare sul quadro, con la finestra di un riempimento sfumatura o pattern aperta | Sposta la sfumatura o il pattern |
@@ -3704,6 +3770,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Vividezza / saturazione | da −100 a 100 tutte e due |
 | Tonalità / saturazione / luminosità | da −180 a 180 gradi / da −100 a 100 tutte e due; con *Colora* da 0 a 360, da 0 a 100 e da −100 a 100 |
 | I valori di Bilanciamento colore | da −100 a 100, per ombre, mezzi toni e luci |
+| I sei colori di Bianco e nero | da −200% a 300%; tinta: tonalità da 0 a 359 gradi, saturazione da 0 a 100% |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3715,7 +3782,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione* e di *Bilanciamento colore* | in `impostazioni.json` |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore* e di *Bianco e nero* | in `impostazioni.json` |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -3735,7 +3802,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.47). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.48). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -3787,6 +3854,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Cinquantaquattresima edizione: la regolazione Bianco e nero (§ 15.48, figura 15.100); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantatreesima edizione: versione 0.6.0. |
 | Dicembre 2026 | 0.5.0 | Cinquantaduesima edizione: la regolazione Bilanciamento colore (§ 15.47, figura 15.99); §§ 15.40 e 15.42, scorciatoie, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Cinquantunesima edizione: la regolazione Tonalità/saturazione (§ 15.46, figura 15.98); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

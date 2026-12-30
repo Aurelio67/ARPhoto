@@ -14,6 +14,22 @@ public sealed record ToniSotto(double[] Grigi, double[][] Canali, double[][] Som
    /// <summary>Il colore medio dei punti quasi grigi, che dice se c'è una dominante: quelli scuri, quelli di mezzo e quelli chiari; null = ce ne sono troppo pochi</summary>
    public SKColor?[] QuasiGrigi { get; init; } = new SKColor?[3];
 
+   /// <summary>Quanto pesa ogni colore, con i canali ridotti a 32 toni: il posto di un colore è <see cref="PostoDi"/></summary>
+   public double[] Colori { get; init; } = new double[QuantiColori];
+
+   /// <summary>Quanti posti ha <see cref="Colori"/></summary>
+   public const int QuantiColori = ToniColore * ToniColore * ToniColore;
+
+   private const int ToniColore = 32, Largo = ToniCanale.Toni / ToniColore;
+
+   /// <summary>Il posto di un colore in <see cref="Colori"/></summary>
+   public static int PostoDi(int rosso, int verde, int blu) => (((rosso / Largo * ToniColore) + (verde / Largo)) * ToniColore) + (blu / Largo);
+
+   /// <summary>Il colore in mezzo a quelli di quel posto</summary>
+   public static (int Rosso, int Verde, int Blu) ColoreDi(int posto) => (Mezzo(posto / ToniColore / ToniColore), Mezzo(posto / ToniColore % ToniColore), Mezzo(posto % ToniColore));
+
+   private static int Mezzo(int tono) => tono * (ToniCanale.Toni - 1) / (ToniColore - 1);
+
    /// <summary>I tre canali insieme</summary>
    public double[] Insieme => [.. Enumerable.Range(0, ToniCanale.Toni).Select(v => Canali.Sum(c => c[v]))];
 

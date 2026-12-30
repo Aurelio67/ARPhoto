@@ -27,7 +27,7 @@ Tutto resta sul tuo computer: nessun account, nessuna immagine inviata in rete.
 ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte le sue opzioni prima di passare alla successiva. L'obiettivo è un editor completo che possa ospitare anche funzioni personali, create su misura.
 
 > [!NOTE]
-> ARPhoto è alla versione 0.6.0. Oggi gestisce documenti, livelli, le prime sette regolazioni, cronologia e salvataggio; **selezioni, pennelli, testo, filtri e le altre regolazioni non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
+> ARPhoto è alla versione 0.6.0. Oggi gestisce documenti, livelli, le prime otto regolazioni, cronologia e salvataggio; **selezioni, pennelli, testo, filtri e le altre regolazioni non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
 
 ## Cosa sa fare
 
@@ -63,6 +63,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - Accendere i colori spenti con la **Vividezza**, che va piano su quelli già forti e sulle tinte della pelle, o alzarli e abbassarli tutti insieme con la saturazione. *Auto* trova la misura giusta.
 - Cambiare i colori secondo la tinta con **Tonalità/saturazione**: tutti, o solo i verdi o i blu. Si trascina un colore direttamente sull'immagine per accenderlo, spegnerlo o farlo diventare un altro, si sceglie che cosa deve diventare, o si dà a tutta l'immagine una tinta sola, come il seppia. Ci sono valori pronti da salvare e i file `.ahu`.
 - Togliere una dominante, o dare un'atmosfera, con il **Bilanciamento colore**: si spostano ombre, mezzi toni e luci, ognuno per conto suo, verso il rosso o il ciano, il verde o il magenta, il blu o il giallo, senza cambiare la luce. Basta cliccare un punto che dovrebbe essere grigio, o lasciar fare ad *Auto*. Ci sono valori pronti da salvare e i file `.arbc`.
+- Passare al **Bianco e nero** decidendo quanto diventa chiaro ogni colore: si trascina il cielo direttamente sull'immagine per scurirlo, si parte da un filtro rosso o da una pellicola all'infrarosso, o si lascia fare ad *Auto*. I grigi possono prendere una tinta, come il seppia o la cianotipia. Ci sono valori pronti da salvare e i file `.blw`.
 - **Sostituire una regolazione** con un'altra senza perdere maschera, metodo, effetti e posto, anche su più livelli insieme.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
@@ -145,7 +146,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1394 funzioni, e a dicembre 2026 ne sono pronte 281. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1397 funzioni, e a dicembre 2026 ne sono pronte 285. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -154,14 +155,14 @@ Il catalogo contiene 1394 funzioni, e a dicembre 2026 ne sono pronte 281. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 107 |
-| 5 | Livelli avanzati | 154 / 239 |
+| 5 | Livelli avanzati | 158 / 242 |
 | 6 | Regolazioni e filtri | 3 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli, Curve, Esposizione, Vividezza, Tonalità/saturazione e Bilanciamento colore, e si può passare dall'uno all'altro; seguono gli altri.
+Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli, Curve, Esposizione, Vividezza, Tonalità/saturazione, Bilanciamento colore e Bianco e nero, e si può passare dall'uno all'altro; seguono gli altri.
 
 ## Manuali
 

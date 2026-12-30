@@ -311,13 +311,14 @@ internal static partial class FormatoPsd
          EsposizioneLuce esposizione => FileEsposizione.InByte(esposizione),
          TonalitaColori tonalita => FileTonalita.InByte(tonalita, conColori: true),
          BilanciamentoColore bilanciamento => FileBilanciamento.Blocco(bilanciamento),
+         BiancoENero biancoENero => FileBiancoENero.InByte(biancoENero),
          _ => null
       };
       if (dati is not null)
       {
          int vuoti = (4 - (dati.Length % 4)) % 4;
          e.Byte(regolazione is CurveTonali ? "8BIMcurv"u8 : regolazione is EsposizioneLuce ? "8BIMexpA"u8 : regolazione is TonalitaColori ? "8BIMhue2"u8
-            : regolazione is BilanciamentoColore ? "8BIMblnc"u8 : "8BIMlevl"u8);
+            : regolazione is BilanciamentoColore ? "8BIMblnc"u8 : regolazione is BiancoENero ? "8BIMblwh"u8 : "8BIMlevl"u8);
          e.U32((uint)(dati.Length + vuoti));
          e.Byte(dati);
          e.Byte(new byte[vuoti]);
