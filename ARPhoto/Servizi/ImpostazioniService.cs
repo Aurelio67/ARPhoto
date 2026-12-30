@@ -449,11 +449,27 @@ public sealed class ImpostazioniService
             return lette;
          }
       }
-      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
       {
          Log.Warning(ex, "Impostazioni non leggibili in {File}: si usano quelle predefinite", _percorso);
+         TieniCopia();
       }
 
       return new Impostazioni();
+   }
+
+   //Il prossimo salvataggio scrive sopra al file che non si legge: la copia lascia recuperare quello che c'era
+   private void TieniCopia()
+   {
+      string copia = Path.ChangeExtension(_percorso, ".illeggibili.json");
+      try
+      {
+         File.Copy(_percorso, copia, true);
+         Log.Warning("Le impostazioni non lette restano in {File}", copia);
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+      {
+         Log.Warning(ex, "Impostazioni non copiate in {File}", copia);
+      }
    }
 }

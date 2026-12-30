@@ -664,7 +664,7 @@ Le opzioni sono statiche (`Cronologia.Opzioni`, una `OpzioniCronologia` presa da
 
 ### 8.1 ImpostazioniService
 
-[Servizi/ImpostazioniService.cs](../ARPhoto/Servizi/ImpostazioniService.cs) legge e scrive `%APPDATA%\ARPhoto\impostazioni.json` (gli enum come testo, grazie a `JsonStringEnumConverter`). Un file illeggibile non blocca l'app: si riparte dalle impostazioni predefinite e si scrive un avviso nel log.
+[Servizi/ImpostazioniService.cs](../ARPhoto/Servizi/ImpostazioniService.cs) legge e scrive `%APPDATA%\ARPhoto\impostazioni.json` (gli enum come testo, grazie a `JsonStringEnumConverter`). Un file illeggibile non blocca l'app: si riparte dalle impostazioni predefinite, si scrive un avviso nel log e il file resta in una copia, `impostazioni.illeggibili.json`, perché il salvataggio successivo ci scriverebbe sopra.
 
 | Proprietà | Contenuto |
 |---|---|
@@ -3188,7 +3188,7 @@ Il numero dei mezzi toni diventa gamma con `2^(numero / 100)`, arrotondata a due
 **Il file `.arbc`** è un JSON di ARPhoto, perché per questa regolazione non c'è un formato comune: `bilanciamentoColore` è la versione (1), poi `ombre`, `mezzitoni` e `luci`, ognuna con `rosso`, `verde` e `blu`, e `mantieniLuminosita`. Nel PSD il blocco `blnc` è di 20 byte: nove numeri interi a 16 bit con il byte più alto per primo, un byte per *Mantieni luminosità* e uno vuoto.
 
 > [!IMPORTANT]
-> Un `record` che finisce nelle impostazioni deve avere un costruttore solo, o uno segnato con `[JsonConstructor]`: con due il file si scrive ma non si rilegge. Per questo `PredefinitoBilanciamento` si crea dai valori con il metodo `Di`.
+> Un `record` che finisce nelle impostazioni deve avere un costruttore solo, o uno segnato con `[JsonConstructor]`: con due il file si scrive ma non si rilegge. Per questo i record `Predefinito…` si creano dai valori con il metodo `Di`. Un tipo nuovo nelle impostazioni si prova salvandolo e riavviando ARPhoto.
 
 > [!NOTE]
 > **Confronto con un programma esterno.** Su 390 tabelle, 375 sono uguali; nelle altre 15 cambiano di 1 livello 16 toni in tutto. Dei 462 PSD ridisegnati di là, 381 restano entro 4 livelli e 429 entro 8, e i valori riletti sono uguali in tutti. Le differenze grandi stanno dove il metodo ha una soglia: con *Miscela dura* cambia tutto un canale quando la somma passa per 255, con *Colore più scuro* e *Colore più chiaro* si sceglie l'altro colore quando le due luminosità sono quasi uguali. *Dissolvi* ha una grana diversa, con gli stessi colori medi.

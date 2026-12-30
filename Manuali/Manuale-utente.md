@@ -3726,6 +3726,8 @@ Su Linux le impostazioni e i pattern sono in `~/.config/ARPhoto`; `Miniature`, `
 
 Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `impostazioni.json`.
 
+Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e ne tiene una copia lì accanto, `impostazioni.illeggibili.json`.
+
 ## Appendice E — Glossario
 
 | Termine | Definizione |

@@ -204,16 +204,16 @@ public sealed partial class MainWindowViewModel
          switch (valori)
          {
             case LivelliTonali livelli:
-               Metti(o.PredefinitiToni, new(nome, livelli), p => p.Nome);
+               Metti(o.PredefinitiToni, PredefinitoToni.Di(nome, livelli), p => p.Nome);
                break;
             case CurveTonali curve:
                Metti(o.PredefinitiCurve, new(nome, curve.Canali), p => p.Nome);
                break;
             case EsposizioneLuce esposizione:
-               Metti(o.PredefinitiEsposizione, new(nome, esposizione), p => p.Nome);
+               Metti(o.PredefinitiEsposizione, PredefinitoEsposizione.Di(nome, esposizione), p => p.Nome);
                break;
             case TonalitaColori tonalita:
-               Metti(o.PredefinitiTonalita, new(nome, tonalita), p => p.Nome);
+               Metti(o.PredefinitiTonalita, PredefinitoTonalita.Di(nome, tonalita), p => p.Nome);
                break;
             case BilanciamentoColore bilanciamento:
                Metti(o.PredefinitiBilanciamento, PredefinitoBilanciamento.Di(nome, bilanciamento), p => p.Nome);
