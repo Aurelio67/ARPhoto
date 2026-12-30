@@ -15,12 +15,14 @@ public sealed partial class MainWindowViewModel
    private void InizializzaRegolazioni()
    {
       _factory.Livelli.NuovaRegolazione = id => _ = NuovaRegolazione(id, conFinestra: AltSullaVoce);
+      _factory.Livelli.SostituisciRegolazione = SostituisciRegolazione;
       _factory.Regolazioni.Nuova = id => _ = NuovaRegolazione(id, conFinestra: AltSullaVoce);
       _factory.Regolazioni.Comando = id => Esegui(CatalogoFunzioni.Trova(id));
       _factory.Regolazioni.Opzioni = OpzioniRegolazioni;
       ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
       regolazione.SelezionaParametro = () => OpzioniRegolazioni.SelezionaParametro;
       regolazione.Usa = CambiaRegolazione;
+      regolazione.Sostituisci = SostituisciRegolazione;
       ToniRegolazioneViewModel toni = regolazione.Toni;
       toni.Opzioni = () => _toni;
       toni.Salvati = () => OpzioniRegolazioni.PredefinitiToni;
@@ -52,6 +54,15 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.setAdjustment":
             VaiRegolazione(scrivi: true);
+            return true;
+         case "layer.replaceAdjustment":
+            //Il comando da solo non dice con quale: si sceglie dal menu del pannello
+            VaiRegolazione(scrivi: false);
+            if (DocumentoPerCronologia is DocumentoViewModel aperto && RegolazioniDaCambiare(aperto).Count > 0)
+            {
+               Messaggio = Lingua.Istanza.T("regolazione.sostituisci.scegli", "Scegli la regolazione nuova dal menu ☰ delle Proprietà, o con il tasto destro sul livello");
+            }
+
             return true;
          case "layer.adjustment.auto":
             RegolazioneAutomatica();
@@ -104,7 +115,7 @@ public sealed partial class MainWindowViewModel
    /// <summary>Un livello di regolazione nuovo, con la finestra di Nuovo livello o subito; poi il pannello Proprietà</summary>
    private async Task NuovaRegolazione(string idFunzione, bool conFinestra)
    {
-      if (NeutraDi(idFunzione) is not RegolazioneLivello neutra)
+      if (NomiRegolazioni.Neutra(idFunzione) is not RegolazioneLivello neutra)
       {
          Esegui(CatalogoFunzioni.Trova(idFunzione));
          return;
@@ -126,13 +137,44 @@ public sealed partial class MainWindowViewModel
       }
    }
 
-   //La regolazione che aggiunge quella funzione, con i valori di partenza; null se non è ancora realizzata
-   private static RegolazioneLivello? NeutraDi(string idFunzione) => idFunzione switch
+   /// <summary>Le regolazioni selezionate diventano quella di un'altra funzione, con i valori di partenza, e tengono tutto il resto; poi il pannello Proprietà</summary>
+   private void SostituisciRegolazione(string idFunzione)
    {
-      "layer.newAdjustmentLayer.luminositaContrasto" => new LuminositaContrasto(0, 0),
-      "layer.newAdjustmentLayer.livelli" => LivelliTonali.Neutri,
-      _ => null
-   };
+      if (NomiRegolazioni.Neutra(idFunzione) is not RegolazioneLivello neutra)
+      {
+         Esegui(CatalogoFunzioni.Trova(idFunzione));
+         return;
+      }
+
+      ConfermaPannelli();
+      if (DocumentoPerCronologia is not DocumentoViewModel documento)
+      {
+         return;
+      }
+
+      StatoDocumento prima = documento.Documento.Stato;
+      int[] indici = [.. RegolazioneLivelli.Sostituibili(prima)], diversi = [.. indici.Where(i => prima.Livelli[i].Contenuto!.GetType() != neutra.GetType())];
+      int bloccate = prima.Selezionati.Count(i => prima.Livelli[i].Contenuto is RegolazioneLivello) - indici.Length;
+      string nome = NomiRegolazioni.Nome(neutra);
+      if (diversi.Length == 0)
+      {
+         Messaggio = indici.Length == 0 ? MotivoNoRegolazione(prima) : Lingua.Istanza.F("regolazione.sostituisci.uguale", nome);
+         return;
+      }
+
+      Modifica(documento, Lingua.Istanza.F("cronologia.regolazione.sostituisci", nome), "layer.replaceAdjustment",
+         s => RegolazioneLivelli.Sostituisci(s, diversi, neutra, NomiRegolazioni.Automatico, NomiRegolazioni.NomeLivello(neutra)));
+      if (documento.Documento.Stato == prima)
+      {
+         return;
+      }
+
+      VaiRegolazione(scrivi: OpzioniRegolazioni.SelezionaParametro);
+      if (bloccate > 0)
+      {
+         Messaggio = Lingua.Istanza.F("regolazione.sostituisci.bloccate", nome, diversi.Length, bloccate);
+      }
+   }
 
    /// <summary>Mostra i valori della regolazione selezionata nel pannello Proprietà</summary>
    /// <param name="scrivi">Il cursore va nel primo campo</param>
@@ -153,8 +195,8 @@ public sealed partial class MainWindowViewModel
       _factory.MostraPannello("proprieta");
       if (scrivi && _factory.Proprieta.Regolazione.PrimoCampo.Possibile)
       {
-         //Se il pannello era dietro un altro i suoi campi non ci sono ancora: si aspetta che si veda
-         Dispatcher.UIThread.Post(_factory.Proprieta.Regolazione.PrimoCampo.Scrivi, DispatcherPriority.Background);
+         //Se il pannello era dietro un altro i suoi campi non ci sono ancora: si aspetta che si veda. E se chi aveva il fuoco è sparito (un contagocce), che il fuoco si sia fermato
+         Dispatcher.UIThread.Post(_factory.Proprieta.Regolazione.PrimoCampo.Scrivi, DispatcherPriority.ContextIdle);
       }
    }
 
@@ -216,7 +258,7 @@ public sealed partial class MainWindowViewModel
    /// <summary>Prima di aprire il menu: le voci delle regolazioni secondo i livelli selezionati</summary>
    private static void AggiornaVociRegolazioni(VoceMenu voce, Funzione funzione, StatoDocumento? stato)
    {
-      if (NeutraDi(funzione.Id) is not null)
+      if (NomiRegolazioni.Neutra(funzione.Id) is not null)
       {
          voce.Attiva = stato is not null;
       }

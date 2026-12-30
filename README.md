@@ -60,6 +60,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - Or with a **pattern**, for fabric, a wall or a starry sky: turn it, scale it, drag it on the canvas and change it whenever you like. Where the pattern is transparent, the layer below shows through.
 - Correct **brightness and contrast** with an adjustment layer, which changes everything below it, or a single layer, without touching the pixels. Set the values by hand or with *Auto*, hold a button to see how the image looked before, and change them whenever you like. It stays an adjustment layer in PSD files.
 - Adjust the black, white and midtone **levels** of the whole image or of one channel, right on a histogram: *Auto* with four ways of choosing, eyedroppers for black, gray and white, clipped points in view, presets you can save, and `.alv` files.
+- **Replace an adjustment** with another one and keep its mask, blend mode, effects and position, even on several layers at once.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
 - Hide part of a layer without deleting it, using masks: white, black or from transparency. You can disable them, move or copy them between layers, and view them on their own or as an overlay.
@@ -141,7 +142,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1361 features, and as of December 2026, 239 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1361 features, and as of December 2026, 240 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -150,14 +151,14 @@ The catalog lists 1361 features, and as of December 2026, 239 are ready. The app
 | 2 | Document and workspace — **in progress** | 90 / 171 |
 | 3 | Selections and transformations | 5 / 104 |
 | 4 | Painting and color | 0 / 107 |
-| 5 | Advanced layers | 115 / 206 |
+| 5 | Advanced layers | 116 / 206 |
 | 6 | Adjustments and filters | 0 / 191 |
 | 7 | Retouching and smart features, with local models | 0 / 59 |
 | 8 | Text, paths and shapes | 0 / 212 |
 | 9 | Formats, color and printing | 0 / 130 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first two adjustment layers, Brightness/Contrast and Levels, are here, and the others come next.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first two adjustment layers, Brightness/Contrast and Levels, are here, and you can switch a layer from one to the other. The rest come next.
 
 ## Manuals
 

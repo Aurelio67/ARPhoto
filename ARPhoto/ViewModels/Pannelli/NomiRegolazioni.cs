@@ -1,4 +1,5 @@
 using System.Globalization;
+using ARPhoto.Catalogo;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
@@ -49,6 +50,50 @@ internal static class NomiRegolazioni
       LivelliTonali => Lingua.Istanza.T("regolazione.livelli", "Livelli"),
       _ => string.Empty
    };
+
+   /// <summary>La regolazione che aggiunge quella funzione, con i valori di partenza; null se non è ancora realizzata</summary>
+   public static RegolazioneLivello? Neutra(string idFunzione) => idFunzione switch
+   {
+      "layer.newAdjustmentLayer.luminositaContrasto" => new LuminositaContrasto(0, 0),
+      "layer.newAdjustmentLayer.livelli" => LivelliTonali.Neutri,
+      _ => null
+   };
+
+   /// <summary>Sostituisci regolazione, con una voce per ogni tipo: spunta su quello di tutte le regolazioni selezionate, trattino se è solo di alcune. Quelle non ancora realizzate si vedono spente</summary>
+   /// <param name="scegli">Riceve l'ID della funzione che aggiunge la regolazione scelta</param>
+   public static VoceMenu VoceSostituisci(StatoDocumento? stato, Action<string> scegli)
+   {
+      Funzione? comando = CatalogoFunzioni.Trova("layer.replaceAdjustment");
+      Type[] adesso = stato is null ? [] : [.. RegolazioneLivelli.Sostituibili(stato).Select(i => stato.Livelli[i].Contenuto!.GetType())];
+      return new VoceMenu
+      {
+         Titolo = comando?.Titolo ?? string.Empty,
+         Icona = comando?.Icona,
+         Attiva = adesso.Length > 0,
+         Voci = [.. CatalogoFunzioni.IdRegolazioni.Append(null).Concat(RegolazioniViewModel.Altre).Select(id => id is null ? VoceMenu.Separatore : Una(id))]
+      };
+
+      VoceMenu Una(string id)
+      {
+         RegolazioneLivello? neutra = Neutra(id);
+         int uguali = adesso.Count(t => t == neutra?.GetType());
+         return new VoceMenu
+         {
+            Titolo = VoceRegolazione.NomeDi(id),
+            Icona = Icona(id),
+            Attiva = neutra is not null,
+            Suggerimento = neutra is null && CatalogoFunzioni.Trova(id) is Funzione f ? Lingua.Istanza.F("menu.suggerimentoFase", f.FaseRoadmap.TitoloCompleto) : null,
+            Comando = new RelayCommand(() => scegli(id)),
+            Spuntata = uguali > 0 && uguali == adesso.Length,
+            Parziale = uguali > 0 && uguali < adesso.Length
+         };
+      }
+   }
+
+   /// <summary>Il nome è quello dato da ARPhoto a quella regolazione, nella lingua di adesso, in italiano o in inglese</summary>
+   public static bool Automatico(RegolazioneLivello regolazione, string nome) => regolazione is LivelliTonali
+      ? NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Livelli {0}", "Levels {0}")
+      : NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}");
 
    /// <summary>Il nome con i valori, per i suggerimenti</summary>
    public static string Descrizione(RegolazioneLivello regolazione) => regolazione switch

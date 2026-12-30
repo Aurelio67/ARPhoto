@@ -3065,7 +3065,7 @@ Si usano il campo, le frecce, la rotellina, il cursore o l'etichetta da trascina
 | Freccia in tondo | Torna ai valori di prima; un altro clic, a quelli di partenza |
 | Occhio | Mostra o nasconde la regolazione |
 | Cestino | Elimina il livello |
-| **☰** | Gli stessi comandi e **Seleziona automaticamente il parametro**: acceso, creando o aprendo una regolazione si può scrivere subito |
+| **☰** | Gli stessi comandi, **Sostituisci regolazione** (§ 15.42) e **Seleziona automaticamente il parametro**: acceso, creando o aprendo una regolazione si può scrivere subito |
 
 Con **più regolazioni selezionate** cambiano tutte insieme, solo nel valore che si tocca.
 
@@ -3087,7 +3087,7 @@ Con **più regolazioni selezionate** cambiano tutte insieme, solo nel valore che
 > Per schiarire un solo oggetto che sta su un livello suo, seleziona quel livello, aggiungi la regolazione e premi la freccia piegata: il resto dell'immagine non cambia.
 
 > [!NOTE]
-> I tre pulsanti in fondo al pannello, per salvare i propri predefiniti e raccoglierli in gruppi, arrivano con la loro funzione, e così *Sostituisci regolazione*.
+> I tre pulsanti in fondo al pannello, per salvare i propri predefiniti e raccoglierli in gruppi, arrivano con la loro funzione.
 
 ### 15.41 La regolazione Livelli
 
@@ -3168,6 +3168,40 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 > [!TIP]
 > Per un'immagine spenta porta il nero dove l'istogramma comincia e il bianco dove finisce. Tieni premuto <kbd>Alt</kbd> mentre trascini: fermati quando compaiono i primi punti.
+
+### 15.42 Sostituire una regolazione con un'altra
+
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, o il contrario, senza rifare la maschera e senza spostare niente.
+
+Si trova in due posti, e le voci sono le stesse:
+
+- con il **tasto destro sul livello**, o nel menu **☰** del pannello Livelli;
+- nel menu **☰** in fondo ai valori, nelle Proprietà.
+
+<p align="center">
+  <img src="immagini/regolazione-sostituisci.png" width="80%" alt="Il menu delle Proprietà con Sostituisci regolazione aperto">
+  <br><em>Figura 15.93 — La spunta è sulla regolazione di adesso. Quelle grigie arriveranno con la loro funzione.</em>
+</p>
+
+La regolazione nuova parte dai suoi **valori di partenza**, cioè non cambia ancora l'immagine: quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
+
+| Che cosa | Dopo la sostituzione |
+|---|---|
+| Maschera, con densità e sfumatura | Resta |
+| Metodo, opacità, riempimento, opzioni di fusione ed effetti | Restano |
+| Posto, gruppo, ritaglio, collegamento, colore, blocchi, occhio | Restano |
+| Nome | Resta se l'hai scritto tu. Se era quello dato da ARPhoto prende quello nuovo, come *Livelli 1* |
+| Valori | Quelli di partenza |
+
+**Da sapere**
+
+- Con **più regolazioni selezionate** cambiano tutte insieme, anche se sono di tipi diversi: in quel caso il menu mostra un trattino accanto a ogni tipo presente. Quelle che sono già del tipo scelto restano com'erano, valori compresi.
+- Un livello con il blocco **Tutto** non si sostituisce, e la barra di stato dice quanti sono rimasti fuori.
+- È un passaggio solo della Cronologia: *Annulla* rimette il tipo e i valori di prima.
+- Un nome scritto a mano ma uguale a quelli di ARPhoto, come *Livelli 7*, viene preso per automatico e cambia.
+
+> [!TIP]
+> Per confrontare due regolazioni sulla stessa maschera, duplica il livello con <kbd>Ctrl</kbd>+<kbd>J</kbd>, sostituisci la copia e accendi un occhio per volta.
 
 <div style="page-break-after: always;"></div>
 
@@ -3396,7 +3430,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere o togliere quando si vuole (§§ 15.40 e 15.41). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.42). |
 | **Istogramma** | Il grafico di quanti punti ha ogni tono, dal nero al bianco (§ 15.41). |
 | **Mezzi toni (gamma)** | I toni fra il nero e il bianco: la gamma li schiarisce o li scurisce senza muovere gli estremi (§ 15.41). |
 | **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
@@ -3443,6 +3477,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantasettesima edizione: sostituire una regolazione con un'altra (§ 15.42, figura 15.93); § 15.40 e glossario aggiornati. |
 | Dicembre 2026 | 0.5.0 | Quarantaseiesima edizione: la regolazione Livelli (§ 15.41, figure 15.91 e 15.92); § 15.40, scorciatoie, gesti del mouse, limiti e glossario aggiornati; figura 15.90 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantacinquesima edizione: i livelli di regolazione, Luminosità/contrasto, e il pannello Regolazioni (§ 15.40, figure 15.89 e 15.90); §§ 15.1 e 15.15, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantaquattresima edizione: il riempimento pattern (§ 15.39, figure 15.87 e 15.88); § 15.1, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |

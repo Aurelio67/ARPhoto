@@ -48,6 +48,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Se aprendo una regolazione si scrive subito nel primo campo; lo sa chi ha le impostazioni</summary>
    public Func<bool>? SelezionaParametro { get; set; }
 
+   /// <summary>Le regolazioni selezionate diventano quella aggiunta dalla funzione con quell'ID</summary>
+   public Action<string>? Sostituisci { get; set; }
+
    //L'ultimo campo che ha cambiato un valore
    private object? _ultimo;
 
@@ -185,7 +188,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          voce("layer.adjustment.autoOptions", Puo), taglio, VoceMenu.Separatore,
          voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", Toni.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
       ];
-      return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, voce("layer.replaceAdjustment", Puo)];
+      return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];
    }
 
    internal void Prova(Func<RegolazioneLivello, RegolazioneLivello>? come) => _pannello.Anteprima(come is null ? null
@@ -259,7 +262,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          foreach (int i in RegolazioneLivelli.Selezionate(s))
          {
             (long, int) chiave = RegolazioneLivelli.Chiave(s, i);
-            adesso[chiave] = _prima.GetValueOrDefault(chiave, (RegolazioneLivello)s.Livelli[i].Contenuto!);
+            RegolazioneLivello valori = (RegolazioneLivello)s.Livelli[i].Contenuto!;
+            //Sostituita con un altro tipo riparte da com'è adesso: i valori di prima non sono più i suoi
+            adesso[chiave] = _prima.TryGetValue(chiave, out RegolazioneLivello? prima) && prima.GetType() == valori.GetType() ? prima : valori;
          }
       }
 

@@ -26,6 +26,7 @@ public sealed partial class RigaLivello : ObservableObject
          field = value;
          OnPropertyChanged(nameof(Nome));
          OnPropertyChanged(nameof(Tinta));
+         OnPropertyChanged(nameof(IconaRegolazione));
          OnPropertyChanged(nameof(SuggerimentoMiniatura));
          OnPropertyChanged(nameof(Etichetta));
          OnPropertyChanged(nameof(ConEtichetta));
@@ -493,6 +494,9 @@ public sealed partial class LivelliViewModel : PannelloViewModel
 
    /// <summary>Aggiunge subito la regolazione con quell'ID</summary>
    public Action<string>? NuovaRegolazione { get; set; }
+
+   /// <summary>Le regolazioni selezionate diventano quella aggiunta dalla funzione con quell'ID</summary>
+   public Action<string>? SostituisciRegolazione { get; set; }
 
    /// <summary>Dal pulsante: un livello di riempimento sfumatura, scegliendo subito la sfumatura</summary>
    public Action? NuovaSfumatura { get; set; }
@@ -1260,6 +1264,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Voce("layer.new.artboardFromLayers", HaDocumento),
          VoceMenu.Separatore,
          Voce("layer.contentOptions", Stato is StatoDocumento co && RiempimentoLivelli.Modificabili(co).Count > 0),
+         NomiRegolazioni.VoceSostituisci(Stato, id => SostituisciRegolazione?.Invoke(id)),
          Voce("layer.rasterize.livello", Stato is StatoDocumento ra && RiempimentoLivelli.Rasterizzabili(ra, tutti: false).Count > 0, Selezionati.Count > 1
             ? Lingua.Istanza.T("cronologia.rasterizza.livelli", "Rasterizza livelli") : Lingua.Istanza.T("cronologia.rasterizza.livello", "Rasterizza livello")),
          Voce("layer.smartObjects.convertiInOggettoAvanzato", HaDocumento),

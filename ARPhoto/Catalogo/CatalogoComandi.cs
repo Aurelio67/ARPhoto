@@ -70,7 +70,7 @@ public static partial class CatalogoFunzioni
          F("layer.adjustment.preset.delete", "Elimina predefinito", 5, icona: MaterialIconKind.DeleteOutline, stato: StatoFunzione.Completata),
          F("layer.adjustment.preset.load", "Carica valori da un file…", 5, icona: MaterialIconKind.FolderOpenOutline, stato: StatoFunzione.Completata),
          F("layer.adjustment.preset.export", "Salva valori in un file…", 5, icona: MaterialIconKind.Export, stato: StatoFunzione.Completata),
-         F("layer.replaceAdjustment", "Sostituisci regolazione", 5),
+         F("layer.replaceAdjustment", "Sostituisci regolazione", 5, icona: MaterialIconKind.SwapHorizontal, stato: StatoFunzione.Completata),
          F("layer.xmpMetadata", "Metadati XMP del livello", 9),
          S,
          F("select.loadLayerMask", "Carica maschera come selezione", 3),

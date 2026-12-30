@@ -22,6 +22,33 @@ public static class RegolazioneLivelli
    /// <summary>Fra queste, quelle che non sono bloccate del tutto</summary>
    public static IReadOnlyList<int> Modificabili(StatoDocumento stato) => [.. Selezionate(stato).Where(i => !BlocchiLivelli.Vale(stato, i, BlocchiLivello.Tutto))];
 
+   /// <summary>Le regolazioni selezionate che non sono bloccate del tutto, di ogni tipo: si possono sostituire con un'altra</summary>
+   public static IReadOnlyList<int> Sostituibili(StatoDocumento stato) =>
+      [.. stato.Selezionati.Where(i => stato.Livelli[i].Contenuto is RegolazioneLivello && !BlocchiLivelli.Vale(stato, i, BlocchiLivello.Tutto))];
+
+   /// <summary>
+   /// Le regolazioni indicate diventano di un altro tipo, con i valori di partenza; quelle che lo sono già restano come sono. Del livello non cambia altro: maschera, fusione,
+   /// effetti, ritaglio, posto. Un nome dato da ARPhoto prende quello della regolazione nuova, uno scritto dall'utente resta
+   /// </summary>
+   /// <param name="automatico">Dice se il nome del livello è quello dato da ARPhoto a quella regolazione</param>
+   /// <param name="modelloNome">Il nome di una regolazione nuova, con {0} al posto del numero</param>
+   public static StatoDocumento Sostituisci(StatoDocumento stato, IReadOnlyCollection<int> indici, RegolazioneLivello nuova, Func<RegolazioneLivello, string, bool> automatico, string modelloNome)
+   {
+      //Dal basso, come se fossero nate in quest'ordine: i numeri dei nomi salgono con la pila
+      foreach (int indice in indici.Order())
+      {
+         Livello prima = stato.Livelli[indice];
+         if (prima.Contenuto is RegolazioneLivello vecchia && vecchia.GetType() != nuova.GetType())
+         {
+            string nome = automatico(vecchia, prima.Nome) ? NuovoLivello.NomeProposto(stato, modelloNome) : prima.Nome;
+            stato = RiempimentoLivelli.Cambia(stato, [indice], nuova);
+            stato = stato.ConLivelli([.. stato.Livelli.Select((l, i) => i == indice ? l with { Nome = nome } : l)]);
+         }
+      }
+
+      return stato;
+   }
+
    /// <summary>Ogni livello indicato prende i valori automatici per quello che ha sotto</summary>
    /// <param name="opzioni">Come si scelgono quelli dei livelli tonali</param>
    /// <param name="toniDi">Da dove si prendono i toni sotto un livello, se qualcuno li ha già misurati</param>

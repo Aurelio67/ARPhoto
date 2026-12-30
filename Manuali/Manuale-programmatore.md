@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*` e `layer.replaceAdjustment`. La regolazione Livelli è nel § 9.48.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49.
 
 **File:**
 
@@ -2838,8 +2838,8 @@ public abstract record RegolazioneLivello : RiempimentoLivello
 **Come si aggiunge una regolazione:**
 
 1. un `record` che deriva da `RegolazioneLivello`, con il suo `Filtro`;
-2. nel catalogo lo stato `Completata` e l'icona, in `NomiRegolazioni` nome e simbolo;
-3. il ramo in `EseguiRegolazioni` e in `NuovaRegolazione`: pulsanti e menu si accendono da soli;
+2. nel catalogo lo stato `Completata` e l'icona, in `NomiRegolazioni` nome, simbolo e valori di partenza (`Neutra`): si accendono i pulsanti, i menu e la voce di *Sostituisci regolazione*;
+3. il ramo in `EseguiRegolazioni`;
 4. i campi in `ProprietaRegolazioneViewModel` (un `CampoRegolazione` per ogni numero) e nella sua View; se ha comandi suoi, in un ViewModel a parte come `ToniRegolazioneViewModel` (§ 9.48);
 5. il blocco del PSD in `FormatoPsd.Regolazione`.
 
@@ -2895,6 +2895,42 @@ Con una gamma sopra 1 la potenza partirebbe dal nero quasi in verticale: vicino 
 > Confronto con un programma esterno su 578 PSD (valori, 27 metodi in quattro contesti, gruppi, ritagli, maschere, 9 effetti, canali, forature e soglie, due regolazioni insieme): 458 entro 4 livelli su 255 e 535 entro 8. Gli altri 43: *Dissolvi*, che sorteggia i punti; *Miscela dura*, *Dividi*, *Colore più scuro*, *Colore più chiaro*, *Tonalità* e *Saturazione*, dove un arrotondamento di un livello può cambiare molto il colore di un punto; tre casi con la soglia di sotto e uno senza sfondo. I 52 PSB danno gli stessi punti dei PSD.
 >
 > A 21 megapixel una regolazione aggiunge circa 25 ms, tre circa 65; l'istogramma ne chiede 120, in sottofondo.
+
+### 9.49 Sostituisci regolazione (fase 5)
+
+**ID:** `layer.replaceAdjustment`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/RegolazioneLivelli.cs` | `Sostituibili` (quali livelli) e `Sostituisci` (lo stato nuovo) |
+| `ViewModels/Pannelli/NomiRegolazioni.cs` | `VoceSostituisci` (il sottomenu), `Neutra` (la regolazione di una funzione, con i valori di partenza), `Automatico` (il nome è quello dato da ARPhoto) |
+| `ViewModels/MainWindowViewModel.Regolazioni.cs` | `SostituisciRegolazione`: l'operazione, i messaggi, le Proprietà |
+
+**Il menu** è uno, fatto da `NomiRegolazioni.VoceSostituisci` per la riga del livello, il ☰ dei Livelli e quello delle Proprietà. Una voce che `Neutra` non conosce è spenta, e si accende da sola quando la regolazione viene realizzata.
+
+**La sostituzione** cambia solo `Contenuto`, con `RiempimentoLivelli.Cambia`, e il nome se era automatico. Tutto il resto del `Livello` è lo stesso `record`, quindi un attributo nuovo dei livelli si conserva senza altro codice. Le regolazioni si trattano dal basso, così i numeri dei nomi salgono con la pila.
+
+```csharp
+if (prima.Contenuto is RegolazioneLivello vecchia && vecchia.GetType() != nuova.GetType())
+{
+   string nome = automatico(vecchia, prima.Nome) ? NuovoLivello.NomeProposto(stato, modelloNome) : prima.Nome;
+   stato = RiempimentoLivelli.Cambia(stato, [indice], nuova);
+   stato = stato.ConLivelli([.. stato.Livelli.Select((l, i) => i == indice ? l with { Nome = nome } : l)]);
+}
+```
+
+**Il nome automatico** si riconosce dal testo, nella lingua di adesso, in italiano e in inglese, anche con «copia» in fondo: il livello non ricorda chi l'ha scritto.
+
+**Lo stato precedente** delle Proprietà riparte dai valori nuovi: lo fa `ProprietaRegolazioneViewModel.Ricorda` quando il tipo è cambiato.
+
+**Il primo campo** prende il fuoco con `DispatcherPriority.ContextIdle`: con un contagocce acceso, il pulsante che aveva il fuoco sparisce insieme ai campi di prima, e con una priorità più alta il testo del campo nuovo non restava selezionato.
+
+**Dato da solo, senza una scelta** (`Esegui` con l'ID), il comando mostra le Proprietà e dice dove si sceglie.
+
+> [!NOTE]
+> Controllato in un programma esterno un PSD con tre regolazioni sostituite (una in un gruppo e nascosta, una ritagliata con opacità, riempimento e densità, una con metodo ed effetti): tipi, nomi, valori e attributi sono giusti. Ridisegnato là, il 99,9% dei punti è uguale o diverso di 1 su 255, e il massimo è 4.
 
 <div style="page-break-after: always;"></div>
 
@@ -3170,7 +3206,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/SceltaTintaViewModel.cs` | Il colore di un livello di riempimento, con il contagocce (§ 9.44) |
 | `ARPhoto/ViewModels/SceltaSfumaturaViewModel.cs`, `ISceltaSfumatura.cs`, `Views/SfumaturaRiempimentoWindow.axaml` | La sfumatura di un livello di riempimento (§ 9.45) |
 | `ARPhoto/ViewModels/SceltaPatternViewModel.cs`, `ISceltaPattern.cs`, `Views/PatternRiempimentoWindow.axaml` | Il pattern di un livello di riempimento (§ 9.46) |
-| `ARPhoto/ViewModels/MainWindowViewModel.Regolazioni.cs`, `ViewModels/Pannelli/RegolazioniViewModel.cs`, `ProprietaRegolazioneViewModel.cs`, `CampoRegolazione.cs`, `NomiRegolazioni.cs`, `OpzioniRegolazioni.cs` | I livelli di regolazione: comandi, pannello e Proprietà (§ 9.47) |
+| `ARPhoto/ViewModels/MainWindowViewModel.Regolazioni.cs`, `ViewModels/Pannelli/RegolazioniViewModel.cs`, `ProprietaRegolazioneViewModel.cs`, `CampoRegolazione.cs`, `NomiRegolazioni.cs`, `OpzioniRegolazioni.cs` | I livelli di regolazione: comandi, pannello e Proprietà (§ 9.47), cambio di tipo (§ 9.49) |
 | `ARPhoto/Modello/LivelliTonali.cs`, `ToniSotto.cs`, `ToniAutomatici.cs`, `PredefinitoToni.cs`, `Servizi/FileToni.cs` | La regolazione Livelli: valori, istogramma, automatici, file `.alv` (§ 9.48) |
 | `ARPhoto/ViewModels/MainWindowViewModel.LivelliTonali.cs`, `ViewModels/OpzioniToniViewModel.cs`, `ViewModels/Pannelli/ToniRegolazioneViewModel.cs`, `VoceCanaleToni.cs`, `VoceContagocce.cs`, `Views/BarraToni.cs`, `Views/OpzioniToniWindow.axaml`, `Views/Pannelli/ToniRegolazioneView.axaml` | La regolazione Livelli: comandi, Proprietà, istogramma con le maniglie, opzioni di Auto (§ 9.48) |
 | `ARPhoto/ViewModels/Pannelli/ProprietaRiempimentoViewModel.cs`, `CampoStesura.cs`, `CampioneRiempimento.cs` | Le parti comuni ai riempimenti nelle Proprietà e la loro miniatura (§§ 9.45 e 9.46) |
@@ -3252,6 +3288,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | Sostituisci regolazione: § 9.49, `RegolazioneLivelli.Sostituisci`, `NomiRegolazioni.Neutra` e `VoceSostituisci`; § 9.47 (come si aggiunge una regolazione) e mappa dei file aggiornati. |
 | Dicembre 2026 | La regolazione Livelli: § 9.48, `LivelliTonali`, `ToniAutomatici`, `BarraToni`, contagocce come `IScelteSulQuadro` senza finestra, file `.alv` e blocco `levl` del PSD, `RegolazioneLivelli.Chiave`, mappa dei file, prefisso `opzioniToni.`. |
 | Dicembre 2026 | I livelli di regolazione, Luminosità/contrasto: § 9.47, `RegolazioneLivello`, `RegolazioneLivelli`, `Fusione.Regolazioni`, pannello Regolazioni, blocchi `brit` e `CgEd` del PSD, mappa dei file, prefissi `regolazione.` e `regolazioni.`. Poi gli effetti di una regolazione dentro un gruppo che attraversa (`StendiNelGruppo`). |
 | Dicembre 2026 | Il riempimento pattern: § 9.46, `RiempimentoPattern`, `ISceltaPattern`, `ProprietaRiempimentoViewModel` e `CampoStesura` comuni alla sfumatura, `Girato` con le misure, `InPiccolo`, §§ 9.44 e 9.45 aggiornati, mappa dei file. Gli effetti di un riempimento pieno non seguono più i bordi del quadro (§ 9.45). |

@@ -9,11 +9,14 @@ public sealed partial class RegolazioniViewModel : PannelloViewModel
 {
    private static readonly string[] _nuove = ["light", "colorVibrance", "clarityDehaze", "grain", "openColorIO"];
 
+   /// <summary>Gli ID delle regolazioni che nel menu vengono dopo quelle classiche</summary>
+   internal static IReadOnlyList<string> Altre { get; } = [.. _nuove.Select(n => "layer.newAdjustmentLayer." + n)];
+
    public RegolazioniViewModel()
    {
       Voci =
       [
-         .. CatalogoFunzioni.IdRegolazioni.OfType<string>().Concat(_nuove.Select(n => "layer.newAdjustmentLayer." + n)).Select(id => new VoceRegolazione(
+         .. CatalogoFunzioni.IdRegolazioni.OfType<string>().Concat(Altre).Select(id => new VoceRegolazione(
             new PulsanteLivelli(id, NomiRegolazioni.Icona(id), i => Nuova?.Invoke(i),
                () => Lingua.Istanza.F("regolazioni.aggiungi", VoceRegolazione.NomeDi(id)), () => Documento is not null)))
       ];
