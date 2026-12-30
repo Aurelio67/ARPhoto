@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve ed esposizione): i valori pronti e salvati, i loro file
+/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione e tonalità/saturazione): i valori pronti e salvati, i loro file
 /// e i tre contagocce, che prendono i colori dal quadro
 /// </summary>
 public abstract partial class ParteRegolazioneViewModel : ObservableObject, IScelteSulQuadro
@@ -21,11 +21,12 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
    /// <param name="regolazione">Da dove si leggono i livelli e chi li cambia</param>
    /// <param name="documento">Il documento del pannello</param>
-   protected ParteRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento)
+   /// <param name="conContagocce">Ha i contagocce del nero, del grigio e del bianco</param>
+   protected ParteRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento, bool conContagocce = true)
    {
       _regolazione = regolazione;
       _documento = documento;
-      Contagocce = [.. Enum.GetValues<PuntoToni>().Select(p => new VoceContagocce(p, UsaContagocce, Descrivi, TintaDi))];
+      Contagocce = !conContagocce ? [] : [.. Enum.GetValues<PuntoToni>().Select(p => new VoceContagocce(p, UsaContagocce, Descrivi, TintaDi))];
    }
 
    #region Che cosa cambia da una regolazione all'altra
@@ -82,14 +83,17 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
    #region Valori pronti
 
+   /// <summary>Due regolazioni hanno gli stessi valori, per l'elenco di quelli pronti</summary>
+   protected virtual bool Stessi(RegolazioneLivello uno, RegolazioneLivello altro) => uno.Equals(altro);
+
    /// <summary>Il nome dei valori di adesso, se sono fra quelli pronti o salvati</summary>
    public string Predefinito => Attuali is not RegolazioneLivello valori ? string.Empty
-      : valori.Neutra ? Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito")
-      : Pronti.FirstOrDefault(p => p.Valori.Equals(valori)) is { Chiave: string chiave } ? NomePronto(chiave)
+      : valori.Neutra && Stessi(valori, valori.Ripristinata) ? Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito")
+      : Pronti.FirstOrDefault(p => Stessi(p.Valori, valori)) is { Chiave: string chiave } ? NomePronto(chiave)
       : Salvato ?? Lingua.Istanza.T("regolazione.livelli.pronti.personale", "Personale");
 
    /// <summary>Il nome dei valori salvati dall'utente che sono quelli di adesso</summary>
-   internal string? Salvato => Attuali is RegolazioneLivello valori ? Salvati().FirstOrDefault(p => valori.Equals(p.Valori)).Nome : null;
+   internal string? Salvato => Attuali is RegolazioneLivello valori ? Salvati().FirstOrDefault(p => p.Valori is not null && Stessi(p.Valori, valori)).Nome : null;
 
    private string NomePronto(string chiave) => Lingua.Istanza.T(Chiave + ".pronti." + chiave);
 
@@ -112,7 +116,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
       VoceMenu Uno(string nome, RegolazioneLivello valori) => new()
       {
-         Titolo = nome, Spuntata = valori.Equals(adesso), Attiva = Puo, Comando = new RelayCommand(() => Usa(valori))
+         Titolo = nome, Spuntata = adesso is not null && Stessi(valori, adesso), Attiva = Puo, Comando = new RelayCommand(() => Usa(valori))
       };
    }
 
@@ -145,7 +149,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
    public virtual StandardCursorType? Puntatore => StandardCursorType.Cross;
 
    /// <summary>Accende un contagocce, o lo spegne se è già acceso</summary>
-   public void UsaContagocce(PuntoToni punto)
+   public virtual void UsaContagocce(PuntoToni punto)
    {
       bool accende = Puo && ContagocceAcceso != punto;
       LasciaContagocce();

@@ -1,3 +1,5 @@
+using Avalonia.Media;
+
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
@@ -27,6 +29,9 @@ public abstract partial class CampoNumerico : ObservableObject
 
    /// <summary>L'etichetta sta sopra il campo, invece che a sinistra: così più campi stanno in una riga</summary>
    public virtual bool EtichettaSopra => false;
+
+   /// <summary>I colori sotto il cursore sempre in vista; null = nessuno</summary>
+   public virtual IBrush? Colori => null;
 
    /// <summary>Larghezza del campo: quanto serve al valore più lungo</summary>
    public virtual double Larghezza => 46;
@@ -126,6 +131,8 @@ public abstract partial class CampoNumerico : ObservableObject
    }
 
    public void AggiornaTesti() => OnPropertyChanged(nameof(Etichetta));
+
+   public void AggiornaColori() => OnPropertyChanged(nameof(Colori));
 
    public void Scrivi() => DaScrivere?.Invoke();
 

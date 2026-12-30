@@ -63,6 +63,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - Shape the tones with **curves**, for the whole image or one channel: drag up to 16 points, draw the line by hand, or grab a color right on the image and pull it up or down. There are presets you can save, and `.acv` and `.amp` files.
 - Correct the light with **Exposure**, in stops, as you would on a camera: click a spot of the image to make it black, middle gray or as bright as it can get, or let *Auto* find the right exposure. There are presets you can save, and `.eap` files.
 - Make dull colors stand out with **Vibrance**, which goes easy on the ones that are already strong and on skin tones, or raise and lower all of them together with saturation. *Auto* finds the right amount.
+- Change colors by hue with **Hue/Saturation**: all of them, or just the greens or the blues. Drag a color right on the image to boost it, mute it or turn it into another, choose what a color should become, or give the whole picture a single tint, like sepia. There are presets you can save, and `.ahu` files.
 - **Replace an adjustment** with another one and keep its mask, blend mode, effects and position, even on several layers at once.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
@@ -145,7 +146,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1377 features, and as of December 2026, 262 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1389 features, and as of December 2026, 275 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -154,14 +155,14 @@ The catalog lists 1377 features, and as of December 2026, 262 are ready. The app
 | 2 | Document and workspace — **in progress** | 90 / 171 |
 | 3 | Selections and transformations | 5 / 104 |
 | 4 | Painting and color | 0 / 107 |
-| 5 | Advanced layers | 135 / 222 |
+| 5 | Advanced layers | 148 / 234 |
 | 6 | Adjustments and filters | 3 / 191 |
 | 7 | Retouching and smart features, with local models | 0 / 59 |
 | 8 | Text, paths and shapes | 0 / 212 |
 | 9 | Formats, color and printing | 0 / 130 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first five adjustment layers, Brightness/Contrast, Levels, Curves, Exposure and Vibrance, are here, and you can switch a layer from one to another. The rest come next.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first six adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance and Hue/Saturation, are here, and you can switch a layer from one to another. The rest come next.
 
 ## Manuals
 

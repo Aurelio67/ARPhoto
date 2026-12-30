@@ -30,6 +30,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Toni = new(this, () => _pannello.Documento);
       Curve = new(this, () => _pannello.Documento);
       Esposizione = new(this, () => _pannello.Documento);
+      Tonalita = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -79,8 +80,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>I tre valori dell'esposizione</summary>
    public EsposizioneRegolazioneViewModel Esposizione { get; }
 
+   /// <summary>Le fasce di tinte, con i loro valori</summary>
+   public TonalitaRegolazioneViewModel Tonalita { get; }
+
    /// <summary>Le parti delle regolazioni che hanno valori pronti, file e contagocce</summary>
-   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione];
+   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita];
 
    /// <summary>Quella che si vede; null se la regolazione è un'altra</summary>
    public ParteRegolazioneViewModel? Parte => Parti.FirstOrDefault(p => p.Ha);
@@ -99,7 +103,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       }
       else
       {
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : ConVividezza ? Vividezza : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : ConVividezza ? Vividezza : Luminosita).Scrivi();
       }
    }
 
@@ -231,6 +235,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza ? [] : [modo] :
       [
          .. aCanali.Count > 0 ? aCanali : [VoceMenu.Separatore],
+         .. Tonalita.Ha ? Tonalita.VociMenu(voce) : [],
          voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", parte.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
       ];
       return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];
@@ -296,9 +301,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          campo.Aggiorna();
       }
 
-      Toni.Aggiorna();
-      Curve.Aggiorna();
-      Esposizione.Aggiorna();
+      foreach (ParteRegolazioneViewModel parte in Parti)
+      {
+         parte.Aggiorna();
+      }
+
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaAttivo();
@@ -314,9 +321,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          campo.AggiornaTesti();
       }
 
-      Toni.AggiornaTesti();
-      Curve.AggiornaTesti();
-      Esposizione.AggiornaTesti();
+      foreach (ParteRegolazioneViewModel parte in Parti)
+      {
+         parte.AggiornaTesti();
+      }
+
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaTesti();

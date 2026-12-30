@@ -1,0 +1,218 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.TonalitaRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:enu="using:ARPhoto.Enums"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:views="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:TonalitaRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.TonalitaRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="CheckBox">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="MinHeight" Value="22" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+      </Style>
+      <Style Selector="Button.icona.strumento">
+         <Setter Property="Width" Value="28" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <!--  Una fascia: a sinistra il colore di partenza, a destra che cosa diventa, con un anello intorno a quella scelta  -->
+      <Style Selector="Button.fascia">
+         <Setter Property="Width" Value="28" />
+         <Setter Property="Height" Value="32" />
+         <Setter Property="MinHeight" Value="32" />
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="BorderThickness" Value="0" />
+      </Style>
+      <Style Selector="Border.anello">
+         <Setter Property="Width" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="CornerRadius" Value="12" />
+         <Setter Property="BorderThickness" Value="2" />
+         <Setter Property="BorderBrush" Value="Transparent" />
+      </Style>
+      <Style Selector="Border.anello.acceso">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Button.campione">
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="HorizontalAlignment" Value="Stretch" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+         <Setter Property="VerticalContentAlignment" Value="Stretch" />
+         <Setter Property="Padding" Value="3" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="4">
+      <!--  Valori pronti  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <!--  Quali tinte si regolano  -->
+      <ItemsControl HorizontalAlignment="Left"
+         IsVisible="{Binding !Colora}"
+         ItemsSource="{Binding Fasce}">
+         <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+               <WrapPanel />
+            </ItemsPanelTemplate>
+         </ItemsControl.ItemsPanel>
+         <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:VoceFascia">
+               <Button AutomationProperties.Name="{Binding Suggerimento}"
+                  Classes="fascia"
+                  Command="{Binding ScegliCommand}"
+                  DoubleTapped="Fascia_DoubleTapped"
+                  PointerReleased="Fascia_PointerReleased"
+                  ToolTip.Tip="{Binding Suggerimento}">
+                  <StackPanel Spacing="2">
+                     <Border Classes="anello" Classes.acceso="{Binding Acceso}">
+                        <Panel Margin="2">
+                           <Border Background="{Binding Prima}" CornerRadius="8" />
+                           <Border Background="{Binding Dopo}" CornerRadius="8">
+                              <Border.Clip>
+                                 <RectangleGeometry Rect="8,0,8,16" />
+                              </Border.Clip>
+                           </Border>
+                        </Panel>
+                     </Border>
+                     <!--  I suoi valori sono cambiati  -->
+                     <Panel Height="5">
+                        <Border Width="5"
+                           Background="{DynamicResource SemiColorText1}"
+                           CornerRadius="2.5"
+                           IsVisible="{Binding Modificato}" />
+                     </Panel>
+                  </StackPanel>
+               </Button>
+            </DataTemplate>
+         </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!--  Con Colora c'è una tinta sola  -->
+      <Button AutomationProperties.Name="{loc:T regolazione.tonalita.unica}"
+         Classes="campione"
+         Command="{Binding ScegliUnicaCommand}"
+         IsEnabled="{Binding Puo}"
+         IsVisible="{Binding Colora}"
+         ToolTip.Tip="{loc:T regolazione.tonalita.unica.suggerimento}">
+         <Border Background="{Binding CampioneUnica}" CornerRadius="3" />
+      </Button>
+
+      <DockPanel>
+         <Button AutomationProperties.Name="{loc:T regolazione.tonalita.sullImmagine}"
+            Classes="icona strumento"
+            Classes.acceso="{Binding SullImmagine}"
+            Command="{Binding UsaStrumentoCommand}"
+            CommandParameter="{x:Static enu:StrumentoTinte.SullImmagine}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.tonalita.sullImmagine}">
+            <mi:MaterialIcon Width="16" Height="16" Kind="GestureSwipeHorizontal" />
+         </Button>
+         <TextBlock VerticalAlignment="Center"
+            FontSize="12"
+            FontWeight="SemiBold"
+            IsVisible="{Binding AFasce}"
+            Text="{Binding NomeFascia}" />
+      </DockPanel>
+
+      <pan:CampoNumericoView x:Name="Tonalita" DataContext="{Binding Tonalita}" />
+      <pan:CampoNumericoView x:Name="Saturazione" DataContext="{Binding Saturazione}" />
+      <pan:CampoNumericoView x:Name="Luminosita" DataContext="{Binding Luminosita}" />
+
+      <CheckBox Content="{loc:T regolazione.tonalita.colora}"
+         IsChecked="{Binding Colora}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Tip="{loc:T regolazione.tonalita.colora.suggerimento}" />
+
+      <!--  I limiti della fascia, e come si scelgono dall'immagine  -->
+      <StackPanel IsVisible="{Binding AFasce}" Spacing="4">
+         <DockPanel>
+            <Button AutomationProperties.Name="{loc:T regolazione.tonalita.prevalenti}"
+               Classes="icona strumento"
+               Command="{Binding UsaPrevalentiCommand}"
+               DockPanel.Dock="Right"
+               IsEnabled="{Binding Puo}"
+               ToolTip.Tip="{loc:T regolazione.tonalita.prevalenti}">
+               <mi:MaterialIcon Width="16" Height="16" Kind="PaletteSwatch" />
+            </Button>
+            <StackPanel HorizontalAlignment="Left"
+               Orientation="Horizontal"
+               Spacing="2">
+               <Button AutomationProperties.Name="{loc:T regolazione.tonalita.contagocce.scegli}"
+                  Classes="icona strumento"
+                  Classes.acceso="{Binding Scegliendo}"
+                  Command="{Binding UsaStrumentoCommand}"
+                  CommandParameter="{x:Static enu:StrumentoTinte.Scegli}"
+                  IsEnabled="{Binding PuoLimiti}"
+                  ToolTip.Tip="{loc:T regolazione.tonalita.contagocce.scegli}">
+                  <mi:MaterialIcon Width="16" Height="16" Kind="Eyedropper" />
+               </Button>
+               <Button AutomationProperties.Name="{loc:T regolazione.tonalita.contagocce.aggiungi}"
+                  Classes="icona strumento"
+                  Classes.acceso="{Binding Aggiungendo}"
+                  Command="{Binding UsaStrumentoCommand}"
+                  CommandParameter="{x:Static enu:StrumentoTinte.Aggiungi}"
+                  IsEnabled="{Binding PuoLimiti}"
+                  ToolTip.Tip="{loc:T regolazione.tonalita.contagocce.aggiungi}">
+                  <mi:MaterialIcon Width="16" Height="16" Kind="EyedropperPlus" />
+               </Button>
+               <Button AutomationProperties.Name="{loc:T regolazione.tonalita.contagocce.togli}"
+                  Classes="icona strumento"
+                  Classes.acceso="{Binding Togliendo}"
+                  Command="{Binding UsaStrumentoCommand}"
+                  CommandParameter="{x:Static enu:StrumentoTinte.Togli}"
+                  IsEnabled="{Binding PuoLimiti}"
+                  ToolTip.Tip="{loc:T regolazione.tonalita.contagocce.togli}">
+                  <mi:MaterialIcon Width="16" Height="16" Kind="EyedropperMinus" />
+               </Button>
+               <Button AutomationProperties.Name="{loc:T regolazione.tonalita.inverti}"
+                  Classes="icona strumento"
+                  Command="{Binding InvertiFasciaCommand}"
+                  IsEnabled="{Binding PuoLimiti}"
+                  ToolTip.Tip="{loc:T regolazione.tonalita.inverti}">
+                  <mi:MaterialIcon Width="16" Height="16" Kind="SwapHorizontal" />
+               </Button>
+            </StackPanel>
+         </DockPanel>
+         <DockPanel Margin="7,0" IsVisible="{Binding ConLimiti}">
+            <TextBlock Classes="secondario"
+               DockPanel.Dock="Right"
+               FontSize="12"
+               Text="{Binding LimitiDestra}" />
+            <TextBlock Classes="secondario"
+               FontSize="12"
+               Text="{Binding LimitiSinistra}" />
+         </DockPanel>
+      </StackPanel>
+      <views:BarraTinte AutomationProperties.Name="{loc:T regolazione.tonalita.barra.nome}"
+         Bordo="{DynamicResource SemiColorBorder}"
+         Fuoco="{DynamicResource SemiColorPrimary}"
+         IsVisible="{Binding AFasce}"
+         Tinta="{DynamicResource SemiColorText1}"
+         ToolTip.Placement="Left"
+         Tonalita="{Binding}" />
+   </StackPanel>
+</UserControl>

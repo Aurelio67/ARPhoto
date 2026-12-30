@@ -191,6 +191,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Tonalità/saturazione nel pannello Proprietà</summary>
+   public static TonalitaRegolazioneViewModel TonalitaRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => TonalitaColori.Neutri with { Tutte = new(20, 10, 0) });
+         return regolazione.Tonalita;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

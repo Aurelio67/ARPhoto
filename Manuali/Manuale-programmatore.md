@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53.
 
 **File:**
 
@@ -3105,6 +3105,51 @@ Una regolazione nuova che mescola i canali si fa allo stesso modo. Il programma 
 > [!NOTE]
 > **Confronto con un programma esterno.** Con la sola vividezza il filtro è entro 1 livello (2 per pochi punti, quando aumenta) su tutti i colori provati; alzando molto la saturazione si arriva a 4 o 5, sui canali che finiscono a zero. PSD fatti ridisegnare: 444. I 50 di soli valori sono tutti entro 2; in tutto 196 sono entro 4 e 266 entro 8. Molte differenze più grandi vengono da ±1 nei colori di sotto: spostando di ±1 i colori che entrano in ogni regolazione, 338 file su 444 sono dentro del tutto e fuori resta lo 0,3% dei punti (soprattutto *Dissolvi*, che sorteggia, e *Miscela dura*, dove si arriva a 255). Valori riletti uguali in tutte le 558 regolazioni; 56 PSB uguali ai PSD punto per punto. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. Una regolazione su 21 megapixel costa circa 160 millisecondi, contro 31 dell'Esposizione: qui il conto si fa per ogni punto.
 
+### 9.53 La regolazione Tonalità/saturazione (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.tonalitaSaturazione` e, nel gruppo *Pannello Tonalità/saturazione*, `layer.adjustment.hue.cyans`, `.blues`, `.magentas`, `.colorize`, `.prominent`, `.onImage`, `.autoOnImage`, `.dropper`, `.dropperAdd`, `.dropperSubtract`, `.invertRange`, `.resetRange`. Le prime quattro scelte (tutte, rossi, gialli, verdi) usano i comandi dei canali, `layer.adjustment.channel.rgb`, `.red`, `.green`, `.blue`, quindi gli stessi tasti.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/TonalitaColori.cs` | I valori, i filtri, i valori pronti, *Auto* e `ConDopo` (dal colore voluto ai valori) |
+| `Modello/ValoriTinta.cs`, `BandaTinte.cs`, `TintaHsl.cs` | I tre numeri; una fascia con i limiti e il colore da cui parte; un colore come tinta, saturazione e luminosità |
+| `Modello/IntervalloTinte.cs` | I quattro limiti di una fascia, in gradi, e come cambiano trascinandoli o con i contagocce |
+| `Modello/TintePrevalenti.cs` | Le sei fasce intorno alle tinte più presenti |
+| `Modello/PredefinitoTonalita.cs`, `Servizi/FileTonalita.cs` | Un valore pronto dell'utente; i file `.ahu` e il blocco del PSD |
+| `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/Pannelli/TonalitaRegolazioneView` | Fasce, campi, colori di prima e di dopo, strumenti sull'immagine |
+| `Views/BarraTinte.cs` | La doppia barra con i limiti da trascinare |
+| `ViewModels/MainWindowViewModel.Tonalita.cs` | `EseguiTonalita`: i comandi |
+
+**Il filtro** è un programma per punto come quello della Vividezza (§ 9.52), ma lavora con numeri interi da 0 a 255 e arrotonda a ogni passo. La tinta è un posto su una ruota di 1530: 255 passi per ognuno dei sei tratti fra due colori pieni. Nell'ordine: la luminosità di tutte le tinte sui tre canali, la luminosità della fascia, la rotazione, la saturazione, che allarga o stringe la distanza fra il canale più chiaro e il più scuro senza muovere il loro punto medio.
+
+**Le fasce.** Quello che una fascia aggiunge dipende solo dalla tinta del punto. Per questo non si calcola nel programma: `Tabella` lo prepara per i 1530 posti, sommando tutte le fasce, e il programma lo legge come un'immagine di una riga.
+
+```csharp
+using SKImage tabella = Tabella(bande, Guadagno(tutte.Saturazione));
+using SKShader posti = tabella.ToRawShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp);
+using SKRuntimeEffectChildren figli = new(programma) { ["fasce"] = posti };
+return programma.ToColorFilter(numeri, figli);
+```
+
+Così sei fasce costano come una. `ToRawShader` serve a leggere i numeri come sono, senza conversioni di colore. Se una regolazione nuova ha un conto che dipende da un numero solo, conviene farlo allo stesso modo.
+
+**Colora** ha un programma suo: la luce del punto (metà fra il canale più chiaro e il più scuro), quanto colore ci sta, e i tre canali della tinta scelta, letti da `_tratto`.
+
+**I limiti.** Un `IntervalloTinte` è di quattro gradi da 0 a 359 e può passare per lo zero. I metodi `Con…` partono sempre dai limiti di quando si è premuto e dallo spostamento totale, così tornando indietro col mouse si torna dov'era. Una proprietà di un `record` non deve restituire lo stesso `record`: scrivendolo come testo si richiamerebbe senza fine; per questo `Inversi()` è un metodo.
+
+**Il pannello.** `TonalitaRegolazioneViewModel` deriva da `ParteRegolazioneViewModel` senza i suoi tre contagocce (`conContagocce: false`) e ha strumenti propri, `StrumentoTinte`. I tre campi lavorano sulla fascia scelta; i loro limiti cambiano con *Colora*. Sotto il cursore di un `CampoNumerico` c'è una striscia se `Colori` non è `null`; in `CampoRegolazione` la dà `Striscia`, e `NeutroDi` dice il valore a metà quando cambia. *Predefinito* si legge solo se anche i limiti delle fasce sono quelli di partenza, anche quando l'immagine non cambia.
+
+**Auto** è una regola di ARPhoto: porta l'intensità media dei colori a metà strada fra com'è e 0,62, con una saturazione da −40 a 30.
+
+**I colori principali** vengono da un istogramma delle tinte di quello che c'è sotto, pesato con quanto ogni punto è colorato. Si prendono i picchi lontani almeno 36 gradi; se sono meno di sei, le altre fasce vanno in mezzo ai vuoti più grandi. Dove due fasce si toccano una scende mentre l'altra sale.
+
+**Il file `.ahu`** è di 100 byte: la versione a 16 bit (2), un byte che dice se colora, uno vuoto, poi numeri interi a 16 bit con il byte più alto per primo: i tre valori di *Colora*, con la tinta da −180 a 180, i tre di tutte le tinte, e per ogni fascia i quattro limiti e i tre valori. Nel PSD è il blocco `hue2`, con in fondo il colore di partenza di ogni fascia: 136 byte.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** La formula è uguale su 361 casi di *Colora* e, senza *Colora*, lo è in 1019 casi su 1022, con gli altri entro 1 livello; con le fasce, su 1,2 milioni di colori, lo è in 61 casi su 76, e negli altri la differenza massima è 3. Dei 456 PSD ridisegnati di là, 234 restano entro 4 livelli e 398 entro 8. Le differenze grandi stanno dove il metodo ha una soglia: con *Miscela dura* cambia tutto un canale quando la somma passa per 255, con *Colore più scuro* si sceglie l'altro colore quando le due luminosità sono quasi uguali. *Dissolvi* ha una grana diversa, con gli stessi colori medi.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -3331,7 +3376,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia`, `ParteEffetto` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `RegolazioneLivello`, `RegolazioneLivelli`, `LivelliTonali`, `ToniSotto`, `ToniAutomatici`, `PredefinitoToni`, `CurvaCanale`, `CurveTonali`, `PredefinitoCurve`, `PuntiTagliati`, `EsposizioneLuce`, `PredefinitoEsposizione`, `VividezzaColori`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `RiempimentoLivello`, `RiempimentoLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `RegolazioneLivello`, `RegolazioneLivelli`, `LivelliTonali`, `ToniSotto`, `ToniAutomatici`, `PredefinitoToni`, `CurvaCanale`, `CurveTonali`, `PredefinitoCurve`, `PuntiTagliati`, `EsposizioneLuce`, `PredefinitoEsposizione`, `VividezzaColori`, `TonalitaColori`, `ValoriTinta`, `BandaTinte`, `IntervalloTinte`, `TintaHsl`, `TintePrevalenti`, `PredefinitoTonalita`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `RiempimentoLivello`, `RiempimentoLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -3386,6 +3431,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/Pannelli/ParteRegolazioneViewModel.cs` | Valori pronti, file e contagocce di ogni regolazione che li ha (§ 9.51) |
 | `ARPhoto/Modello/EsposizioneLuce.cs`, `PredefinitoEsposizione.cs`, `Servizi/FileEsposizione.cs`, `ViewModels/Pannelli/EsposizioneRegolazioneViewModel.cs`, `Views/Pannelli/EsposizioneRegolazioneView.axaml` | La regolazione Esposizione: valori, file `.eap`, Proprietà (§ 9.51) |
 | `ARPhoto/Modello/VividezzaColori.cs` | La regolazione Vividezza: valori, filtro che mescola i canali, *Auto* (§ 9.52) |
+| `ARPhoto/Modello/TonalitaColori.cs`, `ValoriTinta.cs`, `BandaTinte.cs`, `IntervalloTinte.cs`, `TintaHsl.cs`, `TintePrevalenti.cs`, `PredefinitoTonalita.cs`, `Servizi/FileTonalita.cs` | La regolazione Tonalità/saturazione: valori, fasce, filtri, colori principali, file `.ahu` (§ 9.53) |
+| `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
 | `ARPhoto/ViewModels/Pannelli/ProprietaRiempimentoViewModel.cs`, `CampoStesura.cs`, `CampioneRiempimento.cs` | Le parti comuni ai riempimenti nelle Proprietà e la loro miniatura (§§ 9.45 e 9.46) |
@@ -3433,7 +3480,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3468,6 +3515,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Tonalità/saturazione: § 9.53, `TonalitaColori` con le fasce in una tabella letta dal filtro, `BarraTinte`, striscia colorata sotto i cursori, file `.ahu` e blocco `hue2` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Vividezza: § 9.52, `VividezzaColori` con un filtro che mescola i canali, `ToniSotto.Intensita`, blocco `vibA` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Esposizione: § 9.51, `EsposizioneLuce`, `ParteRegolazioneViewModel` in comune con Livelli e Curve, `CampoRegolazione.Curva`, file `.eap` e blocco `expA` del PSD; §§ 9.47, 9.48 e 9.50, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Curve: § 9.50, `CurvaCanale`, `CurveTonali`, `GraficoCurve`, `CanaliRegolazioneViewModel` in comune con i Livelli, file `.acv` e `.amp`, blocco `curv` del PSD; §§ 9.47 e 9.48, mappa dei file, prefissi e insidie aggiornati. |

@@ -82,6 +82,13 @@
          Maximum="100"
          Minimum="0"
          Value="{Binding Cursore}" />
+      <Border Height="4"
+         ZIndex="-1"
+         Margin="0,-4,0,4"
+         Background="{Binding Colori}"
+         CornerRadius="2"
+         IsHitTestVisible="False"
+         IsVisible="{Binding Colori, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <Popup x:Name="Tendina"
          Closed="Tendina_Closed"
          IsLightDismissEnabled="True"

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia.Media;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 
@@ -22,7 +23,19 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
    public bool ConCursore { get; init; } = true;
 
    /// <summary>Il valore della regolazione che non cambia niente: sta a metà del cursore</summary>
-   public double Neutro { get; init; }
+   public double Neutro
+   {
+      get => NeutroDi?.Invoke() ?? field;
+      init;
+   }
+
+   /// <summary>Il valore a metà del cursore, se cambia con il resto della regolazione</summary>
+   public Func<double>? NeutroDi { get; init; }
+
+   /// <summary>I colori sotto il cursore, che dicono dove porta; null = nessuno</summary>
+   public Func<IBrush?>? Striscia { get; init; }
+
+   public override IBrush? Colori => Striscia?.Invoke();
 
    /// <summary>Come va il cursore: 1 sempre uguale, sopra 1 piano vicino a metà e più in fretta verso i limiti</summary>
    public double Curva { get; init; } = 1;

@@ -33,6 +33,13 @@ public sealed partial class MainWindowViewModel
       }
 
       ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
+      if (idFunzione.StartsWith("layer.adjustment.channel.", StringComparison.Ordinal) && regolazione.Tonalita.Ha)
+      {
+         //Gli stessi tasti scelgono i canali, o le prime fasce di tinte
+         EseguiTonalita(idFunzione);
+         return;
+      }
+
       if (idFunzione == "layer.adjustment.autoOptions" || idFunzione.StartsWith("layer.adjustment.channel.", StringComparison.Ordinal))
       {
          if (regolazione.ACanali is CanaliRegolazioneViewModel canali)
@@ -49,7 +56,7 @@ public sealed partial class MainWindowViewModel
 
       if (regolazione.Parte is not ParteRegolazioneViewModel toni)
       {
-         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve o Esposizione");
+         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione o Tonalità/saturazione");
          return;
       }
 
@@ -198,6 +205,9 @@ public sealed partial class MainWindowViewModel
             case EsposizioneLuce esposizione:
                Metti(o.PredefinitiEsposizione, new(nome, esposizione), p => p.Nome);
                break;
+            case TonalitaColori tonalita:
+               Metti(o.PredefinitiTonalita, new(nome, tonalita), p => p.Nome);
+               break;
          }
       });
       toni.Aggiorna();
@@ -232,6 +242,7 @@ public sealed partial class MainWindowViewModel
          {
             CurveTonali => o.PredefinitiCurve.RemoveAll(p => p.Nome == nome),
             EsposizioneLuce => o.PredefinitiEsposizione.RemoveAll(p => p.Nome == nome),
+            TonalitaColori => o.PredefinitiTonalita.RemoveAll(p => p.Nome == nome),
             _ => o.PredefinitiToni.RemoveAll(p => p.Nome == nome)
          });
          toni.Aggiorna();

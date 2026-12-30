@@ -309,12 +309,13 @@ internal static partial class FormatoPsd
          LivelliTonali livelli => FileToni.InByte(livelli),
          CurveTonali curve => FileCurve.Blocco(curve),
          EsposizioneLuce esposizione => FileEsposizione.InByte(esposizione),
+         TonalitaColori tonalita => FileTonalita.InByte(tonalita, conColori: true),
          _ => null
       };
       if (dati is not null)
       {
          int vuoti = (4 - (dati.Length % 4)) % 4;
-         e.Byte(regolazione is CurveTonali ? "8BIMcurv"u8 : regolazione is EsposizioneLuce ? "8BIMexpA"u8 : "8BIMlevl"u8);
+         e.Byte(regolazione is CurveTonali ? "8BIMcurv"u8 : regolazione is EsposizioneLuce ? "8BIMexpA"u8 : regolazione is TonalitaColori ? "8BIMhue2"u8 : "8BIMlevl"u8);
          e.U32((uint)(dati.Length + vuoti));
          e.Byte(dati);
          e.Byte(new byte[vuoti]);

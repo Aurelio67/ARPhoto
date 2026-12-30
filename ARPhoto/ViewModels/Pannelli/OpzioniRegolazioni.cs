@@ -32,6 +32,12 @@ public sealed class OpzioniRegolazioni
    /// <summary>I valori dell'esposizione salvati dall'utente</summary>
    public List<PredefinitoEsposizione> PredefinitiEsposizione { get; set; } = [];
 
+   /// <summary>I valori di Tonalità/saturazione salvati dall'utente</summary>
+   public List<PredefinitoTonalita> PredefinitiTonalita { get; set; } = [];
+
+   /// <summary>Selezionando una Tonalità/saturazione si accende subito lo strumento che la regola sull'immagine</summary>
+   public bool TonalitaSullImmagine { get; set; }
+
    /// <summary>Il pannello mostra un elenco con i nomi per intero, invece della griglia</summary>
    public bool InElenco { get; set; }
 }

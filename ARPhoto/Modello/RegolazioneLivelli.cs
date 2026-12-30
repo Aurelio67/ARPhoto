@@ -60,7 +60,7 @@ public static class RegolazioneLivelli
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori)
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false })
          {
             ToniSotto toni = (toniDi ?? Toni)(stato, indice);
             stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
@@ -70,6 +70,7 @@ public static class RegolazioneLivelli
                CurveTonali => CurveTonali.Automatiche(toni, opzioni),
                EsposizioneLuce => EsposizioneLuce.Automatica(toni),
                VividezzaColori => VividezzaColori.Automatica(toni.Intensita),
+               TonalitaColori => TonalitaColori.Automatica(toni.Intensita),
                _ => c
             });
          }

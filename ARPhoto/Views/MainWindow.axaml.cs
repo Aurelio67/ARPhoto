@@ -190,6 +190,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaLuceGlobale -= MostraLuceGlobale;
          _viewModel.RichiestaOpzioniToni -= MostraOpzioniToni;
          _viewModel.RichiestaColoreToni -= ScegliColoreToni;
+         _viewModel.RichiestaColoreTinte -= ScegliColoreTinte;
          _viewModel.RichiestaNomeToni -= ChiediNomeToni;
          _viewModel.RichiestaFileToni -= ScegliFileToni;
          _viewModel.RichiestaScalaEffetti -= MostraScalaEffetti;
@@ -233,6 +234,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaLuceGlobale += MostraLuceGlobale;
          _viewModel.RichiestaOpzioniToni += MostraOpzioniToni;
          _viewModel.RichiestaColoreToni += ScegliColoreToni;
+         _viewModel.RichiestaColoreTinte += ScegliColoreTinte;
          _viewModel.RichiestaNomeToni += ChiediNomeToni;
          _viewModel.RichiestaFileToni += ScegliFileToni;
          _viewModel.RichiestaScalaEffetti += MostraScalaEffetti;
@@ -433,6 +435,8 @@ public partial class MainWindow : Window
 
    private Task<Color?> ScegliColoreToni(Color iniziale, string titolo) => SceltaColoreWindow.Scegli(this, iniziale, titolo: titolo);
 
+   private Task<Color?> ScegliColoreTinte(Color iniziale, string titolo, Action<Color> prova) => SceltaColoreWindow.Scegli(this, iniziale, prova, titolo);
+
    private Task<string?> ChiediNomeToni(string titolo, string proposto) => NomeVoceWindow.Chiedi(this, titolo, proposto);
 
    /// <summary>Il file con i valori della regolazione che si vede, da leggere o (con <paramref name="nome"/>) da scrivere</summary>
@@ -565,6 +569,12 @@ public partial class MainWindow : Window
       if (e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None } && _viewModel.AnnullaContagocce())
       {
          e.Handled = true;
+         return;
+      }
+
+      //Le frecce sulla barra delle tinte sono sue
+      if (TopLevel.GetTopLevel(sender as Visual)?.FocusManager?.GetFocusedElement() is BarraTinte barra && barra.PrendeTasto(e))
+      {
          return;
       }
 
