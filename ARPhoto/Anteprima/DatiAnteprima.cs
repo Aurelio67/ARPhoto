@@ -169,6 +169,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Le curve nel pannello Proprietà</summary>
+   public static CurveRegolazioneViewModel CurveRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => CurveTonali.Predefiniti[^1].Valori);
+         return regolazione.Curve;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

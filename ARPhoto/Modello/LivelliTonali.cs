@@ -115,32 +115,13 @@ public sealed record LivelliTonali(ToniCanale Rgb, ToniCanale Rosso, ToniCanale 
    {
       if (Taglio is (CanaleToni canale, PuntoToni punto))
       {
-         return Tagliati(canale, punto);
+         return PuntiTagliati.Filtro(canale, punto, punto == PuntoToni.Nero ? Di(canale).Nero : Di(canale).Bianco, c => Di(c).Tabella());
       }
 
       byte[] insieme = Rgb.Tabella();
       return SKColorFilter.CreateTable(_piena, Poi(Rosso), Poi(Verde), Poi(Blu));
 
       byte[] Poi(ToniCanale primo) => [.. primo.Tabella().Select(v => insieme[v])];
-   }
-
-   //Ogni canale è acceso dove resta qualcosa: con il nero i punti persi sono scuri, con il bianco sono chiari. Con un canale solo gli altri non dicono niente
-   private SKColorFilter Tagliati(CanaleToni canale, PuntoToni punto)
-   {
-      bool nero = punto == PuntoToni.Nero;
-      return SKColorFilter.CreateTable(_piena, Uno(CanaleToni.Rosso), Uno(CanaleToni.Verde), Uno(CanaleToni.Blu));
-
-      byte[] Uno(CanaleToni questo)
-      {
-         if (canale != CanaleToni.Rgb && canale != questo)
-         {
-            return [.. Enumerable.Repeat(nero ? byte.MaxValue : byte.MinValue, ToniCanale.Toni)];
-         }
-
-         byte[]? prima = canale == CanaleToni.Rgb ? Di(questo).Tabella() : null;
-         ToniCanale limiti = Di(canale);
-         return [.. Enumerable.Range(0, ToniCanale.Toni).Select(v => prima?[v] ?? v).Select(v => (nero ? v > limiti.Nero : v >= limiti.Bianco) ? byte.MaxValue : byte.MinValue)];
-      }
    }
 
    #region Valori pronti

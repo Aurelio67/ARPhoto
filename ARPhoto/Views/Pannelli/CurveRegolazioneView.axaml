@@ -1,0 +1,98 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.CurveRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:v="using:ARPhoto.Views"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:CurveRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.CurveRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button.icona.strumento">
+         <Setter Property="Width" Value="28" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="8">
+      <!--  Quello che hanno anche i livelli tonali: valori pronti, canali e contagocce  -->
+      <pan:CanaliRegolazioneView x:Name="Canali" />
+
+      <!--  Come si cambia la curva: a sinistra nel grafico, a destra sull'immagine  -->
+      <DockPanel>
+         <StackPanel DockPanel.Dock="Right">
+            <Button AutomationProperties.Name="{loc:T regolazione.curve.sullImmagine}"
+               Classes="icona strumento"
+               Classes.acceso="{Binding SullImmagine}"
+               Command="{Binding UsaSullImmagineCommand}"
+               IsEnabled="{Binding Puo}"
+               ToolTip.Tip="{loc:T regolazione.curve.sullImmagine}">
+               <mi:MaterialIcon Width="16" Height="16" Kind="GestureSwipeVertical" />
+            </Button>
+         </StackPanel>
+         <StackPanel HorizontalAlignment="Left" Orientation="Horizontal" Spacing="2">
+            <Button AutomationProperties.Name="{loc:T regolazione.curve.aPunti}"
+               Classes="icona strumento"
+               Classes.acceso="{Binding APunti}"
+               Command="{Binding UsaPuntiCommand}"
+               IsEnabled="{Binding Puo}"
+               ToolTip.Tip="{loc:T regolazione.curve.aPunti}">
+               <mi:MaterialIcon Width="16" Height="16" Kind="VectorCurve" />
+            </Button>
+            <Button AutomationProperties.Name="{loc:T regolazione.curve.matita}"
+               Classes="icona strumento"
+               Classes.acceso="{Binding Matita}"
+               Command="{Binding UsaMatitaCommand}"
+               IsEnabled="{Binding Puo}"
+               ToolTip.Tip="{loc:T regolazione.curve.matita}">
+               <mi:MaterialIcon Width="16" Height="16" Kind="Pencil" />
+            </Button>
+            <Button AutomationProperties.Name="{Binding SuggerimentoAmmorbidisci}"
+               Classes="icona strumento"
+               Command="{Binding AmmorbidisciCommand}"
+               IsEnabled="{Binding PuoAmmorbidire}"
+               ToolTip.Tip="{Binding SuggerimentoAmmorbidisci}">
+               <mi:MaterialIcon Width="16" Height="16" Kind="ChartBellCurve" />
+            </Button>
+            <Button AutomationProperties.Name="{Binding SuggerimentoRifletti}"
+               Classes="icona strumento"
+               Command="{Binding RiflettiCommand}"
+               IsEnabled="{Binding PuoRiflettere}"
+               ToolTip.Tip="{Binding SuggerimentoRifletti}">
+               <mi:MaterialIcon Width="16" Height="16" Kind="ReflectVertical" />
+            </Button>
+         </StackPanel>
+      </DockPanel>
+
+      <v:GraficoCurve x:Name="Grafico"
+         HorizontalAlignment="Center"
+         AutomationProperties.Name="{loc:T regolazione.curve.grafico}"
+         Bordo="{DynamicResource SemiColorBorder}"
+         Curve="{Binding}"
+         Fuoco="{DynamicResource SemiColorPrimary}"
+         Segno="{DynamicResource SemiColorText0}"
+         Sfondo="{DynamicResource SemiColorFill0}"
+         ToolTip.Placement="Left"
+         ToolTip.ShowDelay="2500"
+         ToolTip.Tip="{loc:T regolazione.curve.grafico.suggerimento}" />
+      <Grid ColumnDefinitions="Auto,24,Auto" HorizontalAlignment="Center">
+         <pan:CampoNumericoView x:Name="Ingresso" DataContext="{Binding Ingresso}" />
+         <pan:CampoNumericoView x:Name="Uscita" Grid.Column="2" DataContext="{Binding Uscita}" />
+      </Grid>
+   </StackPanel>
+</UserControl>

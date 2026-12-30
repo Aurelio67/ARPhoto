@@ -435,21 +435,30 @@ public partial class MainWindow : Window
 
    private Task<string?> ChiediNomeToni(string titolo, string proposto) => NomeVoceWindow.Chiedi(this, titolo, proposto);
 
-   /// <summary>Il file con i valori dei livelli tonali, da leggere o (con <paramref name="nome"/>) da scrivere</summary>
-   private async Task<string?> ScegliFileToni(string titolo, string? nome)
+   /// <summary>Il file con i valori dei livelli tonali o delle curve, da leggere o (con <paramref name="nome"/>) da scrivere</summary>
+   private async Task<string?> ScegliFileToni(string titolo, string? nome, CanaliRegolazioneViewModel regolazione)
    {
-      FilePickerFileType tipo = new(Lingua.Istanza.T("regolazione.livelli.file", "Valori dei livelli") + " (*." + FileToni.Estensione + ")") { Patterns = ["*." + FileToni.Estensione] };
+      string testo = Lingua.Istanza.T(regolazione.Chiave + ".file");
       if (nome is null)
       {
-         IReadOnlyList<IStorageFile> scelti = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = titolo, FileTypeFilter = [tipo] });
+         IReadOnlyList<IStorageFile> scelti = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = titolo, FileTypeFilter = [Tipo([.. regolazione.Estensioni])] });
          return scelti.Count == 0 ? null : scelti[0].TryGetLocalPath();
       }
 
+      //Prima il tipo che tiene tutto dei valori di adesso
+      string prima = regolazione.Estensione;
       IStorageFile? scelto = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
       {
-         Title = titolo, SuggestedFileName = string.Concat(nome.Split(Path.GetInvalidFileNameChars())), DefaultExtension = FileToni.Estensione, FileTypeChoices = [tipo], ShowOverwritePrompt = true
+         Title = titolo, SuggestedFileName = string.Concat(nome.Split(Path.GetInvalidFileNameChars())), DefaultExtension = prima,
+         FileTypeChoices = [.. regolazione.Estensioni.OrderBy(e => e != prima).Select(e => Tipo(e))], ShowOverwritePrompt = true
       });
       return scelto?.TryGetLocalPath();
+
+      FilePickerFileType Tipo(params string[] estensioni)
+      {
+         string[] modelli = [.. estensioni.Select(e => "*." + e)];
+         return new(testo + " (" + string.Join(", ", modelli) + ")") { Patterns = modelli };
+      }
    }
 
    private Task<bool> MostraScalaEffetti(ScalaEffettiViewModel scala) => ScalaEffettiWindow.Mostra(this, scala);
@@ -556,6 +565,12 @@ public partial class MainWindow : Window
       if (e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None } && _viewModel.AnnullaContagocce())
       {
          e.Handled = true;
+         return;
+      }
+
+      //Canc ed Esc nel grafico delle curve sono dei suoi punti
+      if (TopLevel.GetTopLevel(sender as Visual)?.FocusManager?.GetFocusedElement() is GraficoCurve grafico && grafico.PrendeTasto(e))
+      {
          return;
       }
 

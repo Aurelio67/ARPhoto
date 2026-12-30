@@ -500,7 +500,8 @@ public static partial class CatalogoFunzioni
       G("Nuovo livello di regolazione", [
          F("layer.newAdjustmentLayer." + Slug(_regolazioni[0]), _regolazioni[0], 5, icona: MaterialIconKind.Brightness6, stato: StatoFunzione.Completata),
          F("layer.newAdjustmentLayer." + Slug(_regolazioni[1]), _regolazioni[1], 5, icona: MaterialIconKind.ChartHistogram, stato: StatoFunzione.Completata),
-         .. L("layer.newAdjustmentLayer", 5, _regolazioni[2..]), S,
+         F("layer.newAdjustmentLayer." + Slug(_regolazioni[2]), _regolazioni[2], 5, icona: MaterialIconKind.ChartBellCurveCumulative, stato: StatoFunzione.Completata),
+         .. L("layer.newAdjustmentLayer", 5, _regolazioni[3..]), S,
          F("layer.newAdjustmentLayer.light", "Luce…", 5),
          F("layer.newAdjustmentLayer.colorVibrance", "Colore e vividezza…", 5),
          F("layer.newAdjustmentLayer.clarityDehaze", "Chiarezza e rimozione foschia…", 5),

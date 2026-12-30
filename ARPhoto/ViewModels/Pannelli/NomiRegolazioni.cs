@@ -41,6 +41,7 @@ internal static class NomiRegolazioni
    {
       LuminositaContrasto => _icone["luminositaContrasto"],
       LivelliTonali => _icone["livelli"],
+      CurveTonali => _icone["curve"],
       _ => MaterialIconKind.Tune
    };
 
@@ -48,6 +49,7 @@ internal static class NomiRegolazioni
    {
       LuminositaContrasto => Lingua.Istanza.T("regolazione.luminosita", "Luminosità/contrasto"),
       LivelliTonali => Lingua.Istanza.T("regolazione.livelli", "Livelli"),
+      CurveTonali => Lingua.Istanza.T("regolazione.curve", "Curve"),
       _ => string.Empty
    };
 
@@ -56,6 +58,7 @@ internal static class NomiRegolazioni
    {
       "layer.newAdjustmentLayer.luminositaContrasto" => new LuminositaContrasto(0, 0),
       "layer.newAdjustmentLayer.livelli" => LivelliTonali.Neutri,
+      "layer.newAdjustmentLayer.curve" => CurveTonali.Neutre,
       _ => null
    };
 
@@ -91,9 +94,12 @@ internal static class NomiRegolazioni
    }
 
    /// <summary>Il nome è quello dato da ARPhoto a quella regolazione, nella lingua di adesso, in italiano o in inglese</summary>
-   public static bool Automatico(RegolazioneLivello regolazione, string nome) => regolazione is LivelliTonali
-      ? NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Livelli {0}", "Levels {0}")
-      : NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}");
+   public static bool Automatico(RegolazioneLivello regolazione, string nome) => regolazione switch
+   {
+      LivelliTonali => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Livelli {0}", "Levels {0}"),
+      CurveTonali => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Curve {0}", "Curves {0}"),
+      _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
+   };
 
    /// <summary>Il nome con i valori, per i suggerimenti</summary>
    public static string Descrizione(RegolazioneLivello regolazione) => regolazione switch
@@ -102,20 +108,34 @@ internal static class NomiRegolazioni
          + (valori.ModoPrecedente ? " · " + Lingua.Istanza.T("regolazione.luminosita.precedente.nome", "modo precedente") : string.Empty),
       LivelliTonali { Neutra: true } => Lingua.Istanza.T("regolazione.livelli.neutri", "Livelli: valori di partenza"),
       LivelliTonali livelli => string.Join(" · ", Enum.GetValues<CanaleToni>().Where(c => livelli.Di(c) != ToniCanale.Neutro).Select(c => Valori(c, livelli.Di(c)))),
+      CurveTonali { Neutra: true } => Lingua.Istanza.T("regolazione.curve.neutre", "Curve: valori di partenza"),
+      CurveTonali curve => string.Join(" · ", Enum.GetValues<CanaleToni>().Where(c => !curve.Di(c).Equals(CurvaCanale.Neutra)).Select(c => Valori(c, curve.Di(c)))),
       _ => Nome(regolazione)
    };
 
    /// <summary>Il nome dato a un livello nuovo, con il posto per il numero</summary>
-   public static string NomeLivello(RegolazioneLivello regolazione) => regolazione is LivelliTonali
-      ? Lingua.Istanza.T("regolazione.livelli.nome", "Livelli {0}") : Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}");
+   public static string NomeLivello(RegolazioneLivello regolazione) => regolazione switch
+   {
+      LivelliTonali => Lingua.Istanza.T("regolazione.livelli.nome", "Livelli {0}"),
+      CurveTonali => Lingua.Istanza.T("regolazione.curve.nome", "Curve {0}"),
+      _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
+   };
 
    /// <summary>La riga della cronologia quando nasce</summary>
-   public static string Nuova(RegolazioneLivello regolazione) => regolazione is LivelliTonali
-      ? Lingua.Istanza.T("cronologia.nuoviLivelli", "Nuovi livelli") : Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto");
+   public static string Nuova(RegolazioneLivello regolazione) => regolazione switch
+   {
+      LivelliTonali => Lingua.Istanza.T("cronologia.nuoviLivelli", "Nuovi livelli"),
+      CurveTonali => Lingua.Istanza.T("cronologia.nuoveCurve", "Nuove curve"),
+      _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
+   };
 
    /// <summary>La riga della cronologia quando cambia</summary>
-   public static string Modifica(RegolazioneLivello regolazione) => regolazione is LivelliTonali
-      ? Lingua.Istanza.T("cronologia.modificaLivelli", "Modifica livelli") : Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto");
+   public static string Modifica(RegolazioneLivello regolazione) => regolazione switch
+   {
+      LivelliTonali => Lingua.Istanza.T("cronologia.modificaLivelli", "Modifica livelli"),
+      CurveTonali => Lingua.Istanza.T("cronologia.modificaCurve", "Modifica curve"),
+      _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
+   };
 
    /// <summary>Il nome di un canale: RGB sono tutti insieme</summary>
    public static string Canale(CanaleToni canale) => canale switch
@@ -125,6 +145,14 @@ internal static class NomiRegolazioni
       CanaleToni.Blu => Lingua.Istanza.T("stileLivello.blu", "Blu"),
       _ => "RGB"
    };
+
+   //"RGB 0 → 0, 64 → 48, 255 → 255": con tanti punti solo quanti sono
+   private static string Valori(CanaleToni canale, CurvaCanale curva)
+   {
+      const int Leggibili = 5;
+      return Canale(canale) + " " + (curva.AMano ? Lingua.Istanza.T("regolazione.curve.aMano", "a mano")
+         : curva.Punti.Count > Leggibili ? Lingua.Istanza.F("regolazione.curve.punti", curva.Punti.Count) : string.Join(", ", curva.Punti.Select(p => $"{p.Ingresso} → {p.Uscita}")));
+   }
 
    //"RGB 15–255, gamma 1,20 → 0–255": l'uscita solo se non è quella di partenza
    private static string Valori(CanaleToni canale, ToniCanale toni) => Lingua.Istanza.F("regolazione.livelli.valori", Canale(canale), toni.Nero, toni.Bianco, toni.Gamma.ToString("0.00", CultureInfo.CurrentCulture))

@@ -304,11 +304,11 @@ internal static partial class FormatoPsd
    private static void Regolazione(Scrittore e, RegolazioneLivello regolazione)
    {
       const int Media = 127;
-      if (regolazione is LivelliTonali livelli)
+      if (regolazione is LivelliTonali or CurveTonali)
       {
-         byte[] dati = FileToni.InByte(livelli);
+         byte[] dati = regolazione is CurveTonali curve ? FileCurve.Blocco(curve) : FileToni.InByte((LivelliTonali)regolazione);
          int vuoti = (4 - (dati.Length % 4)) % 4;
-         e.Byte("8BIMlevl"u8);
+         e.Byte(regolazione is CurveTonali ? "8BIMcurv"u8 : "8BIMlevl"u8);
          e.U32((uint)(dati.Length + vuoti));
          e.Byte(dati);
          e.Byte(new byte[vuoti]);

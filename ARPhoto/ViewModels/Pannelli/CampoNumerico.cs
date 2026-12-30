@@ -61,6 +61,9 @@ public abstract partial class CampoNumerico : ObservableObject
       }
    }
 
+   /// <summary>Si sta provando un valore con il cursore, le frecce, la rotella o l'etichetta</summary>
+   public bool SiProva => _prova is not null;
+
    /// <summary>C'è un valore scritto o in prova che non è ancora del documento</summary>
    public bool InSospeso => _prova is not null || Campo != TestoCampo;
 

@@ -1,0 +1,137 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.CanaliRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:CanaliRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.ToniRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button.pronti">
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="Padding" Value="8,0" />
+         <Setter Property="FontWeight" Value="Normal" />
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+         <Setter Property="HorizontalAlignment" Value="Stretch" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      </Style>
+      <!--  Un canale: il cerchio pieno, con un anello intorno a quello scelto  -->
+      <Style Selector="Button.canale">
+         <Setter Property="Width" Value="24" />
+         <Setter Property="Height" Value="28" />
+         <Setter Property="MinHeight" Value="28" />
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="BorderThickness" Value="0" />
+      </Style>
+      <Style Selector="Border.anello">
+         <Setter Property="Width" Value="20" />
+         <Setter Property="Height" Value="20" />
+         <Setter Property="CornerRadius" Value="10" />
+         <Setter Property="BorderThickness" Value="2" />
+         <Setter Property="BorderBrush" Value="Transparent" />
+      </Style>
+      <Style Selector="Border.anello.acceso">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Button.icona.contagocce">
+         <Setter Property="Width" Value="28" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+      </Style>
+      <Style Selector="Button.icona.contagocce.acceso">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+      <Style Selector="Button.icona.contagocce.acceso mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="8">
+      <Button Classes="pronti"
+         AutomationProperties.Name="{loc:T regolazione.livelli.pronti}"
+         Click="Pronti_Click"
+         IsEnabled="{Binding Ha}"
+         ToolTip.Tip="{loc:T regolazione.livelli.pronti}">
+         <DockPanel>
+            <mi:MaterialIcon Width="14"
+               Height="14"
+               DockPanel.Dock="Right"
+               Kind="ChevronDown" />
+            <TextBlock Text="{Binding Predefinito}" TextTrimming="CharacterEllipsis" />
+         </DockPanel>
+      </Button>
+
+      <DockPanel>
+         <!--  I contagocce: il puntino è il colore a cui portano  -->
+         <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Contagocce}">
+            <ItemsControl.ItemsPanel>
+               <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="2" />
+               </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+               <DataTemplate x:DataType="vm:VoceContagocce">
+                  <Button AutomationProperties.Name="{Binding Suggerimento}"
+                     Classes="icona contagocce"
+                     Classes.acceso="{Binding Acceso}"
+                     Command="{Binding ScegliCommand}"
+                     DoubleTapped="Contagocce_DoubleTapped"
+                     IsEnabled="{Binding $parent[ItemsControl].((vm:CanaliRegolazioneViewModel)DataContext).Puo}"
+                     ToolTip.Tip="{Binding Suggerimento}">
+                     <Panel>
+                        <mi:MaterialIcon Width="16" Height="16" Kind="Eyedropper" />
+                        <Border Width="8"
+                           Height="8"
+                           Margin="12,12,-3,-3"
+                           Background="{Binding Tinta}"
+                           BorderBrush="{DynamicResource SemiColorText2}"
+                           BorderThickness="1"
+                           CornerRadius="4" />
+                     </Panel>
+                  </Button>
+               </DataTemplate>
+            </ItemsControl.ItemTemplate>
+         </ItemsControl>
+         <ItemsControl HorizontalAlignment="Left" ItemsSource="{Binding Canali}">
+            <ItemsControl.ItemsPanel>
+               <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="2" />
+               </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+               <DataTemplate x:DataType="vm:VoceCanaleToni">
+                  <Button AutomationProperties.Name="{Binding Suggerimento}"
+                     Classes="canale"
+                     Command="{Binding ScegliCommand}"
+                     ToolTip.Tip="{Binding Suggerimento}">
+                     <StackPanel Spacing="2">
+                        <Border Classes="anello" Classes.acceso="{Binding Acceso}">
+                           <Border Margin="2" Background="{Binding Tinta}" CornerRadius="6" />
+                        </Border>
+                        <!--  I suoi valori sono cambiati  -->
+                        <Panel Height="5">
+                           <Border Width="5"
+                              Background="{DynamicResource SemiColorText1}"
+                              CornerRadius="2.5"
+                              IsVisible="{Binding Modificato}" />
+                        </Panel>
+                     </StackPanel>
+                  </Button>
+               </DataTemplate>
+            </ItemsControl.ItemTemplate>
+         </ItemsControl>
+      </DockPanel>
+   </StackPanel>
+</UserControl>

@@ -15,6 +15,7 @@ public partial class ProprietaRegolazioneView : UserControl
       Contrasto.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Toni.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Toni.Pronti += pulsante => Pronti?.Invoke(pulsante);
+      Curve.Pronti += pulsante => Pronti?.Invoke(pulsante);
       //Il clic non dice i tasti: si guardano quando si preme e quando si lascia
       Auto.AddHandler(PointerReleasedEvent, (_, e) => _alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel);
       //Il pulsante si prende i clic: si ascolta prima di lui

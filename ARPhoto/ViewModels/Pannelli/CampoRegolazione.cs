@@ -27,15 +27,20 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
    /// <summary>Che cosa si vede sul quadro mentre si prova, se non è la regolazione con quel valore</summary>
    public Func<RegolazioneLivello, RegolazioneLivello>? InProva { get; init; }
 
+   /// <summary>Il valore c'è solo in certi momenti (un punto da scegliere): falso = il campo è spento, e <see cref="Spento"/> dice perché</summary>
+   public Func<bool>? Attivo { get; init; }
+
+   public Func<string>? Spento { get; init; }
+
    private List<double> Valori => [.. regolazione.Regolazioni.Select(valore).OfType<double>()];
 
    private (double Minimo, double Massimo) Limiti => regolazione.Regolazioni is { Count: > 0 } r && valore(r[^1]) is not null ? limiti(r[^1]) : (-100, 100);
 
    public override string Etichetta => Lingua.Istanza.T(etichetta);
 
-   public override bool Possibile => regolazione.Puo;
+   public override bool Possibile => regolazione.Puo && Attivo?.Invoke() != false;
 
-   public override string Suggerimento => regolazione.Puo ? Lingua.Istanza.F(etichetta + ".suggerimento", Scritto(Minimo), Scritto(Massimo)) : regolazione.Motivo;
+   public override string Suggerimento => regolazione.Puo && !Possibile && Spento is not null ? Spento() : regolazione.Puo ? Lingua.Istanza.F(etichetta + ".suggerimento", Scritto(Minimo), Scritto(Massimo)) : regolazione.Motivo;
 
    public override bool CursoreInVista => ConCursore;
 

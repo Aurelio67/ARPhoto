@@ -2,13 +2,12 @@ using Avalonia.Media;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
-using ARPhoto.Servizi;
 using ARPhoto.ViewModels.Documenti;
 using ARPhoto.ViewModels.Pannelli;
 
 namespace ARPhoto.ViewModels;
 
-/// <summary>I comandi dei soli livelli tonali: canali, contagocce, come si scelgono i valori automatici, i valori salvati e i loro file</summary>
+/// <summary>I comandi dei livelli tonali e delle curve: canali, contagocce, come si scelgono i valori automatici, i valori salvati e i loro file</summary>
 public sealed partial class MainWindowViewModel
 {
    //Come si scelgono i valori automatici finché il programma è aperto; nelle impostazioni ci sono quelli della prossima volta
@@ -23,20 +22,19 @@ public sealed partial class MainWindowViewModel
    /// <summary>La finestra chiede un nome, con quel titolo e proponendone uno; null se si rinuncia</summary>
    public event Func<string, string, Task<string?>>? RichiestaNomeToni;
 
-   /// <summary>La finestra chiede un file di valori, con quel titolo: da leggere se il nome proposto è null, altrimenti da scrivere; null se si rinuncia</summary>
-   public event Func<string, string?, Task<string?>>? RichiestaFileToni;
+   /// <summary>La finestra chiede un file di valori, con quel titolo e della regolazione che si vede: da leggere se il nome proposto è null, altrimenti da scrivere; null se si rinuncia</summary>
+   public event Func<string, string?, CanaliRegolazioneViewModel, Task<string?>>? RichiestaFileToni;
 
    private void EseguiToni(string idFunzione)
    {
-      ToniRegolazioneViewModel toni = _factory.Proprieta.Regolazione.Toni;
       if (DocumentoPerCronologia is not DocumentoViewModel documento)
       {
          return;
       }
 
-      if (!toni.Ha)
+      if (_factory.Proprieta.Regolazione.ACanali is not CanaliRegolazioneViewModel toni)
       {
-         Messaggio = Lingua.Istanza.T("regolazione.livelli.nessuno", "Serve un livello di regolazione Livelli");
+         Messaggio = Lingua.Istanza.T("regolazione.livelli.nessuno", "Serve un livello di regolazione Livelli o Curve");
          return;
       }
 
@@ -56,6 +54,13 @@ public sealed partial class MainWindowViewModel
             break;
          case "layer.adjustment.preset.export":
             _ = EsportaToni(toni);
+            break;
+         case "layer.adjustment.channel.reset":
+            if (RegolazioniDaCambiare(documento).Count > 0)
+            {
+               toni.RipristinaCanale();
+            }
+
             break;
          case "layer.adjustment.dropper.black" or "layer.adjustment.dropper.gray" or "layer.adjustment.dropper.white":
             if (RegolazioniDaCambiare(documento).Count > 0)
@@ -87,13 +92,14 @@ public sealed partial class MainWindowViewModel
       }
 
       StatoDocumento prima = documento.Documento.Stato;
-      ToniRegolazioneViewModel toni = _factory.Proprieta.Regolazione.Toni;
+      ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
+      Func<StatoDocumento, int, ToniSotto> misurati = (regolazione.ACanali ?? regolazione.Toni).Toni;
       bool finita = false;
       Action<OpzioniToni> mostra = SoloUltima<OpzioniToni>(opzioni =>
       {
          if (!finita)
          {
-            documento.MostraAnteprima(opzioni is null ? null : RegolazioneLivelli.Automatiche(prima, indici, opzioni, toni.Toni));
+            documento.MostraAnteprima(opzioni is null ? null : RegolazioneLivelli.Automatiche(prima, indici, opzioni, misurati));
          }
       });
       try
@@ -108,10 +114,10 @@ public sealed partial class MainWindowViewModel
                CambiaOpzioneRegolazioni(o => o.Toni = _toni);
             }
 
-            toni.AggiornaTesti();
+            regolazione.AggiornaTesti();
             if (documento.Documento.Stato == prima)
             {
-               ApplicaAutomatici(documento, indici, prima, RegolazioneLivelli.Automatiche(prima, indici, _toni, toni.Toni));
+               ApplicaAutomatici(documento, indici, prima, RegolazioneLivelli.Automatiche(prima, indici, _toni, misurati));
             }
          }
       }
@@ -137,94 +143,108 @@ public sealed partial class MainWindowViewModel
          SkiaSharp.SKColor nuovo = new(colore.R, colore.G, colore.B);
          _toni = _toni.ConDestinazione(punto, nuovo);
          CambiaOpzioneRegolazioni(o => o.Toni = o.Toni.ConDestinazione(punto, nuovo));
-         _factory.Proprieta.Regolazione.Toni.AggiornaTesti();
+         _factory.Proprieta.Regolazione.AggiornaTesti();
       }
    }
 
-   private async Task SalvaPredefinitoToni(ToniRegolazioneViewModel toni)
+   private async Task SalvaPredefinitoToni(CanaliRegolazioneViewModel toni)
    {
       _factory.Proprieta.Regolazione.ConfermaInSospeso();
-      string titolo = Lingua.Istanza.T("regolazione.livelli.salva", "Salva predefinito di Livelli");
-      if (toni.Valori is not LivelliTonali valori || RichiestaNomeToni is null
-          || await RichiestaNomeToni(titolo, Lingua.Istanza.F("regolazione.livelli.nome", OpzioniRegolazioni.PredefinitiToni.Count + 1)) is not string nome)
+      string titolo = Lingua.Istanza.T(toni.Chiave + ".salva");
+      if (toni.Attuali is not RegolazioneLivello valori || RichiestaNomeToni is null
+          || await RichiestaNomeToni(titolo, Lingua.Istanza.F(toni.Chiave + ".nome", toni.Salvati().Count() + 1)) is not string nome)
       {
          return;
       }
 
-      List<PredefinitoToni> salvati = OpzioniRegolazioni.PredefinitiToni;
-      int posto = salvati.FindIndex(p => string.Equals(p.Nome, nome, StringComparison.CurrentCultureIgnoreCase));
-      if (posto >= 0 && RichiestaConferma is not null && !await RichiestaConferma(titolo, Lingua.Istanza.F("regolazione.livelli.salva.esiste", nome)))
+      if (toni.Salvati().Any(p => string.Equals(p.Nome, nome, StringComparison.CurrentCultureIgnoreCase)) && RichiestaConferma is not null
+          && !await RichiestaConferma(titolo, Lingua.Istanza.F("regolazione.livelli.salva.esiste", nome)))
       {
          return;
       }
 
-      CambiaOpzioneRegolazioni(_ =>
+      CambiaOpzioneRegolazioni(o =>
       {
-         if (posto >= 0)
+         switch (valori)
          {
-            salvati[posto] = new(nome, valori);
-         }
-         else
-         {
-            salvati.Add(new(nome, valori));
+            case LivelliTonali livelli:
+               Metti(o.PredefinitiToni, new(nome, livelli), p => p.Nome);
+               break;
+            case CurveTonali curve:
+               Metti(o.PredefinitiCurve, new(nome, curve.Canali), p => p.Nome);
+               break;
          }
       });
       toni.Aggiorna();
       Messaggio = Lingua.Istanza.F("regolazione.livelli.salva.fatto", nome);
+
+      //Al posto di quello con lo stesso nome, se c'è
+      static void Metti<T>(List<T> salvati, T nuovo, Func<T, string> nomeDi)
+      {
+         int posto = salvati.FindIndex(p => string.Equals(nomeDi(p), nomeDi(nuovo), StringComparison.CurrentCultureIgnoreCase));
+         if (posto >= 0)
+         {
+            salvati[posto] = nuovo;
+         }
+         else
+         {
+            salvati.Add(nuovo);
+         }
+      }
    }
 
-   private async Task EliminaPredefinitoToni(ToniRegolazioneViewModel toni)
+   private async Task EliminaPredefinitoToni(CanaliRegolazioneViewModel toni)
    {
-      if (toni.Salvato is not PredefinitoToni salvato)
+      if (toni.Salvato is not string nome)
       {
          Messaggio = Lingua.Istanza.T("regolazione.livelli.elimina.nessuno", "Si eliminano solo i predefiniti salvati da te: prima sceglilo dall'elenco");
          return;
       }
 
-      if (RichiestaConferma is null || await RichiestaConferma(Lingua.Istanza.T("layer.adjustment.preset.delete", "Elimina predefinito"), Lingua.Istanza.F("regolazione.livelli.elimina.domanda", salvato.Nome)))
+      if (RichiestaConferma is null || await RichiestaConferma(Lingua.Istanza.T("layer.adjustment.preset.delete", "Elimina predefinito"), Lingua.Istanza.F("regolazione.livelli.elimina.domanda", nome)))
       {
-         CambiaOpzioneRegolazioni(o => _ = o.PredefinitiToni.Remove(salvato));
+         CambiaOpzioneRegolazioni(o => _ = toni.Attuali is CurveTonali ? o.PredefinitiCurve.RemoveAll(p => p.Nome == nome) : o.PredefinitiToni.RemoveAll(p => p.Nome == nome));
          toni.Aggiorna();
       }
    }
 
-   private async Task CaricaToni(DocumentoViewModel documento, ToniRegolazioneViewModel toni)
+   private async Task CaricaToni(DocumentoViewModel documento, CanaliRegolazioneViewModel toni)
    {
-      string titolo = Lingua.Istanza.T("regolazione.livelli.carica", "Carica valori di Livelli");
-      if (RegolazioniDaCambiare(documento).Count == 0 || RichiestaFileToni is null || await RichiestaFileToni(titolo, null) is not string percorso)
+      string titolo = Lingua.Istanza.T(toni.Chiave + ".carica");
+      if (RegolazioniDaCambiare(documento).Count == 0 || RichiestaFileToni is null || await RichiestaFileToni(titolo, null, toni) is not string percorso)
       {
          return;
       }
 
       try
       {
-         toni.Usa(FileToni.Leggi(percorso));
+         toni.Usa(toni.Leggi(percorso));
          Messaggio = Lingua.Istanza.F("regolazione.livelli.carica.fatto", Path.GetFileName(percorso));
       }
       catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
       {
-         Log.Warning(ex, "Valori dei livelli non letti da {File}", percorso);
-         Avviso?.Invoke(titolo, Lingua.Istanza.F("regolazione.livelli.carica.errore", Path.GetFileName(percorso)));
+         Log.Warning(ex, "Valori della regolazione non letti da {File}", percorso);
+         Avviso?.Invoke(titolo, Lingua.Istanza.F(toni.Chiave + ".carica.errore", Path.GetFileName(percorso)));
       }
    }
 
-   private async Task EsportaToni(ToniRegolazioneViewModel toni)
+   private async Task EsportaToni(CanaliRegolazioneViewModel toni)
    {
       _factory.Proprieta.Regolazione.ConfermaInSospeso();
-      string titolo = Lingua.Istanza.T("regolazione.livelli.esporta", "Salva valori di Livelli");
-      if (toni.Valori is not LivelliTonali valori || RichiestaFileToni is null || await RichiestaFileToni(titolo, toni.Predefinito) is not string percorso)
+      string titolo = Lingua.Istanza.T(toni.Chiave + ".esporta");
+      if (toni.Attuali is not RegolazioneLivello valori || RichiestaFileToni is null || await RichiestaFileToni(titolo, toni.Predefinito, toni) is not string percorso)
       {
          return;
       }
 
       try
       {
-         FileToni.Scrivi(percorso, valori);
+         toni.Scrivi(percorso, valori);
          Messaggio = Lingua.Istanza.F("regolazione.livelli.salva.fatto", Path.GetFileName(percorso));
       }
       catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
       {
-         Log.Warning(ex, "Valori dei livelli non salvati in {File}", percorso);
+         Log.Warning(ex, "Valori della regolazione non salvati in {File}", percorso);
          Avviso?.Invoke(titolo, Lingua.Istanza.F("contorno.salva.errore", Path.GetFileName(percorso)));
       }
    }

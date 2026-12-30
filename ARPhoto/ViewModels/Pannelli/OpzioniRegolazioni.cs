@@ -14,14 +14,20 @@ public sealed class OpzioniRegolazioni
    /// <summary>Aggiungendo o aprendo una regolazione si scrive subito nel suo primo campo</summary>
    public bool SelezionaParametro { get; set; } = true;
 
-   /// <summary>Con i livelli tonali: muovendo il nero o il bianco si vedono i punti tagliati, senza tenere Alt</summary>
+   /// <summary>Con i livelli tonali e le curve: muovendo il nero o il bianco si vedono i punti tagliati, senza tenere Alt</summary>
    public bool MostraTaglio { get; set; }
 
-   /// <summary>Come si scelgono i valori automatici dei livelli tonali, e dove portano i contagocce</summary>
+   /// <summary>Come si scelgono i valori automatici dei livelli tonali e delle curve, e dove portano i contagocce</summary>
    public OpzioniToni Toni { get; set; } = new();
 
    /// <summary>I valori dei livelli tonali salvati dall'utente</summary>
    public List<PredefinitoToni> PredefinitiToni { get; set; } = [];
+
+   /// <summary>Come si vede il grafico delle curve</summary>
+   public OpzioniCurve Curve { get; set; } = new();
+
+   /// <summary>Le curve salvate dall'utente</summary>
+   public List<PredefinitoCurve> PredefinitiCurve { get; set; } = [];
 
    /// <summary>Il pannello mostra un elenco con i nomi per intero, invece della griglia</summary>
    public bool InElenco { get; set; }

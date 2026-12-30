@@ -3022,7 +3022,7 @@ Con la finestra aperta il pattern si **trascina sul quadro**; rotellina e tasto 
 
 ### 15.40 I livelli di regolazione: Luminosità/contrasto
 
-Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. Le regolazioni pronte sono **Luminosità/contrasto**, che è qui, e **Livelli** (§ 15.41).
+Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. Le regolazioni pronte sono **Luminosità/contrasto**, che è qui, **Livelli** (§ 15.41) e **Curve** (§ 15.43).
 
 <p align="center">
   <img src="immagini/regolazione-luminosita.png" width="95%" alt="Il paesaggio di giorno diventato una sera, con una regolazione Luminosità/contrasto">
@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto** o **Livelli** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli** o **Curve** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli* o *Curve*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3202,6 +3202,83 @@ La regolazione nuova parte dai suoi **valori di partenza**, cioè non cambia anc
 
 > [!TIP]
 > Per confrontare due regolazioni sulla stessa maschera, duplica il livello con <kbd>Ctrl</kbd>+<kbd>J</kbd>, sostituisci la copia e accendi un occhio per volta.
+
+### 15.43 La regolazione Curve
+
+**Curve** decide, tono per tono, che cosa diventa ogni chiaro e ogni scuro. Dove *Livelli* ha tre maniglie, qui si mettono fino a 16 punti: si possono aprire le ombre senza toccare le luci, o cambiare la tinta dei soli mezzi toni. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-curve.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Curve, accanto alle sue Proprietà">
+  <br><em>Figura 15.94 — A sinistra il paesaggio com'era, a destra con una curva a S per il contrasto, il rosso alzato e il blu abbassato. Le linee colorate sono le curve dei canali.</em>
+</p>
+
+**Il grafico**
+
+In orizzontale ci sono i toni di prima, in verticale quelli che diventano. La curva parte come una diagonale: ogni tono resta com'è. Sopra la diagonale l'immagine si schiarisce, sotto si scurisce; dove la curva è ripida il contrasto cresce, dove è piatta cala. Dietro c'è l'istogramma, come nei *Livelli*.
+
+| Gesto | Che cosa fa |
+|---|---|
+| **Clic vicino alla curva** | Aggiunge un punto, che si può subito trascinare |
+| **Trascinare un punto** | Cambia la curva e il quadro insieme. <kbd>Esc</kbd>, prima di lasciarlo, rimette tutto com'era |
+| **Trascinarlo fuori dal grafico**, o <kbd>Ctrl</kbd>+clic | Lo elimina. Due punti restano sempre |
+| <kbd>Shift</kbd>+clic | Sceglie più punti, che si muovono insieme |
+| **Clic lontano dalla curva** | Nessun punto è più scelto |
+| **Frecce** | Muovono i punti scelti di 1, con <kbd>Shift</kbd> di 10 |
+| <kbd>+</kbd> e <kbd>−</kbd>, o <kbd>Pag giù</kbd> e <kbd>Pag su</kbd> | Scelgono il punto dopo o quello prima |
+| <kbd>Canc</kbd> | Elimina i punti scelti |
+
+**Ingresso** e **Uscita**, sotto il grafico, sono i due numeri del punto scelto e si possono scrivere. L'ingresso non può passare quello dei punti accanto.
+
+Le due **maniglie** sotto il grafico sono il nero e il bianco: spostandole verso il centro i toni più scuri diventano neri, i più chiari bianchi. Con <kbd>Alt</kbd> si vedono i **punti tagliati**, e un doppio clic le riporta al loro posto, come nei *Livelli*.
+
+**Gli strumenti**
+
+| Pulsante | Che cosa fa |
+|---|---|
+| **Punti** | Si lavora con i punti. Una curva disegnata a mano diventa quella a punti più vicina |
+| **Matita** | Si disegna la curva a mano. <kbd>Shift</kbd>+clic traccia una retta dall'ultimo punto disegnato |
+| **Ammorbidisci** | Toglie gli spigoli a una curva disegnata a mano. Si può premere più volte |
+| **Rifletti** | Scambia i due assi: quello che la curva schiariva adesso lo scurisce, e il contrario. Solo con una curva a punti |
+| **Regola sull'immagine** (la mano, a destra) | Si trascina in su o in giù un punto del quadro, e il suo tono si schiarisce o si scurisce |
+
+Con **Regola sull'immagine** non serve sapere dove sta un tono nel grafico: si prende il cielo e lo si tira giù. <kbd>Ctrl</kbd>+clic aggiunge un punto alla curva di ogni canale, da muovere poi uno per uno. <kbd>Esc</kbd> lo spegne.
+
+**Canali, contagocce e Auto**
+
+I quattro cerchi, i tre contagocce, *Auto* con le sue opzioni, *Salva predefinito…* ed *Elimina predefinito* funzionano come nei *Livelli* (§ 15.41). Le differenze:
+
+- con tutti i canali insieme si vedono anche le curve dei canali cambiati;
+- **Ripristina solo questo canale**, nel menu **☰**, rimette la diagonale e lascia stare gli altri canali;
+- i valori pronti sono nove: *Negativo a colori*, *Processo incrociato*, *Più scuro*, *Più chiaro*, quattro contrasti e *Negativo*;
+- i file sono `.acv` per le curve a punti e `.amp` per quelle disegnate a mano. Anche altri programmi li sanno leggere.
+
+**Come si vede il grafico**
+
+Nel menu **☰**, in **Vista del grafico**. Le scelte restano per le volte dopo.
+
+<p align="center">
+  <img src="immagini/regolazione-curve-vista.png" width="85%" alt="Le voci di Vista del grafico e due grafici: con la luce e con l'inchiostro">
+  <br><em>Figura 15.95 — Le voci, e la stessa curva in due viste: quantità di luce con la griglia in quarti, inchiostro con la griglia in decimi.</em>
+</p>
+
+| Voce | Che cosa fa |
+|---|---|
+| **Quantità di luce**, **Pigmento o inchiostro** | I numeri vanno da 0 a 255, dal nero al bianco, o sono la percentuale d'inchiostro, dal bianco al nero. L'immagine non cambia |
+| **Griglia in quarti**, **Griglia in decimi** | Quante linee ha il grafico; anche con <kbd>Alt</kbd>+clic |
+| **Curve degli altri canali** | Le linee colorate, con tutti i canali insieme |
+| **Istogramma**, **Diagonale di partenza** | Che cosa si vede dietro la curva |
+| **Linee di incrocio** | Due linee tratteggiate dal punto che si trascina ai bordi |
+| **Sfondo del canale** | Il grafico prende il colore del canale scelto |
+
+**Accendi subito la regolazione sull'immagine**, nello stesso menu **☰**, prepara la mano ogni volta che si seleziona un livello Curve.
+
+**Da sapere**
+
+- Con **più regolazioni Curve selezionate** si vede la curva di quella più in alto, e una modifica dà la stessa curva di quel canale a tutte.
+- In **PSD** e **PSB** resta un livello di regolazione, con i punti di ogni canale. Se una curva è disegnata a mano, nel file lo diventano tutte: il risultato non cambia.
+
+> [!TIP]
+> Per dare contrasto fai una S: un punto a un quarto della curva tirato un po' giù, uno a tre quarti tirato un po' su.
 
 <div style="page-break-after: always;"></div>
 
@@ -3252,7 +3329,7 @@ La regolazione nuova parte dai suoi **valori di partenza**, cioè non cambia anc
 | Porta in primo piano / in fondo | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> |
 | Opacità dei livelli selezionati | <kbd>1</kbd>…<kbd>9</kbd> (10–90%), <kbd>0</kbd> (100%), due cifre veloci (numero intero) |
 | Riempimento dei livelli selezionati | <kbd>Shift</kbd> e i numeri in alto, come l'opacità |
-| Regolazione *Livelli*: tutti i canali / rosso / verde / blu | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
+| Regolazioni *Livelli* e *Curve*: tutti i canali / rosso / verde / blu | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | Metodo di fusione dopo / prima | <kbd>Shift</kbd>+<kbd>più</kbd> / <kbd>Shift</kbd>+<kbd>meno</kbd> |
 | Un metodo di fusione preciso | <kbd>Shift</kbd>+<kbd>Alt</kbd> e una lettera (§ 15.17) |
 | Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
@@ -3312,8 +3389,14 @@ La regolazione nuova parte dai suoi **valori di partenza**, cioè non cambia anc
 | Tenere premuto l'occhio con la freccia, nelle Proprietà di una regolazione | Mostra l'immagine con i valori di prima |
 | <kbd>Alt</kbd> trascinando il nero o il bianco dei *Livelli* | Mostra i punti tagliati |
 | Doppio clic su una maniglia dei *Livelli* | La riporta al suo posto |
-| Clic o trascinamento sul quadro, con un contagocce dei *Livelli* acceso | Usa quel punto come nero, grigio o bianco |
-| Doppio clic su un contagocce dei *Livelli* | Sceglie il colore a cui portare il punto |
+| Clic o trascinamento sul quadro, con un contagocce dei *Livelli* o delle *Curve* acceso | Usa quel punto come nero, grigio o bianco |
+| Doppio clic su un contagocce dei *Livelli* o delle *Curve* | Sceglie il colore a cui portare il punto |
+| Clic vicino alla curva, nel grafico delle *Curve* | Aggiunge un punto, che si trascina |
+| <kbd>Shift</kbd>+clic su un punto della curva | Lo aggiunge a quelli scelti, o lo toglie |
+| <kbd>Ctrl</kbd>+clic su un punto della curva, o trascinarlo fuori dal grafico | Lo elimina |
+| <kbd>Alt</kbd>+clic nel grafico delle *Curve* | Griglia in decimi, o di nuovo in quarti |
+| Trascinare in su o in giù sul quadro, con *Regola sull'immagine* acceso | Schiarisce o scurisce il tono di quel punto |
+| <kbd>Ctrl</kbd>+clic sul quadro, con *Regola sull'immagine* acceso | Aggiunge un punto alla curva di ogni canale |
 | <kbd>Alt</kbd>+clic su *Auto*, nei *Livelli* | Le opzioni dei valori automatici |
 | Trascinare sul quadro, con la finestra di un riempimento sfumatura o pattern aperta | Sposta la sfumatura o il pattern |
 | <kbd>Alt</kbd>+clic su *Tinta unita…*, dal pannello / dal menu | Prima la finestra con le opzioni / subito il colore |
@@ -3412,7 +3495,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti dei *Livelli* salvati | in `impostazioni.json` |
+| Stili aggiunti all'elenco, valori pronti dei *Livelli* e delle *Curve* salvati | in `impostazioni.json` |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -3430,7 +3513,8 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.42). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.43). |
+| **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Istogramma** | Il grafico di quanti punti ha ogni tono, dal nero al bianco (§ 15.41). |
 | **Mezzi toni (gamma)** | I toni fra il nero e il bianco: la gamma li schiarisce o li scurisce senza muovere gli estremi (§ 15.41). |
 | **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
@@ -3477,6 +3561,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Quarantottesima edizione: la regolazione Curve (§ 15.43, figure 15.94 e 15.95); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Quarantasettesima edizione: sostituire una regolazione con un'altra (§ 15.42, figura 15.93); § 15.40 e glossario aggiornati. |
 | Dicembre 2026 | 0.5.0 | Quarantaseiesima edizione: la regolazione Livelli (§ 15.41, figure 15.91 e 15.92); § 15.40, scorciatoie, gesti del mouse, limiti e glossario aggiornati; figura 15.90 rifatta. |
 | Dicembre 2026 | 0.5.0 | Quarantacinquesima edizione: i livelli di regolazione, Luminosità/contrasto, e il pannello Regolazioni (§ 15.40, figure 15.89 e 15.90); §§ 15.1 e 15.15, gesti del mouse, limiti e glossario aggiornati; figura 15.83 rifatta. |

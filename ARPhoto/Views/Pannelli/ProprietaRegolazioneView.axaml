@@ -71,6 +71,7 @@
       </StackPanel>
 
       <pan:ToniRegolazioneView x:Name="Toni" DataContext="{Binding Toni}" IsVisible="{Binding Ha}" />
+      <pan:CurveRegolazioneView x:Name="Curve" DataContext="{Binding Curve}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>

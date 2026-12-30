@@ -50,20 +50,21 @@ public static class RegolazioneLivelli
    }
 
    /// <summary>Ogni livello indicato prende i valori automatici per quello che ha sotto</summary>
-   /// <param name="opzioni">Come si scelgono quelli dei livelli tonali</param>
+   /// <param name="opzioni">Come si scelgono quelli dei livelli tonali e delle curve</param>
    /// <param name="toniDi">Da dove si prendono i toni sotto un livello, se qualcuno li ha già misurati</param>
    public static StatoDocumento Automatiche(StatoDocumento stato, IReadOnlyCollection<int> indici, OpzioniToni opzioni, Func<StatoDocumento, int, ToniSotto>? toniDi = null)
    {
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali)
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali)
          {
             ToniSotto toni = (toniDi ?? Toni)(stato, indice);
             stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
             {
                LuminositaContrasto valori => LuminositaContrasto.Automatica(toni.Grigi, valori.ModoPrecedente),
                LivelliTonali => ToniAutomatici.Di(toni, opzioni),
+               CurveTonali => CurveTonali.Automatiche(toni, opzioni),
                _ => c
             });
          }

@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50.
 
 **File:**
 
@@ -2840,7 +2840,7 @@ public abstract record RegolazioneLivello : RiempimentoLivello
 1. un `record` che deriva da `RegolazioneLivello`, con il suo `Filtro`;
 2. nel catalogo lo stato `Completata` e l'icona, in `NomiRegolazioni` nome, simbolo e valori di partenza (`Neutra`): si accendono i pulsanti, i menu e la voce di *Sostituisci regolazione*;
 3. il ramo in `EseguiRegolazioni`;
-4. i campi in `ProprietaRegolazioneViewModel` (un `CampoRegolazione` per ogni numero) e nella sua View; se ha comandi suoi, in un ViewModel a parte come `ToniRegolazioneViewModel` (§ 9.48);
+4. i campi in `ProprietaRegolazioneViewModel` (un `CampoRegolazione` per ogni numero) e nella sua View; se ha comandi suoi, in un ViewModel a parte come `ToniRegolazioneViewModel` (§ 9.48). Se lavora un canale alla volta deriva da `CanaliRegolazioneViewModel` (§ 9.50) ed entra in `ProprietaRegolazioneViewModel.Parti`: canali, istogramma, valori pronti, contagocce e file ci sono già;
 5. il blocco del PSD in `FormatoPsd.Regolazione`.
 
 > [!NOTE]
@@ -2862,7 +2862,8 @@ public abstract record RegolazioneLivello : RiempimentoLivello
 | `Modello/PredefinitoToni.cs` | Un valore pronto dell'utente, in `OpzioniRegolazioni.PredefinitiToni` |
 | `Servizi/FileToni.cs` | I file `.alv`; gli stessi byte vanno nel PSD |
 | `ViewModels/MainWindowViewModel.LivelliTonali.cs` | I comandi |
-| `ViewModels/Pannelli/ToniRegolazioneViewModel.cs`, `VoceCanaleToni.cs`, `VoceContagocce.cs`, `Views/Pannelli/ToniRegolazioneView` | La parte dei Livelli nelle Proprietà |
+| `ViewModels/Pannelli/CanaliRegolazioneViewModel.cs`, `VoceCanaleToni.cs`, `VoceContagocce.cs`, `Views/Pannelli/CanaliRegolazioneView` | Quello che i Livelli hanno in comune con le Curve (§ 9.50): canali, istogramma, valori pronti, contagocce |
+| `ViewModels/Pannelli/ToniRegolazioneViewModel.cs`, `Views/Pannelli/ToniRegolazioneView` | Le maniglie e i cinque campi dei Livelli |
 | `Views/BarraToni.cs` | Istogramma e maniglie |
 | `ViewModels/OpzioniToniViewModel.cs`, `Views/OpzioniToniWindow` | Le opzioni di *Auto* |
 
@@ -2931,6 +2932,71 @@ if (prima.Contenuto is RegolazioneLivello vecchia && vecchia.GetType() != nuova.
 
 > [!NOTE]
 > Controllato in un programma esterno un PSD con tre regolazioni sostituite (una in un gruppo e nascosta, una ritagliata con opacità, riempimento e densità, una con metodo ed effetti): tipi, nomi, valori e attributi sono giusti. Ridisegnato là, il 99,9% dei punti è uguale o diverso di 1 su 255, e il massimo è 4.
+
+### 9.50 La regolazione Curve (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.curve`, `layer.adjustment.channel.reset`, `layer.adjustment.curve.points`, `.pencil`, `.smooth`, `.reflect`, `.onImage`, `.autoOnImage`, `.light`, `.ink`, `.quarterGrid`, `.tenthGrid`, `.overlays`, `.histogram`, `.baseline`, `.intersection`, `.channelBackground`, `curves.presets.save`, `.load`, `.delete`. I comandi di canali, contagocce, valori pronti e *Auto* sono quelli del § 9.48.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/CurvaCanale.cs` | La curva di un canale, a punti o disegnata a mano: valori, tabella e tutte le modifiche. Immutabile |
+| `Modello/CurveTonali.cs` | `CurveTonali`: quattro curve, il filtro, i nove valori pronti, *Auto* e contagocce |
+| `Modello/PuntiTagliati.cs` | Il filtro che mostra i punti tagliati, in comune con i Livelli |
+| `Modello/PredefinitoCurve.cs` | Una curva salvata dall'utente, in `OpzioniRegolazioni.PredefinitiCurve` |
+| `Servizi/FileCurve.cs` | I file `.acv` e `.amp` e il blocco del PSD |
+| `ViewModels/Pannelli/CanaliRegolazioneViewModel.cs`, `Views/Pannelli/CanaliRegolazioneView` | La base in comune con i Livelli |
+| `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/Pannelli/CurveRegolazioneView` | Punti scelti, prova e conferma, strumenti, strumento sull'immagine, come si vede il grafico |
+| `Views/GraficoCurve.cs` | Il grafico: disegno, mouse e tasti |
+| `ViewModels/MainWindowViewModel.Curve.cs` | I comandi delle sole curve |
+
+**La curva a punti** è una spline cubica naturale (derivata seconda zero ai due capi). Fuori dai capi il valore resta quello del capo. Si arrotonda solo alla fine, e prima cambia il canale, poi la curva di tutti insieme.
+
+```csharp
+public byte[] Tabella() => _tabella ??= [.. Valori.Select(v => (byte)Math.Clamp(Math.Floor(v + 0.5), 0, Massimo))];
+```
+
+I punti sono da 2 a 16, con ingressi tutti diversi. **La curva a mano** è una `Mappa` di 256 valori, senza punti. Una curva è o l'una o l'altra:
+
+| Metodo | Che cosa fa |
+|---|---|
+| `ConPunto`, `Senza`, `Sposta` | Aggiunge, toglie, muove i punti. Un punto non passa mai i suoi vicini |
+| `Disegnata` | Il segno della matita fra due posti; una curva a punti diventa prima una mappa |
+| `Ammorbidita` | Tre medie di 11 toni; oltre i bordi i valori si riflettono intorno al capo, che così resta fermo |
+| `Riflessa` | Scambia ingresso e uscita. Se due punti finirebbero sullo stesso ingresso li allontana di 4 |
+| `InPunti` | I punti di una curva a punti vicina alla mappa |
+| `DaToni`, `Estremi` | Il passaggio da e verso i cinque valori dei Livelli, per *Auto* e contagocce |
+
+**La base in comune.** `CanaliRegolazioneViewModel` tiene ciò che non dipende dal tipo di valori e chiede il resto a chi deriva:
+
+```csharp
+protected abstract bool Sua(RegolazioneLivello regolazione);
+protected abstract IReadOnlyList<byte[]> Tabelle(RegolazioneLivello valori);
+protected abstract RegolazioneLivello DalColore(RegolazioneLivello valori, PuntoToni punto, SKColor colore, OpzioniToni opzioni);
+public abstract RegolazioneLivello Leggi(string percorso);
+```
+
+I comandi della finestra lavorano su `ProprietaRegolazioneViewModel.ACanali`, la parte che si vede, senza sapere se sono Livelli o Curve.
+
+**Provare e confermare.** Il grafico non cambia mai il documento da solo. `Prova(curva, posti)` mostra la curva sul quadro e nel grafico; `Conferma` la scrive, `AnnullaProva` torna indietro. `Mostrata` comprende anche il valore che si sta provando in *Ingresso* o *Uscita*, così campi e grafico si muovono insieme. I punti scelti sono posti nell'elenco: se la curva cambia per altre vie (*Auto*, un contagocce, *Annulla*) `Aggiorna` li dimentica, a meno che siano cambiati solo loro.
+
+**I tasti.** <kbd>Canc</kbd> ed <kbd>Esc</kbd> sono anche della finestra, che li ascolta prima dei controlli. `MainWindow.Finestra_KeyDownTastiVista` chiede prima a `GraficoCurve.PrendeTasto`: con il fuoco nel grafico <kbd>Canc</kbd> è sempre suo, anche senza punti scelti, altrimenti premuto due volte eliminerebbe il livello.
+
+**Lo strumento sull'immagine** è un `IScelteSulQuadro` come i contagocce. Il tono di un colore, con tutti i canali insieme, è la sua luminanza (0,30 · 0,59 · 0,11) dopo le curve di ogni canale. Un punto a 4 toni o meno si riusa, altrimenti se ne aggiunge uno. Trascinando, un tono vale un punto dello schermo a ogni zoom.
+
+**Luce o inchiostro** è solo un modo di mostrare: `AMostrato` e `DaMostrato` traducono i numeri, `GraficoCurve.X` e `Y` girano gli assi. Il modello conserva sempre toni da 0 a 255.
+
+**I file.** `.acv` ha la versione, cinque curve (l'ultima neutra) e per ogni punto prima l'uscita e poi l'ingresso, a 16 bit. `.amp` ha 256 byte per canale. Se una curva è a mano si propone `.amp`, che le tiene tutte.
+
+**In PSD e PSB** il blocco è `curv`: un segno (0 a punti, 1 a mano), i canali cambiati e le loro curve, poi gli stessi dati dopo la sigla `Crv `. Se un canale è a mano, diventano mappe anche gli altri.
+
+> [!NOTE]
+> Confronto con un programma esterno. Tabelle: 69.888 valori di 91 curve, tutti uguali; uguali anche *Ammorbidisci*, i blocchi `curv` e i nove file `.acv`. I colori di 406 PSD (valori, 26 metodi, maschere, ritagli, gruppi, effetti, canali, soglie, più regolazioni insieme): 260 entro 4 livelli su 255 e 302 entro 8.
+>
+> Le altre differenze vengono dai colori sotto, che possono arrivare diversi di 1: una curva ripida ingrandisce quell'1, anche fino a 255 dove passa da nero a bianco. Tenendo conto di quel ±1, tutti i 90 casi di soli valori coincidono, e degli altri 316 restano fuori 27, con lo 0,05% dei punti: quasi tutti con due curve una sull'altra e un livello mezzo trasparente in mezzo, o con *Colore più scuro* e *Colore più chiaro*. I 50 PSB di prova danno gli stessi punti dei PSD.
+>
+> *Auto* con *Luminosità e contrasto* segue una regola di ARPhoto: altri programmi possono dare punti diversi.
 
 <div style="page-break-after: always;"></div>
 
@@ -3158,7 +3224,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/` | `ModoSchermo`, `ColoreTavolo`, `FormatoSalvataggio`, `RispostaChiusura`, `UnitaMisura`, `UnitaRisoluzione`, `ContenutoSfondo`, `OrigineIstantanea`, `DimensioneMiniatura`, `ContenutoMiniatura`, `MetodoFusione`, `ColoreLivello`, `Disposizione`, `BlocchiLivello`, `TipoUnione`, `CriterioFiltro`, `TipoLivello`, `AttributoLivello`, `FormaContenuto`, `TintaContenuto`, `StatoAggiornamento`, `ControlloAggiornamenti`, `RispostaGruppo`, `TipoMaschera`, `VistaMaschera`, `SceltaDomanda`, `Foratura`, `CanaliFusione`, `CanaleFondiSe`, `TipoEffetto`, `StileSmusso`, `TecnicaSmusso`, `PosizioneTraccia`, `ParteEffetto` |
 | `ARPhoto/Lingue/it.json`, `en.json` | Testi inclusi |
 | `ARPhoto/Localizzazione/` | `Lingua`, `TExtension`, `EsportaTesti` |
-| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `RegolazioneLivello`, `RegolazioneLivelli`, `LivelliTonali`, `ToniSotto`, `ToniAutomatici`, `PredefinitoToni`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `RiempimentoLivello`, `RiempimentoLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
+| `ARPhoto/Modello/` | `Documento`, `StatoDocumento`, `Livello`, `Cronologia`, `OpzioniCronologia`, `RotazioneImmagine`, `VisibilitaLivelli`, `MiniaturaLivello`, `NuovoLivello`, `EliminaLivelli`, `DuplicaLivelli`, `RinominaLivelli`, `SfondoLivello`, `SelezioneLivelli`, `DisponiLivelli`, `AspettoLivelli`, `PercentualeLivelli`, `BlocchiLivelli`, `ColoreLivelli`, `FiltroLivelli`, `UnisciLivelli`, `PulisciLivelli`, `RegolazioneLivello`, `RegolazioneLivelli`, `LivelliTonali`, `ToniSotto`, `ToniAutomatici`, `PredefinitoToni`, `CurvaCanale`, `CurveTonali`, `PredefinitoCurve`, `PuntiTagliati`, `DescriviLivello`, `GruppiLivelli`, `AlberoLivelli`, `CollegaLivelli`, `MascheraLivello`, `MascheraLivelli`, `RiempimentoLivello`, `RiempimentoLivelli`, `ProprietaMaschera`, `SfumaMaschera`, `RitaglioLivelli`, `Fusione` (anche `Fusione.Avanzata.cs`, `Fusione.Effetti.cs`, `Fusione.Tracce.cs`, `Fusione.Ombre.cs`, `Fusione.Rilievi.cs` e `Fusione.Livelli.cs`), `FormaTraccia`, `FormaOmbra`, `FormaRilievo`, `Contorno`, `ContorniInclusi`, `LuceGlobale`, `FusioneAvanzata`, `SoglieFusione`, `EffettiLivello`, `StileCopiato`, `GestioneStile`, `StilePronto`, `StiliInclusi`, `LimitiEffetti`, `ScalaEffetti`, `CreaLivelli`, `StileLivello`, `FormatoDocumento`, `Misure` |
 | `ARPhoto/Servizi/ImpostazioniService.cs` | Impostazioni utente |
 | `ARPhoto/Servizi/LetturaImmagini.cs` | Apertura dei file |
 | `ARPhoto/Servizi/SalvataggioImmagini.cs` | Elenco dei formati, scrittura sicura, codifica in memoria |
@@ -3208,7 +3274,10 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/SceltaPatternViewModel.cs`, `ISceltaPattern.cs`, `Views/PatternRiempimentoWindow.axaml` | Il pattern di un livello di riempimento (§ 9.46) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Regolazioni.cs`, `ViewModels/Pannelli/RegolazioniViewModel.cs`, `ProprietaRegolazioneViewModel.cs`, `CampoRegolazione.cs`, `NomiRegolazioni.cs`, `OpzioniRegolazioni.cs` | I livelli di regolazione: comandi, pannello e Proprietà (§ 9.47), cambio di tipo (§ 9.49) |
 | `ARPhoto/Modello/LivelliTonali.cs`, `ToniSotto.cs`, `ToniAutomatici.cs`, `PredefinitoToni.cs`, `Servizi/FileToni.cs` | La regolazione Livelli: valori, istogramma, automatici, file `.alv` (§ 9.48) |
-| `ARPhoto/ViewModels/MainWindowViewModel.LivelliTonali.cs`, `ViewModels/OpzioniToniViewModel.cs`, `ViewModels/Pannelli/ToniRegolazioneViewModel.cs`, `VoceCanaleToni.cs`, `VoceContagocce.cs`, `Views/BarraToni.cs`, `Views/OpzioniToniWindow.axaml`, `Views/Pannelli/ToniRegolazioneView.axaml` | La regolazione Livelli: comandi, Proprietà, istogramma con le maniglie, opzioni di Auto (§ 9.48) |
+| `ARPhoto/ViewModels/MainWindowViewModel.LivelliTonali.cs`, `ViewModels/OpzioniToniViewModel.cs`, `ViewModels/Pannelli/ToniRegolazioneViewModel.cs`, `Views/BarraToni.cs`, `Views/OpzioniToniWindow.axaml`, `Views/Pannelli/ToniRegolazioneView.axaml` | La regolazione Livelli: comandi (anche delle Curve), Proprietà, istogramma con le maniglie, opzioni di Auto (§ 9.48) |
+| `ARPhoto/ViewModels/Pannelli/CanaliRegolazioneViewModel.cs`, `VoceCanaleToni.cs`, `VoceContagocce.cs`, `Views/Pannelli/CanaliRegolazioneView.axaml` | Quello che Livelli e Curve hanno in comune: canali, istogramma, valori pronti, contagocce (§ 9.50) |
+| `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
+| `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
 | `ARPhoto/ViewModels/Pannelli/ProprietaRiempimentoViewModel.cs`, `CampoStesura.cs`, `CampioneRiempimento.cs` | Le parti comuni ai riempimenti nelle Proprietà e la loro miniatura (§§ 9.45 e 9.46) |
 | `ARPhoto/ViewModels/Pannelli/ProprietaSfumaturaViewModel.cs`, `ProprietaPatternViewModel.cs`, `Views/Pannelli/ProprietaSfumaturaView.axaml`, `ProprietaPatternView.axaml` | La sfumatura e il pattern nelle Proprietà (§§ 9.45 e 9.46) |
 | `ARPhoto/Views/BarraSoglie.cs` | La barra di Fondi se, con i cursori divisibili (§ 9.31) |
@@ -3254,7 +3323,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3283,11 +3352,13 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | Aprendo una finestra da una tendina (`Flyout`) la tendina si chiude, e il suo `DataContext` diventa `null`. | Prendere il ViewModel prima, e passarlo come parametro ai metodi che continuano dopo la finestra (`ElencoGruppiView`). |
 | Un suggerimento di più righe aperto da una tendina perde l'ultima. | Una `TextBlock` con `TextWrapping="NoWrap"` per ogni riga (`ElencoGruppiView`). |
 | Il trattino basso in un titolo di menu diventa tasto di accesso. | Raddoppiarlo (`__`). |
+| <kbd>Canc</kbd> con il fuoco in un controllo elimina il livello: la finestra lo ascolta in `Tunnel`, prima del controllo. | Il controllo dice se il tasto è suo, e la finestra glielo chiede (`GraficoCurve.PrendeTasto`, § 9.50). |
 
 ## Appendice D — Cronologia delle edizioni
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Curve: § 9.50, `CurvaCanale`, `CurveTonali`, `GraficoCurve`, `CanaliRegolazioneViewModel` in comune con i Livelli, file `.acv` e `.amp`, blocco `curv` del PSD; §§ 9.47 e 9.48, mappa dei file, prefissi e insidie aggiornati. |
 | Dicembre 2026 | Sostituisci regolazione: § 9.49, `RegolazioneLivelli.Sostituisci`, `NomiRegolazioni.Neutra` e `VoceSostituisci`; § 9.47 (come si aggiunge una regolazione) e mappa dei file aggiornati. |
 | Dicembre 2026 | La regolazione Livelli: § 9.48, `LivelliTonali`, `ToniAutomatici`, `BarraToni`, contagocce come `IScelteSulQuadro` senza finestra, file `.alv` e blocco `levl` del PSD, `RegolazioneLivelli.Chiave`, mappa dei file, prefisso `opzioniToni.`. |
 | Dicembre 2026 | I livelli di regolazione, Luminosità/contrasto: § 9.47, `RegolazioneLivello`, `RegolazioneLivelli`, `Fusione.Regolazioni`, pannello Regolazioni, blocchi `brit` e `CgEd` del PSD, mappa dei file, prefissi `regolazione.` e `regolazioni.`. Poi gli effetti di una regolazione dentro un gruppo che attraversa (`StendiNelGruppo`). |

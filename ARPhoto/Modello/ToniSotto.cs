@@ -10,12 +10,13 @@ public sealed record ToniSotto(double[] Grigi, double[][] Canali, double[][] Som
    public double[] Insieme => [.. Enumerable.Range(0, ToniCanale.Toni).Select(v => Canali.Sum(c => c[v]))];
 
    /// <summary>I tre canali insieme dopo che ognuno è cambiato: è quello che arriva ai valori di tutti</summary>
-   public double[] Dopo(LivelliTonali livelli)
+   /// <param name="tabelle">Quello che diventa ogni tono del rosso, del verde e del blu</param>
+   public double[] Dopo(IReadOnlyList<byte[]> tabelle)
    {
       double[] insieme = new double[ToniCanale.Toni];
       for (int c = 0; c < Canali.Length; c++)
       {
-         byte[] tabella = livelli.Canali[c + 1].Tabella();
+         byte[] tabella = tabelle[c];
          for (int v = 0; v < tabella.Length; v++)
          {
             insieme[tabella[v]] += Canali[c][v];

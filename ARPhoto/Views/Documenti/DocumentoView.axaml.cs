@@ -248,7 +248,7 @@ public partial class DocumentoView : UserControl
       Operazione operazione = tasti.IsMiddleButtonPressed ? Operazione.Sposta
          : tasti.IsLeftButtonPressed ? OperazioneDelTastoSinistro(e.KeyModifiers)
          : Operazione.Nessuna;
-      if (operazione == Operazione.Nessuna || (operazione == Operazione.Scelta && _documento.Scelte?.PremiQuadro(_documento.PuntoDocumento(e.GetPosition(Tavolo))) != true))
+      if (operazione == Operazione.Nessuna || (operazione == Operazione.Scelta && _documento.Scelte?.PremiQuadro(_documento.PuntoDocumento(e.GetPosition(Tavolo)), e.KeyModifiers) != true))
       {
          return;
       }

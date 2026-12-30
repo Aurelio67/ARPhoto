@@ -191,7 +191,7 @@ public sealed class BarraToni : Control
       {
          Rect zona = new(Margine, 0.5, Lunghezza, alto - 0.5);
          context.DrawRectangle(Sfondo, null, zona);
-         DisegnaIstogramma(context, zona);
+         DisegnaIstogramma(context, zona, Istogramma, Tinta);
          context.DrawRectangle(null, bordo, zona);
       }
 
@@ -231,9 +231,9 @@ public sealed class BarraToni : Control
    private static readonly IBrush _contorno = new SolidColorBrush(Color.FromRgb(150, 150, 150)).ToImmutable();
 
    //I picchi isolati (un fondo bianco, una zona piatta) non schiacciano il resto: l'altezza si misura senza di loro
-   private void DisegnaIstogramma(DrawingContext context, Rect zona)
+   internal static void DisegnaIstogramma(DrawingContext context, Rect zona, IReadOnlyList<double>? istogramma, IBrush? tinta)
    {
-      if (Istogramma is not { Count: ToniCanale.Toni } valori || valori.Max() is not (> 0 and double massimo))
+      if (istogramma is not { Count: ToniCanale.Toni } valori || valori.Max() is not (> 0 and double massimo))
       {
          return;
       }
@@ -257,7 +257,7 @@ public sealed class BarraToni : Control
          g.EndFigure(isClosed: true);
       }
 
-      context.DrawGeometry(Tinta, null, forma);
+      context.DrawGeometry(tinta, null, forma);
    }
 
    #endregion

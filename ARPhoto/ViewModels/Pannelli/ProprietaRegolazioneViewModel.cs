@@ -24,6 +24,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Contrasto = new(this, "regolazione.contrasto.campo", r => (r as LuminositaContrasto)?.Contrasto,
          (r, v) => r is LuminositaContrasto l ? (l with { Contrasto = (int)v }).NeiLimiti() : r, r => LuminositaContrasto.LimitiContrasto(((LuminositaContrasto)r).ModoPrecedente));
       Toni = new(this, () => _pannello.Documento);
+      Curve = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -61,10 +62,29 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>I valori dei livelli tonali</summary>
    public ToniRegolazioneViewModel Toni { get; }
 
-   private IEnumerable<CampoRegolazione> Campi => [Luminosita, Contrasto, .. Toni.Campi];
+   /// <summary>Le curve</summary>
+   public CurveRegolazioneViewModel Curve { get; }
 
-   /// <summary>Il campo in cui si comincia a scrivere</summary>
-   public CampoRegolazione PrimoCampo => Toni.Ha ? Toni.Nero : Luminosita;
+   /// <summary>Le parti delle regolazioni che cambiano un canale alla volta</summary>
+   public IReadOnlyList<CanaliRegolazioneViewModel> Parti => [Toni, Curve];
+
+   /// <summary>Quella che si vede; null se la regolazione è un'altra</summary>
+   public CanaliRegolazioneViewModel? ACanali => Parti.FirstOrDefault(p => p.Ha);
+
+   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto];
+
+   /// <summary>Si comincia a regolare: il fuoco va nel primo campo o, con le curve, nel grafico</summary>
+   public void Scrivi()
+   {
+      if (Curve.Ha)
+      {
+         Curve.VaiAlGrafico();
+      }
+      else
+      {
+         (Toni.Ha ? Toni.Nero : Luminosita).Scrivi();
+      }
+   }
 
    /// <summary>I pulsanti in fondo; quello dello stato precedente è a parte, perché vale finché resta premuto</summary>
    public IReadOnlyList<PulsanteLivelli> Comandi { get; }
@@ -98,8 +118,8 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Sono Luminosità/contrasto: si vedono i loro campi</summary>
    public bool ConLuminosita => Regolazioni is { Count: > 0 } r && r[^1] is LuminositaContrasto;
 
-   /// <summary>Sono livelli tonali: si vedono il loro istogramma e i loro campi</summary>
-   public bool ConToni => Toni.Ha;
+   /// <summary>Sono livelli tonali o curve: i valori automatici si scelgono con le stesse opzioni, e ci sono quelli pronti</summary>
+   public bool ConToni => ACanali is not null;
 
    public string SuggerimentoAuto => Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
@@ -183,10 +203,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       scrivi.Spuntata = SelezionaParametro?.Invoke() == true;
       VoceMenu taglio = voce("layer.adjustment.showClipping", true);
       taglio.Spuntata = Toni.TaglioSempre;
-      IReadOnlyList<VoceMenu> sue = !ConToni ? [modo] :
+      IReadOnlyList<VoceMenu> sue = ACanali is not CanaliRegolazioneViewModel parte ? [modo] :
       [
-         voce("layer.adjustment.autoOptions", Puo), taglio, VoceMenu.Separatore,
-         voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", Toni.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
+         voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && parte.CanaleModificato), taglio, VoceMenu.Separatore,
+         .. Curve.Ha ? Curve.VociMenu(voce) : [],
+         voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", parte.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
       ];
       return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];
    }
@@ -210,6 +231,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       {
          campo.Conferma();
       }
+
+      foreach (CanaliRegolazioneViewModel parte in Parti)
+      {
+         parte.ConfermaInSospeso();
+      }
    }
 
    internal void Lascia()
@@ -217,6 +243,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       foreach (CampoRegolazione campo in Campi)
       {
          campo.Lascia();
+      }
+
+      foreach (CanaliRegolazioneViewModel parte in Parti)
+      {
+         parte.Lascia();
       }
    }
 
@@ -226,6 +257,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       {
          campo.Annulla();
       }
+
+      foreach (CanaliRegolazioneViewModel parte in Parti)
+      {
+         parte.Annulla();
+      }
    }
 
    internal void Aggiorna()
@@ -234,6 +270,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Luminosita.Aggiorna();
       Contrasto.Aggiorna();
       Toni.Aggiorna();
+      Curve.Aggiorna();
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaAttivo();
@@ -247,6 +284,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Luminosita.AggiornaTesti();
       Contrasto.AggiornaTesti();
       Toni.AggiornaTesti();
+      Curve.AggiornaTesti();
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaTesti();

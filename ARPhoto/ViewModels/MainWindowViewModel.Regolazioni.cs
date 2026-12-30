@@ -23,25 +23,33 @@ public sealed partial class MainWindowViewModel
       regolazione.SelezionaParametro = () => OpzioniRegolazioni.SelezionaParametro;
       regolazione.Usa = CambiaRegolazione;
       regolazione.Sostituisci = SostituisciRegolazione;
-      ToniRegolazioneViewModel toni = regolazione.Toni;
-      toni.Opzioni = () => _toni;
-      toni.Salvati = () => OpzioniRegolazioni.PredefinitiToni;
-      toni.MostraTaglio = () => OpzioniRegolazioni.MostraTaglio;
-      toni.CambiaDestinazione = punto => _ = CambiaDestinazioneContagocce(punto);
-      toni.ContagocceSpento = suggerimento => Messaggio = Messaggio == suggerimento ? string.Empty : Messaggio;
+      foreach (CanaliRegolazioneViewModel parte in regolazione.Parti)
+      {
+         parte.Opzioni = () => _toni;
+         parte.MostraTaglio = () => OpzioniRegolazioni.MostraTaglio;
+         parte.CambiaDestinazione = punto => _ = CambiaDestinazioneContagocce(punto);
+         parte.ContagocceSpento = suggerimento => Messaggio = Messaggio == suggerimento ? string.Empty : Messaggio;
+      }
+
+      regolazione.Toni.Salvati = () => OpzioniRegolazioni.PredefinitiToni.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
+      regolazione.Curve.Salvati = () => OpzioniRegolazioni.PredefinitiCurve.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
+      regolazione.Curve.Vista = () => OpzioniRegolazioni.Curve;
       _toni = OpzioniRegolazioni.Toni.NeiLimiti();
       //Con un altro strumento il quadro torna suo
       PropertyChanged += (_, e) =>
       {
          if (e.PropertyName == nameof(StrumentoAttivo))
          {
-            toni.LasciaContagocce();
+            foreach (CanaliRegolazioneViewModel parte in regolazione.Parti)
+            {
+               parte.LasciaContagocce();
+            }
          }
       };
    }
 
-   /// <summary>Esc: annulla quello che un contagocce del pannello Proprietà sta provando, o lo spegne; falso se non ce n'è uno acceso</summary>
-   public bool AnnullaContagocce() => _factory.Proprieta.Regolazione.Toni.AnnullaContagocce();
+   /// <summary>Esc: annulla quello che un contagocce, o lo strumento sull'immagine, del pannello Proprietà sta provando, o lo spegne; falso se non ce n'è uno acceso</summary>
+   public bool AnnullaContagocce() => _factory.Proprieta.Regolazione.Parti.Any(p => p.AnnullaContagocce());
 
    /// <summary>Comandi dei livelli di regolazione; false se la funzione non è di questa parte</summary>
    private bool EseguiRegolazioni(Funzione funzione)
@@ -49,7 +57,7 @@ public sealed partial class MainWindowViewModel
       ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
       switch (funzione.Id)
       {
-         case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli":
+         case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":
@@ -69,12 +77,23 @@ public sealed partial class MainWindowViewModel
             return true;
          case "layer.adjustment.autoOptions" or "layer.adjustment.preset.save" or "layer.adjustment.preset.delete" or "layer.adjustment.preset.load" or "layer.adjustment.preset.export"
               or "layer.adjustment.channel.rgb" or "layer.adjustment.channel.red" or "layer.adjustment.channel.green" or "layer.adjustment.channel.blue"
-              or "layer.adjustment.dropper.black" or "layer.adjustment.dropper.gray" or "layer.adjustment.dropper.white":
+              or "layer.adjustment.dropper.black" or "layer.adjustment.dropper.gray" or "layer.adjustment.dropper.white" or "layer.adjustment.channel.reset":
             EseguiToni(funzione.Id);
+            return true;
+         case "curves.presets.save" or "curves.presets.load" or "curves.presets.delete":
+            if (ConCurve())
+            {
+               EseguiToni(funzione.Id.Replace("curves.presets.", "layer.adjustment.preset."));
+            }
+
+            return true;
+         case string id when id.StartsWith("layer.adjustment.curve.", StringComparison.Ordinal):
+            EseguiCurve(id);
             return true;
          case "layer.adjustment.showClipping":
             CambiaOpzioneRegolazioni(o => o.MostraTaglio = !o.MostraTaglio);
             regolazione.Toni.AggiornaTaglio();
+            regolazione.Curve.AggiornaTaglio();
             return true;
          case "layer.adjustment.reset":
             if (DocumentoPerCronologia is DocumentoViewModel documento && RegolazioniDaCambiare(documento) is { Count: > 0 } indici)
@@ -193,10 +212,10 @@ public sealed partial class MainWindowViewModel
 
       MostraAreaDiLavoro();
       _factory.MostraPannello("proprieta");
-      if (scrivi && _factory.Proprieta.Regolazione.PrimoCampo.Possibile)
+      if (scrivi && _factory.Proprieta.Regolazione.Puo)
       {
          //Se il pannello era dietro un altro i suoi campi non ci sono ancora: si aspetta che si veda. E se chi aveva il fuoco è sparito (un contagocce), che il fuoco si sia fermato
-         Dispatcher.UIThread.Post(_factory.Proprieta.Regolazione.PrimoCampo.Scrivi, DispatcherPriority.ContextIdle);
+         Dispatcher.UIThread.Post(_factory.Proprieta.Regolazione.Scrivi, DispatcherPriority.ContextIdle);
       }
    }
 
