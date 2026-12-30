@@ -9,6 +9,9 @@ public static class RegolazioneLivelli
    //Quanto basta per un istogramma: oltre si riduce
    private const int LatoIstogramma = 1024;
 
+   //Sotto questo tono un colore non si riconosce
+   private const int Buio = 25;
+
    /// <summary>Posti dei livelli selezionati con una regolazione dello stesso tipo della più alta, anche se bloccati</summary>
    public static IReadOnlyList<int> Selezionate(StatoDocumento stato)
    {
@@ -57,7 +60,7 @@ public static class RegolazioneLivelli
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce)
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori)
          {
             ToniSotto toni = (toniDi ?? Toni)(stato, indice);
             stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
@@ -66,6 +69,7 @@ public static class RegolazioneLivelli
                LivelliTonali => ToniAutomatici.Di(toni, opzioni),
                CurveTonali => CurveTonali.Automatiche(toni, opzioni),
                EsposizioneLuce => EsposizioneLuce.Automatica(toni),
+               VividezzaColori => VividezzaColori.Automatica(toni.Intensita),
                _ => c
             });
          }
@@ -91,7 +95,7 @@ public static class RegolazioneLivelli
 
       MascheraLivello? maschera = MascheraLivelli.Attiva(stato.Livelli[indice]);
       SKBitmap? grigi = maschera?.Visti;
-      double[] istogramma = new double[Quanti];
+      double[] istogramma = new double[Quanti], intensita = new double[Quanti];
       double[][] canali = [new double[Quanti], new double[Quanti], new double[Quanti]], somme = [new double[Quanti], new double[Quanti], new double[Quanti]];
       ReadOnlySpan<byte> pixel = sotto.GetPixelSpan(), velo = grigi is null ? default : grigi.GetPixelSpan();
       for (int y = 0; y < sotto.Height; y++)
@@ -115,6 +119,12 @@ public static class RegolazioneLivelli
             double tono = ((0.3 * punto[2]) + (0.59 * punto[1]) + (0.11 * punto[0])) * (Quanti - 1) / punto[3];
             int grigioTondo = (int)Math.Clamp(Math.Round(tono), 0, Quanti - 1);
             istogramma[grigioTondo] += peso;
+            int alto = Math.Max(punto[0], Math.Max(punto[1], punto[2])), basso = Math.Min(punto[0], Math.Min(punto[1], punto[2]));
+            if (alto * (Quanti - 1) > Buio * punto[3])
+            {
+               intensita[(int)Math.Round((1 - Math.Pow(basso / (double)alto, EsposizioneLuce.Curva)) * (Quanti - 1))] += peso;
+            }
+
             for (int c = 0; c < canali.Length; c++)
             {
                int valore = Math.Min(((punto[2 - c] * (Quanti - 1)) + (punto[3] / 2)) / punto[3], Quanti - 1);
@@ -124,7 +134,7 @@ public static class RegolazioneLivelli
          }
       }
 
-      return new(istogramma, canali, somme);
+      return new(istogramma, canali, somme) { Intensita = intensita };
    }
 
    /// <summary>L'immagine sotto il livello, a grandezza piena: da qui i contagocce prendono i colori, com'erano prima della regolazione. La libera chi la chiede</summary>

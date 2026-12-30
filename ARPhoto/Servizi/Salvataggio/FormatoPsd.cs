@@ -321,6 +321,19 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is VividezzaColori vividezza)
+      {
+         (string Chiave, int Valore)[] voci = [.. new[] { ("vibrance", vividezza.Vividezza), ("Strt", vividezza.Saturazione) }.Where(v => v.Item2 != 0)];
+         Descritta(e, "8BIMvibA"u8, voci.Length, d =>
+         {
+            foreach ((string chiave, int valore) in voci)
+            {
+               d.Intero(chiave, valore);
+            }
+         });
+         return;
+      }
+
       if (regolazione is not LuminositaContrasto valori)
       {
          throw new NotSupportedException(regolazione.GetType().Name);
@@ -338,24 +351,33 @@ internal static partial class FormatoPsd
          return;
       }
 
+      Descritta(e, "8BIMCgEd"u8, 7, d =>
+      {
+         d.Intero("Vrsn", 1);
+         d.Intero("Brgh", valori.Luminosita);
+         d.Intero("Cntr", valori.Contrasto);
+         d.Intero("means", Media);
+         d.Vero("Lab ", false);
+         d.Vero("useLegacy", false);
+         d.Vero("Auto", false);
+      });
+   }
+
+   //Un blocco con un descrittore solo, riempito fino a un multiplo di quattro
+   private static void Descritta(Scrittore e, ReadOnlySpan<byte> firma, int voci, Action<Descrittore> scrivi)
+   {
       using MemoryStream blocco = new();
       Scrittore s = new(blocco);
       s.U32(16);
       Descrittore d = new(s);
-      d.Inizio("null", 7);
-      d.Intero("Vrsn", 1);
-      d.Intero("Brgh", valori.Luminosita);
-      d.Intero("Cntr", valori.Contrasto);
-      d.Intero("means", Media);
-      d.Vero("Lab ", false);
-      d.Vero("useLegacy", false);
-      d.Vero("Auto", false);
+      d.Inizio("null", voci);
+      scrivi(d);
       while (blocco.Length % 4 != 0)
       {
          blocco.WriteByte(0);
       }
 
-      e.Byte("8BIMCgEd"u8);
+      e.Byte(firma);
       e.U32((uint)blocco.Length);
       e.Byte(blocco.ToArray());
    }

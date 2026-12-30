@@ -62,7 +62,7 @@ public sealed partial class MainWindowViewModel
       ProprietaRegolazioneViewModel regolazione = _factory.Proprieta.Regolazione;
       switch (funzione.Id)
       {
-         case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve" or "layer.newAdjustmentLayer.esposizione":
+         case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve" or "layer.newAdjustmentLayer.esposizione" or "layer.newAdjustmentLayer.vividezza":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":

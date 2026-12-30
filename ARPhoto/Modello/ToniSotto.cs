@@ -6,6 +6,9 @@ namespace ARPhoto.Modello;
 /// <param name="Somme">Per ogni tono di grigio, la somma del rosso, del verde e del blu dei suoi punti: diviso il peso, il loro colore medio</param>
 public sealed record ToniSotto(double[] Grigi, double[][] Canali, double[][] Somme)
 {
+   /// <summary>Quanto è intenso il colore di ogni punto, da 0 (grigio) a 255, misurato sulla luce e non sui toni; i punti quasi neri non contano</summary>
+   public double[] Intensita { get; init; } = new double[ToniCanale.Toni];
+
    /// <summary>I tre canali insieme</summary>
    public double[] Insieme => [.. Enumerable.Range(0, ToniCanale.Toni).Select(v => Canali.Sum(c => c[v]))];
 

@@ -3022,7 +3022,7 @@ Con la finestra aperta il pattern si **trascina sul quadro**; rotellina e tasto 
 
 ### 15.40 I livelli di regolazione: Luminosità/contrasto
 
-Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. Le regolazioni pronte sono **Luminosità/contrasto**, che è qui, **Livelli** (§ 15.41), **Curve** (§ 15.43) ed **Esposizione** (§ 15.44).
+Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma non tocca i pixel: si corregge, si nasconde o si elimina quando si vuole, e l'immagine torna com'era. La sua maschera decide dove vale. Le regolazioni pronte sono **Luminosità/contrasto**, che è qui, **Livelli** (§ 15.41), **Curve** (§ 15.43), **Esposizione** (§ 15.44) e **Vividezza** (§ 15.45).
 
 <p align="center">
   <img src="immagini/regolazione-luminosita.png" width="95%" alt="Il paesaggio di giorno diventato una sera, con una regolazione Luminosità/contrasto">
@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve** o **Esposizione** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione** o **Vividezza** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve* o *Esposizione*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione* o *Vividezza*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3327,6 +3327,37 @@ Tengono conto dei valori che ci sono già. Cambiano la luce, non la tinta: per t
 
 > [!TIP]
 > Comincia dall'esposizione, guardando le luci. Se le ombre restano grigie abbassa lo spostamento di qualche millesimo, e lascia la gamma per ultima.
+
+### 15.45 La regolazione Vividezza
+
+**Vividezza** rende i colori più intensi o più spenti, senza cambiarne la tinta. Alzare tutti i colori nello stesso modo rovina presto quelli già forti e arrossa i visi; questa regolazione accende soprattutto i colori spenti. Serve per una foto grigia di luce, o per un'immagine dai colori troppo carichi. Si crea, si ritaglia e si elimina come le altre (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-vividezza.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Vividezza, accanto alle sue Proprietà">
+  <br><em>Figura 15.97 — A sinistra il paesaggio com'era, a destra la vividezza a 80 e la saturazione a 15: cielo, monti e prato si accendono, senza cambiare tinta.</em>
+</p>
+
+**I valori**
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Vividezza** | Da **−100 a 100**. Sopra zero accende soprattutto i colori spenti, e va piano su quelli già vivi, sulle tinte della pelle e nelle ombre. Sotto zero li smorza, senza arrivare al bianco e nero |
+| **Saturazione** | Da **−100 a 100**. Accende o spegne tutti i colori nello stesso modo; a −100 l'immagine è in bianco e nero |
+
+Si scrivono, si cambiano con le frecce e la rotellina, o si trascinano il cursore e l'etichetta (§ 15.22). Prima agisce la vividezza, poi la saturazione. I grigi restano grigi, con qualunque valore.
+
+**Auto**
+
+*Auto* guarda quanto sono intensi i colori sotto la regolazione e sceglie la vividezza: la alza se sono spenti, la abbassa se sono troppo carichi. La saturazione torna a zero. Un'immagine quasi in bianco e nero resta com'è.
+
+**Da sapere**
+
+- I due valori valgono per tutti i colori insieme: i canali non si scelgono, e non ci sono valori pronti.
+- Con **più regolazioni Vividezza selezionate** cambia in tutte solo il valore che si tocca.
+- In **PSD** e **PSB** resta un livello di regolazione, con i suoi due valori.
+
+> [!TIP]
+> Per una foto spenta alza la vividezza e abbassa un po' la saturazione: i colori deboli escono, quelli forti non gridano.
 
 <div style="page-break-after: always;"></div>
 
@@ -3533,6 +3564,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Luminosità / contrasto di una regolazione | da −150 a 150 / da −50 a 100; nel modo precedente da −100 a 100 tutti e due |
 | Livelli: nero / bianco / mezzi toni / uscite | da 0 a 253 / da 2 a 255 / da 0,01 a 9,99 / da 0 a 255 |
 | Esposizione / spostamento / gamma | da −20 a 20 stop / da −0,5 a 0,5 / da 0,01 a 9,99 |
+| Vividezza / saturazione | da −100 a 100 tutte e due |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3562,9 +3594,10 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.44). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.45). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
+| **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§ 15.45). |
 | **Istogramma** | Il grafico di quanti punti ha ogni tono, dal nero al bianco (§ 15.41). |
 | **Mezzi toni (gamma)** | I toni fra il nero e il bianco: la gamma li schiarisce o li scurisce senza muovere gli estremi (§§ 15.41 e 15.44). |
 | **Rasterizzare** | Trasformare un livello di riempimento in pixel: l'immagine non cambia, ma il contenuto non si sceglie più (§ 15.37). |
@@ -3611,6 +3644,7 @@ Per ripartire con le impostazioni iniziali basta chiudere ARPhoto e cancellare `
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.5.0 | Cinquantesima edizione: la regolazione Vividezza (§ 15.45, figura 15.97); §§ 15.40 e 15.42, limiti e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Quarantanovesima edizione: la regolazione Esposizione (§ 15.44, figura 15.96); §§ 15.40 e 15.42, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Quarantottesima edizione: la regolazione Curve (§ 15.43, figure 15.94 e 15.95); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.5.0 | Quarantasettesima edizione: sostituire una regolazione con un'altra (§ 15.42, figura 15.93); § 15.40 e glossario aggiornati. |

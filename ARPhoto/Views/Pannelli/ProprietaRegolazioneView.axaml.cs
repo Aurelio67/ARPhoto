@@ -13,6 +13,8 @@ public partial class ProprietaRegolazioneView : UserControl
       InitializeComponent();
       Luminosita.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Contrasto.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Vividezza.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Saturazione.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Toni.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Toni.Pronti += pulsante => Pronti?.Invoke(pulsante);
       Curve.Pronti += pulsante => Pronti?.Invoke(pulsante);

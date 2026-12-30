@@ -70,6 +70,11 @@
             ToolTip.Tip="{loc:T regolazione.luminosita.precedente.suggerimento}" />
       </StackPanel>
 
+      <StackPanel IsVisible="{Binding ConVividezza}" Spacing="2">
+         <pan:CampoNumericoView x:Name="Vividezza" DataContext="{Binding Vividezza}" />
+         <pan:CampoNumericoView x:Name="Saturazione" DataContext="{Binding Saturazione}" />
+      </StackPanel>
+
       <pan:ToniRegolazioneView x:Name="Toni" DataContext="{Binding Toni}" IsVisible="{Binding Ha}" />
       <pan:CurveRegolazioneView x:Name="Curve" DataContext="{Binding Curve}" IsVisible="{Binding Ha}" />
       <pan:EsposizioneRegolazioneView x:Name="Esposizione" DataContext="{Binding Esposizione}" IsVisible="{Binding Ha}" />

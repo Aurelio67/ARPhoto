@@ -20,8 +20,8 @@ public sealed record EsposizioneLuce(double Esposizione, double Spostamento, dou
 
    private const int Toni = 256, Massimo = Toni - 1;
 
-   //La potenza che lega un colore alla sua luce, scritta come nei profili colore: circa 2,2
-   private const double Curva = 563.0 / 256;
+   /// <summary>La potenza che lega un colore alla sua luce, scritta come nei profili colore: circa 2,2</summary>
+   public const double Curva = 563.0 / 256;
 
    //Per tornare ai colori si legge fra due di questi passi: vicino al nero la salita è una retta, non una potenza quasi verticale
    private const int Passi = 4096;

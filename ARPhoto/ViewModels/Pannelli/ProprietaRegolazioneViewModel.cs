@@ -23,6 +23,10 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          (r, v) => r is LuminositaContrasto l ? (l with { Luminosita = (int)v }).NeiLimiti() : r, r => LuminositaContrasto.LimitiLuminosita(((LuminositaContrasto)r).ModoPrecedente));
       Contrasto = new(this, "regolazione.contrasto.campo", r => (r as LuminositaContrasto)?.Contrasto,
          (r, v) => r is LuminositaContrasto l ? (l with { Contrasto = (int)v }).NeiLimiti() : r, r => LuminositaContrasto.LimitiContrasto(((LuminositaContrasto)r).ModoPrecedente));
+      Vividezza = new(this, "regolazione.vividezza.campo", r => (r as VividezzaColori)?.Vividezza,
+         (r, v) => r is VividezzaColori c ? (c with { Vividezza = (int)v }).NeiLimiti() : r, _ => (-VividezzaColori.Massimo, VividezzaColori.Massimo));
+      Saturazione = new(this, "regolazione.saturazione.campo", r => (r as VividezzaColori)?.Saturazione,
+         (r, v) => r is VividezzaColori c ? (c with { Saturazione = (int)v }).NeiLimiti() : r, _ => (-VividezzaColori.Massimo, VividezzaColori.Massimo));
       Toni = new(this, () => _pannello.Documento);
       Curve = new(this, () => _pannello.Documento);
       Esposizione = new(this, () => _pannello.Documento);
@@ -60,6 +64,12 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    public CampoRegolazione Contrasto { get; }
 
+   /// <summary>Quanto si accendono i colori spenti</summary>
+   public CampoRegolazione Vividezza { get; }
+
+   /// <summary>Quanto si accendono tutti i colori allo stesso modo</summary>
+   public CampoRegolazione Saturazione { get; }
+
    /// <summary>I valori dei livelli tonali</summary>
    public ToniRegolazioneViewModel Toni { get; }
 
@@ -78,7 +88,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Quella che si vede, se cambia un canale alla volta</summary>
    public CanaliRegolazioneViewModel? ACanali => Parte as CanaliRegolazioneViewModel;
 
-   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto];
+   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto, Vividezza, Saturazione];
 
    /// <summary>Si comincia a regolare: il fuoco va nel primo campo o, con le curve, nel grafico</summary>
    public void Scrivi()
@@ -89,7 +99,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       }
       else
       {
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : ConVividezza ? Vividezza : Luminosita).Scrivi();
       }
    }
 
@@ -124,6 +134,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    /// <summary>Sono Luminosità/contrasto: si vedono i loro campi</summary>
    public bool ConLuminosita => Regolazioni is { Count: > 0 } r && r[^1] is LuminositaContrasto;
+
+   /// <summary>Sono Vividezza: si vedono i loro campi</summary>
+   public bool ConVividezza => Regolazioni is { Count: > 0 } r && r[^1] is VividezzaColori;
 
    /// <summary>Sono livelli tonali o curve: i valori automatici si scelgono con le stesse opzioni, e ci sono quelli pronti</summary>
    public bool ConToni => ACanali is not null;
@@ -215,7 +228,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && canali.CanaleModificato), taglio, VoceMenu.Separatore,
          .. Curve.Ha ? Curve.VociMenu(voce) : []
       ];
-      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? [modo] :
+      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza ? [] : [modo] :
       [
          .. aCanali.Count > 0 ? aCanali : [VoceMenu.Separatore],
          voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", parte.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
@@ -278,8 +291,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    internal void Aggiorna()
    {
       Ricorda();
-      Luminosita.Aggiorna();
-      Contrasto.Aggiorna();
+      foreach (CampoRegolazione campo in Campi)
+      {
+         campo.Aggiorna();
+      }
+
       Toni.Aggiorna();
       Curve.Aggiorna();
       Esposizione.Aggiorna();
@@ -293,8 +309,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    internal void AggiornaTesti()
    {
-      Luminosita.AggiornaTesti();
-      Contrasto.AggiornaTesti();
+      foreach (CampoRegolazione campo in Campi)
+      {
+         campo.AggiornaTesti();
+      }
+
       Toni.AggiornaTesti();
       Curve.AggiornaTesti();
       Esposizione.AggiornaTesti();

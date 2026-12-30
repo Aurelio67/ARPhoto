@@ -43,6 +43,7 @@ internal static class NomiRegolazioni
       LivelliTonali => _icone["livelli"],
       CurveTonali => _icone["curve"],
       EsposizioneLuce => _icone["esposizione"],
+      VividezzaColori => _icone["vividezza"],
       _ => MaterialIconKind.Tune
    };
 
@@ -52,6 +53,7 @@ internal static class NomiRegolazioni
       LivelliTonali => Lingua.Istanza.T("regolazione.livelli", "Livelli"),
       CurveTonali => Lingua.Istanza.T("regolazione.curve", "Curve"),
       EsposizioneLuce => Lingua.Istanza.T("regolazione.esposizione", "Esposizione"),
+      VividezzaColori => Lingua.Istanza.T("regolazione.vividezza", "Vividezza"),
       _ => string.Empty
    };
 
@@ -62,6 +64,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.livelli" => LivelliTonali.Neutri,
       "layer.newAdjustmentLayer.curve" => CurveTonali.Neutre,
       "layer.newAdjustmentLayer.esposizione" => EsposizioneLuce.Neutre,
+      "layer.newAdjustmentLayer.vividezza" => VividezzaColori.Neutri,
       _ => null
    };
 
@@ -102,6 +105,7 @@ internal static class NomiRegolazioni
       LivelliTonali => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Livelli {0}", "Levels {0}"),
       CurveTonali => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Curve {0}", "Curves {0}"),
       EsposizioneLuce => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Esposizione {0}", "Exposure {0}"),
+      VividezzaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Vividezza {0}", "Vibrance {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -115,6 +119,7 @@ internal static class NomiRegolazioni
       CurveTonali { Neutra: true } => Lingua.Istanza.T("regolazione.curve.neutre", "Curve: valori di partenza"),
       CurveTonali curve => string.Join(" · ", Enum.GetValues<CanaleToni>().Where(c => !curve.Di(c).Equals(CurvaCanale.Neutra)).Select(c => Valori(c, curve.Di(c)))),
       EsposizioneLuce luce => Lingua.Istanza.F("regolazione.esposizione.valori", Numero(luce.Esposizione, EsposizioneLuce.DecimaliEsposizione), Numero(luce.Spostamento, EsposizioneLuce.DecimaliSpostamento), Numero(luce.Gamma, 2)),
+      VividezzaColori colori => Lingua.Istanza.F("regolazione.vividezza.valori", colori.Vividezza, colori.Saturazione),
       _ => Nome(regolazione)
    };
 
@@ -124,6 +129,7 @@ internal static class NomiRegolazioni
       LivelliTonali => Lingua.Istanza.T("regolazione.livelli.nome", "Livelli {0}"),
       CurveTonali => Lingua.Istanza.T("regolazione.curve.nome", "Curve {0}"),
       EsposizioneLuce => Lingua.Istanza.T("regolazione.esposizione.nome", "Esposizione {0}"),
+      VividezzaColori => Lingua.Istanza.T("regolazione.vividezza.nome", "Vividezza {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -133,6 +139,7 @@ internal static class NomiRegolazioni
       LivelliTonali => Lingua.Istanza.T("cronologia.nuoviLivelli", "Nuovi livelli"),
       CurveTonali => Lingua.Istanza.T("cronologia.nuoveCurve", "Nuove curve"),
       EsposizioneLuce => Lingua.Istanza.T("cronologia.nuovaEsposizione", "Nuova esposizione"),
+      VividezzaColori => Lingua.Istanza.T("cronologia.nuovaVividezza", "Nuova vividezza"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -142,6 +149,7 @@ internal static class NomiRegolazioni
       LivelliTonali => Lingua.Istanza.T("cronologia.modificaLivelli", "Modifica livelli"),
       CurveTonali => Lingua.Istanza.T("cronologia.modificaCurve", "Modifica curve"),
       EsposizioneLuce => Lingua.Istanza.T("cronologia.modificaEsposizione", "Modifica esposizione"),
+      VividezzaColori => Lingua.Istanza.T("cronologia.modificaVividezza", "Modifica vividezza"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 
