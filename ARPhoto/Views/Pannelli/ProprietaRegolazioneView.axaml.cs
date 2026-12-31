@@ -44,6 +44,8 @@ public partial class ProprietaRegolazioneView : UserControl
       Colore.Pronti += pulsante => Pronti?.Invoke(pulsante);
       Chiarezza.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Chiarezza.Pronti += pulsante => Pronti?.Invoke(pulsante);
+      Grana.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Grana.Pronti += pulsante => Pronti?.Invoke(pulsante);
       Ricerca.Pronti += pulsante => Pronti?.Invoke(pulsante);
       //Il clic non dice i tasti: si guardano quando si preme e quando si lascia
       Auto.AddHandler(PointerReleasedEvent, (_, e) => _alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel);

@@ -73,6 +73,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Mappa = new(this, () => _pannello.Documento);
       Colore = new(this, () => _pannello.Documento);
       Chiarezza = new(this, () => _pannello.Documento);
+      Grana = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -92,6 +93,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
                : Selettivo.Ha ? Lingua.Istanza.T("regolazione.selettivo.ripristina", "Riporta a zero gli inchiostri di tutti i colori, con il metodo relativo")
                : Colore.Ha ? Lingua.Istanza.T("regolazione.colore.ripristina", "Riporta a zero temperatura, tinta, vividezza e saturazione")
                : Chiarezza.Ha ? Lingua.Istanza.T("regolazione.chiarezza.ripristina", "Riporta a zero chiarezza e rimozione foschia")
+               : Grana.Ha ? Lingua.Istanza.T("regolazione.grana.ripristina", "Toglie la grana e riporta dimensione e ruvidità ai valori di partenza; il disegno dei punti resta lo stesso")
                : Lingua.Istanza.T("regolazione.ripristina", "Riporta la regolazione ai valori di partenza, che non cambiano niente"),
             () => Cambiata || Ripristinabile),
          new("layer.hideLayers", MaterialIconKind.EyeOutline, Esegui, () => Lingua.Istanza.T("regolazione.visibile", "Mostra o nasconde la regolazione"),
@@ -189,11 +191,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Chiarezza e rimozione foschia</summary>
    public ChiarezzaRegolazioneViewModel Chiarezza { get; }
 
+   /// <summary>I punti di una pellicola</summary>
+   public GranaRegolazioneViewModel Grana { get; }
+
    /// <summary>La sfumatura che dà il colore a ogni tono</summary>
    public MappaRegolazioneViewModel Mappa { get; }
 
    /// <summary>Le parti delle regolazioni che hanno valori pronti, file e contagocce</summary>
-   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore, Ricerca, Selettivo, Colore, Chiarezza];
+   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore, Ricerca, Selettivo, Colore, Chiarezza, Grana];
 
    /// <summary>Quella che si vede; null se la regolazione è un'altra</summary>
    public ParteRegolazioneViewModel? Parte => Parti.FirstOrDefault(p => p.Ha);
@@ -213,7 +218,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       else if (!Ricerca.Ha && !ConInversione && !Mappa.Ha)
       {
          //Una ricerca colore, un'inversione e una mappa sfumatura non hanno campi da scrivere
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : Selettivo.Ha ? Selettivo.Ciano : Colore.Ha ? Colore.Temperatura : Chiarezza.Ha ? Chiarezza.Chiarezza : ConVividezza ? Vividezza : ConLuce ? LuceEsposizione : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : Selettivo.Ha ? Selettivo.Ciano : Colore.Ha ? Colore.Temperatura : Chiarezza.Ha ? Chiarezza.Chiarezza : Grana.Ha ? Grana.Quantita : ConVividezza ? Vividezza : ConLuce ? LuceEsposizione : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
       }
    }
 
@@ -316,11 +321,12 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Sono livelli tonali o curve: i valori automatici si scelgono con le stesse opzioni, e ci sono quelli pronti</summary>
    public bool ConToni => ACanali is not null;
 
-   /// <summary>I valori si possono scegliere da soli: una tabella, un'inversione e una posterizza no</summary>
-   public bool PuoAuto => Puo && !Ricerca.Ha && !ConInversione && !ConPosterizza;
+   /// <summary>I valori si possono scegliere da soli: una tabella, un'inversione, una posterizza e una grana no</summary>
+   public bool PuoAuto => Puo && !Ricerca.Ha && !ConInversione && !ConPosterizza && !Grana.Ha;
 
    public string SuggerimentoAuto => Puo && Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella")
       : Puo && ConInversione ? Lingua.Istanza.T("regolazione.inverti.auto", "Inverti non ha valori da scegliere: per invertire di meno abbassa l'opacità del livello")
+      : Puo && Grana.Ha ? Lingua.Istanza.T("regolazione.grana.auto", "Grana non ha valori automatici: quanta metterne è una scelta tua. Per cominciare ci sono i valori pronti")
       : Puo && ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.auto", "Posterizza non ha valori automatici: quanti livelli lasciare è una scelta tua") : Puo && ConSoglia
       ? Lingua.Istanza.T("regolazione.soglia.auto", "Trova la soglia che separa meglio le parti scure da quelle chiare, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere") : Puo && ConLuce
       ? Lingua.Istanza.T("regolazione.luce.auto", "Sceglie tutti e sei i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere: prima l'esposizione, poi luci, ombre e contrasto, e alla fine i due estremi") : Puo && Mappa.Ha
@@ -512,6 +518,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          .. Ricerca.Ha ? Ricerca.VociMenu(voce) : [],
          .. Selettivo.Ha ? Selettivo.VociMenu(voce) : [],
          .. Colore.Ha ? [voce("layer.adjustment.color.whiteBalance", Puo), modo, VociVersioneColore(voce), VoceMenu.Separatore] : Array.Empty<VoceMenu>(),
+         .. Grana.Ha ? [voce("layer.adjustment.grain.newPattern", Puo), VoceMenu.Separatore] : Array.Empty<VoceMenu>(),
          voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", parte.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
       ];
       return [voce("layer.adjustment.auto", PuoAuto), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];

@@ -122,7 +122,7 @@ public static partial class Fusione
       return regolazione.Applica(colori, quadro);
    }
 
-   //Luce, e Chiarezza e rimozione foschia, fanno cose diverse secondo com'è l'immagine sotto, e qui si disegna una striscia alla volta: prima di cominciare si guarda l'immagine intera
+   //Luce, e Chiarezza e rimozione foschia, fanno cose diverse secondo com'è l'immagine sotto, e qui si disegna una striscia alla volta: prima di cominciare si guarda l'immagine intera. Di quella Grana vuole solo le misure
    private static IReadOnlyList<Livello> ConLuci(IReadOnlyList<Livello> livelli)
    {
       List<Livello>? nuovi = null;
@@ -141,6 +141,12 @@ public static partial class Fusione
             nuovi ??= [.. livelli];
             ChiarezzaFoschia valori = chiarezza.NeiLimiti();
             nuovi[i] = altro with { Contenuto = valori with { Pronta = new(valori, ScenaLuce.Sotto(RegolazioneLivelli.Sotto(nuovi, i), altro.Pixel.Width, altro.Pixel.Height)) } };
+         }
+         else if (livelli[i] is { Visibile: true, Opacita: > 0, Contenuto: GranaImmagine { Neutra: false, Misura: null } grana } conGrana)
+         {
+            //In una miniatura i punti devono essere quelli dell'immagine vera
+            nuovi ??= [.. livelli];
+            nuovi[i] = conGrana with { Contenuto = grana with { Misura = conGrana.Pixel.Info.Size } };
          }
       }
 

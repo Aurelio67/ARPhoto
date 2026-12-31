@@ -63,6 +63,7 @@ public static partial class CatalogoFunzioni
          F("layer.adjustment.color.latest", "Versione del colore: Colore e vividezza", 5, stato: StatoFunzione.Completata),
          F("layer.adjustment.color.legacy", "Versione del colore: Colore e vividezza, modo precedente", 5, stato: StatoFunzione.Completata),
          F("layer.adjustment.color.vibrance", "Versione del colore: Vividezza", 5, stato: StatoFunzione.Completata),
+         F("layer.adjustment.grain.newPattern", "Grana: nuovo disegno", 5, icona: MaterialIconKind.ShuffleVariant, stato: StatoFunzione.Completata),
          F("layer.adjustment.autoSelect", "Seleziona automaticamente il parametro", 5, stato: StatoFunzione.Completata),
          F("layer.adjustment.autoOptions", "Opzioni dei valori automatici…", 5, icona: MaterialIconKind.TuneVariant, stato: StatoFunzione.Completata),
          F("layer.adjustment.showClipping", "Mostra i punti tagliati", 5, stato: StatoFunzione.Completata),

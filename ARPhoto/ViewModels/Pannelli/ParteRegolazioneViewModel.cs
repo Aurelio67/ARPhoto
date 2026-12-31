@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico, miscelatore canale, ricerca colore, colore selettivo, colore e vividezza, chiarezza e rimozione foschia): i valori pronti e salvati, i loro file
+/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico, miscelatore canale, ricerca colore, colore selettivo, colore e vividezza, chiarezza e rimozione foschia, grana): i valori pronti e salvati, i loro file
 /// e i contagocce, che prendono i colori dal quadro
 /// </summary>
 public abstract partial class ParteRegolazioneViewModel : ObservableObject, IScelteSulQuadro
@@ -110,6 +110,9 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
    /// <summary>Che cosa diventa una regolazione con quei valori pronti</summary>
    protected virtual RegolazioneLivello DaPronto(RegolazioneLivello adesso, RegolazioneLivello pronto) => pronto;
 
+   /// <summary>Che cosa diventa una regolazione con dei valori salvati o letti da un file</summary>
+   protected virtual RegolazioneLivello DaSalvato(RegolazioneLivello adesso, RegolazioneLivello salvato) => salvato;
+
    //Il nome dei valori di partenza o di quelli pronti che sono gli stessi; null se non ce ne sono
    private string? NomeTra(Func<RegolazioneLivello, RegolazioneLivello, bool> stessi, RegolazioneLivello valori) =>
       ConPredefinito && stessi(valori.Ripristinata, valori) ? NomePredefinito
@@ -142,13 +145,13 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
       VoceMenu Uno(string nome, RegolazioneLivello valori, bool pronti) => new()
       {
-         Titolo = nome, Tinta = CampioneDi(valori), Attiva = Puo, Comando = new RelayCommand(() => Usa(r => pronti ? DaPronto(r, valori) : valori)),
+         Titolo = nome, Tinta = CampioneDi(valori), Attiva = Puo, Comando = new RelayCommand(() => Usa(r => pronti ? DaPronto(r, valori) : DaSalvato(r, valori))),
          Spuntata = adesso is not null && (Stessi(valori, adesso) || (pronti && Salvato is null && StessiPronti(valori, adesso)))
       };
    }
 
    /// <summary>I livelli selezionati prendono tutti quei valori</summary>
-   internal void Usa(RegolazioneLivello valori) => Usa(_ => valori);
+   internal void Usa(RegolazioneLivello valori) => Usa(r => DaSalvato(r, valori));
 
    private void Usa(Func<RegolazioneLivello, RegolazioneLivello> come)
    {

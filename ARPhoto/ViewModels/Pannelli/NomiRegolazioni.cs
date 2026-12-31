@@ -58,6 +58,7 @@ internal static class NomiRegolazioni
       LuceImmagine => _icone["light"],
       ColoreVividezza => _icone["colorVibrance"],
       ChiarezzaFoschia => _icone["clarityDehaze"],
+      GranaImmagine => _icone["grain"],
       _ => MaterialIconKind.Tune
    };
 
@@ -82,6 +83,7 @@ internal static class NomiRegolazioni
       LuceImmagine => Lingua.Istanza.T("regolazione.luce", "Luce"),
       ColoreVividezza => Lingua.Istanza.T("regolazione.colore", "Colore e vividezza"),
       ChiarezzaFoschia => Lingua.Istanza.T("regolazione.chiarezza", "Chiarezza e rimozione foschia"),
+      GranaImmagine => Lingua.Istanza.T("regolazione.grana", "Grana"),
       _ => string.Empty
    };
 
@@ -107,6 +109,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.light" => LuceImmagine.Neutre,
       "layer.newAdjustmentLayer.colorVibrance" => ColoreVividezza.Neutri,
       "layer.newAdjustmentLayer.clarityDehaze" => ChiarezzaFoschia.Neutri,
+      "layer.newAdjustmentLayer.grain" => GranaImmagine.Nuova(),
       _ => null
    };
 
@@ -162,6 +165,7 @@ internal static class NomiRegolazioni
       LuceImmagine => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luce {0}", "Light {0}"),
       ColoreVividezza => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Colore e vividezza {0}", "Color and Vibrance {0}"),
       ChiarezzaFoschia => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Chiarezza e rimozione foschia {0}", "Clarity and Dehaze {0}"),
+      GranaImmagine => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Grana {0}", "Grain {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -235,6 +239,8 @@ internal static class NomiRegolazioni
          chiarezza.Chiarezza == 0 ? null : Lingua.Istanza.F("regolazione.chiarezza.valori.chiarezza", chiarezza.Chiarezza),
          chiarezza.Foschia == 0 ? null : Lingua.Istanza.F("regolazione.chiarezza.valori.foschia", chiarezza.Foschia)
       }.OfType<string>()),
+      GranaImmagine { Neutra: true } => Lingua.Istanza.T("regolazione.grana.neutra", "Grana: nessuna"),
+      GranaImmagine grana => Lingua.Istanza.F("regolazione.grana.valori", grana.Quantita, grana.Dimensione, grana.Ruvidita),
       _ => Nome(regolazione)
    };
 
@@ -259,6 +265,7 @@ internal static class NomiRegolazioni
       LuceImmagine => Lingua.Istanza.T("regolazione.luce.nome", "Luce {0}"),
       ColoreVividezza => Lingua.Istanza.T("regolazione.colore.nome", "Colore e vividezza {0}"),
       ChiarezzaFoschia => Lingua.Istanza.T("regolazione.chiarezza.nome", "Chiarezza e rimozione foschia {0}"),
+      GranaImmagine => Lingua.Istanza.T("regolazione.grana.nome", "Grana {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -283,6 +290,7 @@ internal static class NomiRegolazioni
       LuceImmagine => Lingua.Istanza.T("cronologia.nuovaLuce", "Nuova luce"),
       ColoreVividezza => Lingua.Istanza.T("cronologia.nuovoColoreVividezza", "Nuovo colore e vividezza"),
       ChiarezzaFoschia => Lingua.Istanza.T("cronologia.nuovaChiarezza", "Nuova chiarezza e rimozione foschia"),
+      GranaImmagine => Lingua.Istanza.T("cronologia.nuovaGrana", "Nuova grana"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -307,6 +315,7 @@ internal static class NomiRegolazioni
       LuceImmagine => Lingua.Istanza.T("cronologia.modificaLuce", "Modifica luce"),
       ColoreVividezza => Lingua.Istanza.T("cronologia.modificaColoreVividezza", "Modifica colore e vividezza"),
       ChiarezzaFoschia => Lingua.Istanza.T("cronologia.modificaChiarezza", "Modifica chiarezza e rimozione foschia"),
+      GranaImmagine => Lingua.Istanza.T("cronologia.modificaGrana", "Modifica grana"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

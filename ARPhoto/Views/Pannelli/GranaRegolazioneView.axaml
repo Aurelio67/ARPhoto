@@ -1,0 +1,44 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.GranaRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:GranaRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.GranaRegolazione" />
+   </Design.DataContext>
+
+   <StackPanel Spacing="4">
+      <!--  Valori pronti  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <pan:CampoNumericoView x:Name="Quantita" DataContext="{Binding Quantita}" />
+      <pan:CampoNumericoView x:Name="Dimensione" DataContext="{Binding Dimensione}" />
+      <pan:CampoNumericoView x:Name="Ruvidita" DataContext="{Binding Ruvidita}" />
+
+      <!--  Quale disegno hanno i punti  -->
+      <StackPanel Orientation="Horizontal" Spacing="6">
+         <pan:CampoNumericoView x:Name="Disegno" DataContext="{Binding Disegno}" />
+         <Button Height="26"
+            MinHeight="26"
+            Padding="8,0"
+            VerticalAlignment="Bottom"
+            AutomationProperties.Name="{loc:T regolazione.grana.altroDisegno}"
+            Command="{Binding AltroDisegnoCommand}"
+            FontSize="12"
+            FontWeight="Normal"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Placement="Left"
+            ToolTip.Tip="{loc:T regolazione.grana.altroDisegno.suggerimento}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+               <mi:MaterialIcon Width="16" Height="16" Kind="ShuffleVariant" />
+               <TextBlock VerticalAlignment="Center" Text="{loc:T regolazione.grana.altroDisegno}" />
+            </StackPanel>
+         </Button>
+      </StackPanel>
+   </StackPanel>
+</UserControl>

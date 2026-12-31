@@ -167,6 +167,7 @@
 
       <pan:ColoreRegolazioneView x:Name="Colore" DataContext="{Binding Colore}" IsVisible="{Binding Ha}" />
       <pan:ChiarezzaRegolazioneView x:Name="Chiarezza" DataContext="{Binding Chiarezza}" IsVisible="{Binding Ha}" />
+      <pan:GranaRegolazioneView x:Name="Grana" DataContext="{Binding Grana}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>

@@ -421,6 +421,15 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is GranaImmagine grana)
+      {
+         //I valori di partenza non ci sono. Il disegno c'è sempre: senza, chi riapre il file ne sceglierebbe uno
+         (string Chiave, int Valore)[] numeri = [.. new[] { ("grainAmount", grana.Quantita, 0), ("grainSize", grana.Dimensione, GranaImmagine.DimensioneIniziale), ("grainRoughness", grana.Ruvidita, GranaImmagine.RuviditaIniziale), ("grainSeed", grana.Seme, 0) }
+            .Where(v => v.Item2 != v.Item3).Select(v => (v.Item1, v.Item2))];
+         Descritta(e, "8BIMgrnA"u8, numeri.Length, d => Array.ForEach(numeri, v => d.Intero(v.Chiave, v.Valore)));
+         return;
+      }
+
       if (regolazione is LuceImmagine luce)
       {
          //I valori sono solo nel descrittore: il blocco di una volta resta a zero

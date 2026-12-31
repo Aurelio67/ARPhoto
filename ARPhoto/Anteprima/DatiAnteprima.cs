@@ -279,6 +279,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Una grana nel pannello Proprietà</summary>
+   public static GranaRegolazioneViewModel GranaRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => new GranaImmagine(40, 35, 60, 1234));
+         return regolazione.Grana;
+      }
+   }
+
    /// <summary>Una ricerca colore nel pannello Proprietà</summary>
    public static RicercaRegolazioneViewModel RicercaRegolazione
    {

@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo**, **Luce**, **Colore e vividezza** o **Chiarezza e rimozione foschia** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo**, **Luce**, **Colore e vividezza**, **Chiarezza e rimozione foschia** o **Grana** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo*, *Luce*, *Colore e vividezza* o *Chiarezza e rimozione foschia*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo*, *Luce*, *Colore e vividezza*, *Chiarezza e rimozione foschia* o *Grana*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -4054,6 +4054,54 @@ I valori sono numeri interi. Nei campi le frecce e la rotellina cambiano di uno,
 > [!TIP]
 > Comincia dalla foschia, finché i punti più scuri sembrano neri davvero. Poi aggiungi poca chiarezza: oltre 50 intorno ai bordi si vedono aloni, e la foto sembra un disegno.
 
+### 15.60 La regolazione Grana
+
+**Grana** mette sull'immagine i puntini di una pellicola. Dà carattere a una foto troppo pulita, nasconde le fasce di un cielo sfumato e fa sembrare della stessa mano fotografie diverse messe insieme. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-grana.png" width="95%" alt="Il paesaggio diviso a metà, prima e dopo Grana, accanto alle sue Proprietà">
+  <br><em>Figura 15.112 — A sinistra com'era; a destra il valore pronto Pellicola spinta. I colori sono gli stessi, con sopra i punti della grana.</em>
+</p>
+
+Appena creata non cambia niente: la *Quantità* parte da zero.
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Predefinito** | I valori pronti: *Contro le fasce nei cieli*, *Appena visibile*, *Pellicola fine*, *Pellicola media*, *Pellicola sensibile*, *Pellicola spinta*, *Bianco e nero classico*, *Grana morbida*, *Grana grossa* e *Stampa consumata*, e quelli salvati da te |
+| **Quantità** | Da 0 a 100: quanto si vede la grana |
+| **Dimensione** | Da 0 a 100: quanto sono grandi i punti. Più sono grandi, meno contrasto hanno |
+| **Ruvidità** | Da 0 a 100. A zero i punti sono fitti e regolari; a destra formano macchie irregolari, come in una pellicola vera |
+| **Disegno** | Da 1 a 65.535: dove cadono i punti. Lo stesso numero dà sempre la stessa grana |
+| **Nuovo disegno** | Sceglie un altro numero a caso: i punti cambiano posto, la grana resta della stessa forza. C'è anche nel menu **☰** |
+
+I valori sono numeri interi. Nei campi le frecce e la rotellina cambiano di uno, con <kbd>Shift</kbd> di dieci; si trascinano anche i cursori e le etichette (§ 15.22).
+
+**Quale usare**
+
+| Che cosa vuoi | Che cosa provare |
+|---|---|
+| Un cielo sfumato senza fasce | *Contro le fasce nei cieli* |
+| Una foto digitale meno fredda | *Pellicola fine* o *Pellicola media* |
+| Un ritratto in bianco e nero | *Bianco e nero classico*, sopra una regolazione *Bianco e nero* (§ 15.48) |
+| L'aria di una vecchia stampa | *Stampa consumata* |
+| Un oggetto incollato che sembra finto accanto alla foto | Una sola *Grana* sopra a tutti e due |
+
+**Da sapere**
+
+- I punti sono **grigi**: cambiano la luce, non le tinte. Il nero e il bianco pieni restano puliti, e vicino a loro la grana si vede di meno.
+- La grana **sta ferma**: è la stessa sul quadro, nel file salvato e quando riapri il documento. Se sposti i livelli sotto, i punti non si muovono con loro.
+- La grandezza dei punti dipende anche da **quanto è grande l'immagine**: così una foto e la sua copia ridotta si somigliano. Se cambi le misure del documento, i punti si rifanno.
+- Giudicala con lo **zoom al 100%** (§ 9). Rimpicciolendo la vista i punti si mescolano fra loro e la grana sembra più debole di quella che sarà nella stampa.
+- Due livelli *Grana* nuovi hanno disegni diversi, e insieme danno una grana più ricca. Una copia di un livello tiene lo stesso disegno.
+- I valori pronti, quelli salvati e quelli di un file **non cambiano il disegno** del livello, e neppure *Ripristina*.
+- *Auto* è spento: quanta grana mettere è una scelta, non si ricava dall'immagine.
+- *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41). I file hanno estensione `.argn`.
+- Con **più livelli selezionati** ogni valore che cambi vale per tutti; un trattino dice che sono diversi fra loro. *Nuovo disegno* ne dà uno diverso a ognuno.
+- In **PSD** e **PSB** resta un livello di regolazione con gli stessi valori. Un altro programma che li riapre mette una grana della stessa forza, grandezza e ruvidità, ma con i punti in altri posti. L'immagine unita dentro il file è quella che vedi in ARPhoto.
+
+> [!TIP]
+> Metti la grana per ultima, sopra a tutto. Le altre regolazioni, se le stanno sopra, cambiano anche i punti: un contrasto forte la rende molto più dura.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -4281,6 +4329,8 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Contrasto, luci, ombre, bianchi e neri di Luce | da −100 a 100 |
 | Temperatura, tinta, vividezza e saturazione di Colore e vividezza | da −100 a 100 |
 | Chiarezza e rimozione foschia | da −100 a 100 tutte e due |
+| Quantità, dimensione e ruvidità di Grana | da 0 a 100 |
+| Disegno di Grana | da 1 a 65.535 |
 | Tabella di Ricerca colore | fino a 256 colori per lato |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
@@ -4293,7 +4343,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore*, di *Colore selettivo*, di *Colore e vividezza* e di *Chiarezza e rimozione foschia* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore*, di *Colore selettivo*, di *Colore e vividezza*, di *Chiarezza e rimozione foschia* e di *Grana* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -4313,7 +4363,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.59). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.60). |
 | **Inchiostri** | Ciano, magenta, giallo e nero, i colori della stampa. Aggiungerne uno toglie luce: il ciano toglie rosso, il magenta toglie verde, il giallo toglie blu, il nero scurisce tutto (§ 15.56). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
@@ -4370,6 +4420,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Sessantaseiesima edizione: la regolazione Grana (§ 15.60, figura 15.112); §§ 15.40 e 15.42, limiti e dati conservati aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantacinquesima edizione: la regolazione Chiarezza e rimozione foschia (§ 15.59, figura 15.111); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantaquattresima edizione: la regolazione Colore e vividezza (§ 15.58, figura 15.110) e la *Versione del colore* di Vividezza (§ 15.45); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantatreesima edizione: la regolazione Luce (§ 15.57, figura 15.109) e la *Versione della luce* di Luminosità/contrasto; §§ 15.40 e 15.42, limiti e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

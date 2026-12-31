@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64, Colore e vividezza nel § 9.65, Chiarezza e rimozione foschia nel § 9.66.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64, Colore e vividezza nel § 9.65, Chiarezza e rimozione foschia nel § 9.66, Grana nel § 9.67.
 
 **File:**
 
@@ -3761,6 +3761,68 @@ Sopra zero, alla fine, una curva con sei posti rimette i toni dove l'immagine li
 > 4.800 documenti a caso senza regolazioni e 600 con Luce danno gli stessi byte di prima. A 21 megapixel la chiarezza costa circa 270 ms, la foschia 220, tutte e due 435, tre livelli 890 (6 il solo Sfondo).
 
 
+### 9.67 La regolazione Grana (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.grain`, `layer.adjustment.grain.newPattern` (*Nuovo disegno*). *Ripristina*, valori pronti e file sono quelli di tutte le regolazioni (§§ 9.47 e 9.48). *Auto* e contagocce non ne ha.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/GranaImmagine.cs` | La regolazione: tre valori, il seme, i valori pronti |
+| `Modello/TesseraGrana.cs` | Il disegno dei punti: un quadrato che si ripete, ricavato dal seme |
+| `Modello/ProgrammaGrana.cs` | I conti per Skia |
+| `Modello/PredefinitoGrana.cs`, `Servizi/FileGrana.cs` | I valori salvati e i file `.argn` |
+| `ViewModels/Pannelli/GranaRegolazioneViewModel.cs`, `Views/Pannelli/GranaRegolazioneView.axaml` | Le Proprietà |
+
+**Un caso che si ripete uguale.** Una grana sorteggiata a ogni disegno sfarfallerebbe a ogni movimento del cursore, e il file salvato sarebbe diverso dal quadro. Perciò i punti dipendono solo dal *seme*, un numero che sta nella regolazione: stesso seme, stessi punti, su ogni computer. I numeri a caso li fa `TesseraGrana.ACaso` con un conto scritto lì, e non con `Random`, che può cambiare da una versione di .NET all'altra.
+
+**Le due grane.** Ci sono due disegni, e la *Ruvidità* `r` li mescola:
+
+```text
+grana = (1 − r) · fine + r · morbida        fra −1 e 1
+```
+
+| Grana | Come si fa | Com'è |
+|---|---|---|
+| `morbida` | Un rumore a campana, un po' sfocato | Macchie irregolari |
+| `fine` | La differenza fra due sfocature dello stesso rumore | Punti fitti, senza macchie |
+
+Quanto sfocare, e con che forza, dipende dalla *Dimensione* e dalla diagonale dell'immagine (`Grandezza`); i numeri fra una misura e l'altra si leggono da una tabella. Ogni disegno è un quadrato senza giunte, di 1024 punti il primo e di 896 il secondo: insieme si ripetono solo ogni 7168 punti. Gli ultimi dodici restano in memoria, quindi trascinando *Quantità* e *Ruvidità* non si rifà niente.
+
+**Il conto** (`ProgrammaGrana`). La grana si somma ai tre canali in uno spazio di colori più largo, quello di *Luce* (§ 9.64), così anche un rosso pieno ha i suoi punti:
+
+```csharp
+x + grana * clamp(min(x, 1.0 - x) * 20.0, 0.0, 1.0)
+```
+
+L'ultima parte la spegne nell'ultimo 5% prima del nero e del bianco.
+
+**Il posto dei punti.** La regolazione riscrive `Applica(colori, quadro)`: il disegno parte dall'angolo in alto a sinistra del `quadro`, non da quello della striscia, e le strisce combaciano. In una miniatura il `quadro` è piccolo, ma i punti devono essere quelli dell'immagine vera: `Fusione.ConLuci` scrive le misure vere in `Misura`, che nel documento non c'è mai. Lì il disegno si legge ridotto (`TesseraGrana.Ridotta`), con la media dei punti che cadono in uno solo: la grana si indebolisce come farebbe riducendo l'immagine finita.
+
+**Il seme non è un valore.** Chi sceglie dei valori pronti, salvati o di un file tiene i suoi punti. Per questo `GranaRegolazioneViewModel` confronta i valori senza guardarlo (`Stessi`) e riscrive due passaggi:
+
+```csharp
+protected override RegolazioneLivello DaPronto(RegolazioneLivello adesso, RegolazioneLivello pronto) =>
+   (GranaImmagine)pronto with { Seme = ((GranaImmagine)adesso).Seme };
+
+protected override RegolazioneLivello DaSalvato(RegolazioneLivello adesso, RegolazioneLivello salvato) => DaPronto(adesso, salvato);
+```
+
+`DaSalvato` è nuovo in `ParteRegolazioneViewModel`: una regolazione con qualcosa che appartiene al livello lo conserva da lì.
+
+**Nel PSD** il blocco è `grnA`, un descrittore con `grainAmount`, `grainSize`, `grainRoughness` e `grainSeed`. I tre valori uguali a quelli di partenza (0, 25, 50) non si scrivono; il seme sì, sempre.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Forza, grandezza, mescolanza, spazio dei colori e zone escluse sono state misurate là; i numeri a caso no, quindi **i punti cadono in posti diversi** e il confronto si fa sulla distribuzione. Su 79 grigi, da 256×256 a 8000×6000, la forza differisce in media dello 0,1% e al massimo dello 0,8%, e la somiglianza fra un punto e il suo vicino è la stessa entro 0,007. Fra una misura e l'altra la tabella è interpolata: su una foto da 21 megapixel lo scarto è 0,5%.
+>
+> 513 PSD ridisegnati là: le 729 regolazioni si rileggono con gli stessi valori, e i 65 PSB sono uguali ai PSD. Per ogni punto dei 498 file senza Dissolvi si sono calcolati media e scarto con 24 semi di ARPhoto: il ridisegno si allontana dalla media quanto ci si aspetta da un seme in più (varianza 0,997 volte l'attesa nel file di mezzo, 0,996 per un altro disegno di ARPhoto).
+>
+> 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel una grana costa circa 165 ms, tre 475 (6 il solo Sfondo).
+
+> [!TIP]
+> Due immagini a caso non si confrontano punto per punto. Si disegna la propria con molti semi, si calcolano media e scarto di ogni punto, e si guarda se l'altra ci sta dentro come ci sta un seme in più.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -4063,6 +4125,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/LuceImmagine.cs`, `Modello/ContoLuce.cs`, `Modello/ScenaLuce.cs`, `Modello/ProgrammaLuce.cs`, `ViewModels/MainWindowViewModel.Luce.cs` | La regolazione Luce (§ 9.64) |
 | `ARPhoto/Modello/ColoreVividezza.cs`, `Modello/ProgrammaColore.cs`, `Modello/PredefinitoColore.cs`, `Servizi/FileColore.cs`, `ViewModels/MainWindowViewModel.Colore.cs`, `ViewModels/Pannelli/ColoreRegolazioneViewModel.cs`, `Views/Pannelli/ColoreRegolazioneView.axaml` | La regolazione Colore e vividezza (§ 9.65) |
 | `ARPhoto/Modello/ChiarezzaFoschia.cs`, `Modello/VeloFoschia.cs`, `Modello/ZoneChiarezza.cs`, `Modello/ProgrammaChiarezza.cs`, `Modello/CopiaPiccola.cs`, `Modello/PredefinitoChiarezza.cs`, `Servizi/FileChiarezza.cs`, `ViewModels/Pannelli/ChiarezzaRegolazioneViewModel.cs`, `Views/Pannelli/ChiarezzaRegolazioneView.axaml` | La regolazione Chiarezza e rimozione foschia (§ 9.66) |
+| `ARPhoto/Modello/GranaImmagine.cs`, `Modello/TesseraGrana.cs`, `Modello/ProgrammaGrana.cs`, `Modello/PredefinitoGrana.cs`, `Servizi/FileGrana.cs`, `ViewModels/Pannelli/GranaRegolazioneViewModel.cs`, `Views/Pannelli/GranaRegolazioneView.axaml` | La regolazione Grana (§ 9.67) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -4111,7 +4174,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce, `regolazione.colore.` per Colore e vividezza, `regolazione.chiarezza.` per Chiarezza e rimozione foschia); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce, `regolazione.colore.` per Colore e vividezza, `regolazione.chiarezza.` per Chiarezza e rimozione foschia, `regolazione.grana.` per Grana); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -4146,6 +4209,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Grana: § 9.67, `GranaImmagine`, `TesseraGrana`, `ProgrammaGrana`, `FileGrana`, `ParteRegolazioneViewModel.DaSalvato`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Chiarezza e rimozione foschia: § 9.66, `ChiarezzaFoschia`, `VeloFoschia`, `ZoneChiarezza`, `ProgrammaChiarezza`, `CopiaPiccola`, `FileChiarezza`; `RegolazioneLivelli.Sotto` con un ritaglio su una regolazione (§ 9.64); § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Colore e vividezza: § 9.65, `ColoreVividezza`, `ProgrammaColore`, `FileColore`, `VividezzaColori.Vivi`; §§ 9.47 e 9.52, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Luce: § 9.64, `LuceImmagine`, `ContoLuce`, `ScenaLuce`, `ProgrammaLuce`, `Fusione.ConLuci`, `RegolazioneLivelli.Converti`, `Applica(colori, quadro)`; § 9.47, mappa dei file e prefissi aggiornati. |
