@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico, miscelatore canale e ricerca colore): i valori pronti e salvati, i loro file
+/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico, miscelatore canale, ricerca colore e colore selettivo): i valori pronti e salvati, i loro file
 /// e i contagocce, che prendono i colori dal quadro
 /// </summary>
 public abstract partial class ParteRegolazioneViewModel : ObservableObject, IScelteSulQuadro

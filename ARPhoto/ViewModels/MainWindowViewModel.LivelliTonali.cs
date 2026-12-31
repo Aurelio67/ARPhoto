@@ -62,6 +62,13 @@ public sealed partial class MainWindowViewModel
          return;
       }
 
+      if (idFunzione.StartsWith("layer.adjustment.channel.", StringComparison.Ordinal) && regolazione.Selettivo.Ha)
+      {
+         //O i gruppi di colori
+         EseguiSelettivo(idFunzione);
+         return;
+      }
+
       if (idFunzione == "layer.adjustment.autoOptions" || idFunzione.StartsWith("layer.adjustment.channel.", StringComparison.Ordinal))
       {
          if (regolazione.ACanali is CanaliRegolazioneViewModel canali)
@@ -78,7 +85,7 @@ public sealed partial class MainWindowViewModel
 
       if (regolazione.Parte is not ParteRegolazioneViewModel toni)
       {
-         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale o Ricerca colore");
+         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore o Colore selettivo");
          return;
       }
 
@@ -248,6 +255,9 @@ public sealed partial class MainWindowViewModel
             case MiscelatoreCanale miscelatore:
                Metti(o.PredefinitiMiscela, PredefinitoMiscela.Di(nome, miscelatore), p => p.Nome);
                break;
+            case ColoreSelettivo selettivo:
+               Metti(o.PredefinitiSelettivo, PredefinitoSelettivo.Di(nome, selettivo), p => p.Nome);
+               break;
             case RicercaColore ricerca:
                ArchivioTabelle.Aggiorna(o.PredefinitiRicerca, () => Metti(o.PredefinitiRicerca, PredefinitoRicerca.Di(nome, ricerca), p => p.Nome));
                break;
@@ -290,6 +300,7 @@ public sealed partial class MainWindowViewModel
             BiancoENero => o.PredefinitiBiancoENero.RemoveAll(p => p.Nome == nome),
             FiltroFotografico => o.PredefinitiFiltro.RemoveAll(p => p.Nome == nome),
             MiscelatoreCanale => o.PredefinitiMiscela.RemoveAll(p => p.Nome == nome),
+            ColoreSelettivo => o.PredefinitiSelettivo.RemoveAll(p => p.Nome == nome),
             RicercaColore => TogliTabella(o, nome),
             _ => o.PredefinitiToni.RemoveAll(p => p.Nome == nome)
          });

@@ -54,6 +54,7 @@ internal static class NomiRegolazioni
       PosterizzaColori => _icone["posterizza"],
       SogliaColori => _icone["soglia"],
       MappaSfumatura => _icone["mappaSfumatura"],
+      ColoreSelettivo => _icone["coloreSelettivo"],
       _ => MaterialIconKind.Tune
    };
 
@@ -74,6 +75,7 @@ internal static class NomiRegolazioni
       PosterizzaColori => Lingua.Istanza.T("regolazione.posterizza", "Posterizza"),
       SogliaColori => Lingua.Istanza.T("regolazione.soglia", "Soglia"),
       MappaSfumatura => Lingua.Istanza.T("regolazione.mappa", "Mappa sfumatura"),
+      ColoreSelettivo => Lingua.Istanza.T("regolazione.selettivo", "Colore selettivo"),
       _ => string.Empty
    };
 
@@ -95,6 +97,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.posterizza" => PosterizzaColori.Iniziali,
       "layer.newAdjustmentLayer.soglia" => SogliaColori.Iniziale,
       "layer.newAdjustmentLayer.mappaSfumatura" => MappaSfumatura.Iniziale,
+      "layer.newAdjustmentLayer.coloreSelettivo" => ColoreSelettivo.Iniziale,
       _ => null
    };
 
@@ -146,6 +149,7 @@ internal static class NomiRegolazioni
       PosterizzaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Posterizza {0}", "Posterize {0}"),
       SogliaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Soglia {0}", "Threshold {0}"),
       MappaSfumatura => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Mappa sfumatura {0}", "Gradient Map {0}"),
+      ColoreSelettivo => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Colore selettivo {0}", "Selective Color {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -191,6 +195,9 @@ internal static class NomiRegolazioni
          Lingua.Istanza.F("regolazione.mappa.valori", VoceSfumatura.NomeDi(mappa.Gradiente)), StileLivelloViewModel.NomiMetodi()[(int)mappa.Metodo],
          mappa.Inverti ? Lingua.Istanza.T("regolazione.mappa.valori.invertita", "invertita") : null, mappa.Dithering ? Lingua.Istanza.T("regolazione.mappa.valori.dithering", "con dithering") : null
       }.OfType<string>()),
+      ColoreSelettivo { Neutra: true } => Lingua.Istanza.T("regolazione.selettivo.neutro", "Colore selettivo: valori di partenza"),
+      ColoreSelettivo selettivo => string.Join(" · ", [.. Enum.GetValues<GruppoColori>().Where(g => selettivo.Di(g) != default).Select(g => Valori(g, selettivo.Di(g))),
+         .. selettivo.Assoluto ? [Lingua.Istanza.T("regolazione.selettivo.valori.assoluto", "metodo assoluto")] : Array.Empty<string>()]),
       _ => Nome(regolazione)
    };
 
@@ -211,6 +218,7 @@ internal static class NomiRegolazioni
       PosterizzaColori => Lingua.Istanza.T("regolazione.posterizza.nome", "Posterizza {0}"),
       SogliaColori => Lingua.Istanza.T("regolazione.soglia.nome", "Soglia {0}"),
       MappaSfumatura => Lingua.Istanza.T("regolazione.mappa.nome", "Mappa sfumatura {0}"),
+      ColoreSelettivo => Lingua.Istanza.T("regolazione.selettivo.nome", "Colore selettivo {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -231,6 +239,7 @@ internal static class NomiRegolazioni
       PosterizzaColori => Lingua.Istanza.T("cronologia.nuovaPosterizza", "Nuova posterizza"),
       SogliaColori => Lingua.Istanza.T("cronologia.nuovaSoglia", "Nuova soglia"),
       MappaSfumatura => Lingua.Istanza.T("cronologia.nuovaMappa", "Nuova mappa sfumatura"),
+      ColoreSelettivo => Lingua.Istanza.T("cronologia.nuovoSelettivo", "Nuovo colore selettivo"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -251,6 +260,7 @@ internal static class NomiRegolazioni
       PosterizzaColori => Lingua.Istanza.T("cronologia.modificaPosterizza", "Modifica posterizza"),
       SogliaColori => Lingua.Istanza.T("cronologia.modificaSoglia", "Modifica soglia"),
       MappaSfumatura => Lingua.Istanza.T("cronologia.modificaMappa", "Modifica mappa sfumatura"),
+      ColoreSelettivo => Lingua.Istanza.T("cronologia.modificaSelettivo", "Modifica colore selettivo"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 
@@ -273,6 +283,12 @@ internal static class NomiRegolazioni
    //"Ombre: rosso −15, verde 0, blu 15"
    private static string Valori(FasciaToni fascia, SpostamentoColori valori) =>
       Lingua.Istanza.F("regolazione.bilanciamento.valori", BilanciamentoRegolazioneViewModel.Nome(fascia), valori.Rosso, valori.Verde, valori.Blu);
+
+   //"Rossi: ciano −10, magenta 5": gli inchiostri a zero non si dicono
+   private static string Valori(GruppoColori gruppo, InchiostriColore i) => Lingua.Istanza.F("regolazione.selettivo.valori", SelettivoRegolazioneViewModel.Nome(gruppo), string.Join(", ", new[]
+   {
+      ("regolazione.selettivo.valori.ciano", i.Ciano), ("regolazione.selettivo.valori.magenta", i.Magenta), ("regolazione.selettivo.valori.giallo", i.Giallo), ("regolazione.selettivo.valori.nero", i.Nero)
+   }.Where(v => v.Item2 != 0).Select(v => Lingua.Istanza.F(v.Item1, v.Item2))));
 
    private static string Numero(double valore, int decimali) => valore.ToString("F" + decimali, CultureInfo.CurrentCulture);
 

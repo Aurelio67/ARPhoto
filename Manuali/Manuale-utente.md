@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia** o **Mappa sfumatura** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura** o **Colore selettivo** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia* o *Mappa sfumatura*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura* o *Colore selettivo*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3248,7 +3248,7 @@ Con **Regola sull'immagine** non serve sapere dove sta un tono nel grafico: si p
 I quattro cerchi, i tre contagocce, *Auto* con le sue opzioni, *Salva predefinito…* ed *Elimina predefinito* funzionano come nei *Livelli* (§ 15.41). Le differenze:
 
 - con tutti i canali insieme si vedono anche le curve dei canali cambiati;
-- **Ripristina solo questo canale**, nel menu **☰**, rimette la diagonale e lascia stare gli altri canali;
+- **Ripristina solo questo canale o colore**, nel menu **☰**, rimette la diagonale e lascia stare gli altri canali;
 - i valori pronti sono nove: *Negativo a colori*, *Processo incrociato*, *Più scuro*, *Più chiaro*, quattro contrasti e *Negativo*;
 - i file sono `.acv` per le curve a punti e `.amp` per quelle disegnate a mano. Anche altri programmi li sanno leggere.
 
@@ -3673,7 +3673,7 @@ A colori, premi il **contagocce** e clicca un punto che dovrebbe essere grigio: 
 **Da sapere**
 
 - *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41). I file sono `.cha`, e si scambiano con altri programmi.
-- **Ripristina regolazione** riporta tutti i canali a com'erano; **Ripristina solo questo canale**, nel menu **☰**, soltanto quello che si vede. Nello stesso menu ci sono *Monocromatico* e *Porta il totale a 100%*.
+- **Ripristina regolazione** riporta tutti i canali a com'erano; **Ripristina solo questo canale o colore**, nel menu **☰**, soltanto quello che si vede. Nello stesso menu ci sono *Monocromatico* e *Porta il totale a 100%*.
 - Con **più regolazioni Miscelatore canale selezionate** cambia in tutte solo il valore che si tocca.
 - In **PSD** e **PSB** resta un livello di regolazione, con tutti i suoi valori.
 
@@ -3881,6 +3881,44 @@ Le stesse voci sono nel menu **☰** del pannello.
 - **Ripristina regolazione** torna dal nero al bianco. Con **più mappe selezionate** ogni voce che cambi vale per tutte: un trattino nelle caselle, o l'elenco dei passaggi vuoto, dice che sono diverse fra loro.
 - In **PSD** e **PSB** resta un livello Mappa sfumatura. Una sfumatura a disturbo ci entra come una sfumatura a punti, con quasi gli stessi colori.
 
+### 15.56 La regolazione Colore selettivo
+
+**Colore selettivo** cambia un gruppo di colori alla volta e lascia stare gli altri: il cielo più profondo senza toccare la pelle, il prato meno acceso senza cambiare il cielo, i neri più pieni, i bianchi senza giallo. Lavora come in stampa, aggiungendo o togliendo **inchiostro**. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-selettivo.png" width="95%" alt="Il paesaggio diviso a metà, prima e dopo Colore selettivo, accanto alle sue Proprietà">
+  <br><em>Figura 15.108 — A sinistra com'era; a destra cielo e monti più blu e prato più giallo. La casa e il sole non sono cambiati.</em>
+</p>
+
+Appena creata non cambia niente. Si sceglie un colore fra i nove cerchi e si muovono i suoi quattro inchiostri.
+
+| Che cosa | Che cosa fa |
+|---|---|
+| **I nove cerchi** | *Rossi*, *Gialli*, *Verdi*, *Cianici*, *Blu*, *Magenta*, *Bianchi*, *Neutri* e *Neri*. Un puntino sotto segna quelli cambiati; il cerchio è diviso a metà, com'era e come diventa |
+| **Ciano** | Più ciano a destra, più rosso a sinistra |
+| **Magenta** | Più magenta a destra, più verde a sinistra |
+| **Giallo** | Più giallo a destra, più blu a sinistra |
+| **Nero** | Più scuro a destra, più chiaro a sinistra |
+| **Relativo** | L'inchiostro cambia in proporzione a quello che c'è già: con 50% di magenta, +10% ne aggiunge un decimo, e diventa 55%. Un bianco puro non cambia. È il più delicato |
+| **Assoluto** | L'inchiostro si somma così com'è: con 50% di magenta, +10% diventa 60%. Si vede di più, e tinge anche il bianco puro |
+| **La mano** | *Regola sull'immagine*: clicca un colore e si apre il suo gruppo; trascina a destra per schiarirlo, a sinistra per scurirlo. Con <kbd>Shift</kbd> sceglie fra bianchi, neutri e neri. <kbd>Esc</kbd> la spegne |
+| **Auto** | Toglie una dominante da bianchi, neutri e neri. Le sei tinte restano come le hai messe |
+
+**I valori pronti** sono dieci: *Cielo più profondo*, *Mare turchese*, *Verdi naturali*, *Foglie d'autunno*, *Pelle meno rossa*, *Tramonto caldo*, *Luci calde, ombre fredde*, *Bianchi più puliti*, *Neri profondi* e *Neri sbiaditi*. Dallo stesso elenco si salvano i tuoi, si eliminano, e si caricano o si salvano in un file `.asv`.
+
+**Con la tastiera:** <kbd>Alt</kbd> con i tasti da <kbd>3</kbd> a <kbd>8</kbd> passa dai rossi ai magenta; <kbd>Alt</kbd>+<kbd>9</kbd>, <kbd>0</kbd> e <kbd>1</kbd> sono bianchi, neutri e neri.
+
+Nel menu **☰** ci sono anche il metodo, **Ripristina solo questo canale o colore**, che azzera il gruppo aperto, e la scelta di **accendere subito lo strumento sull'immagine** a ogni nuovo Colore selettivo.
+
+**Da sapere**
+
+- Un colore può stare **in due gruppi**: un arancione è un po' rosso e un po' giallo, e sente tutti e due. Per questo i passaggi restano morbidi.
+- I colori molto spenti sono quasi solo *Neutri*: se un gruppo di tinte sembra non fare niente, prova quello.
+- In *Relativo* togliere un inchiostro che non c'è non fa niente: un rosso pieno non ha ciano.
+- *Auto* cerca la dominante nei colori quasi grigi. Se non ce ne sono, o se sono già neutri, lo dice e non cambia niente.
+- Con **più livelli selezionati** ogni valore che cambi vale per tutti; un trattino, o nessun metodo acceso, dice che sono diversi fra loro.
+- In **PSD** e **PSB** resta un livello Colore selettivo, con gli stessi valori.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -3935,6 +3973,8 @@ Le stesse voci sono nel menu **☰** del pannello.
 | *Bilanciamento colore*: ombre / mezzi toni / luci | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | *Miscelatore canale*: canale rosso / verde / blu | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | *Bianco e nero*: scrive nel campo di rossi / gialli / verdi / cianici / blu / magenta | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd> / <kbd>7</kbd> / <kbd>8</kbd> |
+| *Colore selettivo*: rossi / gialli / verdi / cianici / blu / magenta | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd> / <kbd>7</kbd> / <kbd>8</kbd> |
+| *Colore selettivo*: bianchi / neutri / neri | <kbd>Alt</kbd>+<kbd>9</kbd> / <kbd>0</kbd> / <kbd>1</kbd> |
 | Metodo di fusione dopo / prima | <kbd>Shift</kbd>+<kbd>più</kbd> / <kbd>Shift</kbd>+<kbd>meno</kbd> |
 | Un metodo di fusione preciso | <kbd>Shift</kbd>+<kbd>Alt</kbd> e una lettera (§ 15.17) |
 | Blocca tutto, o toglie *Tutto*, ai livelli selezionati | <kbd>Ctrl</kbd>+<kbd>/</kbd> (tastierino; anche <kbd>Ctrl</kbd>+<kbd>ù</kbd>) |
@@ -4005,6 +4045,7 @@ Le stesse voci sono nel menu **☰** del pannello.
 | <kbd>Alt</kbd>+clic su *Auto*, nei *Livelli* | Le opzioni dei valori automatici |
 | Trascinare un colore sul quadro, con la mano di *Tonalità/saturazione* | Lo rende più o meno saturo; con <kbd>Ctrl</kbd> ne gira la tonalità |
 | Trascinare un colore sul quadro / clic, con la mano di *Bianco e nero* | Lo schiarisce o lo scurisce / va al suo campo |
+| Trascinare un colore sul quadro / clic, con la mano di *Colore selettivo* | Lo schiarisce (a destra) o lo scurisce (a sinistra) / apre i suoi inchiostri; con <kbd>Shift</kbd> bianchi, neutri o neri |
 | Doppio clic / tasto destro su una fascia di *Tonalità/saturazione* | Sceglie il colore di partenza / che cosa deve diventare |
 | Clic o trascinamento sul quadro, con un contagocce di *Tonalità/saturazione* | Sceglie la tinta della fascia; con <kbd>Shift</kbd> la aggiunge, con <kbd>Alt</kbd> la toglie |
 | Trascinare sul quadro, con la finestra di un riempimento sfumatura o pattern aperta | Sposta la sfumatura o il pattern |
@@ -4100,6 +4141,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | I sei colori di Bianco e nero | da −200% a 300%; tinta: tonalità da 0 a 359 gradi, saturazione da 0 a 100% |
 | Densità del Filtro fotografico | da 0% a 100% |
 | Rosso, verde, blu e costante del Miscelatore canale | da −200% a 200% |
+| Ciano, magenta, giallo e nero di Colore selettivo | da −100% a 100%, per ognuno dei nove gruppi |
 | Tabella di Ricerca colore | fino a 256 colori per lato |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
@@ -4112,7 +4154,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale* e di *Ricerca colore* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore* e di *Colore selettivo* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -4132,7 +4174,8 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.55). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.56). |
+| **Inchiostri** | Ciano, magenta, giallo e nero, i colori della stampa. Aggiungerne uno toglie luce: il ciano toglie rosso, il magenta toglie verde, il giallo toglie blu, il nero scurisce tutto (§ 15.56). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -4185,6 +4228,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Sessantaduesima edizione: la regolazione Colore selettivo (§ 15.56, figura 15.108); §§ 15.40 e 15.42, *Ripristina solo questo canale o colore* (§§ 15.43 e 15.50), scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantunesima edizione: la regolazione Mappa sfumatura (§ 15.55, figura 15.107); §§ 15.40 e 15.42 aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantesima edizione: la regolazione Soglia (§ 15.54, figura 15.106); §§ 15.40 e 15.42 aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantanovesima edizione: la regolazione Posterizza (§ 15.53, figura 15.105); §§ 15.40 e 15.42 e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

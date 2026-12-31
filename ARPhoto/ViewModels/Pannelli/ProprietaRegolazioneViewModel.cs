@@ -62,6 +62,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Filtro = new(this, () => _pannello.Documento);
       Miscelatore = new(this, () => _pannello.Documento);
       Ricerca = new(this, () => _pannello.Documento);
+      Selettivo = new(this, () => _pannello.Documento);
       Mappa = new(this, () => _pannello.Documento);
       Comandi =
       [
@@ -79,6 +80,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
                : ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.ripristina", "Riporta la regolazione ai valori di partenza: 4 livelli, con i passaggi netti")
                : ConSoglia ? Lingua.Istanza.T("regolazione.soglia.ripristina", "Riporta la soglia al valore di partenza: 128, a metà fra il nero e il bianco")
                : Mappa.Ha ? Lingua.Istanza.T("regolazione.mappa.ripristina", "Riporta la mappa a quella di partenza: dal nero al bianco, senza invertire e senza dithering")
+               : Selettivo.Ha ? Lingua.Istanza.T("regolazione.selettivo.ripristina", "Riporta a zero gli inchiostri di tutti i colori, con il metodo relativo")
                : Lingua.Istanza.T("regolazione.ripristina", "Riporta la regolazione ai valori di partenza, che non cambiano niente"),
             () => Cambiata || Ripristinabile),
          new("layer.hideLayers", MaterialIconKind.EyeOutline, Esegui, () => Lingua.Istanza.T("regolazione.visibile", "Mostra o nasconde la regolazione"),
@@ -146,11 +148,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>La tabella che dice che cosa diventa ogni colore</summary>
    public RicercaRegolazioneViewModel Ricerca { get; }
 
+   /// <summary>Gli inchiostri di ogni gruppo di colori</summary>
+   public SelettivoRegolazioneViewModel Selettivo { get; }
+
    /// <summary>La sfumatura che dà il colore a ogni tono</summary>
    public MappaRegolazioneViewModel Mappa { get; }
 
    /// <summary>Le parti delle regolazioni che hanno valori pronti, file e contagocce</summary>
-   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore, Ricerca];
+   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore, Ricerca, Selettivo];
 
    /// <summary>Quella che si vede; null se la regolazione è un'altra</summary>
    public ParteRegolazioneViewModel? Parte => Parti.FirstOrDefault(p => p.Ha);
@@ -170,7 +175,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       else if (!Ricerca.Ha && !ConInversione && !Mappa.Ha)
       {
          //Una ricerca colore, un'inversione e una mappa sfumatura non hanno campi da scrivere
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : Selettivo.Ha ? Selettivo.Ciano : ConVividezza ? Vividezza : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
       }
    }
 
@@ -277,7 +282,8 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       : Puo && ConInversione ? Lingua.Istanza.T("regolazione.inverti.auto", "Inverti non ha valori da scegliere: per invertire di meno abbassa l'opacità del livello")
       : Puo && ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.auto", "Posterizza non ha valori automatici: quanti livelli lasciare è una scelta tua") : Puo && ConSoglia
       ? Lingua.Istanza.T("regolazione.soglia.auto", "Trova la soglia che separa meglio le parti scure da quelle chiare, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere") : Puo && Mappa.Ha
-      ? Lingua.Istanza.T("regolazione.mappa.auto", "Stende la sfumatura sui toni che ci sono sotto il livello, dove la maschera li lascia vedere: il primo colore va al più scuro e l'ultimo al più chiaro") : Puo && ConToni
+      ? Lingua.Istanza.T("regolazione.mappa.auto", "Stende la sfumatura sui toni che ci sono sotto il livello, dove la maschera li lascia vedere: il primo colore va al più scuro e l'ultimo al più chiaro") : Puo && Selettivo.Ha
+      ? Lingua.Istanza.T("regolazione.selettivo.auto", "Toglie la dominante di colore da neri, neutri e bianchi, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere; le tinte restano come le hai messe") : Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
 
    private bool Ritagliata => Stato is StatoDocumento s && Ha && RitaglioLivelli.Rilascia(s);
@@ -412,6 +418,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          .. Filtro.Ha ? Filtro.VociMenu(voce) : [],
          .. Miscelatore.Ha ? Miscelatore.VociMenu(voce) : [],
          .. Ricerca.Ha ? Ricerca.VociMenu(voce) : [],
+         .. Selettivo.Ha ? Selettivo.VociMenu(voce) : [],
          voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", parte.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
       ];
       return [voce("layer.adjustment.auto", PuoAuto), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];

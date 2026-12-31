@@ -33,6 +33,8 @@ public partial class ProprietaRegolazioneView : UserControl
       Filtro.Pronti += pulsante => Pronti?.Invoke(pulsante);
       Miscelatore.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Miscelatore.Pronti += pulsante => Pronti?.Invoke(pulsante);
+      Selettivo.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Selettivo.Pronti += pulsante => Pronti?.Invoke(pulsante);
       Ricerca.Pronti += pulsante => Pronti?.Invoke(pulsante);
       //Il clic non dice i tasti: si guardano quando si preme e quando si lascia
       Auto.AddHandler(PointerReleasedEvent, (_, e) => _alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel);

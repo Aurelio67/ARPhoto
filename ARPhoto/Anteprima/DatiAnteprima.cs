@@ -246,6 +246,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Un colore selettivo nel pannello Proprietà</summary>
+   public static SelettivoRegolazioneViewModel SelettivoRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => ColoreSelettivo.Iniziale with { Rossi = new(-20, 0, 30, 0) });
+         return regolazione.Selettivo;
+      }
+   }
+
    /// <summary>Una ricerca colore nel pannello Proprietà</summary>
    public static RicercaRegolazioneViewModel RicercaRegolazione
    {

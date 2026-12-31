@@ -346,13 +346,14 @@ internal static partial class FormatoPsd
          BiancoENero biancoENero => FileBiancoENero.InByte(biancoENero),
          FiltroFotografico filtro => FileFiltro.Blocco(filtro),
          MiscelatoreCanale miscelatore => FileMiscela.InByte(miscelatore),
+         ColoreSelettivo selettivo => FileSelettivo.InByte(selettivo),
          _ => null
       };
       if (dati is not null)
       {
          int vuoti = (4 - (dati.Length % 4)) % 4;
          e.Byte(regolazione is CurveTonali ? "8BIMcurv"u8 : regolazione is EsposizioneLuce ? "8BIMexpA"u8 : regolazione is TonalitaColori ? "8BIMhue2"u8
-            : regolazione is BilanciamentoColore ? "8BIMblnc"u8 : regolazione is BiancoENero ? "8BIMblwh"u8 : regolazione is FiltroFotografico ? "8BIMphfl"u8 : regolazione is MiscelatoreCanale ? "8BIMmixr"u8 : "8BIMlevl"u8);
+            : regolazione is BilanciamentoColore ? "8BIMblnc"u8 : regolazione is BiancoENero ? "8BIMblwh"u8 : regolazione is FiltroFotografico ? "8BIMphfl"u8 : regolazione is MiscelatoreCanale ? "8BIMmixr"u8 : regolazione is ColoreSelettivo ? "8BIMselc"u8 : "8BIMlevl"u8);
          e.U32((uint)(dati.Length + vuoti));
          e.Byte(dati);
          e.Byte(new byte[vuoti]);

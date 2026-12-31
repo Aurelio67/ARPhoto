@@ -1,0 +1,137 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.SelettivoRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:SelettivoRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.SelettivoRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="RadioButton">
+         <Setter Property="MinHeight" Value="22" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+      </Style>
+      <Style Selector="Button.icona.strumento">
+         <Setter Property="Width" Value="28" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <!--  Un gruppo di colori: il cerchio, a sinistra com'è e a destra che cosa diventa, con un anello intorno a quello scelto  -->
+      <Style Selector="Button.gruppo">
+         <Setter Property="Width" Value="26" />
+         <Setter Property="Height" Value="32" />
+         <Setter Property="MinHeight" Value="32" />
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="BorderThickness" Value="0" />
+      </Style>
+      <Style Selector="Border.anello">
+         <Setter Property="Width" Value="24" />
+         <Setter Property="Height" Value="24" />
+         <Setter Property="CornerRadius" Value="12" />
+         <Setter Property="BorderThickness" Value="2" />
+         <Setter Property="BorderBrush" Value="Transparent" />
+      </Style>
+      <Style Selector="Border.anello.acceso">
+         <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="4">
+      <!--  Valori pronti  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <!--  Quali colori si cambiano  -->
+      <ItemsControl HorizontalAlignment="Left" ItemsSource="{Binding Gruppi}">
+         <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+               <WrapPanel />
+            </ItemsPanelTemplate>
+         </ItemsControl.ItemsPanel>
+         <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:VoceGruppoColori">
+               <Button AutomationProperties.Name="{Binding Suggerimento}"
+                  Classes="gruppo"
+                  Command="{Binding ScegliCommand}"
+                  ToolTip.Tip="{Binding Suggerimento}">
+                  <StackPanel Spacing="2">
+                     <Border Classes="anello" Classes.acceso="{Binding Acceso}">
+                        <Panel Margin="2">
+                           <Border Background="{Binding Prima}" CornerRadius="8" />
+                           <Border Background="{Binding Dopo}" CornerRadius="8">
+                              <Border.Clip>
+                                 <RectangleGeometry Rect="8,0,8,16" />
+                              </Border.Clip>
+                           </Border>
+                           <!--  Il bianco e il nero si devono vedere anche sul fondo del pannello  -->
+                           <Border BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" CornerRadius="8" />
+                        </Panel>
+                     </Border>
+                     <!--  I suoi inchiostri sono cambiati  -->
+                     <Panel Height="5">
+                        <Border Width="5"
+                           Background="{DynamicResource SemiColorText1}"
+                           CornerRadius="2.5"
+                           IsVisible="{Binding Modificato}" />
+                     </Panel>
+                  </StackPanel>
+               </Button>
+            </DataTemplate>
+         </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <DockPanel>
+         <Button AutomationProperties.Name="{loc:T regolazione.selettivo.sullImmagine}"
+            Classes="icona strumento"
+            Classes.acceso="{Binding SullImmagine}"
+            Command="{Binding UsaSullImmagineCommand}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.selettivo.sullImmagine}">
+            <mi:MaterialIcon Width="16" Height="16" Kind="GestureSwipeHorizontal" />
+         </Button>
+         <TextBlock VerticalAlignment="Center"
+            FontSize="12"
+            FontWeight="SemiBold"
+            Text="{Binding NomeGruppo}" />
+      </DockPanel>
+
+      <pan:CampoNumericoView x:Name="Ciano" DataContext="{Binding Ciano}" />
+      <pan:CampoNumericoView x:Name="Magenta" DataContext="{Binding Magenta}" />
+      <pan:CampoNumericoView x:Name="Giallo" DataContext="{Binding Giallo}" />
+      <pan:CampoNumericoView x:Name="Nero" DataContext="{Binding Nero}" />
+
+      <!--  Come si conta l'inchiostro  -->
+      <StackPanel Orientation="Horizontal" Spacing="12">
+         <TextBlock VerticalAlignment="Center" FontSize="12" Text="{loc:T regolazione.selettivo.metodo}" />
+         <RadioButton Content="{loc:T regolazione.selettivo.relativo}"
+            GroupName="selettivo"
+            IsChecked="{Binding Relativo}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.selettivo.relativo.suggerimento}" />
+         <RadioButton Content="{loc:T regolazione.selettivo.assoluto}"
+            GroupName="selettivo"
+            IsChecked="{Binding Assoluto}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.selettivo.assoluto.suggerimento}" />
+      </StackPanel>
+   </StackPanel>
+</UserControl>

@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63.
 
 **File:**
 
@@ -3539,6 +3539,59 @@ L'opacità della sfumatura non conta, e la tabella la mette sempre a 1; il panne
 > [!NOTE]
 > **Confronto con un programma esterno.** Il posto è stato ricavato da una tavola di 524.288 colori: nessuno scarto. Con i cinque metodi, la morbidezza a zero e la sfumatura invertita il colore finale ha uno scarto massimo di 1. 513 PSD scritti da ARPhoto e ridisegnati là: le 720 mappe si rileggono con gli stessi valori, 309 file sono entro 4 livelli e 336 entro 8. Allargando di 1 i colori d'ingresso, 423 file stanno del tutto dentro l'intervallo; restano fuori 28.616 punti su 3.545.856 (0,8%), per quattro quinti nei documenti con Dissolvi, Miscela dura, Colore più scuro e Colore più chiaro. Degli altri 6.016, 4.898 vengono dalle sfumature a disturbo, che nel file hanno 100 punti, e 738 dal dithering, che là è a caso. Dei 65 PSB, 64 sono uguali ai PSD; l'altro ha il dithering. Un file senza profilo si vede là un po' diverso (fino a 15 livelli) con *Percettivo*, *Lineare* e *Uniforme*, perché quei passaggi sono calcolati nello spazio di lavoro di quel programma: per il confronto si è assegnato sRGB. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel la mappa costa circa 60 ms (6 il solo Sfondo).
 
+### 9.63 La regolazione Colore selettivo (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.coloreSelettivo`, `layer.adjustment.selective.whites`, `.neutrals`, `.blacks`, `.absolute`, `.onImage`, `.autoOnImage`. Per le sei tinte valgono i comandi che ci sono già, `layer.adjustment.channel.*` e `layer.adjustment.hue.*`, con gli stessi tasti; per azzerare un gruppo `layer.adjustment.channel.reset`. `image.adjustments.coloreSelettivo`, che cambierà i pixel, è un'altra funzione, ancora da fare.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/GruppoColori.cs` | I nove gruppi, nell'ordine in cui si vedono e si scrivono nei file |
+| `Modello/InchiostriColore.cs` | Ciano, magenta, giallo e nero di un gruppo, da −100 a 100 |
+| `Modello/ColoreSelettivo.cs` | La regolazione: nove `InchiostriColore` e `Assoluto`, il filtro, i valori pronti e automatici |
+| `Modello/PredefinitoSelettivo.cs` | Un valore salvato, con i soli gruppi cambiati |
+| `Servizi/FileSelettivo.cs` | I file `.asv` |
+| `ViewModels/Pannelli/SelettivoRegolazioneViewModel.cs`, `VoceGruppoColori.cs` | Le Proprietà, che derivano da `ParteRegolazioneViewModel`, e i nove cerchi |
+| `ViewModels/MainWindowViewModel.Selettivo.cs` | I comandi |
+
+**Quanto un colore appartiene a un gruppo** (`Pesi`) dipende dal suo canale più alto, da quello di mezzo e dal più basso:
+
+```text
+tinta del canale più alto (rossi, verdi, blu)              alto − mezzo
+tinta opposta al più basso (gialli, cianici, magenta)      mezzo − basso
+bianchi                                                    2·basso − 255, se è positivo
+neri                                                       255 − 2·alto, se è positivo
+neutri                                                     255 − (|2·alto − 255| + |2·basso − 255|) / 2
+```
+
+Quindi un punto ha al massimo quattro gruppi: due tinte, i neutri, e i bianchi o i neri.
+
+**Quanto cambia un canale** dipende dal suo inchiostro e dal nero, uniti da `InchiostriColore.Coperto`:
+
+```text
+p = ((100 + c)·(100 + k) − 10000 + 50) / 100       arrotondato verso il basso
+```
+
+In *Assoluto* il canale si sposta di p centesimi di 255, in *Relativo* di p centesimi dell'inchiostro che ha già, cioè 255 − tono. Ogni spostamento è un numero intero e si ferma al nero e al bianco; poi si pesa con il gruppo, si sommano tutti, e solo alla fine si divide per 255 e si arrotonda. `Cambiato` fa lo stesso conto per un colore solo: serve ai cerchi, ad *Auto* e alle prove.
+
+**Il filtro** è un `SKRuntimeEffect` senza tabelle. Per ogni punto sceglie prima i numeri dei suoi quattro gruppi e poi fa quattro conti, invece di farne nove:
+
+```csharp
+s += (alto - mezzo) * clamp(floor(k * (x.r == alto ? n[0] : x.g == alto ? n[2] : n[4]) + …), -x, w)
+```
+
+Se cambiano solo le tinte, o solo bianchi, neutri e neri, `Filtro` usa un programma con la sola metà che serve (`_tinte`, `_toni`, altrimenti `_tutto`). Il numeratore è già diviso, e l'aggiunta `o[]` tiene il risultato lontano dai numeri interi, dove un `float` potrebbe troncare dalla parte sbagliata.
+
+**Lo strumento sull'immagine** chiede a `Prevalente` il gruppo del punto: la tinta che pesa di più, oppure bianchi, neutri o neri se il colore è quasi grigio o se si tiene Shift. Il trascinamento cambia il *Nero* di quel gruppo.
+
+**Auto** (`Automatica`) parte dai colori quasi grigi di `ToniSotto.QuasiGrigi`, come il Bilanciamento colore (§ 9.54), e cerca gli inchiostri di neri, neutri e bianchi che li riportano al grigio, al massimo 40 per parte. Le tinte e il metodo non cambiano, e ripeterlo dà gli stessi valori.
+
+**I file `.asv`** e il blocco `selc` del PSD hanno gli stessi 84 byte: versione 1, metodo (0 relativo, 1 assoluto) e dieci gruppi di quattro numeri a 16 bit, il primo sempre a zero. `FileSelettivo` rifiuta un file di un'altra misura, un'altra versione, un metodo sconosciuto o un valore fuori dai limiti.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Il filtro contro 115 tavole di colori, nei due metodi: nessuno scarto su 116.662.272 valori. 513 PSD scritti da ARPhoto e ridisegnati là: le 720 regolazioni si rileggono con gli stessi valori; 99 file identici, 399 entro 4 livelli e 442 entro 8; i 45 semplici hanno uno scarto massimo di 2, e i 36 con la sola regolazione su un fondo pieno nessuno. Allargando di 1 i colori d'ingresso, 408 file stanno dentro l'intervallo con una tolleranza di 2; restano fuori 24.705 punti su 3.545.856 (0,7%): 22.593 nei documenti con Dissolvi, che sorteggia i punti, 872 in quelli con Miscela dura, Colore più scuro e Colore più chiaro, 1.240 negli altri. I 65 PSB sono uguali ai PSD. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel la regolazione costa circa 120 ms (6 il solo Sfondo), tre circa 320.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -3836,6 +3889,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/PosterizzaColori.cs` | La regolazione Posterizza: gradini, morbidezza e curva per i PSD (§ 9.60) |
 | `ARPhoto/Modello/SogliaColori.cs`, `ViewModels/Pannelli/ToniMisurati.cs` | La regolazione Soglia, e i toni sotto una regolazione per il suo istogramma (§ 9.61) |
 | `ARPhoto/Modello/MappaSfumatura.cs`, `ViewModels/Pannelli/MappaRegolazioneViewModel.cs`, `Views/Pannelli/MappaRegolazioneView.axaml`, `Views/IstogrammaToni.cs` | La regolazione Mappa sfumatura (§ 9.62) |
+| `ARPhoto/Enums/GruppoColori.cs`, `Modello/InchiostriColore.cs`, `Modello/ColoreSelettivo.cs`, `Modello/PredefinitoSelettivo.cs`, `Servizi/FileSelettivo.cs`, `ViewModels/Pannelli/SelettivoRegolazioneViewModel.cs`, `VoceGruppoColori.cs`, `Views/Pannelli/SelettivoRegolazioneView.axaml` | La regolazione Colore selettivo (§ 9.63) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3884,7 +3938,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3919,6 +3973,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Colore selettivo: § 9.63, `ColoreSelettivo`, `InchiostriColore`, `SelettivoRegolazioneViewModel`, `FileSelettivo`, blocco `selc` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Mappa sfumatura: § 9.62, `MappaSfumatura`, `MappaRegolazioneViewModel`, `IstogrammaToni`, blocco `grdm` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Soglia: § 9.61, `SogliaColori`, `ToniMisurati` in comune con Livelli e Curve, `BarraToni.ConLinea`, blocco `thrs` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Posterizza: § 9.60, `PosterizzaColori`, blocco `post` del PSD, `CampoRegolazione.InProporzione`; § 9.47, mappa dei file e prefissi aggiornati. |

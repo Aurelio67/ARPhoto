@@ -50,11 +50,17 @@ public sealed class OpzioniRegolazioni
    /// <summary>Le tabelle di Ricerca colore salvate dall'utente. Si cambiano con <see cref="Servizi.ArchivioTabelle.Aggiorna"/></summary>
    public List<PredefinitoRicerca> PredefinitiRicerca { get; set; } = [];
 
+   /// <summary>I valori di Colore selettivo salvati dall'utente</summary>
+   public List<PredefinitoSelettivo> PredefinitiSelettivo { get; set; } = [];
+
    /// <summary>Selezionando un Bianco e nero si accende subito lo strumento che lo regola sull'immagine</summary>
    public bool BiancoENeroSullImmagine { get; set; }
 
    /// <summary>Selezionando una Tonalità/saturazione si accende subito lo strumento che la regola sull'immagine</summary>
    public bool TonalitaSullImmagine { get; set; }
+
+   /// <summary>Selezionando un Colore selettivo si accende subito lo strumento che trova i colori sull'immagine</summary>
+   public bool SelettivoSullImmagine { get; set; }
 
    /// <summary>Il pannello mostra un elenco con i nomi per intero, invece della griglia</summary>
    public bool InElenco { get; set; }
