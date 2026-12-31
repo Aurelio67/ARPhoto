@@ -116,9 +116,28 @@ public static partial class Fusione
    }
 
    //I colori di quello che c'è sotto, cambiati e senza trasparenza. L'immagine è grande quanto la superficie, non quanto il documento: la matrice la rimette a posto
-   private static SKShader Regolati(SKImage sotto, RegolazioneLivello regolazione, SKMatrix matrice)
+   private static SKShader Regolati(SKImage sotto, RegolazioneLivello regolazione, SKMatrix matrice, SKRect quadro)
    {
       using SKShader colori = sotto.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default, matrice.Invert());
-      return regolazione.Applica(colori);
+      return regolazione.Applica(colori, quadro);
+   }
+
+   //Una regolazione Luce fa cose diverse secondo com'è l'immagine sotto, e qui si disegna una striscia alla volta: prima di cominciare si guarda l'immagine intera
+   private static IReadOnlyList<Livello> ConLuci(IReadOnlyList<Livello> livelli)
+   {
+      List<Livello>? nuovi = null;
+      //Dal basso: quella più alta guarda anche quello che ha fatto la più bassa
+      for (int i = 0; i < livelli.Count; i++)
+      {
+         if (livelli[i] is { Visibile: true, Opacita: > 0, Contenuto: LuceImmagine { Neutra: false, Pronta: null } luce } livello)
+         {
+            nuovi ??= [.. livelli];
+            LuceImmagine valori = luce.NeiLimiti();
+            ScenaLuce scena = valori.GuardaLaScena ? ScenaLuce.Sotto(RegolazioneLivelli.Sotto(nuovi, i), livello.Pixel.Width, livello.Pixel.Height) : ScenaLuce.Media;
+            nuovi[i] = livello with { Contenuto = valori with { Pronta = new(valori, scena) } };
+         }
+      }
+
+      return nuovi ?? livelli;
    }
 }

@@ -155,7 +155,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1421 features, and as of December 2026, 317 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1424 features, and as of December 2026, 321 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -171,7 +171,7 @@ The catalog lists 1421 features, and as of December 2026, 317 are ready. The app
 | 9 | Formats, color and printing | 0 / 130 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first sixteen adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance, Hue/Saturation, Color Balance, Black & White, Photo Filter, Channel Mixer, Color Lookup, Invert, Posterize, Threshold, Gradient Map and Selective Color, are here, and you can switch a layer from one to another. The rest come next.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first seventeen adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance, Hue/Saturation, Color Balance, Black & White, Photo Filter, Channel Mixer, Color Lookup, Invert, Posterize, Threshold, Gradient Map, Selective Color and Light, are here, and you can switch a layer from one to another. The rest come next.
 
 ## Manuals
 

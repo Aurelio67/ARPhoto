@@ -472,8 +472,9 @@ public static partial class Fusione
       if (livello.Contenuto is RegolazioneLivello regolazione)
       {
          using SKImage? adesso = sotto is null ? foglio.Adesso() : null;
-         using SKShader regolati = Regolati(sotto ?? adesso!, regolazione, tela.TotalMatrix);
-         Riempi(regolati, destinazione ?? SKRect.Create(livello.Pixel.Width, livello.Pixel.Height));
+         SKRect quadro = destinazione ?? SKRect.Create(livello.Pixel.Width, livello.Pixel.Height);
+         using SKShader regolati = Regolati(sotto ?? adesso!, regolazione, tela.TotalMatrix, quadro);
+         Riempi(regolati, quadro);
          return;
       }
 

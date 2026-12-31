@@ -26,6 +26,10 @@ public abstract record RegolazioneLivello : RiempimentoLivello
       return colori.WithColorFilter(cambia);
    }
 
+   /// <summary>Come <see cref="Applica(SKShader)"/>, per chi deve sapere anche quanto è grande l'immagine</summary>
+   /// <param name="quadro">Dove sta l'immagine intera, nelle stesse misure dei colori: quella vera, o quella di una miniatura</param>
+   public virtual SKShader Applica(SKShader colori, SKRect quadro) => Applica(colori);
+
    /// <summary>I pixel che un'altra regolazione del documento ha già: sono tutti uguali, e una bitmap basta per tutte. null = non ce n'è</summary>
    public static SKBitmap? Pronti(StatoDocumento stato) => stato.Livelli.FirstOrDefault(l => l.Contenuto is RegolazioneLivello)?.Pixel;
 

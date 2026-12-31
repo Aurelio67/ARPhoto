@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura** o **Colore selettivo** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo** o **Luce** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura* o *Colore selettivo*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo* o *Luce*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3919,6 +3919,42 @@ Nel menu **☰** ci sono anche il metodo, **Ripristina solo questo canale o colo
 - Con **più livelli selezionati** ogni valore che cambi vale per tutti; un trattino, o nessun metodo acceso, dice che sono diversi fra loro.
 - In **PSD** e **PSB** resta un livello Colore selettivo, con gli stessi valori.
 
+### 15.57 La regolazione Luce
+
+**Luce** raccoglie in un solo livello quello che serve per sistemare una fotografia: troppo buia, troppo chiara, con il cielo slavato o le ombre chiuse. Sono sei cursori, e alcuni guardano com'è l'immagine: lo stesso valore fa di più o di meno secondo la scena. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-luce.png" width="95%" alt="Il paesaggio diviso a metà, prima e dopo Luce, accanto alle sue Proprietà">
+  <br><em>Figura 15.109 — A sinistra com'era; a destra con più luce, le ombre aperte e un po' più di contrasto. Le tinte non sono cambiate.</em>
+</p>
+
+Appena creata non cambia niente.
+
+| Che cosa | A destra | A sinistra |
+|---|---|---|
+| **Esposizione** | Più luce dappertutto: ogni stop la raddoppia. Vicino al bianco i toni arrivano piano, senza tagliarsi di colpo | Meno luce: ogni stop la dimezza |
+| **Contrasto** | I toni sopra quello medio dell'immagine si schiariscono, quelli sotto si scuriscono | Si avvicinano |
+| **Luci** | Schiarisce le zone chiare | Le recupera: un cielo troppo luminoso torna ad avere i suoi colori |
+| **Ombre** | Apre le zone scure | Le chiude |
+| **Bianchi** | I toni più chiari arrivano prima al bianco | Si allontanano dal bianco |
+| **Neri** | I toni più scuri si schiariscono | Arrivano prima al nero |
+| **Auto** | Sceglie tutti e sei i valori guardando quello che c'è sotto, dove la maschera lo lascia vedere. Poi si ritoccano | |
+
+L'esposizione si scrive con due decimali, gli altri sono numeri interi. Nei campi le frecce e la rotellina cambiano di un passo, con <kbd>Shift</kbd> di dieci.
+
+**Da dove cominciare:** premi *Auto* e guarda. Oppure, in quest'ordine: l'esposizione, poi luci e ombre dove si è perso qualcosa, poi bianchi e neri per avere un vero bianco e un vero nero, e il contrasto alla fine.
+
+**La versione della luce.** Nel menu **☰** di *Luce* e di *Luminosità/contrasto* c'è **Versione della luce**, che passa dall'una all'altra: *Luce*, *Luminosità/contrasto* o *Luminosità/contrasto, modo precedente*. Uno stop diventa 50 di luminosità, e il contrasto resta com'è. Luci, ombre, bianchi e neri esistono solo in *Luce*: passando alle altre versioni si perdono, ma con <kbd>Ctrl</kbd>+<kbd>Z</kbd> tornano.
+
+**Da sapere**
+
+- *Luci* e *Ombre* guardano anche i **punti intorno**: schiariscono o scuriscono una zona intera, e i particolari restano. Gli altri quattro lavorano punto per punto.
+- *Contrasto*, *Bianchi* a destra e *Neri* a sinistra guardano **tutta l'immagine**. Se cambi quello che c'è sotto, il risultato si adatta. In un'immagine senza toni scuri, *Neri* a sinistra toglie molta più luce.
+- Le **tinte non si spostano**: un rosso schiarito resta quel rosso.
+- Un'immagine di un tono solo non ha niente da bilanciare: *Auto* la lascia com'è.
+- Con **più livelli selezionati** ogni valore che cambi vale per tutti; un trattino dice che sono diversi fra loro.
+- In **PSD** e **PSB** resta un livello di regolazione con gli stessi sei valori. Un altro programma che li riapre fa i suoi conti: i colori sono molto vicini ma non identici, soprattutto con valori alti di *Luci*, *Ombre* e *Bianchi*. L'immagine unita dentro il file è quella che vedi in ARPhoto.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -4142,6 +4178,8 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Densità del Filtro fotografico | da 0% a 100% |
 | Rosso, verde, blu e costante del Miscelatore canale | da −200% a 200% |
 | Ciano, magenta, giallo e nero di Colore selettivo | da −100% a 100%, per ognuno dei nove gruppi |
+| Esposizione di Luce | da −5 a 5 stop, con due decimali |
+| Contrasto, luci, ombre, bianchi e neri di Luce | da −100 a 100 |
 | Tabella di Ricerca colore | fino a 256 colori per lato |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
@@ -4174,7 +4212,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.56). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.57). |
 | **Inchiostri** | Ciano, magenta, giallo e nero, i colori della stampa. Aggiungerne uno toglie luce: il ciano toglie rosso, il magenta toglie verde, il giallo toglie blu, il nero scurisce tutto (§ 15.56). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
@@ -4228,6 +4266,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Sessantatreesima edizione: la regolazione Luce (§ 15.57, figura 15.109) e la *Versione della luce* di Luminosità/contrasto; §§ 15.40 e 15.42, limiti e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantaduesima edizione: la regolazione Colore selettivo (§ 15.56, figura 15.108); §§ 15.40 e 15.42, *Ripristina solo questo canale o colore* (§§ 15.43 e 15.50), scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantunesima edizione: la regolazione Mappa sfumatura (§ 15.55, figura 15.107); §§ 15.40 e 15.42 aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantesima edizione: la regolazione Soglia (§ 15.54, figura 15.106); §§ 15.40 e 15.42 aggiornati; figure 15.90 e 15.93 rifatte. |

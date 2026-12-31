@@ -15,6 +15,11 @@ public partial class ProprietaRegolazioneView : UserControl
       Contrasto.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Vividezza.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Saturazione.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      foreach (CampoNumericoView campo in new[] { LuceEsposizione, LuceContrasto, LuceLuci, LuceOmbre, LuceBianchi, LuceNeri })
+      {
+         campo.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      }
+
       Gradini.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Morbidezza.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Soglia.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);

@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64.
 
 **File:**
 
@@ -2839,7 +2839,7 @@ public abstract record RegolazioneLivello : RiempimentoLivello
 
 **Come si aggiunge una regolazione:**
 
-1. un `record` che deriva da `RegolazioneLivello`, con il suo `Filtro`: una tabella per canale o, se un canale dipende dagli altri, un programma per punto (§ 9.52);
+1. un `record` che deriva da `RegolazioneLivello`, con il suo `Filtro`: una tabella per canale o, se un canale dipende dagli altri, un programma per punto (§ 9.52); se dipende da tutta l'immagine, si prepara in `Fusione.ConLuci` (§ 9.64);
 2. nel catalogo lo stato `Completata` e l'icona, in `NomiRegolazioni` nome, simbolo e valori di partenza (`Neutra`): si accendono i pulsanti, i menu e la voce di *Sostituisci regolazione*;
 3. il ramo in `EseguiRegolazioni`;
 4. i campi in `ProprietaRegolazioneViewModel` (un `CampoRegolazione` per ogni numero) e nella sua View; se ha valori pronti, file o contagocce, in un ViewModel a parte che deriva da `ParteRegolazioneViewModel` (§ 9.51) ed entra in `ProprietaRegolazioneViewModel.Parti`. Se lavora un canale alla volta deriva invece da `CanaliRegolazioneViewModel` (§ 9.50), che aggiunge canali e istogramma;
@@ -3592,6 +3592,68 @@ Se cambiano solo le tinte, o solo bianchi, neutri e neri, `Filtro` usa un progra
 > [!NOTE]
 > **Confronto con un programma esterno.** Il filtro contro 115 tavole di colori, nei due metodi: nessuno scarto su 116.662.272 valori. 513 PSD scritti da ARPhoto e ridisegnati là: le 720 regolazioni si rileggono con gli stessi valori; 99 file identici, 399 entro 4 livelli e 442 entro 8; i 45 semplici hanno uno scarto massimo di 2, e i 36 con la sola regolazione su un fondo pieno nessuno. Allargando di 1 i colori d'ingresso, 408 file stanno dentro l'intervallo con una tolleranza di 2; restano fuori 24.705 punti su 3.545.856 (0,7%): 22.593 nei documenti con Dissolvi, che sorteggia i punti, 872 in quelli con Miscela dura, Colore più scuro e Colore più chiaro, 1.240 negli altri. I 65 PSB sono uguali ai PSD. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel la regolazione costa circa 120 ms (6 il solo Sfondo), tre circa 320.
 
+### 9.64 La regolazione Luce (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.light`, `layer.adjustment.light.latest`, `.brightness`, `.legacy` (la *Versione della luce*). `Auto`, *Ripristina* e gli altri sono quelli di tutte le regolazioni (§ 9.47).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/LuceImmagine.cs` | La regolazione: sei valori, il passaggio a Luminosità/contrasto e ritorno, i valori automatici |
+| `Modello/ContoLuce.cs` | I conti per un tono, in `double` |
+| `Modello/ScenaLuce.cs` | Com'è l'immagine sotto: i numeri da cui dipendono i conti, e i punti intorno a ognuno |
+| `Modello/ProgrammaLuce.cs` | Gli stessi conti per Skia, con due tabelle |
+| `ViewModels/MainWindowViewModel.Luce.cs` | I tre comandi della versione |
+
+I sei campi non hanno valori pronti né file, quindi stanno in `ProprietaRegolazioneViewModel`.
+
+**Una regolazione che guarda l'immagine intera.** Le altre cambiano un colore sapendo solo quel colore. Questa deve sapere com'è tutta l'immagine, e `Fusione` compone a strisce: una striscia da sola darebbe un risultato diverso dalla sua vicina. Perciò prima di dividere il lavoro `Fusione.ConLuci` scorre la pila dal basso, misura quello che c'è sotto ogni Luce e mette nel livello una copia con i conti pronti:
+
+```csharp
+nuovi[i] = livello with { Contenuto = valori with { Pronta = new(valori, scena) } };
+```
+
+`Pronta` vive solo durante la composizione, mai nel documento. Una regolazione nuova che dipende dall'immagine intera si prepara lì, mai dentro una striscia. Chi deve anche sapere dove si trova un punto riscrive `Applica(colori, quadro)`: `quadro` è il posto dell'immagine intera, vera o in miniatura.
+
+**La scena** (`ScenaLuce`) si misura su una copia con il lato lungo di 256 punti, sempre la stessa, e per questo l'immagine e le miniature danno gli stessi colori. Sono sei posti dell'istogramma (0,02%, 0,1%, 1%, 25%, 75% e 99%), il canale più scuro, la media, la distanza fra i canali e la parte in ombra. I punti trasparenti non contano. Una scena già misurata si ricorda finché i livelli sotto sono gli stessi: trascinando un cursore non si misura di nuovo. Quello che c'è sotto lo dà `RegolazioneLivelli.Sotto`, che tiene conto di gruppi chiusi e ritagli.
+
+**I punti intorno** servono a *Luci* e *Ombre*. `Dintorni` è un filtro che segue i bordi (*guided filter*): per ogni zona calcola due numeri, *volte* e *più*, e i dintorni di un punto sono `volte · stop + più`. Così la copia piccola basta anche per un'immagine grande, e i bordi restano netti senza aloni.
+
+**I conti** (`ContoLuce`) lavorano sulla luce misurata in stop, con una scala che si allunga vicino al bianco. L'ordine è fisso:
+
+```text
+luci e ombre → bianchi in su → esposizione → bianchi in giù → neri → contrasto
+```
+
+| Valore | Da che cosa dipende |
+|---|---|
+| Esposizione, Bianchi in giù, Neri in su | Solo dal punto |
+| Contrasto | Dal suo perno: la media dei toni, misurata fra il più scuro e il più chiaro |
+| Bianchi in su | Dai toni più chiari e da quanto l'immagine è colorata |
+| Neri in giù | Dai toni più scuri, com'erano dopo l'esposizione (`SpintaNeri`): se mancano tolgono molta più luce |
+| Luci, Ombre | Dalla scena e dai punti intorno |
+
+`GuardaLaScena` e `GuardaIVicini` dicono che cosa serve, e se non serve non si misura niente.
+
+**Il programma** (`ProgrammaLuce`) passa a uno spazio di colori più largo, cambia il canale più alto e il più basso e rimette quello di mezzo in proporzione: la tinta non si sposta. I passaggi diventano due tabelle, una per luce e una per stop; quelli che non servono si tolgono dal testo del programma, e gli altri si uniscono dove si può.
+
+**La versione della luce** usa `RegolazioneLivelli.Converti`, da cui passa ora anche *Sostituisci regolazione*: è come sostituire, ma la regolazione nuova può prendere qualcosa dalla vecchia. Uno stop vale 50 di luminosità.
+
+**Auto** (`Automatica`) lavora sull'istogramma: prima l'esposizione, con prudenza, poi luci e ombre se sono tante, il contrasto se è poco, e alla fine i due estremi.
+
+**Nel PSD** il blocco `brit` è di otto zeri e i valori sono nel descrittore `CgEd`, con `brightnessMode` uguale a `brightnessModeLight`.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Le formule non sono scritte da nessuna parte: i numeri vengono da fotografie vere, ridisegnate là con ogni valore. È una regolazione **molto vicina, non identica**. Scarto medio, in livelli su 255: esposizione di uno stop 1,6; contrasto a 50 circa 1,6 e a 100 fino a 4,4; neri 0,2–2,9; bianchi a 50 circa 2 e a 100 fino a 7; luci e ombre a 50–60 da 1,1 a 4,9 e a 100 da 2,8 a 5. Molti valori forti insieme arrivano a 10–13. Il caso peggiore è una foto quasi senza toni scuri con due stop in più e i neri a −90: 27.
+>
+> 513 PSD ridisegnati là: le 727 regolazioni si rileggono con gli stessi valori, e i 65 PSB sono uguali ai PSD. Nei 488 file senza Dissolvi, che sorteggia i punti, lo scarto medio di un file è 0,9 in quello di mezzo, sotto 5,4 in nove su dieci, e sopra 10 in 14.
+>
+> 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel la sola esposizione costa circa 160 ms (6 il solo Sfondo), sei valori insieme da 310 a 420.
+
+> [!TIP]
+> Per ricavare un conto da un altro programma servono immagini diverse fra loro. Le prime foto di prova avevano tutte sotto una scala dal nero al bianco: avevano quindi sempre un nero e un bianco pieni, e nascondevano che i *Neri* dipendono dall'immagine.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -3890,6 +3952,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/SogliaColori.cs`, `ViewModels/Pannelli/ToniMisurati.cs` | La regolazione Soglia, e i toni sotto una regolazione per il suo istogramma (§ 9.61) |
 | `ARPhoto/Modello/MappaSfumatura.cs`, `ViewModels/Pannelli/MappaRegolazioneViewModel.cs`, `Views/Pannelli/MappaRegolazioneView.axaml`, `Views/IstogrammaToni.cs` | La regolazione Mappa sfumatura (§ 9.62) |
 | `ARPhoto/Enums/GruppoColori.cs`, `Modello/InchiostriColore.cs`, `Modello/ColoreSelettivo.cs`, `Modello/PredefinitoSelettivo.cs`, `Servizi/FileSelettivo.cs`, `ViewModels/Pannelli/SelettivoRegolazioneViewModel.cs`, `VoceGruppoColori.cs`, `Views/Pannelli/SelettivoRegolazioneView.axaml` | La regolazione Colore selettivo (§ 9.63) |
+| `ARPhoto/Modello/LuceImmagine.cs`, `Modello/ContoLuce.cs`, `Modello/ScenaLuce.cs`, `Modello/ProgrammaLuce.cs`, `ViewModels/MainWindowViewModel.Luce.cs` | La regolazione Luce (§ 9.64) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3938,7 +4001,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3973,6 +4036,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Luce: § 9.64, `LuceImmagine`, `ContoLuce`, `ScenaLuce`, `ProgrammaLuce`, `Fusione.ConLuci`, `RegolazioneLivelli.Converti`, `Applica(colori, quadro)`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Colore selettivo: § 9.63, `ColoreSelettivo`, `InchiostriColore`, `SelettivoRegolazioneViewModel`, `FileSelettivo`, blocco `selc` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Mappa sfumatura: § 9.62, `MappaSfumatura`, `MappaRegolazioneViewModel`, `IstogrammaToni`, blocco `grdm` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Soglia: § 9.61, `SogliaColori`, `ToniMisurati` in comune con Livelli e Curve, `BarraToni.ConLinea`, blocco `thrs` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |

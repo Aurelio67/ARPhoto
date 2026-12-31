@@ -395,6 +395,31 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is LuceImmagine luce)
+      {
+         //I valori sono solo nel descrittore: il blocco di una volta resta a zero
+         e.Byte("8BIMbrit"u8);
+         e.U32(8);
+         e.Byte(new byte[8]);
+         Descritta(e, "8BIMCgEd"u8, 13, d =>
+         {
+            d.Intero("Vrsn", 1);
+            d.Numero("brightnessExposure", (float)luce.Esposizione);
+            d.Intero("Brgh", 0);
+            d.Intero("Cntr", luce.Contrasto);
+            d.Intero("brightnessWhites", luce.Bianchi);
+            d.Intero("brightnessBlacks", luce.Neri);
+            d.Intero("brightnessHighlights", luce.Luci);
+            d.Intero("brightnessShadows", luce.Ombre);
+            d.Intero("means", Media);
+            d.Vero("Lab ", false);
+            d.Scelta("brightnessMode", "brightnessModeType", "brightnessModeLight");
+            d.Vero("useLegacy", false);
+            d.Vero("Auto", false);
+         });
+         return;
+      }
+
       if (regolazione is not LuminositaContrasto valori)
       {
          throw new NotSupportedException(regolazione.GetType().Name);

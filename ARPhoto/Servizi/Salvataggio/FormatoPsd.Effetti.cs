@@ -333,6 +333,12 @@ internal static partial class FormatoPsd
          s.U32((uint)valore);
       }
 
+      public void Numero(string chiave, double valore)
+      {
+         Voce(chiave, "doub"u8);
+         Virgola(valore);
+      }
+
       public void Percento(string chiave, double valore) => ConUnita(chiave, "#Prc"u8, valore);
 
       public void Pixel(string chiave, double valore) => ConUnita(chiave, "#Pxl"u8, valore);

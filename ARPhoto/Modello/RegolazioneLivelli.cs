@@ -41,15 +41,21 @@ public static class RegolazioneLivelli
    /// </summary>
    /// <param name="automatico">Dice se il nome del livello è quello dato da ARPhoto a quella regolazione</param>
    /// <param name="modelloNome">Il nome di una regolazione nuova, con {0} al posto del numero</param>
-   public static StatoDocumento Sostituisci(StatoDocumento stato, IReadOnlyCollection<int> indici, RegolazioneLivello nuova, Func<RegolazioneLivello, string, bool> automatico, string modelloNome)
+   public static StatoDocumento Sostituisci(StatoDocumento stato, IReadOnlyCollection<int> indici, RegolazioneLivello nuova, Func<RegolazioneLivello, string, bool> automatico, string modelloNome) =>
+      Converti(stato, indici, vecchia => vecchia.GetType() == nuova.GetType() ? vecchia : nuova, automatico, _ => modelloNome);
+
+   /// <summary>Come <see cref="Sostituisci"/>, ma la regolazione nuova può prendere qualcosa da quella che c'era</summary>
+   /// <param name="come">Che cosa diventa ognuna</param>
+   public static StatoDocumento Converti(StatoDocumento stato, IReadOnlyCollection<int> indici, Func<RegolazioneLivello, RegolazioneLivello> come, Func<RegolazioneLivello, string, bool> automatico,
+      Func<RegolazioneLivello, string> modelloNome)
    {
       //Dal basso, come se fossero nate in quest'ordine: i numeri dei nomi salgono con la pila
       foreach (int indice in indici.Order())
       {
          Livello prima = stato.Livelli[indice];
-         if (prima.Contenuto is RegolazioneLivello vecchia && vecchia.GetType() != nuova.GetType())
+         if (prima.Contenuto is RegolazioneLivello vecchia && come(vecchia) is RegolazioneLivello nuova && nuova != vecchia)
          {
-            string nome = automatico(vecchia, prima.Nome) ? NuovoLivello.NomeProposto(stato, modelloNome) : prima.Nome;
+            string nome = vecchia.GetType() != nuova.GetType() && automatico(vecchia, prima.Nome) ? NuovoLivello.NomeProposto(stato, modelloNome(nuova)) : prima.Nome;
             stato = RiempimentoLivelli.Cambia(stato, [indice], nuova);
             stato = stato.ConLivelli([.. stato.Livelli.Select((l, i) => i == indice ? l with { Nome = nome } : l)]);
          }
@@ -66,7 +72,7 @@ public static class RegolazioneLivelli
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore or BiancoENero or FiltroFotografico or MiscelatoreCanale or SogliaColori or MappaSfumatura or ColoreSelettivo)
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore or BiancoENero or FiltroFotografico or MiscelatoreCanale or SogliaColori or MappaSfumatura or ColoreSelettivo or LuceImmagine)
          {
             ToniSotto toni = (toniDi ?? Toni)(stato, indice);
             stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
@@ -84,6 +90,7 @@ public static class RegolazioneLivelli
                SogliaColori valori => SogliaColori.Automatica(toni.Grigi) ?? valori,
                MappaSfumatura valori => valori.Automatica(toni.Grigi),
                ColoreSelettivo valori => ColoreSelettivo.Automatica(toni.QuasiGrigi, valori),
+               LuceImmagine => LuceImmagine.Automatica(toni.Grigi),
                _ => c
             });
          }
@@ -198,28 +205,39 @@ public static class RegolazioneLivelli
          && Enumerable.Range(0, uno.Livelli.Count).All(i => i == indice || ReferenceEquals(uno.Livelli[i], altro.Livelli[i]));
    }
 
-   //La pila com'è appena sotto il livello. Dentro un gruppo che si unisce da solo conta solo il suo contenuto, e di un livello ritagliato solo il suo fondo con i ritagliati più bassi
-   private static List<Livello> Sotto(StatoDocumento stato, int indice)
+   private static IReadOnlyList<Livello> Sotto(StatoDocumento stato, int indice) => Sotto(stato.Livelli, indice);
+
+   /// <summary>La pila com'è appena sotto un livello, con i gruppi che lo contengono. Dentro un gruppo che si unisce da solo conta solo il suo contenuto, e di un livello ritagliato solo il suo fondo con i ritagliati più bassi</summary>
+   internal static IReadOnlyList<Livello> Sotto(IReadOnlyList<Livello> livelli, int indice)
    {
-      HashSet<int> contenitori = [.. GruppiLivelli.Contenitori(stato, indice)];
+      //Il gruppo sta sopra il suo contenuto, ed è meno profondo
+      List<int> contenitori = [];
+      for (int i = indice + 1, profondita = livelli[indice].Profondita; i < livelli.Count && profondita > 0; i++)
+      {
+         if (livelli[i].Profondita < profondita)
+         {
+            contenitori.Add(i);
+            profondita = livelli[i].Profondita;
+         }
+      }
+
       int da = 0;
-      if (stato.Livelli[indice].Ritaglio)
+      if (livelli[indice].Ritaglio)
       {
          int fondo = indice;
-         while (fondo > 0 && (stato.Livelli[fondo].Ritaglio || stato.Livelli[fondo].Profondita != stato.Livelli[indice].Profondita))
+         while (fondo > 0 && (livelli[fondo].Ritaglio || livelli[fondo].Profondita != livelli[indice].Profondita))
          {
             fondo--;
          }
 
-         da = GruppiLivelli.Inizio(stato.Livelli, fondo);
+         da = GruppiLivelli.Inizio(livelli, fondo);
       }
-      else if (contenitori.Where(i => stato.Livelli[i].Metodo != MetodoFusione.Attraversa).DefaultIfEmpty(-1).Min() is >= 0 and int chiuso)
+      else if (contenitori.FindIndex(i => livelli[i].Metodo != MetodoFusione.Attraversa) is >= 0 and int chiuso)
       {
-         da = GruppiLivelli.Inizio(stato.Livelli, chiuso);
+         da = GruppiLivelli.Inizio(livelli, contenitori[chiuso]);
       }
 
-      return [.. stato.Livelli.Select((l, i) => contenitori.Contains(i)
-         ? l with { Visibile = true, Opacita = 1, Riempimento = 1, Maschera = null, Effetti = EffettiLivello.Nessuno, Avanzata = FusioneAvanzata.Predefinita }
-         : i >= da && i < indice ? l : l with { Visibile = false })];
+      return [.. livelli.Take(indice).Skip(da), .. contenitori.Select(i =>
+         livelli[i] with { Visibile = true, Opacita = 1, Riempimento = 1, Maschera = null, Effetti = EffettiLivello.Nessuno, Avanzata = FusioneAvanzata.Predefinita })];
    }
 }

@@ -77,6 +77,15 @@
             ToolTip.Tip="{loc:T regolazione.luminosita.precedente.suggerimento}" />
       </StackPanel>
 
+      <StackPanel IsVisible="{Binding ConLuce}" Spacing="2">
+         <pan:CampoNumericoView x:Name="LuceEsposizione" DataContext="{Binding LuceEsposizione}" />
+         <pan:CampoNumericoView x:Name="LuceContrasto" DataContext="{Binding LuceContrasto}" />
+         <pan:CampoNumericoView x:Name="LuceLuci" DataContext="{Binding LuceLuci}" />
+         <pan:CampoNumericoView x:Name="LuceOmbre" DataContext="{Binding LuceOmbre}" />
+         <pan:CampoNumericoView x:Name="LuceBianchi" DataContext="{Binding LuceBianchi}" />
+         <pan:CampoNumericoView x:Name="LuceNeri" DataContext="{Binding LuceNeri}" />
+      </StackPanel>
+
       <StackPanel IsVisible="{Binding ConVividezza}" Spacing="2">
          <pan:CampoNumericoView x:Name="Vividezza" DataContext="{Binding Vividezza}" />
          <pan:CampoNumericoView x:Name="Saturazione" DataContext="{Binding Saturazione}" />

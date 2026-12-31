@@ -1195,7 +1195,7 @@ public sealed partial class LivelliViewModel : PannelloViewModel
          Riempimento("layer.newFillLayer.sfumatura", () => NuovaSfumatura?.Invoke()),
          Riempimento("layer.newFillLayer.pattern", () => NuovoPattern?.Invoke()),
          VoceMenu.Separatore,
-         .. CatalogoFunzioni.IdRegolazioni.Select(id => id is null ? VoceMenu.Separatore
+         .. CatalogoFunzioni.IdRegolazioni.Append(null).Concat(RegolazioniViewModel.Altre).Select(id => id is null ? VoceMenu.Separatore
             : CatalogoFunzioni.Trova(id)?.Stato == StatoFunzione.Completata ? Riempimento(id, () => NuovaRegolazione?.Invoke(id)) : Voce(id, HaDocumento))
       ];
 

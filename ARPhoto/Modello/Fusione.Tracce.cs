@@ -149,7 +149,7 @@ public static partial class Fusione
    /// </summary>
    private static Pronti Prepara(IReadOnlyList<Livello> livelli, SKSizeI grandezza, bool inPiccolo)
    {
-      livelli = ConFormaIntera(livelli);
+      livelli = ConFormaIntera(ConLuci(livelli));
       Pronti pronti = new(livelli);
       if (!livelli.Any(l => l is { Visibile: true, Opacita: > 0 } && ConSagome(l)))
       {

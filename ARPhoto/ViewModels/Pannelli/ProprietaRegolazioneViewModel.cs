@@ -32,6 +32,13 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          (r, v) => r is VividezzaColori c ? (c with { Vividezza = (int)v }).NeiLimiti() : r, _ => (-VividezzaColori.Massimo, VividezzaColori.Massimo));
       Saturazione = new(this, "regolazione.saturazione.campo", r => (r as VividezzaColori)?.Saturazione,
          (r, v) => r is VividezzaColori c ? (c with { Saturazione = (int)v }).NeiLimiti() : r, _ => (-VividezzaColori.Massimo, VividezzaColori.Massimo));
+      LuceEsposizione = new(this, "regolazione.luce.esposizione", r => (r as LuceImmagine)?.Esposizione,
+         (r, v) => r is LuceImmagine l ? (l with { Esposizione = v }).NeiLimiti() : r, _ => (-LuceImmagine.EsposizioneMassima, LuceImmagine.EsposizioneMassima)) { Decimali = LuceImmagine.DecimaliEsposizione };
+      LuceContrasto = DiLuce("contrasto", l => l.Contrasto, (l, v) => l with { Contrasto = v });
+      LuceLuci = DiLuce("luci", l => l.Luci, (l, v) => l with { Luci = v });
+      LuceOmbre = DiLuce("ombre", l => l.Ombre, (l, v) => l with { Ombre = v });
+      LuceBianchi = DiLuce("bianchi", l => l.Bianchi, (l, v) => l with { Bianchi = v });
+      LuceNeri = DiLuce("neri", l => l.Neri, (l, v) => l with { Neri = v });
       Gradini = new(this, "regolazione.posterizza.gradini", r => (r as PosterizzaColori)?.Gradini,
          (r, v) => r is PosterizzaColori p ? (p with { Gradini = (int)v }).NeiLimiti() : r, _ => (PosterizzaColori.GradiniMinimi, PosterizzaColori.GradiniMassimi))
       {
@@ -88,6 +95,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          new("layer.deleteQuick", MaterialIconKind.DeleteOutline, Esegui, () => Lingua.Istanza.T("regolazione.elimina", "Elimina il livello di regolazione"),
             () => Stato is StatoDocumento s && EliminaLivelli.PossibileInParte(s, s.Selezionati))
       ];
+
+      CampoRegolazione DiLuce(string nome, Func<LuceImmagine, int> valore, Func<LuceImmagine, int, LuceImmagine> con) => new(this, "regolazione.luce." + nome, r => r is LuceImmagine l ? valore(l) : null,
+         (r, v) => r is LuceImmagine l ? con(l, (int)v).NeiLimiti() : r, _ => (-LuceImmagine.Massimo, LuceImmagine.Massimo));
    }
 
    /// <summary>Cambia le regolazioni modificabili di un documento, in una sola operazione; vero alla fine se è lo stesso valore di prima che cambia ancora: resta una riga sola della cronologia</summary>
@@ -111,6 +121,24 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    /// <summary>Quanto si accendono tutti i colori allo stesso modo</summary>
    public CampoRegolazione Saturazione { get; }
+
+   /// <summary>Quanta luce c'è in tutta l'immagine, in stop</summary>
+   public CampoRegolazione LuceEsposizione { get; }
+
+   /// <summary>Quanto i toni si allontanano da quello medio dell'immagine</summary>
+   public CampoRegolazione LuceContrasto { get; }
+
+   /// <summary>Quanto si schiariscono le zone chiare; sotto zero si recuperano</summary>
+   public CampoRegolazione LuceLuci { get; }
+
+   /// <summary>Quanto si schiariscono le zone scure</summary>
+   public CampoRegolazione LuceOmbre { get; }
+
+   /// <summary>Quanto sono chiari i toni più chiari</summary>
+   public CampoRegolazione LuceBianchi { get; }
+
+   /// <summary>Quanto sono chiari i toni più scuri</summary>
+   public CampoRegolazione LuceNeri { get; }
 
    /// <summary>Quanti toni restano in ogni canale posterizzando</summary>
    public CampoRegolazione Gradini { get; }
@@ -163,7 +191,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Quella che si vede, se cambia un canale alla volta</summary>
    public CanaliRegolazioneViewModel? ACanali => Parte as CanaliRegolazioneViewModel;
 
-   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto, Vividezza, Saturazione, Gradini, Morbidezza, Soglia];
+   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto, LuceEsposizione, LuceContrasto, LuceLuci, LuceOmbre, LuceBianchi, LuceNeri, Vividezza, Saturazione, Gradini, Morbidezza, Soglia];
 
    /// <summary>Si comincia a regolare: il fuoco va nel primo campo o, con le curve, nel grafico</summary>
    public void Scrivi()
@@ -175,7 +203,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       else if (!Ricerca.Ha && !ConInversione && !Mappa.Ha)
       {
          //Una ricerca colore, un'inversione e una mappa sfumatura non hanno campi da scrivere
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : Selettivo.Ha ? Selettivo.Ciano : ConVividezza ? Vividezza : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : Selettivo.Ha ? Selettivo.Ciano : ConVividezza ? Vividezza : ConLuce ? LuceEsposizione : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
       }
    }
 
@@ -210,6 +238,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    /// <summary>Sono Luminosità/contrasto: si vedono i loro campi</summary>
    public bool ConLuminosita => Regolazioni is { Count: > 0 } r && r[^1] is LuminositaContrasto;
+
+   /// <summary>Sono Luce: si vedono i loro sei campi</summary>
+   public bool ConLuce => Regolazioni is { Count: > 0 } r && r[^1] is LuceImmagine;
 
    /// <summary>Sono Vividezza: si vedono i loro campi</summary>
    public bool ConVividezza => Regolazioni is { Count: > 0 } r && r[^1] is VividezzaColori;
@@ -281,7 +312,8 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    public string SuggerimentoAuto => Puo && Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella")
       : Puo && ConInversione ? Lingua.Istanza.T("regolazione.inverti.auto", "Inverti non ha valori da scegliere: per invertire di meno abbassa l'opacità del livello")
       : Puo && ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.auto", "Posterizza non ha valori automatici: quanti livelli lasciare è una scelta tua") : Puo && ConSoglia
-      ? Lingua.Istanza.T("regolazione.soglia.auto", "Trova la soglia che separa meglio le parti scure da quelle chiare, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere") : Puo && Mappa.Ha
+      ? Lingua.Istanza.T("regolazione.soglia.auto", "Trova la soglia che separa meglio le parti scure da quelle chiare, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere") : Puo && ConLuce
+      ? Lingua.Istanza.T("regolazione.luce.auto", "Sceglie tutti e sei i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere: prima l'esposizione, poi luci, ombre e contrasto, e alla fine i due estremi") : Puo && Mappa.Ha
       ? Lingua.Istanza.T("regolazione.mappa.auto", "Stende la sfumatura sui toni che ci sono sotto il livello, dove la maschera li lascia vedere: il primo colore va al più scuro e l'ultimo al più chiaro") : Puo && Selettivo.Ha
       ? Lingua.Istanza.T("regolazione.selettivo.auto", "Toglie la dominante di colore da neri, neutri e bianchi, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere; le tinte restano come le hai messe") : Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
@@ -356,6 +388,27 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       }
    }
 
+   //La luce si può regolare in tre modi, dal più nuovo al più vecchio: passando dall'uno all'altro resta quello che hanno in comune
+   private VoceMenu VociVersione(Func<string, bool, VoceMenu> voce)
+   {
+      return new VoceMenu
+      {
+         Titolo = Lingua.Istanza.T("regolazione.luce.versione", "Versione della luce"), Attiva = Puo,
+         Voci =
+         [
+            Una("latest", Lingua.Istanza.T("regolazione.luce.versione.luce", "Luce (consigliata)"), ConLuce),
+            Una("brightness", Lingua.Istanza.T("regolazione.luminosita", "Luminosità/contrasto"), ConLuminosita && !ModoPrecedente),
+            Una("legacy", Lingua.Istanza.T("regolazione.luce.versione.precedente", "Luminosità/contrasto, modo precedente"), ModoPrecedente)
+         ]
+      };
+
+      VoceMenu Una(string id, string titolo, bool adesso)
+      {
+         VoceMenu comando = voce("layer.adjustment.light." + id, Puo);
+         return new VoceMenu { Titolo = titolo, Icona = comando.Icona, Attiva = Puo, Comando = comando.Comando, Spuntata = adesso };
+      }
+   }
+
    /// <summary>I valori automatici o, se si vogliono scegliere, prima la finestra che dice come</summary>
    public void Auto(bool conOpzioni) => Esegui(conOpzioni && ConToni ? "layer.adjustment.autoOptions" : "layer.adjustment.auto");
 
@@ -409,7 +462,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && canali.CanaleModificato), taglio, VoceMenu.Separatore,
          .. Curve.Ha ? Curve.VociMenu(voce) : []
       ];
-      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza || ConPosterizza || ConSoglia ? [] : ConInversione ? VociInverti(voce) : Mappa.Ha ? Mappa.VociMenu(voce) : [modo] :
+      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza || ConPosterizza || ConSoglia ? [] : ConInversione ? VociInverti(voce) : Mappa.Ha ? Mappa.VociMenu(voce) : ConLuce ? [VociVersione(voce)] : [modo, VociVersione(voce)] :
       [
          .. aCanali.Count > 0 ? aCanali : [VoceMenu.Separatore],
          .. Tonalita.Ha ? Tonalita.VociMenu(voce) : [],
