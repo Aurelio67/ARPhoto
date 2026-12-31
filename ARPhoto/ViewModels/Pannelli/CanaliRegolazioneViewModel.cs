@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
-using Avalonia.Threading;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
@@ -17,18 +16,15 @@ namespace ARPhoto.ViewModels.Pannelli;
 public abstract partial class CanaliRegolazioneViewModel : ParteRegolazioneViewModel
 {
    private readonly ProprietaRegolazioneViewModel _regolazione;
-   private readonly Func<DocumentoViewModel?> _documento;
 
-   //I toni di quello che c'è sotto il livello, e lo stato in cui sono stati misurati
-   private (StatoDocumento Stato, int Indice, ToniSotto Toni)? _misurati;
-   private bool _misuraInCoda;
+   private readonly ToniMisurati _misurati;
 
    /// <param name="regolazione">Da dove si leggono i livelli e chi li cambia</param>
    /// <param name="documento">Il documento del pannello</param>
    protected CanaliRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento) : base(regolazione, documento)
    {
       _regolazione = regolazione;
-      _documento = documento;
+      _misurati = new(documento, () => Ha, () => OnPropertyChanged(nameof(Istogramma)));
       Canali = [.. Enum.GetValues<CanaleToni>().Select(c => new VoceCanaleToni(c, Pennello(c), ScegliCanale, DescriviCanale))];
    }
 
@@ -113,63 +109,11 @@ public abstract partial class CanaliRegolazioneViewModel : ParteRegolazioneViewM
    #region Istogramma
 
    /// <summary>Quanti punti ci sono per ogni tono del canale, prima della regolazione; con tutti i canali, dopo che ognuno è cambiato da solo. null finché non si è misurato</summary>
-   public IReadOnlyList<double>? Istogramma
-   {
-      get
-      {
-         if (Attuali is not RegolazioneLivello valori || _documento()?.Documento.Stato is not StatoDocumento stato || Posto(stato) is not int indice)
-         {
-            return null;
-         }
-
-         if (Misurati(stato, indice) is not ToniSotto toni)
-         {
-            Misura();
-            return null;
-         }
-
-         return Canale == CanaleToni.Rgb ? toni.Dopo(Tabelle(valori)) : toni.Canali[(int)Canale - 1];
-      }
-   }
-
-   private ToniSotto? Misurati(StatoDocumento stato, int indice)
-   {
-      if (_misurati is not (StatoDocumento prima, int posto, ToniSotto toni) || posto != indice || !RegolazioneLivelli.StessiToni(prima, stato, indice))
-      {
-         return null;
-      }
-
-      _misurati = (stato, indice, toni);
-      return toni;
-   }
-
-   //Comporre un'immagine grande richiede tempo: prima si aggiorna il pannello
-   private void Misura()
-   {
-      if (_misuraInCoda)
-      {
-         return;
-      }
-
-      _misuraInCoda = true;
-      Dispatcher.UIThread.Post(() =>
-      {
-         _misuraInCoda = false;
-         if (Ha && _documento()?.Documento.Stato is StatoDocumento stato && Posto(stato) is int indice)
-         {
-            _ = Toni(stato, indice);
-            OnPropertyChanged(nameof(Istogramma));
-         }
-      }, DispatcherPriority.Background);
-   }
+   public IReadOnlyList<double>? Istogramma => Attuali is not RegolazioneLivello valori || _misurati.Adesso() is not ToniSotto toni ? null
+      : Canale == CanaleToni.Rgb ? toni.Dopo(Tabelle(valori)) : toni.Canali[(int)Canale - 1];
 
    /// <summary>I toni sotto quel livello: quelli già misurati, se sotto non è cambiato niente</summary>
-   internal ToniSotto Toni(StatoDocumento stato, int indice)
-   {
-      ToniSotto toni = Misurati(stato, indice) ?? RegolazioneLivelli.Toni(stato, indice);
-      _misurati = (stato, indice, toni);
-      return toni;
-   }
+   internal ToniSotto Toni(StatoDocumento stato, int indice) => _misurati.Toni(stato, indice);
 
    #endregion
 
@@ -197,7 +141,7 @@ public abstract partial class CanaliRegolazioneViewModel : ParteRegolazioneViewM
    {
       if (!Ha)
       {
-         _misurati = null;
+         _misurati.Dimentica();
       }
 
       foreach (VoceCanaleToni voce in Canali)

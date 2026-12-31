@@ -15,6 +15,7 @@ namespace ARPhoto.ViewModels.Pannelli;
 public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 {
    private readonly ProprietaViewModel _pannello;
+   private readonly ToniMisurati _toniSoglia;
 
    //Com'era ogni regolazione quando si è selezionato il livello: è lo stato precedente, da rivedere o a cui tornare
    private Dictionary<(long, int), RegolazioneLivello> _prima = [];
@@ -44,6 +45,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       //La scala di grigi segue anche i valori che si stanno provando
       Gradini.PropertyChanged += AggiornaScala;
       Morbidezza.PropertyChanged += AggiornaScala;
+      Soglia = new(this, "regolazione.soglia.campo", r => (r as SogliaColori)?.Soglia,
+         (r, v) => r is SogliaColori s ? (s with { Soglia = (int)v }).NeiLimiti() : r, _ => (SogliaColori.Minima, SogliaColori.Massima))
+      {
+         ConCursore = false, Neutro = SogliaColori.Meta
+      };
+      //Quanto diventa nero e quanto bianco segue anche il valore che si sta provando
+      Soglia.PropertyChanged += (_, _) => OnPropertyChanged(nameof(NeroEBianco));
+      _toniSoglia = new(() => _pannello.Documento, () => ConSoglia, () => { OnPropertyChanged(nameof(IstogrammaSoglia)); OnPropertyChanged(nameof(NeroEBianco)); });
       Toni = new(this, () => _pannello.Documento);
       Curve = new(this, () => _pannello.Documento);
       Esposizione = new(this, () => _pannello.Documento);
@@ -67,6 +76,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
                : Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.ripristina", "Toglie la tabella: i colori tornano com'erano")
                : ConInversione ? Lingua.Istanza.T("regolazione.inverti.ripristina", "Torna a invertire tutto: colori e luminosità")
                : ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.ripristina", "Riporta la regolazione ai valori di partenza: 4 livelli, con i passaggi netti")
+               : ConSoglia ? Lingua.Istanza.T("regolazione.soglia.ripristina", "Riporta la soglia al valore di partenza: 128, a metà fra il nero e il bianco")
                : Lingua.Istanza.T("regolazione.ripristina", "Riporta la regolazione ai valori di partenza, che non cambiano niente"),
             () => Cambiata || Ripristinabile),
          new("layer.hideLayers", MaterialIconKind.EyeOutline, Esegui, () => Lingua.Istanza.T("regolazione.visibile", "Mostra o nasconde la regolazione"),
@@ -104,6 +114,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Quanto è largo il passaggio da un tono al successivo</summary>
    public CampoRegolazione Morbidezza { get; }
 
+   /// <summary>Il tono da cui si diventa bianchi</summary>
+   public CampoRegolazione Soglia { get; }
+
    /// <summary>I valori dei livelli tonali</summary>
    public ToniRegolazioneViewModel Toni { get; }
 
@@ -140,7 +153,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Quella che si vede, se cambia un canale alla volta</summary>
    public CanaliRegolazioneViewModel? ACanali => Parte as CanaliRegolazioneViewModel;
 
-   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto, Vividezza, Saturazione, Gradini, Morbidezza];
+   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto, Vividezza, Saturazione, Gradini, Morbidezza, Soglia];
 
    /// <summary>Si comincia a regolare: il fuoco va nel primo campo o, con le curve, nel grafico</summary>
    public void Scrivi()
@@ -152,7 +165,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       else if (!Ricerca.Ha && !ConInversione)
       {
          //Una ricerca colore e un'inversione non hanno campi da scrivere
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : ConPosterizza ? Gradini : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
       }
    }
 
@@ -234,6 +247,18 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       }
    }
 
+   /// <summary>Sono Soglia: si vedono l'istogramma e il loro campo</summary>
+   public bool ConSoglia => Regolazioni is { Count: > 0 } r && r[^1] is SogliaColori;
+
+   /// <summary>Quanti punti ci sono sotto la soglia per ogni luminosità; null finché non si è misurato</summary>
+   public IReadOnlyList<double>? IstogrammaSoglia => ConSoglia ? _toniSoglia.Adesso()?.Grigi : null;
+
+   /// <summary>Quanta parte dell'immagine diventa nera e quanta bianca</summary>
+   public string NeroEBianco => IstogrammaSoglia is IReadOnlyList<double> toni && toni.Sum() is > 0 and double tutti && toni.Skip((int)Soglia.Valore).Sum() / tutti is double bianco
+      ? Lingua.Istanza.F("regolazione.soglia.parti", Percento(1 - bianco), Percento(bianco)) : string.Empty;
+
+   private static string Percento(double parte) => (parte * 100).ToString("F1", System.Globalization.CultureInfo.CurrentCulture);
+
    //Con scelte diverse nessuna è accesa, così ognuna si può dare a tutte
    private ParteInvertita? Invertita => ConInversione && Regolazioni.OfType<InversioneColori>().Select(i => i.Parte).Distinct().ToArray() is [ParteInvertita una] ? una : null;
 
@@ -245,7 +270,8 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    public string SuggerimentoAuto => Puo && Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella")
       : Puo && ConInversione ? Lingua.Istanza.T("regolazione.inverti.auto", "Inverti non ha valori da scegliere: per invertire di meno abbassa l'opacità del livello")
-      : Puo && ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.auto", "Posterizza non ha valori automatici: quanti livelli lasciare è una scelta tua") : Puo && ConToni
+      : Puo && ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.auto", "Posterizza non ha valori automatici: quanti livelli lasciare è una scelta tua") : Puo && ConSoglia
+      ? Lingua.Istanza.T("regolazione.soglia.auto", "Trova la soglia che separa meglio le parti scure da quelle chiare, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere") : Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
 
    private bool Ritagliata => Stato is StatoDocumento s && Ha && RitaglioLivelli.Rilascia(s);
@@ -371,7 +397,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && canali.CanaleModificato), taglio, VoceMenu.Separatore,
          .. Curve.Ha ? Curve.VociMenu(voce) : []
       ];
-      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza || ConPosterizza ? [] : ConInversione ? VociInverti(voce) : [modo] :
+      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza || ConPosterizza || ConSoglia ? [] : ConInversione ? VociInverti(voce) : [modo] :
       [
          .. aCanali.Count > 0 ? aCanali : [VoceMenu.Separatore],
          .. Tonalita.Ha ? Tonalita.VociMenu(voce) : [],
@@ -440,6 +466,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    internal void Aggiorna()
    {
       Ricorda();
+      if (!ConSoglia)
+      {
+         _toniSoglia.Dimentica();
+      }
+
       foreach (CampoRegolazione campo in Campi)
       {
          campo.Aggiorna();

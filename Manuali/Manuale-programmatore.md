@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61.
 
 **File:**
 
@@ -3446,6 +3446,55 @@ v' = (b − 1 + s) · 255 / (n − 1)
 
 <div style="page-break-after: always;"></div>
 
+### 9.61 La regolazione Soglia (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.soglia`. Nessun comando suo. `image.adjustments.soglia`, che cambierà i pixel, è un'altra funzione, ancora da fare.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/SogliaColori.cs` | La regolazione: `Soglia`, il filtro e il valore automatico |
+| `ViewModels/Pannelli/ToniMisurati.cs` | I toni sotto la regolazione selezionata, misurati una volta; li usano anche Livelli e Curve |
+| `ViewModels/Pannelli/ProprietaRegolazioneViewModel.cs` | Il campo, `IstogrammaSoglia` e `NeroEBianco` |
+| `Views/BarraToni.cs` | `ConLinea`: la linea nell'istogramma, che si sposta anche premendo lì |
+
+**Il conto** è fra numeri interi, con i canali r, g, b da 0 a 255:
+
+```text
+luce  = (4915·r + 9667·g + 1802·b + 8192) / 16384   senza decimali
+bianco se luce >= soglia, altrimenti nero
+```
+
+I pesi sono 30%, 59% e 11% in sedicimillesimi (2¹⁴). La somma più grande è sotto 2²⁴, quindi un `float` la tiene esatta, e il filtro (`SKRuntimeEffect`) dà lo stesso risultato del conto fra interi. I decimali 0,30, 0,59 e 0,11 invece sbagliano lo 0,5% dei colori, quelli che cadono proprio a metà fra due toni: qui un tono di differenza è un punto bianco al posto di uno nero.
+
+`Neutra` è sempre falsa: anche con la soglia a 1 i colori spariscono.
+
+**Auto** prende l'istogramma dei grigi di `RegolazioneLivelli.Toni` e prova tutte le soglie. Con p₀ e p₁ le parti dei punti sotto e sopra, e m₀ e m₁ le loro medie, tiene quella con il valore più grande di
+
+```text
+p₀ · p₁ · (m₁ − m₀)²
+```
+
+In un vuoto fra due gruppi di toni il valore è lo stesso per molte soglie: si prende quella in mezzo. Con un tono solo non c'è niente da separare, `Automatica` dà `null` e il valore resta.
+
+**L'istogramma.** `ToniMisurati` è quello che prima stava in `CanaliRegolazioneViewModel`: misura quando l'interfaccia è libera, tiene il risultato finché `StessiToni` dice che sotto non è cambiato niente, e avvisa chi lo mostra. Una regolazione nuova con un istogramma ne crea uno suo:
+
+```csharp
+_toniSoglia = new(() => _pannello.Documento, () => ConSoglia, () => OnPropertyChanged(nameof(IstogrammaSoglia)));
+```
+
+e lo svuota con `Dimentica` quando non si vede più, altrimenti terrebbe in vita uno stato vecchio del documento.
+
+**La barra** è la stessa dei Livelli, con la sola maniglia `Nero` e `ConLinea`. Il campo ha `ConCursore = false`, perché lo muove la maniglia.
+
+**Nel PSD** il blocco è `thrs`: la soglia in due byte e due byte vuoti.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** La luminosità è stata ricavata da una tavola di 524.288 colori ridisegnata con tutte le 255 soglie: il filtro dà gli stessi byte in tutte. Su 513 PSD con metodi, opacità, maschere, gruppi, effetti e più regolazioni, i 45 con le regolazioni sole hanno uno scarto massimo di 1; in tutto 313 restano entro 4. Negli altri uno scarto di un tono sotto la soglia fa passare un punto da nero a bianco. Spostando di ±1 i colori di partenza e di ±3 le soglie, 462 file stanno del tutto dentro l'intervallo e fuori resta lo 0,8% dei punti: quasi tutti nei file con *Dissolvi*, che sorteggia, o con *Miscela dura*, *Colore più scuro* e *Colore più chiaro*, che hanno una soglia loro. Negli altri file sono 477. Le 717 soglie rilette hanno gli stessi valori, e 65 PSB danno gli stessi colori dei PSD. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel una Soglia costa circa 43 millisecondi, contro 6 del solo Sfondo.
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3739,6 +3788,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/MainWindowViewModel.Ricerca.cs`, `ViewModels/Pannelli/RicercaRegolazioneViewModel.cs`, `Views/Pannelli/RicercaRegolazioneView.axaml` | La regolazione Ricerca colore: comandi e Proprietà (§ 9.58) |
 | `ARPhoto/Modello/InversioneColori.cs`, `Enums/ParteInvertita.cs`, `ViewModels/MainWindowViewModel.Inverti.cs` | La regolazione Inverti: filtro, tabella per i PSD e comandi (§ 9.59) |
 | `ARPhoto/Modello/PosterizzaColori.cs` | La regolazione Posterizza: gradini, morbidezza e curva per i PSD (§ 9.60) |
+| `ARPhoto/Modello/SogliaColori.cs`, `ViewModels/Pannelli/ToniMisurati.cs` | La regolazione Soglia, e i toni sotto una regolazione per il suo istogramma (§ 9.61) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3787,7 +3837,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3822,6 +3872,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Soglia: § 9.61, `SogliaColori`, `ToniMisurati` in comune con Livelli e Curve, `BarraToni.ConLinea`, blocco `thrs` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Posterizza: § 9.60, `PosterizzaColori`, blocco `post` del PSD, `CampoRegolazione.InProporzione`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Inverti: § 9.59, `InversioneColori`, blocco `nvrt` del PSD, `PuoAuto` e `SuggerimentoAuto` per le regolazioni senza *Auto*; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Ricerca colore: § 9.58, `RicercaColore` e `TabellaColori`, i file delle tabelle e i profili ICC, `RegolazioneLivello.Applica`, più tipi di file in `ParteRegolazioneViewModel.TipiDaLeggere`, blocco `clrL` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |

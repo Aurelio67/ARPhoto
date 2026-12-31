@@ -5,6 +5,7 @@
    xmlns:loc="using:ARPhoto.Localizzazione"
    xmlns:mi="using:Material.Icons.Avalonia"
    xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:v="using:ARPhoto.Views"
    xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
    x:DataType="vm:ProprietaRegolazioneViewModel">
    <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
@@ -96,6 +97,32 @@
             FontSize="12"
             Text="{Binding QuantiColori}"
             TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <!--  Dove si dividono il nero e il bianco  -->
+      <StackPanel IsVisible="{Binding ConSoglia}" Spacing="6">
+         <v:BarraToni AutomationProperties.Name="{loc:T regolazione.soglia.barra}"
+            Bordo="{DynamicResource SemiColorBorder}"
+            ConIstogramma="True"
+            ConLinea="True"
+            Fuoco="{DynamicResource SemiColorPrimary}"
+            Istogramma="{Binding IstogrammaSoglia}"
+            Nero="{Binding Soglia}"
+            Sfondo="{DynamicResource SemiColorFill0}"
+            Tinta="{DynamicResource SemiColorText2}"
+            ToolTip.Placement="Left"
+            ToolTip.Tip="{loc:T regolazione.soglia.barra.suggerimento}" />
+         <DockPanel>
+            <pan:CampoNumericoView x:Name="Soglia" DataContext="{Binding Soglia}" />
+            <TextBlock Margin="8,0,0,4"
+               HorizontalAlignment="Right"
+               VerticalAlignment="Bottom"
+               Classes="secondario"
+               FontSize="12"
+               Text="{Binding NeroEBianco}"
+               ToolTip.Placement="Left"
+               ToolTip.Tip="{loc:T regolazione.soglia.parti.suggerimento}" />
+         </DockPanel>
       </StackPanel>
 
       <!--  Che cosa si rovescia  -->

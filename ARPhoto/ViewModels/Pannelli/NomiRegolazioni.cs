@@ -52,6 +52,7 @@ internal static class NomiRegolazioni
       RicercaColore => _icone["ricercaColore"],
       InversioneColori => _icone["inverti"],
       PosterizzaColori => _icone["posterizza"],
+      SogliaColori => _icone["soglia"],
       _ => MaterialIconKind.Tune
    };
 
@@ -70,6 +71,7 @@ internal static class NomiRegolazioni
       RicercaColore => Lingua.Istanza.T("regolazione.ricerca", "Ricerca colore"),
       InversioneColori => Lingua.Istanza.T("regolazione.inverti", "Inverti"),
       PosterizzaColori => Lingua.Istanza.T("regolazione.posterizza", "Posterizza"),
+      SogliaColori => Lingua.Istanza.T("regolazione.soglia", "Soglia"),
       _ => string.Empty
    };
 
@@ -89,6 +91,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.ricercaColore" => RicercaColore.Neutri,
       "layer.newAdjustmentLayer.inverti" => InversioneColori.Tutto,
       "layer.newAdjustmentLayer.posterizza" => PosterizzaColori.Iniziali,
+      "layer.newAdjustmentLayer.soglia" => SogliaColori.Iniziale,
       _ => null
    };
 
@@ -138,6 +141,7 @@ internal static class NomiRegolazioni
       RicercaColore => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Ricerca colore {0}", "Color Lookup {0}"),
       InversioneColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Inverti {0}", "Invert {0}"),
       PosterizzaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Posterizza {0}", "Posterize {0}"),
+      SogliaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Soglia {0}", "Threshold {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -177,6 +181,7 @@ internal static class NomiRegolazioni
       InversioneColori { Parte: ParteInvertita.Colori } => Lingua.Istanza.T("regolazione.inverti.valori.colori", "Inverti: solo i colori"),
       PosterizzaColori { Morbidezza: 0 } netti => Lingua.Istanza.F("regolazione.posterizza.valori", netti.Gradini),
       PosterizzaColori morbidi => Lingua.Istanza.F("regolazione.posterizza.valori.morbidi", morbidi.Gradini, morbidi.Morbidezza),
+      SogliaColori soglia => Lingua.Istanza.F("regolazione.soglia.valori", soglia.Soglia),
       _ => Nome(regolazione)
    };
 
@@ -195,6 +200,7 @@ internal static class NomiRegolazioni
       RicercaColore => Lingua.Istanza.T("regolazione.ricerca.nome", "Ricerca colore {0}"),
       InversioneColori => Lingua.Istanza.T("regolazione.inverti.nome", "Inverti {0}"),
       PosterizzaColori => Lingua.Istanza.T("regolazione.posterizza.nome", "Posterizza {0}"),
+      SogliaColori => Lingua.Istanza.T("regolazione.soglia.nome", "Soglia {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -213,6 +219,7 @@ internal static class NomiRegolazioni
       RicercaColore => Lingua.Istanza.T("cronologia.nuovaRicerca", "Nuova ricerca colore"),
       InversioneColori => Lingua.Istanza.T("cronologia.nuovaInversione", "Nuova inversione"),
       PosterizzaColori => Lingua.Istanza.T("cronologia.nuovaPosterizza", "Nuova posterizza"),
+      SogliaColori => Lingua.Istanza.T("cronologia.nuovaSoglia", "Nuova soglia"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -231,6 +238,7 @@ internal static class NomiRegolazioni
       RicercaColore => Lingua.Istanza.T("cronologia.modificaRicerca", "Modifica ricerca colore"),
       InversioneColori => Lingua.Istanza.T("cronologia.modificaInversione", "Modifica inversione"),
       PosterizzaColori => Lingua.Istanza.T("cronologia.modificaPosterizza", "Modifica posterizza"),
+      SogliaColori => Lingua.Istanza.T("cronologia.modificaSoglia", "Modifica soglia"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

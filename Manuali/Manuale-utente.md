@@ -3038,12 +3038,12 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti** o **Posterizza** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza** o **Soglia** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
 
-Appena creato non cambia niente, perché i valori sono a zero (*Bianco e nero*, *Filtro fotografico*, *Inverti* e *Posterizza* invece si vedono subito). Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
+Appena creato non cambia niente, perché i valori sono a zero (*Bianco e nero*, *Filtro fotografico*, *Inverti*, *Posterizza* e *Soglia* invece si vedono subito). Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
 
 **I valori**
 
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti* o *Posterizza*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza* o *Soglia*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3183,7 +3183,7 @@ Si trova in due posti, e le voci sono le stesse:
   <br><em>Figura 15.93 — La spunta è sulla regolazione di adesso. Quelle grigie arriveranno con la loro funzione.</em>
 </p>
 
-La regolazione nuova parte dai suoi **valori di partenza**, cioè di solito non cambia ancora l'immagine (*Bianco e nero*, *Filtro fotografico*, *Inverti* e *Posterizza* sì): quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
+La regolazione nuova parte dai suoi **valori di partenza**, cioè di solito non cambia ancora l'immagine (*Bianco e nero*, *Filtro fotografico*, *Inverti*, *Posterizza* e *Soglia* sì): quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
 
 | Che cosa | Dopo la sostituzione |
 |---|---|
@@ -3814,6 +3814,39 @@ I numeri si cambiano come nelle altre regolazioni: si scrivono, si trascina il c
 
 <div style="page-break-after: always;"></div>
 
+### 15.54 La regolazione Soglia
+
+**Soglia** lascia solo il bianco e il nero: ogni punto abbastanza chiaro diventa bianco, gli altri neri. Serve per ripulire un disegno a china o un documento scansionato, per preparare un timbro, una serigrafia o un taglio, o per trovare le parti più chiare e più scure di una foto. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-soglia.png" width="95%" alt="Il paesaggio in quattro strisce: com'era e con tre soglie diverse, accanto alle Proprietà di Soglia">
+  <br><em>Figura 15.106 — Da sinistra: il paesaggio com'era, con la soglia a 90, a 128 e a 170.</em>
+</p>
+
+Appena creata la soglia è a 128, a metà fra il nero e il bianco, e si vede subito.
+
+| Che cosa | Valori | Che cosa fa |
+|---|---|---|
+| **L'istogramma** | — | Mostra quanti punti ci sono per ogni luminosità, dal nero a sinistra al bianco a destra, in quello che c'è sotto il livello. La linea è la soglia: a sinistra tutto diventa nero, dalla linea in poi bianco |
+| **La maniglia** sotto l'istogramma | da 1 a 255 | Trascinala per spostare la soglia, e il quadro cambia mentre la muovi. Si può anche premere dentro l'istogramma: la soglia va lì. Il doppio clic la riporta a 128 |
+| **Soglia** | da 1 a 255, all'inizio 128 | Lo stesso valore, in cifre. I punti con questa luminosità o più diventano bianchi |
+| **Nero … · Bianco …** | — | Quanta parte di quello che c'è sotto il livello diventa nera e quanta bianca. Cambia mentre muovi la soglia |
+| **Auto** | — | Trova la soglia che separa meglio le parti scure da quelle chiare |
+
+Il numero si cambia come nelle altre regolazioni: si scrive, si trascina l'etichetta, o si usano le frecce e la rotellina nel campo (con <kbd>Shift</kbd> dieci alla volta). Le frecce valgono anche sulla maniglia, dopo averla premuta.
+
+**Da sapere**
+
+- La luminosità conta i colori come li vede l'occhio: il verde pesa più del rosso, e il blu poco. Un blu acceso quindi diventa nero anche quando sembra vivace. Per decidere tu quali colori schiarire, metti sotto a Soglia un *Bianco e nero* (§ 15.48).
+- **Auto** funziona bene quando ci sono due gruppi di toni, per esempio l'inchiostro e la carta. Se la luce non è uguale dappertutto una soglia sola non basta: usa più livelli Soglia, ognuno con la sua maschera.
+- Dove l'immagine è **trasparente** resta trasparente, e quei punti non contano nell'istogramma. Non contano nemmeno quelli che la maschera nasconde del tutto.
+- Una foto con molta grana si riempie di puntini: sfocala un poco prima di aggiungere Soglia.
+- I bordi restano netti e seghettati: in un disegno conviene lavorare in grande, e ridurre alla fine.
+- **Ripristina regolazione** torna a 128. Con **più regolazioni Soglia selezionate** il valore che scegli va a tutte; se sono diverse il campo mostra un trattino, e *Auto* cerca per ognuna la sua soglia.
+- In **PSD** e **PSB** resta un livello Soglia.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -4063,7 +4096,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.53). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.54). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -4116,6 +4149,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Sessantesima edizione: la regolazione Soglia (§ 15.54, figura 15.106); §§ 15.40 e 15.42 aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantanovesima edizione: la regolazione Posterizza (§ 15.53, figura 15.105); §§ 15.40 e 15.42 e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantottesima edizione: la regolazione Inverti (§ 15.52, figura 15.104); §§ 15.40 e 15.42 e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantasettesima edizione: la regolazione Ricerca colore (§ 15.51, figura 15.103); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

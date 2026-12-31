@@ -24,6 +24,8 @@ public sealed class BarraToni : Control
 
    public static readonly StyledProperty<bool> ConIstogrammaProperty = AvaloniaProperty.Register<BarraToni, bool>(nameof(ConIstogramma));
 
+   public static readonly StyledProperty<bool> ConLineaProperty = AvaloniaProperty.Register<BarraToni, bool>(nameof(ConLinea));
+
    public static readonly StyledProperty<IReadOnlyList<double>?> IstogrammaProperty = AvaloniaProperty.Register<BarraToni, IReadOnlyList<double>?>(nameof(Istogramma));
 
    public static readonly StyledProperty<bool> TaglioProperty = AvaloniaProperty.Register<BarraToni, bool>(nameof(Taglio), defaultBindingMode: BindingMode.OneWayToSource);
@@ -48,7 +50,7 @@ public sealed class BarraToni : Control
 
    static BarraToni()
    {
-      AffectsRender<BarraToni>(IstogrammaProperty, TintaProperty, SfondoProperty, BordoProperty, FuocoProperty, IsFocusedProperty, IsEffectivelyEnabledProperty);
+      AffectsRender<BarraToni>(ConLineaProperty, IstogrammaProperty, TintaProperty, SfondoProperty, BordoProperty, FuocoProperty, IsFocusedProperty, IsEffectivelyEnabledProperty);
       AffectsMeasure<BarraToni>(ConIstogrammaProperty);
       FocusableProperty.OverrideDefaultValue<BarraToni>(true);
    }
@@ -76,6 +78,13 @@ public sealed class BarraToni : Control
    {
       get => GetValue(ConIstogrammaProperty);
       set => SetValue(ConIstogrammaProperty, value);
+   }
+
+   /// <summary>La prima maniglia divide i toni in due: nell'istogramma c'è una linea che la segue, e si sposta anche premendo lì</summary>
+   public bool ConLinea
+   {
+      get => GetValue(ConLineaProperty);
+      set => SetValue(ConLineaProperty, value);
    }
 
    public IReadOnlyList<double>? Istogramma
@@ -192,6 +201,12 @@ public sealed class BarraToni : Control
          Rect zona = new(Margine, 0.5, Lunghezza, alto - 0.5);
          context.DrawRectangle(Sfondo, null, zona);
          DisegnaIstogramma(context, zona, Istogramma, Tinta);
+         if (ConLinea && Nero is CampoRegolazione divide)
+         {
+            double x = Math.Round(X(divide)) + 0.5;
+            context.DrawLine(new Pen(Fuoco, 1.5), new Point(x, zona.Top), new Point(x, zona.Bottom));
+         }
+
          context.DrawRectangle(null, bordo, zona);
       }
 
@@ -202,7 +217,7 @@ public sealed class BarraToni : Control
       };
       context.DrawRectangle(sfumatura, bordo, new Rect(Margine, alto + 0.5, Lunghezza, AltezzaBarra));
       using DrawingContext.PushedState _ = context.PushOpacity(Nero?.Possibile == true ? 1 : 0.4);
-      Maniglia(Nero, Brushes.Black);
+      Maniglia(Nero, ConLinea ? Brushes.Gray : Brushes.Black);
       Maniglia(Gamma, Brushes.Gray);
       Maniglia(Bianco, Brushes.White);
 
@@ -313,7 +328,7 @@ public sealed class BarraToni : Control
       //Il fuoco conferma quello che si stava scrivendo in un campo
       _ = Focus();
       e.Handled = true;
-      if (punto.Y < AltoBarra || Vicino(punto.X) is not CampoRegolazione campo)
+      if ((punto.Y < AltoBarra && !ConLinea) || Vicino(punto.X) is not CampoRegolazione campo)
       {
          return;
       }

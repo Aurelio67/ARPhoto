@@ -17,6 +17,7 @@ public partial class ProprietaRegolazioneView : UserControl
       Saturazione.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Gradini.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Morbidezza.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Soglia.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Toni.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Toni.Pronti += pulsante => Pronti?.Invoke(pulsante);
       Curve.Pronti += pulsante => Pronti?.Invoke(pulsante);

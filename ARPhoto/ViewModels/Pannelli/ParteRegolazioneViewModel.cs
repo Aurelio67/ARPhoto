@@ -77,7 +77,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
    public virtual IReadOnlyList<VoceCanaleToni> Canali => [];
 
    /// <summary>Il più alto dei livelli che si regolano o, se sono tutti bloccati, di quelli selezionati</summary>
-   protected static int? Posto(StatoDocumento stato) => RegolazioneLivelli.Modificabili(stato) is { Count: > 0 } liberi ? liberi[^1] : RegolazioneLivelli.Selezionate(stato) is { Count: > 0 } tutti ? tutti[^1] : null;
+   internal static int? Posto(StatoDocumento stato) => RegolazioneLivelli.Modificabili(stato) is { Count: > 0 } liberi ? liberi[^1] : RegolazioneLivelli.Selezionate(stato) is { Count: > 0 } tutti ? tutti[^1] : null;
 
    /// <summary>Si passa a un altro canale o a un altro livello: quello che si era scelto prima non vale più</summary>
    protected virtual void AltriValori()

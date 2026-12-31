@@ -321,6 +321,15 @@ internal static partial class FormatoPsd
          }
       }
 
+      if (regolazione is SogliaColori soglia)
+      {
+         e.Byte("8BIMthrs"u8);
+         e.U32(4);
+         e.U16((ushort)soglia.NeiLimiti().Soglia);
+         e.U16(0);
+         return;
+      }
+
       byte[]? dati = regolazione switch
       {
          LivelliTonali livelli => FileToni.InByte(livelli),
