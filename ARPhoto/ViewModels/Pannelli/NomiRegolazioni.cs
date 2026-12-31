@@ -50,6 +50,7 @@ internal static class NomiRegolazioni
       FiltroFotografico => _icone["filtroFotografico"],
       MiscelatoreCanale => _icone["miscelatoreCanale"],
       RicercaColore => _icone["ricercaColore"],
+      InversioneColori => _icone["inverti"],
       _ => MaterialIconKind.Tune
    };
 
@@ -66,6 +67,7 @@ internal static class NomiRegolazioni
       FiltroFotografico => Lingua.Istanza.T("regolazione.filtro", "Filtro fotografico"),
       MiscelatoreCanale => Lingua.Istanza.T("regolazione.miscelatore", "Miscelatore canale"),
       RicercaColore => Lingua.Istanza.T("regolazione.ricerca", "Ricerca colore"),
+      InversioneColori => Lingua.Istanza.T("regolazione.inverti", "Inverti"),
       _ => string.Empty
    };
 
@@ -83,6 +85,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.filtroFotografico" => FiltroFotografico.Neutri,
       "layer.newAdjustmentLayer.miscelatoreCanale" => MiscelatoreCanale.Neutri,
       "layer.newAdjustmentLayer.ricercaColore" => RicercaColore.Neutri,
+      "layer.newAdjustmentLayer.inverti" => InversioneColori.Tutto,
       _ => null
    };
 
@@ -130,6 +133,7 @@ internal static class NomiRegolazioni
       FiltroFotografico => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Filtro fotografico {0}", "Photo Filter {0}"),
       MiscelatoreCanale => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Miscelatore canale {0}", "Channel Mixer {0}"),
       RicercaColore => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Ricerca colore {0}", "Color Lookup {0}"),
+      InversioneColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Inverti {0}", "Invert {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -165,6 +169,8 @@ internal static class NomiRegolazioni
          ricerca.DatiBgr ? Lingua.Istanza.T("regolazione.ricerca.valori.dati", "dati BGR") : null,
          ricerca.TabellaRgb ? Lingua.Istanza.T("regolazione.ricerca.valori.tabella", "tabella RGB") : null
       }.OfType<string>()),
+      InversioneColori { Parte: ParteInvertita.Luminosita } => Lingua.Istanza.T("regolazione.inverti.valori.luminosita", "Inverti: solo la luminosità"),
+      InversioneColori { Parte: ParteInvertita.Colori } => Lingua.Istanza.T("regolazione.inverti.valori.colori", "Inverti: solo i colori"),
       _ => Nome(regolazione)
    };
 
@@ -181,6 +187,7 @@ internal static class NomiRegolazioni
       FiltroFotografico => Lingua.Istanza.T("regolazione.filtro.nome", "Filtro fotografico {0}"),
       MiscelatoreCanale => Lingua.Istanza.T("regolazione.miscelatore.nome", "Miscelatore canale {0}"),
       RicercaColore => Lingua.Istanza.T("regolazione.ricerca.nome", "Ricerca colore {0}"),
+      InversioneColori => Lingua.Istanza.T("regolazione.inverti.nome", "Inverti {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -197,6 +204,7 @@ internal static class NomiRegolazioni
       FiltroFotografico => Lingua.Istanza.T("cronologia.nuovoFiltroFotografico", "Nuovo filtro fotografico"),
       MiscelatoreCanale => Lingua.Istanza.T("cronologia.nuovoMiscelatore", "Nuovo miscelatore canale"),
       RicercaColore => Lingua.Istanza.T("cronologia.nuovaRicerca", "Nuova ricerca colore"),
+      InversioneColori => Lingua.Istanza.T("cronologia.nuovaInversione", "Nuova inversione"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -213,6 +221,7 @@ internal static class NomiRegolazioni
       FiltroFotografico => Lingua.Istanza.T("cronologia.modificaFiltroFotografico", "Modifica filtro fotografico"),
       MiscelatoreCanale => Lingua.Istanza.T("cronologia.modificaMiscelatore", "Modifica miscelatore canale"),
       RicercaColore => Lingua.Istanza.T("cronologia.modificaRicerca", "Modifica ricerca colore"),
+      InversioneColori => Lingua.Istanza.T("cronologia.modificaInversione", "Modifica inversione"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

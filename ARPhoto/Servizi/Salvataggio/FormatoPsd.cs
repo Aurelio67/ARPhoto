@@ -333,6 +333,22 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is InversioneColori inversione)
+      {
+         //Il blocco di un'inversione è vuoto e vale solo per quella intera: le altre due diventano la tabella che dà gli stessi colori
+         if (inversione.Parte == ParteInvertita.Tutto)
+         {
+            e.Byte("8BIMnvrt"u8);
+            e.U32(0);
+         }
+         else
+         {
+            Tabella(e, new RicercaColore(inversione.InTabella(ViewModels.Pannelli.NomiRegolazioni.Descrizione(inversione).Replace(":", " -")), Dithering: false));
+         }
+
+         return;
+      }
+
       if (regolazione is VividezzaColori vividezza)
       {
          (string Chiave, int Valore)[] voci = [.. new[] { ("vibrance", vividezza.Vividezza), ("Strt", vividezza.Saturazione) }.Where(v => v.Item2 != 0)];

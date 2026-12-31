@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59.
 
 **File:**
 
@@ -3370,6 +3370,40 @@ Il filtro è un programma per punto (§ 9.52) che legge due immagini a virgola m
 
 <div style="page-break-after: always;"></div>
 
+### 9.59 La regolazione Inverti (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.inverti` e, nel gruppo *Pannello Inverti*, `layer.adjustment.invert.all`, `.lightness` e `.colors`. `image.adjustments.inverti` (`Ctrl+I`) è un altro comando: inverte la maschera su cui si lavora (§ 9.29).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Enums/ParteInvertita.cs` | Che cosa si rovescia: `Tutto`, `Luminosita`, `Colori` |
+| `Modello/InversioneColori.cs` | La regolazione: filtro, conto in C# e la stessa inversione come tabella |
+| `ViewModels/MainWindowViewModel.Inverti.cs` | I tre comandi |
+| `ViewModels/Pannelli/ProprietaRegolazioneViewModel.cs` | Le tre scelte (`InvertiTutto`, `InvertiLuminosita`, `InvertiColori`) e le voci del menu |
+
+È la regolazione più semplice: una scelta e nessun numero, quindi non ha un ViewModel suo. Con M e m, il canale più alto e il più basso di un colore:
+
+```text
+Tutto        c' = 255 − c
+Luminosita   c' = c + 255 − M − m      la luminosità (M + m) / 2 si rovescia, la tinta resta
+Colori       c' = M + m − c            la tinta si rovescia, la luminosità resta
+```
+
+Rovesciare la luminosità e poi i colori è rovesciare tutto, e ogni scelta ripetuta due volte dà i colori di partenza. *Tutto* è una tabella per canale; le altre due guardano tutti e tre i canali, quindi il filtro è un programma per punto (§ 9.52). `Neutra` è sempre falsa: la regolazione cambia l'immagine appena nasce.
+
+**Nel PSD** *Tutto* è il blocco `nvrt`, vuoto. Per le altre due non c'è un blocco: `InTabella` ne fa una tabella di 9 colori per lato, scritta come Ricerca colore (`clrL`, § 9.58) con il dithering spento. Bastano così pochi nodi perché dentro ogni tetraedro il canale più alto e il più basso sono sempre gli stessi, quindi il conto è una retta e la tabella non perde niente.
+
+**Una regolazione senza Auto** lo dice in `ProprietaRegolazioneViewModel.PuoAuto` e spiega perché in `SuggerimentoAuto`: il pulsante si spegne, e il comando scrive lo stesso testo nella barra di stato.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** L'inversione intera è uguale in tutti i 524.288 colori di una tavola, e le altre due danno gli stessi colori con il filtro, con il conto in C# e con la tabella scritta nel PSD. PSD fatti ridisegnare: 510, con 732 regolazioni di tutti e tre i tipi. I 33 con una o due inversioni su un fondo pieno sono identici, i 9 su un livello trasparente entro 1. In tutto 428 file sono entro 4 livelli e 449 entro 8. Spostando di ±1 i colori che entrano in ogni regolazione, 433 file sono dentro del tutto e fuori resta lo 0,6% dei punti, quasi tutti con *Dissolvi*, che sorteggia, o con *Miscela dura*, *Colore più scuro* e *Colore più chiaro*, dove si passa una soglia; negli altri 435 file sono 830 su 3 milioni. Le regolazioni si rileggono tutte del tipo giusto; 64 PSB uguali ai PSD punto per punto.
+>
+> Chi non usa le regolazioni ottiene gli stessi byte di prima: 4800 documenti a caso confrontati. A 21 megapixel la composizione dura circa 30 ms con *Tutto*, 45 con le altre due scelte e 100 con le tre insieme (6 il solo Sfondo).
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3661,6 +3695,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/RicercaColore.cs`, `TabellaColori.cs`, `ContenutoTabella.cs`, `TabelleIncluse.cs`, `PredefinitoRicerca.cs`, `Enums/FormatoTabella.cs` | La regolazione Ricerca colore: filtro, dithering, tabelle e quelle pronte (§ 9.58) |
 | `ARPhoto/Servizi/FileTabelle.cs`, `ProfiloColore.cs`, `ArchivioTabelle.cs` | Le tabelle nei file: cube, 3dl, csp, look, 1dls, 3dls, profili ICC, e la cartella di quelle salvate (§ 9.58) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Ricerca.cs`, `ViewModels/Pannelli/RicercaRegolazioneViewModel.cs`, `Views/Pannelli/RicercaRegolazioneView.axaml` | La regolazione Ricerca colore: comandi e Proprietà (§ 9.58) |
+| `ARPhoto/Modello/InversioneColori.cs`, `Enums/ParteInvertita.cs`, `ViewModels/MainWindowViewModel.Inverti.cs` | La regolazione Inverti: filtro, tabella per i PSD e comandi (§ 9.59) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3709,7 +3744,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3744,6 +3779,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Inverti: § 9.59, `InversioneColori`, blocco `nvrt` del PSD, `PuoAuto` e `SuggerimentoAuto` per le regolazioni senza *Auto*; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Ricerca colore: § 9.58, `RicercaColore` e `TabellaColori`, i file delle tabelle e i profili ICC, `RegolazioneLivello.Applica`, più tipi di file in `ParteRegolazioneViewModel.TipiDaLeggere`, blocco `clrL` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Miscelatore canale: § 9.57, `MiscelaCanale` e `MiscelatoreCanale`, file `.cha` e blocco `mixr` del PSD, `ContagocceInRiga` virtuale in `ParteRegolazioneViewModel`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Filtro fotografico: § 9.56, `FiltroFotografico` con un filtro che lavora sulla luce, `ConPredefinito`, `CampioneDi` e l'elenco dei contagocce in `ParteRegolazioneViewModel`, file `.arph` e blocco `phfl` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |

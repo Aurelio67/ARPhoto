@@ -1,3 +1,4 @@
+using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
 using ARPhoto.ViewModels.Documenti;
@@ -48,6 +49,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
                : BiancoENero.Ha ? Lingua.Istanza.T("regolazione.biancoNero.ripristina", "Riporta la regolazione ai valori di partenza, senza tinta")
                : Filtro.Ha ? Lingua.Istanza.T("regolazione.filtro.ripristina", "Riporta il filtro a quello di partenza: caldo (85), densità 25%")
                : Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.ripristina", "Toglie la tabella: i colori tornano com'erano")
+               : ConInversione ? Lingua.Istanza.T("regolazione.inverti.ripristina", "Torna a invertire tutto: colori e luminosità")
                : Lingua.Istanza.T("regolazione.ripristina", "Riporta la regolazione ai valori di partenza, che non cambiano niente"),
             () => Cambiata || Ripristinabile),
          new("layer.hideLayers", MaterialIconKind.EyeOutline, Esegui, () => Lingua.Istanza.T("regolazione.visibile", "Mostra o nasconde la regolazione"),
@@ -124,9 +126,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       {
          Curve.VaiAlGrafico();
       }
-      else if (!Ricerca.Ha)
+      else if (!Ricerca.Ha && !ConInversione)
       {
-         //Una ricerca colore non ha campi da scrivere
+         //Una ricerca colore e un'inversione non hanno campi da scrivere
          (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : Luminosita).Scrivi();
       }
    }
@@ -166,13 +168,20 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Sono Vividezza: si vedono i loro campi</summary>
    public bool ConVividezza => Regolazioni is { Count: > 0 } r && r[^1] is VividezzaColori;
 
+   /// <summary>Sono Inverti: si vede che cosa rovesciano</summary>
+   public bool ConInversione => Regolazioni is { Count: > 0 } r && r[^1] is InversioneColori;
+
+   //Con scelte diverse nessuna è accesa, così ognuna si può dare a tutte
+   private ParteInvertita? Invertita => ConInversione && Regolazioni.OfType<InversioneColori>().Select(i => i.Parte).Distinct().ToArray() is [ParteInvertita una] ? una : null;
+
    /// <summary>Sono livelli tonali o curve: i valori automatici si scelgono con le stesse opzioni, e ci sono quelli pronti</summary>
    public bool ConToni => ACanali is not null;
 
-   /// <summary>I valori si possono scegliere da soli: una tabella no</summary>
-   public bool PuoAuto => Puo && !Ricerca.Ha;
+   /// <summary>I valori si possono scegliere da soli: una tabella e un'inversione no</summary>
+   public bool PuoAuto => Puo && !Ricerca.Ha && !ConInversione;
 
-   public string SuggerimentoAuto => Puo && Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella") : Puo && ConToni
+   public string SuggerimentoAuto => Puo && Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella")
+      : Puo && ConInversione ? Lingua.Istanza.T("regolazione.inverti.auto", "Inverti non ha valori da scegliere: per invertire di meno abbassa l'opacità del livello") : Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
 
    private bool Ritagliata => Stato is StatoDocumento s && Ha && RitaglioLivelli.Rilascia(s);
@@ -203,6 +212,45 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          {
             Cambia(r => r is LuminositaContrasto l ? (l with { ModoPrecedente = value }).NeiLimiti() : r);
          }
+      }
+   }
+
+   /// <summary>Si rovescia tutto, come in un negativo. Con livelli diversi non è accesa nessuna scelta</summary>
+   public bool InvertiTutto { get => Invertita == ParteInvertita.Tutto; set => Scegli(value, ParteInvertita.Tutto); }
+
+   /// <summary>Si rovesciano solo chiaro e scuro</summary>
+   public bool InvertiLuminosita { get => Invertita == ParteInvertita.Luminosita; set => Scegli(value, ParteInvertita.Luminosita); }
+
+   /// <summary>Si rovesciano solo le tinte</summary>
+   public bool InvertiColori { get => Invertita == ParteInvertita.Colori; set => Scegli(value, ParteInvertita.Colori); }
+
+   //Una scelta che si spegne non dice niente: conta quella che si accende
+   private void Scegli(bool accesa, ParteInvertita parte)
+   {
+      if (accesa && Puo)
+      {
+         Inverti(parte);
+      }
+   }
+
+   /// <summary>Sceglie che cosa rovesciano le regolazioni Inverti selezionate</summary>
+   internal void Inverti(ParteInvertita parte)
+   {
+      if (Regolazioni.Any(r => r is InversioneColori i && i.Parte != parte))
+      {
+         Cambia(r => r is InversioneColori ? new InversioneColori(parte) : r);
+      }
+   }
+
+   private IReadOnlyList<VoceMenu> VociInverti(Func<string, bool, VoceMenu> voce)
+   {
+      return [VoceMenu.Separatore, Una("all", InvertiTutto), Una("lightness", InvertiLuminosita), Una("colors", InvertiColori)];
+
+      VoceMenu Una(string id, bool accesa)
+      {
+         VoceMenu una = voce("layer.adjustment.invert." + id, Puo);
+         una.Spuntata = accesa;
+         return una;
       }
    }
 
@@ -259,7 +307,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && canali.CanaleModificato), taglio, VoceMenu.Separatore,
          .. Curve.Ha ? Curve.VociMenu(voce) : []
       ];
-      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza ? [] : [modo] :
+      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza ? [] : ConInversione ? VociInverti(voce) : [modo] :
       [
          .. aCanali.Count > 0 ? aCanali : [VoceMenu.Separatore],
          .. Tonalita.Ha ? Tonalita.VociMenu(voce) : [],

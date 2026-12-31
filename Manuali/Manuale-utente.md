@@ -3038,12 +3038,12 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale** o **Ricerca colore** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore** o **Inverti** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
 
-Appena creato non cambia niente: i valori sono a zero. Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
+Appena creato non cambia niente, perché i valori sono a zero (*Bianco e nero*, *Filtro fotografico* e *Inverti* invece si vedono subito). Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
 
 **I valori**
 
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale* o *Ricerca colore*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore* o *Inverti*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3183,7 +3183,7 @@ Si trova in due posti, e le voci sono le stesse:
   <br><em>Figura 15.93 — La spunta è sulla regolazione di adesso. Quelle grigie arriveranno con la loro funzione.</em>
 </p>
 
-La regolazione nuova parte dai suoi **valori di partenza**, cioè non cambia ancora l'immagine: quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
+La regolazione nuova parte dai suoi **valori di partenza**, cioè di solito non cambia ancora l'immagine (*Bianco e nero*, *Filtro fotografico* e *Inverti* sì): quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
 
 | Che cosa | Dopo la sostituzione |
 |---|---|
@@ -3750,6 +3750,39 @@ Si scelgono solo con i file **CUBE** a tre dimensioni: gli altri si leggono in u
 
 <div style="page-break-after: always;"></div>
 
+### 15.52 La regolazione Inverti
+
+**Inverti** trasforma ogni colore nel suo contrario, come in un negativo: il bianco diventa nero, il blu giallo, il verde magenta. Serve a vedere in positivo la scansione di un negativo in bianco e nero, a rendere scuro un disegno chiaro, o per un effetto. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-inverti.png" width="95%" alt="Il paesaggio in quattro strisce: com'era, invertito del tutto, solo nella luminosità e solo nei colori, accanto alle Proprietà di Inverti">
+  <br><em>Figura 15.104 — Da sinistra: il paesaggio com'era, poi con *Colori e luminosità*, *Solo la luminosità* e *Solo i colori*.</em>
+</p>
+
+Appena creata la regolazione si vede subito, e non ha valori da regolare. C'è una scelta sola, che cosa invertire:
+
+| Scelta | Che cosa succede |
+|---|---|
+| **Colori e luminosità** | Tutto diventa il suo contrario: è l'inversione di sempre, quella di partenza |
+| **Solo la luminosità** | Il chiaro diventa scuro e lo scuro chiaro, ma ogni colore tiene la sua tinta: un blu scuro diventa un blu chiaro. Una pagina bianca con scritte colorate diventa una pagina nera con le scritte degli stessi colori |
+| **Solo i colori** | Ogni colore prende la tinta opposta e resta chiaro o scuro com'era. I grigi, il bianco e il nero non cambiano |
+
+Le stesse tre voci sono nel menu **☰** in fondo alle Proprietà.
+
+**Da sapere**
+
+- **Per invertire di meno** abbassa l'opacità del livello. Al 50% *Colori e luminosità* dà un grigio uniforme, perché ogni colore si incontra a metà strada con il suo contrario.
+- **Due inversioni uguali**, una sopra l'altra, si annullano e i colori tornano quelli di prima.
+- *Auto* qui è spento: non ci sono valori da trovare. **Ripristina regolazione** torna a *Colori e luminosità*.
+- Con **più regolazioni Inverti selezionate** la scelta vale per tutte; se sono diverse, nessuna delle tre è accesa finché non ne scegli una.
+- <kbd>Ctrl</kbd>+<kbd>I</kbd> non crea questo livello: inverte la maschera, quando si lavora su di lei (§ 15.22).
+- In **PSD** e **PSB** *Colori e luminosità* resta un livello Inverti. Le altre due scelte in quei file non esistono, quindi diventano un livello *Ricerca colore* con una tabella che dà gli stessi colori.
+
+> [!TIP]
+> Un negativo **a colori** non basta invertirlo: la pellicola è arancione, e l'immagine viene azzurra. Metti sopra a Inverti un *Bilanciamento colore* o un *Filtro fotografico* e clicca con il contagocce un punto che dovrebbe essere grigio.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -3999,7 +4032,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.51). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.52). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -4052,6 +4085,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Cinquantottesima edizione: la regolazione Inverti (§ 15.52, figura 15.104); §§ 15.40 e 15.42 e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantasettesima edizione: la regolazione Ricerca colore (§ 15.51, figura 15.103); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantaseiesima edizione: la regolazione Miscelatore canale (§ 15.50, figura 15.102); §§ 15.40 e 15.42, scorciatoie, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantacinquesima edizione: la regolazione Filtro fotografico (§ 15.49, figura 15.101); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

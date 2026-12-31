@@ -21,6 +21,11 @@
       <Style Selector="CheckBox">
          <Setter Property="MinHeight" Value="22" />
       </Style>
+      <Style Selector="RadioButton">
+         <Setter Property="MinHeight" Value="22" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+      </Style>
       <Style Selector="Button.comando">
          <Setter Property="Height" Value="26" />
          <Setter Property="MinHeight" Value="26" />
@@ -74,6 +79,25 @@
       <StackPanel IsVisible="{Binding ConVividezza}" Spacing="2">
          <pan:CampoNumericoView x:Name="Vividezza" DataContext="{Binding Vividezza}" />
          <pan:CampoNumericoView x:Name="Saturazione" DataContext="{Binding Saturazione}" />
+      </StackPanel>
+
+      <!--  Che cosa si rovescia  -->
+      <StackPanel IsVisible="{Binding ConInversione}" Spacing="2">
+         <RadioButton Content="{loc:T regolazione.inverti.tutto}"
+            GroupName="inverti"
+            IsChecked="{Binding InvertiTutto}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.inverti.tutto.suggerimento}" />
+         <RadioButton Content="{loc:T regolazione.inverti.luminosita}"
+            GroupName="inverti"
+            IsChecked="{Binding InvertiLuminosita}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.inverti.luminosita.suggerimento}" />
+         <RadioButton Content="{loc:T regolazione.inverti.colori}"
+            GroupName="inverti"
+            IsChecked="{Binding InvertiColori}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.inverti.colori.suggerimento}" />
       </StackPanel>
 
       <pan:ToniRegolazioneView x:Name="Toni" DataContext="{Binding Toni}" IsVisible="{Binding Ha}" />
