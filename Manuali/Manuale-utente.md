@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero** o **Filtro fotografico** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico** o **Miscelatore canale** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero* o *Filtro fotografico*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico* o *Miscelatore canale*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3615,6 +3615,73 @@ Premi il **contagocce** e clicca un punto che dovrebbe essere grigio: un muro, l
 
 <div style="page-break-after: always;"></div>
 
+### 15.50 La regolazione Miscelatore canale
+
+Ogni immagine è fatta di tre canali: rosso, verde e blu. **Miscelatore canale** rifà ognuno di loro mescolando quelli di prima. Serve per un bianco e nero fatto con la miscela che vuoi, per scambiare i colori, per dare una tinta o togliere una dominante. Si crea, si ritaglia e si elimina come le altre (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-miscelatore-canale.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Miscelatore canale, accanto alle sue Proprietà">
+  <br><em>Figura 15.102 — A sinistra il paesaggio com'era, a destra con la miscela *Seppia*: ogni canale prende un po' da tutti e tre, e il totale sopra 100% accende l'avviso.</em>
+</p>
+
+**Come si usa**
+
+1. Scegli con i tre cerchi il canale da rifare: rosso, verde o blu (<kbd>Alt</kbd>+<kbd>3</kbd>, <kbd>4</kbd> e <kbd>5</kbd>). Un puntino sotto il cerchio dice che i suoi valori sono cambiati.
+2. Regola di che cosa è fatto. All'inizio il canale rosso è 100% rosso, il verde 100% verde e il blu 100% blu, quindi non cambia niente.
+
+| Valore | Che cosa fa |
+|---|---|
+| **Rosso**, **Verde**, **Blu** | Quanto si prende da ognuno dei canali di prima. Sotto zero si toglie |
+| **Costante** | Schiarisce o scurisce tutto il canale, senza guardare gli altri: 100% porta il nero al bianco, −100% il bianco al nero |
+
+Tutti vanno da **−200% a 200%**. Si scrivono, si cambiano con le frecce e la rotellina, o si trascinano il cursore e l'etichetta (§ 15.22).
+
+**Il totale**
+
+Sotto i tre valori c'è la loro somma. Con **100%** i grigi e i bianchi restano chiari com'erano; sotto, il canale si scurisce. Sopra 100% compare un avviso: le parti chiare possono diventare bianche e perdere i particolari. La costante non conta.
+
+**Porta a 100%** corregge il totale con le stesse proporzioni: 50, 50 e 25 diventano 40, 40 e 20. È spento se il totale è già giusto, o se con quei valori non ci può arrivare.
+
+**In bianco e nero**
+
+Accendi **Monocromatico**: la miscela diventa una sola, il cerchio è uno, grigio, e l'immagine perde i colori. Si parte da 40% di rosso, 40% di verde e 20% di blu.
+
+Se togli la spunta, i tre canali tengono la miscela del grigio e l'immagine resta grigia, ma ora puoi cambiarne uno solo: tutta l'immagine prende una tinta. Se poi riaccendi *Monocromatico* mentre i tre canali sono ancora uguali, la miscela resta la tua.
+
+> [!NOTE]
+> *Bianco e nero* (§ 15.48) lavora sui colori: schiarisce i gialli senza toccare i verdi. *Miscelatore canale* lavora sui canali: è più semplice, e il risultato è più morbido.
+
+**Miscele pronte**
+
+| Miscele | Che cosa danno |
+|---|---|
+| *Bianco e nero, infrarosso* | Le piante diventano quasi bianche, come con una pellicola a infrarossi |
+| *Bianco e nero, filtro blu*, *verde*, *giallo*, *arancione* e *rosso* | Il grigio di una pellicola con quel vetro davanti all'obiettivo: il suo colore schiarisce, quello opposto scurisce |
+| *Bianco e nero, come vede l'occhio* | Ogni colore chiaro quanto sembra a noi |
+| *Scambia rosso e blu*, *rosso e verde*, *verde e blu* | Due canali al posto l'uno dell'altro |
+| *Seppia* | L'aria di una vecchia stampa |
+
+**Togliere una dominante**
+
+A colori, premi il **contagocce** e clicca un punto che dovrebbe essere grigio: ogni canale si rinforza o si indebolisce quanto basta. Trascinando si prova; <kbd>Esc</kbd> annulla la prova, o spegne il contagocce. Se il punto è nero o troppo colorato la barra di stato lo dice e non cambia niente.
+
+**Auto** dipende da *Monocromatico*:
+
+- **spento**, cerca i punti quasi grigi dell'immagine e toglie la dominante che hanno in comune;
+- **acceso**, cerca la miscela, con il totale a 100%, che dà il bianco e nero più ricco di toni.
+
+**Da sapere**
+
+- *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41). I file sono `.cha`, e si scambiano con altri programmi.
+- **Ripristina regolazione** riporta tutti i canali a com'erano; **Ripristina solo questo canale**, nel menu **☰**, soltanto quello che si vede. Nello stesso menu ci sono *Monocromatico* e *Porta il totale a 100%*.
+- Con **più regolazioni Miscelatore canale selezionate** cambia in tutte solo il valore che si tocca.
+- In **PSD** e **PSB** resta un livello di regolazione, con tutti i suoi valori.
+
+> [!TIP]
+> Per dare ai verdi un tono autunnale scegli il canale rosso e metti rosso 30% e verde 70%. Per limitare l'effetto a un livello, ritaglia la regolazione su di lui.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -3665,6 +3732,7 @@ Premi il **contagocce** e clicca un punto che dovrebbe essere grigio: un muro, l
 | Regolazioni *Livelli* e *Curve*: tutti i canali / rosso / verde / blu | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | *Tonalità/saturazione*: tutte le tinte / rossi / gialli / verdi / cianici / blu / magenta | <kbd>Alt</kbd>+<kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd> / <kbd>7</kbd> / <kbd>8</kbd> |
 | *Bilanciamento colore*: ombre / mezzi toni / luci | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
+| *Miscelatore canale*: canale rosso / verde / blu | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> |
 | *Bianco e nero*: scrive nel campo di rossi / gialli / verdi / cianici / blu / magenta | <kbd>Alt</kbd>+<kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd> / <kbd>7</kbd> / <kbd>8</kbd> |
 | Metodo di fusione dopo / prima | <kbd>Shift</kbd>+<kbd>più</kbd> / <kbd>Shift</kbd>+<kbd>meno</kbd> |
 | Un metodo di fusione preciso | <kbd>Shift</kbd>+<kbd>Alt</kbd> e una lettera (§ 15.17) |
@@ -3830,6 +3898,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | I valori di Bilanciamento colore | da −100 a 100, per ombre, mezzi toni e luci |
 | I sei colori di Bianco e nero | da −200% a 300%; tinta: tonalità da 0 a 359 gradi, saturazione da 0 a 100% |
 | Densità del Filtro fotografico | da 0% a 100% |
+| Rosso, verde, blu e costante del Miscelatore canale | da −200% a 200% |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3841,7 +3910,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero* e del *Filtro fotografico* | in `impostazioni.json` |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico* e del *Miscelatore canale* | in `impostazioni.json` |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -3861,7 +3930,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.49). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.50). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -3875,7 +3944,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
 | **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
 | **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22), o quanto è forte un filtro fotografico (§ 15.49). |
-| **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§§ 15.47 e 15.49). |
+| **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§§ 15.47, 15.49 e 15.50). |
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
@@ -3913,6 +3982,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Cinquantaseiesima edizione: la regolazione Miscelatore canale (§ 15.50, figura 15.102); §§ 15.40 e 15.42, scorciatoie, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantacinquesima edizione: la regolazione Filtro fotografico (§ 15.49, figura 15.101); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantaquattresima edizione: la regolazione Bianco e nero (§ 15.48, figura 15.100); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantatreesima edizione: versione 0.6.0. |

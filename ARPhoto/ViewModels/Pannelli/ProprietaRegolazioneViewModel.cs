@@ -34,6 +34,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Bilanciamento = new(this, () => _pannello.Documento);
       BiancoENero = new(this, () => _pannello.Documento);
       Filtro = new(this, () => _pannello.Documento);
+      Miscelatore = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -97,8 +98,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Il colore di un filtro fotografico e quanto è forte</summary>
    public FiltroRegolazioneViewModel Filtro { get; }
 
+   /// <summary>Di che cosa è fatto ogni canale</summary>
+   public MiscelatoreRegolazioneViewModel Miscelatore { get; }
+
    /// <summary>Le parti delle regolazioni che hanno valori pronti, file e contagocce</summary>
-   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro];
+   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore];
 
    /// <summary>Quella che si vede; null se la regolazione è un'altra</summary>
    public ParteRegolazioneViewModel? Parte => Parti.FirstOrDefault(p => p.Ha);
@@ -117,7 +121,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       }
       else
       {
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : ConVividezza ? Vividezza : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : Luminosita).Scrivi();
       }
    }
 
@@ -253,6 +257,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          .. Bilanciamento.Ha ? [voce("layer.adjustment.balance.resetRange", Bilanciamento.FasciaModificata), VoceMenu.Separatore] : Array.Empty<VoceMenu>(),
          .. BiancoENero.Ha ? BiancoENero.VociMenu(voce) : [],
          .. Filtro.Ha ? Filtro.VociMenu(voce) : [],
+         .. Miscelatore.Ha ? Miscelatore.VociMenu(voce) : [],
          voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", parte.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
       ];
       return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];

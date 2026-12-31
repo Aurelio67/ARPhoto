@@ -44,6 +44,9 @@ public sealed class OpzioniRegolazioni
    /// <summary>I filtri fotografici salvati dall'utente</summary>
    public List<PredefinitoFiltro> PredefinitiFiltro { get; set; } = [];
 
+   /// <summary>I valori del Miscelatore canale salvati dall'utente</summary>
+   public List<PredefinitoMiscela> PredefinitiMiscela { get; set; } = [];
+
    /// <summary>Selezionando un Bianco e nero si accende subito lo strumento che lo regola sull'immagine</summary>
    public bool BiancoENeroSullImmagine { get; set; }
 

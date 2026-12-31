@@ -1,0 +1,57 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.MiscelatoreRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:MiscelatoreRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.MiscelatoreRegolazione" />
+   </Design.DataContext>
+
+   <StackPanel Spacing="4">
+      <!--  Miscele pronte, canale da rifare e contagocce  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <CheckBox MinHeight="22"
+         Content="{loc:T regolazione.miscelatore.monocromatico}"
+         FontSize="12"
+         IsChecked="{Binding Monocromatico}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Placement="Left"
+         ToolTip.Tip="{loc:T regolazione.miscelatore.monocromatico.suggerimento}" />
+
+      <pan:CampoNumericoView x:Name="Rosso" DataContext="{Binding Rosso}" />
+      <pan:CampoNumericoView x:Name="Verde" DataContext="{Binding Verde}" />
+      <pan:CampoNumericoView x:Name="Blu" DataContext="{Binding Blu}" />
+
+      <!--  Il totale delle tre parti, con un avviso se è troppo  -->
+      <DockPanel Background="Transparent" ToolTip.Placement="Left" ToolTip.Tip="{Binding SuggerimentoTotale}">
+         <Button Height="26"
+            MinHeight="26"
+            Padding="10,0"
+            Command="{Binding NormalizzaCommand}"
+            Content="{loc:T regolazione.miscelatore.normalizza}"
+            DockPanel.Dock="Right"
+            FontSize="12"
+            IsEnabled="{Binding PuoNormalizzare}"
+            ToolTip.Placement="Left"
+            ToolTip.ShowOnDisabled="True"
+            ToolTip.Tip="{Binding SuggerimentoNormalizza}" />
+         <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="6">
+            <TextBlock FontSize="12" Text="{loc:T regolazione.miscelatore.totale}" />
+            <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Totale}" />
+            <mi:MaterialIcon Width="15"
+               Height="15"
+               Foreground="{DynamicResource SemiColorWarning}"
+               IsVisible="{Binding Troppo}"
+               Kind="AlertOutline" />
+         </StackPanel>
+      </DockPanel>
+
+      <pan:CampoNumericoView x:Name="Costante" DataContext="{Binding Costante}" />
+   </StackPanel>
+</UserControl>

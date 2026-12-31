@@ -235,6 +235,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Un miscelatore canale nel pannello Proprietà</summary>
+   public static MiscelatoreRegolazioneViewModel MiscelatoreRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => MiscelatoreCanale.Neutri);
+         return regolazione.Miscelatore;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

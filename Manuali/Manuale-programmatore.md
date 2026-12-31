@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57.
 
 **File:**
 
@@ -3290,6 +3290,45 @@ Nel PSD il blocco `phfl` ha 20 byte: versione 2, spazio del colore 7 (Lab), i tr
 
 <div style="page-break-after: always;"></div>
 
+### 9.57 La regolazione Miscelatore canale (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.miscelatoreCanale` e, nel gruppo *Pannello Miscelatore canale*, `layer.adjustment.mixer.monochrome` e `.normalize`. I canali usano `layer.adjustment.channel.red`, `.green`, `.blue` e `.reset`, gli stessi dei Livelli; il contagocce è `layer.adjustment.dropper.gray`.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/MiscelaCanale.cs` | Di che cosa è fatto un canale: tre parti e la costante, in centesimi; `Totale` e `Normalizzata` |
+| `Modello/MiscelatoreCanale.cs` | Le tre miscele e il monocromatico, il filtro, il contagocce, *Auto* e le miscele pronte |
+| `Modello/PredefinitoMiscela.cs`, `Servizi/FileMiscela.cs` | Una miscela pronta dell'utente; i file `.cha`, uguali al blocco `mixr` del PSD |
+| `ViewModels/Pannelli/MiscelatoreRegolazioneViewModel.cs`, `Views/Pannelli/MiscelatoreRegolazioneView` | Le Proprietà |
+| `ViewModels/MainWindowViewModel.Miscelatore.cs` | `EseguiMiscelatore`: i comandi |
+
+**Il conto** è a numeri interi. Ogni percentuale diventa un numero di 1024esimi, troncato e non arrotondato; il risultato si arrotonda una volta sola:
+
+```csharp
+private static int Parte(int centesimi) => centesimi * Parti / 100;
+
+private static byte Mescola(MiscelaCanale m, SKColor c) => (byte)Math.Clamp(Math.Floor(Somma(m, c.Red, c.Green, c.Blue) + 0.5), 0, byte.MaxValue);
+```
+
+Un canale dipende dagli altri, quindi il filtro è un programma per punto come nella Vividezza (§ 9.52): tre prodotti fra la riga del canale e il colore. I numeri interi restano esatti anche con la virgola della scheda grafica, e `Filtro` e `Cambiato` danno sempre lo stesso colore.
+
+**Il monocromatico** è una casella, ma le tre miscele ci sono sempre, uguali fra loro: `Con` le cambia insieme. Così chi compone non deve distinguere i due casi, e tornando ai colori non si perde niente. `ConMonocromatico` parte da 40, 40 e 20 se i canali sono diversi; se sono uguali l'immagine è già grigia, e la miscela resta.
+
+**Porta a 100%** (`Normalizzata`) divide per il totale e arrotonda; i centesimi che mancano vanno alle parti che hanno perso di più. Dà `null` se il totale è zero o negativo, o se una parte uscirebbe da ±200.
+
+**Il contagocce** (`SenzaDominante`) moltiplica ogni miscela per un numero, quello che porta il canale alla luce del punto, e prova i centesimi vicini per avvicinarsi di più. Dà `null` se un canale lì è nero o servirebbe una parte fuori dai limiti. **Auto** (`Automatica`) a colori fa lo stesso con il colore medio di `ToniSotto.QuasiGrigi` (§ 9.54); in grigio prova le miscele a passi di 5, poi quelle attorno alla migliore, e tiene quella che distribuisce meglio i toni di `ToniSotto.Colori` senza allontanarsi troppo da quella di partenza.
+
+**Nelle Proprietà** il canale scelto resta anche in monocromatico, dove `Canale` dà `Rgb` e il cerchio è uno. Il totale segue anche i valori che si stanno provando: ascolta `Cursore` dei campi. Il contagocce cambia tutti i canali, quindi sta nella loro riga: `ContagocceInRiga` ora si può ridefinire.
+
+**Il file `.cha`** ha 44 byte, a 16 bit con il byte alto per primo: versione 1, monocromatico, poi quattro righe di cinque numeri (rosso, verde, blu, un quarto canale a zero, costante). In monocromatico conta solo la prima riga. Un file che usa il quarto canale è di un'immagine CMYK, e `FileMiscela` lo rifiuta.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Il filtro contro 38 tavole di colori, 119,5 milioni di valori: nessuna differenza. PSD fatti ridisegnare: 442; i 98 con una sola regolazione semplice sono uguali punto per punto, 371 sono entro 4 livelli e 383 entro 8. Spostando di ±1 i colori che entrano in ogni regolazione, 371 file sono dentro del tutto e fuori resta lo 0,5% dei punti, quasi tutti nei file con *Dissolvi*, che sorteggia, o con *Miscela dura*, *Colore più scuro* e *Colore più chiaro*, dove si passa una soglia; negli altri sono 620 su 3 milioni. Valori riletti uguali in tutte le 685 regolazioni; 56 PSB uguali ai PSD punto per punto. Il conto lavora sui numeri dei canali, quindi non dipende dal profilo; il confronto è fatto assegnando sRGB ai file. Il contagocce, provato su 20.000 colori, trova una miscela per 19.404 e lascia al massimo 3 livelli di differenza fra i canali, di solito nessuno o 1. 200.000 miscele portate a 100%: totale sempre giusto e parti nei limiti. 3.000 file `.cha` rovinati: nessuna eccezione imprevista. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel una regolazione costa circa 55 millisecondi, contro 6 del solo Sfondo.
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3576,6 +3615,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/MainWindowViewModel.BiancoENero.cs`, `ViewModels/Pannelli/BiancoENeroRegolazioneViewModel.cs`, `VoceTintaPronta.cs`, `Views/Pannelli/BiancoENeroRegolazioneView.axaml` | La regolazione Bianco e nero: comandi, Proprietà e strumento sull'immagine (§ 9.55) |
 | `ARPhoto/Modello/FiltroFotografico.cs`, `PredefinitoFiltro.cs`, `Servizi/FileFiltro.cs` | La regolazione Filtro fotografico: colore, filtro, contagocce e *Auto*, file `.arph` e blocco `phfl` (§ 9.56) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Filtro.cs`, `ViewModels/Pannelli/FiltroRegolazioneViewModel.cs`, `Views/Pannelli/FiltroRegolazioneView.axaml` | La regolazione Filtro fotografico: comandi e Proprietà (§ 9.56) |
+| `ARPhoto/Modello/MiscelatoreCanale.cs`, `MiscelaCanale.cs`, `PredefinitoMiscela.cs`, `Servizi/FileMiscela.cs` | La regolazione Miscelatore canale: miscele, filtro, contagocce e *Auto*, file `.cha` e blocco `mixr` (§ 9.57) |
+| `ARPhoto/ViewModels/MainWindowViewModel.Miscelatore.cs`, `ViewModels/Pannelli/MiscelatoreRegolazioneViewModel.cs`, `Views/Pannelli/MiscelatoreRegolazioneView.axaml` | La regolazione Miscelatore canale: comandi e Proprietà (§ 9.57) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3624,7 +3665,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3659,6 +3700,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Miscelatore canale: § 9.57, `MiscelaCanale` e `MiscelatoreCanale`, file `.cha` e blocco `mixr` del PSD, `ContagocceInRiga` virtuale in `ParteRegolazioneViewModel`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Filtro fotografico: § 9.56, `FiltroFotografico` con un filtro che lavora sulla luce, `ConPredefinito`, `CampioneDi` e l'elenco dei contagocce in `ParteRegolazioneViewModel`, file `.arph` e blocco `phfl` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Bianco e nero: § 9.55, `BiancoENero` con un filtro che pesa i colori e una tabella per la tinta, `StessiPronti` e `DaPronto` in `ParteRegolazioneViewModel`, `CampoRegolazione.Unita`, `ToniSotto.Colori`, file `.blw` e blocco `blwh` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Bilanciamento colore: § 9.54, `BilanciamentoColore` sulle tabelle dei Livelli, contagocce e *Auto* che tolgono la dominante, `ToniSotto.QuasiGrigi`, file `.arbc` e blocco `blnc` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |

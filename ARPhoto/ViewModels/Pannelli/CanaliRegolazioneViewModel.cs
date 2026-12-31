@@ -97,7 +97,7 @@ public abstract partial class CanaliRegolazioneViewModel : ParteRegolazioneViewM
    private static string DescriviCanale(CanaleToni canale) => Lingua.Istanza.F("regolazione.livelli.canale.suggerimento",
       canale == CanaleToni.Rgb ? Lingua.Istanza.T("regolazione.livelli.canale.tutti", "Tutti i canali insieme") : NomiRegolazioni.Canale(canale), "Alt+" + (2 + (int)canale));
 
-   private static IBrush Pennello(CanaleToni canale) => canale switch
+   internal static IBrush Pennello(CanaleToni canale) => canale switch
    {
       CanaleToni.Rosso => _rosso,
       CanaleToni.Verde => _verde,

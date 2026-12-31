@@ -54,6 +54,13 @@ public sealed partial class MainWindowViewModel
          return;
       }
 
+      if (idFunzione.StartsWith("layer.adjustment.channel.", StringComparison.Ordinal) && regolazione.Miscelatore.Ha)
+      {
+         //O il canale da rifare
+         EseguiMiscelatore(idFunzione);
+         return;
+      }
+
       if (idFunzione == "layer.adjustment.autoOptions" || idFunzione.StartsWith("layer.adjustment.channel.", StringComparison.Ordinal))
       {
          if (regolazione.ACanali is CanaliRegolazioneViewModel canali)
@@ -70,7 +77,7 @@ public sealed partial class MainWindowViewModel
 
       if (regolazione.Parte is not ParteRegolazioneViewModel toni)
       {
-         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero o Filtro fotografico");
+         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico o Miscelatore canale");
          return;
       }
 
@@ -231,6 +238,9 @@ public sealed partial class MainWindowViewModel
             case FiltroFotografico filtro:
                Metti(o.PredefinitiFiltro, PredefinitoFiltro.Di(nome, filtro), p => p.Nome);
                break;
+            case MiscelatoreCanale miscelatore:
+               Metti(o.PredefinitiMiscela, PredefinitoMiscela.Di(nome, miscelatore), p => p.Nome);
+               break;
          }
       });
       toni.Aggiorna();
@@ -269,6 +279,7 @@ public sealed partial class MainWindowViewModel
             BilanciamentoColore => o.PredefinitiBilanciamento.RemoveAll(p => p.Nome == nome),
             BiancoENero => o.PredefinitiBiancoENero.RemoveAll(p => p.Nome == nome),
             FiltroFotografico => o.PredefinitiFiltro.RemoveAll(p => p.Nome == nome),
+            MiscelatoreCanale => o.PredefinitiMiscela.RemoveAll(p => p.Nome == nome),
             _ => o.PredefinitiToni.RemoveAll(p => p.Nome == nome)
          });
          toni.Aggiorna();

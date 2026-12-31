@@ -82,6 +82,7 @@
       <pan:BilanciamentoRegolazioneView x:Name="Bilanciamento" DataContext="{Binding Bilanciamento}" IsVisible="{Binding Ha}" />
       <pan:BiancoENeroRegolazioneView x:Name="BiancoENero" DataContext="{Binding BiancoENero}" IsVisible="{Binding Ha}" />
       <pan:FiltroRegolazioneView x:Name="Filtro" DataContext="{Binding Filtro}" IsVisible="{Binding Ha}" />
+      <pan:MiscelatoreRegolazioneView x:Name="Miscelatore" DataContext="{Binding Miscelatore}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>

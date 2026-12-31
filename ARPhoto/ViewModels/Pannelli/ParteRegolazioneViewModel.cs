@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero e filtro fotografico): i valori pronti e salvati, i loro file
+/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico e miscelatore canale): i valori pronti e salvati, i loro file
 /// e i contagocce, che prendono i colori dal quadro
 /// </summary>
 public abstract partial class ParteRegolazioneViewModel : ObservableObject, IScelteSulQuadro
@@ -157,8 +157,8 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
    public IReadOnlyList<VoceContagocce> Contagocce { get; }
 
-   /// <summary>I contagocce hanno una riga loro; uno solo sta accanto al valore che cambia</summary>
-   public bool ContagocceInRiga => Contagocce.Count != 1;
+   /// <summary>I contagocce hanno una riga loro; uno solo di solito sta accanto al valore che cambia</summary>
+   public virtual bool ContagocceInRiga => Contagocce.Count != 1;
 
    /// <summary>Il contagocce acceso; null = nessuno</summary>
    public PuntoToni? ContagocceAcceso => Contagocce.FirstOrDefault(c => c.Acceso)?.Punto;
