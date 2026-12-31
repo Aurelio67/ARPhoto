@@ -70,6 +70,7 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - **Invertire** i colori come in un negativo, o solo la luminosità, tenendo le tinte, o solo le tinte, tenendo chiari e scuri: un clic, senza valori da cercare.
 - **Posterizzare** l'immagine, che diventa a campiture piatte come un manifesto: si sceglie quanti livelli lasciare e quanto è morbido il passaggio dall'uno all'altro, e una striscia mostra il risultato.
 - **Ridurre l'immagine a bianco e nero netti** con una soglia, per ripulire disegni e scansioni: un istogramma mostra dove si dividono, si vede quanta parte diventa nera, e *Auto* trova il punto giusto.
+- **Ricolorare un'immagine con una sfumatura**, dalle ombre alle luci: si provano una dopo l'altra tutte quelle dell'elenco, l'istogramma mostra quale colore prende ogni tono, e *Auto* stende la sfumatura sui toni che ci sono davvero.
 - **Sostituire una regolazione** con un'altra senza perdere maschera, metodo, effetti e posto, anche su più livelli insieme.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
@@ -152,7 +153,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1410 funzioni, e a dicembre 2026 ne sono pronte 304. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1415 funzioni, e a dicembre 2026 ne sono pronte 310. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -161,14 +162,14 @@ Il catalogo contiene 1410 funzioni, e a dicembre 2026 ne sono pronte 304. Lo sta
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 107 |
-| 5 | Livelli avanzati | 177 / 255 |
+| 5 | Livelli avanzati | 183 / 260 |
 | 6 | Regolazioni e filtri | 3 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli, Curve, Esposizione, Vividezza, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Inverti, Posterizza e Soglia, e si può passare dall'uno all'altro; seguono gli altri.
+Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli, Curve, Esposizione, Vividezza, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Inverti, Posterizza, Soglia e Mappa sfumatura, e si può passare dall'uno all'altro; seguono gli altri.
 
 ## Manuali
 

@@ -330,6 +330,12 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is MappaSfumatura mappa)
+      {
+         Mappa(e, mappa);
+         return;
+      }
+
       byte[]? dati = regolazione switch
       {
          LivelliTonali livelli => FileToni.InByte(livelli),
@@ -415,6 +421,71 @@ internal static partial class FormatoPsd
          d.Vero("useLegacy", false);
          d.Vero("Auto", false);
       });
+   }
+
+   //I colori di una mappa sfumatura. Quella a disturbo si scrive con i colori che si vedono, come negli effetti
+   private static void Mappa(Scrittore e, MappaSfumatura mappa)
+   {
+      const int PuntiMassimi = 100;
+      bool disturbo = mappa.Gradiente.Rumore is not null;
+      Gradiente gradiente = RampaSfumatura.ConMenoPunti(RampaSfumatura.ConPunti(mappa.Gradiente), PuntiMassimi);
+      using MemoryStream blocco = new();
+      Scrittore s = new(blocco);
+      s.U16(3);
+      s.Byte([(byte)(mappa.Inverti ? 1 : 0), (byte)(mappa.Dithering ? 1 : 0)]);
+      s.Byte((disturbo ? MetodoSfumatura.Classico : mappa.Metodo) switch
+      {
+         MetodoSfumatura.Percettivo => "Perc"u8,
+         MetodoSfumatura.Lineare => "Lnr "u8,
+         MetodoSfumatura.Classico => "Gcls"u8,
+         MetodoSfumatura.Strisce => "GIMs"u8,
+         _ => "Smoo"u8
+      });
+      s.Unicode(NomeScritto(gradiente) + "\0");
+      s.U16((ushort)gradiente.Colori.Count);
+      foreach (PuntoColore punto in gradiente.Colori)
+      {
+         s.U32((uint)punto.Posto);
+         s.U32((uint)punto.Medio);
+         s.U16(0);
+         foreach (byte canale in new[] { punto.Colore.Red, punto.Colore.Green, punto.Colore.Blue })
+         {
+            s.U16((ushort)(canale * 257));
+         }
+
+         s.U16(0);
+         s.U16(0);
+      }
+
+      s.U16((ushort)gradiente.Opacita.Count);
+      foreach (PuntoOpacita punto in gradiente.Opacita)
+      {
+         s.U32((uint)punto.Posto);
+         s.U32((uint)punto.Medio);
+         s.U16((ushort)Math.Round(punto.Opacita * 2.55, MidpointRounding.AwayFromZero));
+      }
+
+      s.U16(2);
+      s.U16((ushort)Math.Round(gradiente.Morbidezza * Gradiente.Lunghezza / 100.0));
+      //Da qui i valori di un disturbo, che non si usano
+      s.U16(32);
+      s.U16(0);
+      s.U32(0);
+      s.U16(0);
+      s.U16(0);
+      s.U32(0x800);
+      s.U16(3);
+      s.Byte(new byte[8]);
+      for (int i = 0; i < 4; i++)
+      {
+         s.U16(0x8000);
+      }
+
+      s.U16(0);
+      s.Byte(new byte[(4 - ((int)blocco.Length % 4)) % 4]);
+      e.Byte("8BIMgrdm"u8);
+      e.U32((uint)blocco.Length);
+      e.Byte(blocco.ToArray());
    }
 
    //Un blocco con un descrittore solo, riempito fino a un multiplo di quattro

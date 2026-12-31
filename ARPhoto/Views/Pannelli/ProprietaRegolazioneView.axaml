@@ -153,6 +153,7 @@
       <pan:FiltroRegolazioneView x:Name="Filtro" DataContext="{Binding Filtro}" IsVisible="{Binding Ha}" />
       <pan:MiscelatoreRegolazioneView x:Name="Miscelatore" DataContext="{Binding Miscelatore}" IsVisible="{Binding Ha}" />
       <pan:RicercaRegolazioneView x:Name="Ricerca" DataContext="{Binding Ricerca}" IsVisible="{Binding Ha}" />
+      <pan:MappaRegolazioneView x:Name="Mappa" DataContext="{Binding Mappa}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>

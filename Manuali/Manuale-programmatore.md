@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62.
 
 **File:**
 
@@ -3495,6 +3495,52 @@ e lo svuota con `Dimentica` quando non si vede più, altrimenti terrebbe in vita
 
 <div style="page-break-after: always;"></div>
 
+### 9.62 La regolazione Mappa sfumatura (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.mappaSfumatura`, `layer.adjustment.gradient.edit`, `.previous`, `.next`, `.reverse`, `.dither`. `image.adjustments.mappaSfumatura`, che cambierà i pixel, è un'altra funzione, ancora da fare.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/MappaSfumatura.cs` | La regolazione: `Gradiente`, `Metodo`, `Inverti`, `Dithering`, il filtro e i valori automatici |
+| `ViewModels/Pannelli/MappaRegolazioneViewModel.cs` | Che cosa si vede nelle Proprietà, la sfumatura prima e dopo, le voci del menu ☰ |
+| `Views/Pannelli/MappaRegolazioneView.axaml` | L'istogramma, la barra, la tendina con l'elenco, i passaggi e le due caselle |
+| `Views/IstogrammaToni.cs` | Un istogramma solo da guardare, senza maniglie |
+| `ViewModels/MainWindowViewModel.Mappa.cs` | I comandi, e l'evento `RichiestaGradiente` che apre la finestra della sfumatura |
+
+La sfumatura, i suoi metodi, l'elenco e la finestra sono quelli degli effetti (§ 9.36): qui non c'è niente di nuovo da mantenere.
+
+**Il conto** trova il posto lungo la sfumatura, da 0 a 4096, da numeri interi:
+
+```text
+posto = (4934·r + 9705·g + 1809·b + 512) / 1024   senza decimali
+con Inverti:  posto = 4096 − posto
+```
+
+Sono i soliti 30%, 59% e 11%, ma con le frazioni di tono: due colori con la stessa luminosità intera possono finire in posti diversi. La somma sta sotto 2²⁴, quindi un `float` la tiene esatta. Il colore si legge poi in una tabella di 4097 punti fatta con `RampaSfumatura.Di(gradiente, metodo).Valori`, tenuta in memoria finché vive la rampa:
+
+```csharp
+return float3(sfumatura.eval(float2((inverti > 0.5 ? 4096.0 - posto : posto) + 0.5, 0.5)).rgb);
+```
+
+L'opacità della sfumatura non conta, e la tabella la mette sempre a 1; il pannello la toglie anche dalla barra (`Piena`) e lo dice con una riga.
+
+**Il dithering** dipende dal posto del punto, quindi ridefinisce `Applica` come Ricerca colore (§ 9.58). Il rumore è lo stesso per i tre canali, così un grigio resta un grigio, e cambia solo da che parte si arrotonda: un colore che sta già su un valore intero non si muove.
+
+**Auto** (`Automatica`) porta il primo colore al tono più scuro che c'è e l'ultimo al più chiaro, senza contare lo 0,1% dei punti per parte; quelli in mezzo tengono le proporzioni. Sposta solo i `Posto` dei punti, quindi il risultato è una sfumatura normale, si salva e si modifica come le altre. Ripeterlo non cambia niente. Una sfumatura a disturbo, che non ha punti, resta com'è.
+
+**La sfumatura prima e dopo** (`Scorri`) segue l'ordine di `ElencoSfumatureViewModel.Voci`. Una cambiata a mano o con *Auto* non è più uguale a nessuna di quelle dell'elenco: si riparte da quella con lo stesso nome. Più passaggi di seguito restano una riga sola della cronologia.
+
+**Più mappe insieme:** `Inverti`, `Dithering` e `MetodoScelto` leggono il valore con `Comune`, che dà `null` se le mappe selezionate sono diverse. Così la casella mostra il trattino e si può scegliere anche il valore che ha già la più alta; la barra mostra lei (`Invertita`).
+
+**Nel PSD** il blocco è `grdm`, versione 3: inverti e dithering, il metodo in quattro lettere (`Perc`, `Lnr `, `Gcls`, `Smoo`, `GIMs`), il nome, i colori, le opacità e la morbidezza. I punti sono al massimo 100 per tipo (`ConMenoPunti`), e un disturbo diventa una sfumatura a punti con il metodo Classico (`ConPunti`), perché il suo caso è solo di ARPhoto.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Il posto è stato ricavato da una tavola di 524.288 colori: nessuno scarto. Con i cinque metodi, la morbidezza a zero e la sfumatura invertita il colore finale ha uno scarto massimo di 1. 513 PSD scritti da ARPhoto e ridisegnati là: le 720 mappe si rileggono con gli stessi valori, 309 file sono entro 4 livelli e 336 entro 8. Allargando di 1 i colori d'ingresso, 423 file stanno del tutto dentro l'intervallo; restano fuori 28.616 punti su 3.545.856 (0,8%), per quattro quinti nei documenti con Dissolvi, Miscela dura, Colore più scuro e Colore più chiaro. Degli altri 6.016, 4.898 vengono dalle sfumature a disturbo, che nel file hanno 100 punti, e 738 dal dithering, che là è a caso. Dei 65 PSB, 64 sono uguali ai PSD; l'altro ha il dithering. Un file senza profilo si vede là un po' diverso (fino a 15 livelli) con *Percettivo*, *Lineare* e *Uniforme*, perché quei passaggi sono calcolati nello spazio di lavoro di quel programma: per il confronto si è assegnato sRGB. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel la mappa costa circa 60 ms (6 il solo Sfondo).
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3789,6 +3835,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/InversioneColori.cs`, `Enums/ParteInvertita.cs`, `ViewModels/MainWindowViewModel.Inverti.cs` | La regolazione Inverti: filtro, tabella per i PSD e comandi (§ 9.59) |
 | `ARPhoto/Modello/PosterizzaColori.cs` | La regolazione Posterizza: gradini, morbidezza e curva per i PSD (§ 9.60) |
 | `ARPhoto/Modello/SogliaColori.cs`, `ViewModels/Pannelli/ToniMisurati.cs` | La regolazione Soglia, e i toni sotto una regolazione per il suo istogramma (§ 9.61) |
+| `ARPhoto/Modello/MappaSfumatura.cs`, `ViewModels/Pannelli/MappaRegolazioneViewModel.cs`, `Views/Pannelli/MappaRegolazioneView.axaml`, `Views/IstogrammaToni.cs` | La regolazione Mappa sfumatura (§ 9.62) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3837,7 +3884,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3872,6 +3919,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Mappa sfumatura: § 9.62, `MappaSfumatura`, `MappaRegolazioneViewModel`, `IstogrammaToni`, blocco `grdm` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Soglia: § 9.61, `SogliaColori`, `ToniMisurati` in comune con Livelli e Curve, `BarraToni.ConLinea`, blocco `thrs` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Posterizza: § 9.60, `PosterizzaColori`, blocco `post` del PSD, `CampoRegolazione.InProporzione`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Inverti: § 9.59, `InversioneColori`, blocco `nvrt` del PSD, `PuoAuto` e `SuggerimentoAuto` per le regolazioni senza *Auto*; § 9.47, mappa dei file e prefissi aggiornati. |

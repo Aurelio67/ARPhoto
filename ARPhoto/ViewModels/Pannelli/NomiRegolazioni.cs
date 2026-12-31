@@ -53,6 +53,7 @@ internal static class NomiRegolazioni
       InversioneColori => _icone["inverti"],
       PosterizzaColori => _icone["posterizza"],
       SogliaColori => _icone["soglia"],
+      MappaSfumatura => _icone["mappaSfumatura"],
       _ => MaterialIconKind.Tune
    };
 
@@ -72,6 +73,7 @@ internal static class NomiRegolazioni
       InversioneColori => Lingua.Istanza.T("regolazione.inverti", "Inverti"),
       PosterizzaColori => Lingua.Istanza.T("regolazione.posterizza", "Posterizza"),
       SogliaColori => Lingua.Istanza.T("regolazione.soglia", "Soglia"),
+      MappaSfumatura => Lingua.Istanza.T("regolazione.mappa", "Mappa sfumatura"),
       _ => string.Empty
    };
 
@@ -92,6 +94,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.inverti" => InversioneColori.Tutto,
       "layer.newAdjustmentLayer.posterizza" => PosterizzaColori.Iniziali,
       "layer.newAdjustmentLayer.soglia" => SogliaColori.Iniziale,
+      "layer.newAdjustmentLayer.mappaSfumatura" => MappaSfumatura.Iniziale,
       _ => null
    };
 
@@ -142,6 +145,7 @@ internal static class NomiRegolazioni
       InversioneColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Inverti {0}", "Invert {0}"),
       PosterizzaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Posterizza {0}", "Posterize {0}"),
       SogliaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Soglia {0}", "Threshold {0}"),
+      MappaSfumatura => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Mappa sfumatura {0}", "Gradient Map {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -182,6 +186,11 @@ internal static class NomiRegolazioni
       PosterizzaColori { Morbidezza: 0 } netti => Lingua.Istanza.F("regolazione.posterizza.valori", netti.Gradini),
       PosterizzaColori morbidi => Lingua.Istanza.F("regolazione.posterizza.valori.morbidi", morbidi.Gradini, morbidi.Morbidezza),
       SogliaColori soglia => Lingua.Istanza.F("regolazione.soglia.valori", soglia.Soglia),
+      MappaSfumatura mappa => string.Join(" · ", new[]
+      {
+         Lingua.Istanza.F("regolazione.mappa.valori", VoceSfumatura.NomeDi(mappa.Gradiente)), StileLivelloViewModel.NomiMetodi()[(int)mappa.Metodo],
+         mappa.Inverti ? Lingua.Istanza.T("regolazione.mappa.valori.invertita", "invertita") : null, mappa.Dithering ? Lingua.Istanza.T("regolazione.mappa.valori.dithering", "con dithering") : null
+      }.OfType<string>()),
       _ => Nome(regolazione)
    };
 
@@ -201,6 +210,7 @@ internal static class NomiRegolazioni
       InversioneColori => Lingua.Istanza.T("regolazione.inverti.nome", "Inverti {0}"),
       PosterizzaColori => Lingua.Istanza.T("regolazione.posterizza.nome", "Posterizza {0}"),
       SogliaColori => Lingua.Istanza.T("regolazione.soglia.nome", "Soglia {0}"),
+      MappaSfumatura => Lingua.Istanza.T("regolazione.mappa.nome", "Mappa sfumatura {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -220,6 +230,7 @@ internal static class NomiRegolazioni
       InversioneColori => Lingua.Istanza.T("cronologia.nuovaInversione", "Nuova inversione"),
       PosterizzaColori => Lingua.Istanza.T("cronologia.nuovaPosterizza", "Nuova posterizza"),
       SogliaColori => Lingua.Istanza.T("cronologia.nuovaSoglia", "Nuova soglia"),
+      MappaSfumatura => Lingua.Istanza.T("cronologia.nuovaMappa", "Nuova mappa sfumatura"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -239,6 +250,7 @@ internal static class NomiRegolazioni
       InversioneColori => Lingua.Istanza.T("cronologia.modificaInversione", "Modifica inversione"),
       PosterizzaColori => Lingua.Istanza.T("cronologia.modificaPosterizza", "Modifica posterizza"),
       SogliaColori => Lingua.Istanza.T("cronologia.modificaSoglia", "Modifica soglia"),
+      MappaSfumatura => Lingua.Istanza.T("cronologia.modificaMappa", "Modifica mappa sfumatura"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

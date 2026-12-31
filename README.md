@@ -72,6 +72,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - **Invert** the colors as in a negative, or only the lightness, keeping the hues, or only the hues, keeping light and dark: one click, with no values to look for.
 - **Posterize** the picture into flat areas of color, like a poster: choose how many levels to keep and how smooth the steps between them are, while a strip shows the result.
 - **Reduce the picture to pure black and white** with a threshold, to clean up drawings and scans: a histogram shows where they split, you see how much turns black, and *Auto* finds the right spot.
+- **Recolor a picture with a gradient**, from shadows to highlights: try every gradient in the list one after another, a histogram shows which color each tone takes, and *Auto* stretches the gradient over the tones that are really there.
 - **Replace an adjustment** with another one and keep its mask, blend mode, effects and position, even on several layers at once.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
@@ -154,7 +155,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1410 features, and as of December 2026, 304 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1415 features, and as of December 2026, 310 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -163,14 +164,14 @@ The catalog lists 1410 features, and as of December 2026, 304 are ready. The app
 | 2 | Document and workspace — **in progress** | 90 / 171 |
 | 3 | Selections and transformations | 5 / 104 |
 | 4 | Painting and color | 0 / 107 |
-| 5 | Advanced layers | 177 / 255 |
+| 5 | Advanced layers | 183 / 260 |
 | 6 | Adjustments and filters | 3 / 191 |
 | 7 | Retouching and smart features, with local models | 0 / 59 |
 | 8 | Text, paths and shapes | 0 / 212 |
 | 9 | Formats, color and printing | 0 / 130 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first fourteen adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance, Hue/Saturation, Color Balance, Black & White, Photo Filter, Channel Mixer, Color Lookup, Invert, Posterize and Threshold, are here, and you can switch a layer from one to another. The rest come next.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first fifteen adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance, Hue/Saturation, Color Balance, Black & White, Photo Filter, Channel Mixer, Color Lookup, Invert, Posterize, Threshold and Gradient Map, are here, and you can switch a layer from one to another. The rest come next.
 
 ## Manuals
 

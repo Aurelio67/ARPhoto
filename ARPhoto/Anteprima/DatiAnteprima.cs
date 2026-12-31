@@ -257,6 +257,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Una mappa sfumatura nel pannello Proprietà</summary>
+   public static MappaRegolazioneViewModel MappaRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => MappaSfumatura.Iniziale);
+         return regolazione.Mappa;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

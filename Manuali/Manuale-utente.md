@@ -3038,12 +3038,12 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza** o **Soglia** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia** o **Mappa sfumatura** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
 
-Appena creato non cambia niente, perché i valori sono a zero (*Bianco e nero*, *Filtro fotografico*, *Inverti*, *Posterizza* e *Soglia* invece si vedono subito). Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
+Appena creato non cambia niente, perché i valori sono a zero (*Bianco e nero*, *Filtro fotografico*, *Inverti*, *Posterizza*, *Soglia* e *Mappa sfumatura* invece si vedono subito). Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
 
 **I valori**
 
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza* o *Soglia*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia* o *Mappa sfumatura*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3183,7 +3183,7 @@ Si trova in due posti, e le voci sono le stesse:
   <br><em>Figura 15.93 — La spunta è sulla regolazione di adesso. Quelle grigie arriveranno con la loro funzione.</em>
 </p>
 
-La regolazione nuova parte dai suoi **valori di partenza**, cioè di solito non cambia ancora l'immagine (*Bianco e nero*, *Filtro fotografico*, *Inverti*, *Posterizza* e *Soglia* sì): quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
+La regolazione nuova parte dai suoi **valori di partenza**, cioè di solito non cambia ancora l'immagine (*Bianco e nero*, *Filtro fotografico*, *Inverti*, *Posterizza*, *Soglia* e *Mappa sfumatura* sì): quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
 
 | Che cosa | Dopo la sostituzione |
 |---|---|
@@ -3847,6 +3847,42 @@ Il numero si cambia come nelle altre regolazioni: si scrive, si trascina l'etich
 
 <div style="page-break-after: always;"></div>
 
+### 15.55 La regolazione Mappa sfumatura
+
+**Mappa sfumatura** ricolora l'immagine con una sfumatura: le ombre prendono il primo colore, le luci l'ultimo, e i toni in mezzo quelli che stanno fra i due. Serve per un viraggio a due colori, per dare la stessa atmosfera a foto diverse, per un manifesto a colori forti, o per colorare un disegno in grigio. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-mappa.png" width="95%" alt="Il paesaggio in quattro strisce: com'era e con tre sfumature diverse, accanto alle Proprietà di Mappa sfumatura">
+  <br><em>Figura 15.107 — Da sinistra: il paesaggio com'era, con le sfumature Tramonto, Oceano e Nero, rosso, bianco.</em>
+</p>
+
+Appena creata va dal nero al bianco, quindi l'immagine perde i colori.
+
+| Che cosa | Che cosa fa |
+|---|---|
+| **L'istogramma** | Quanti punti ci sono per ogni luminosità in quello che c'è sotto il livello. Ognuno prende il colore che ha proprio sotto, nella barra: si vede subito quali colori useranno in tanti e quali nessuno |
+| **La barra** | La sfumatura. Un clic apre la finestra che ne cambia i colori (§ 15.29), e il quadro cambia mentre lavori; *Annulla* rimette quella di prima |
+| **‹** e **›** | Passano alla sfumatura prima o dopo nell'elenco: per provarle una dopo l'altra guardando il quadro. Dopo l'ultima si ricomincia |
+| **⌄** | L'elenco delle sfumature, quello di tutto il programma: con la ricerca, i gruppi e le tue |
+| **Passaggi** | Come si va da un colore all'altro: *Percettivo*, *Lineare*, *Classico*, *Uniforme* o *Strisce*. Con *Strisce* i colori restano netti, senza passaggi |
+| **Inverti** | Il primo colore va alle luci e l'ultimo alle ombre |
+| **Dithering** | Un po' di grana nei passaggi lenti, contro le fasce visibili |
+| **Auto** | Stende la sfumatura sui toni che ci sono davvero: il primo colore va al punto più scuro e l'ultimo al più chiaro. Utile con le immagini spente, che altrimenti userebbero solo i colori in mezzo |
+
+Le stesse voci sono nel menu **☰** del pannello.
+
+**Da sapere**
+
+- Contano solo i toni: un rosso e un verde ugualmente chiari diventano dello stesso colore. Per separarli metti sotto alla mappa un *Bianco e nero* (§ 15.48), che schiarisce o scurisce un colore alla volta.
+- Le **parti trasparenti** della sfumatura non contano, e una riga del pannello lo ricorda. Per far vedere anche i colori di prima abbassa l'**opacità** del livello, o prova i metodi di fusione *Luce soffusa* e *Colore*.
+- Dove l'immagine è trasparente resta trasparente.
+- È il modo per avere una *Soglia* (§ 15.54) con i **bordi morbidi**: una sfumatura dal nero al bianco con i due colori molto vicini fra loro.
+- *Auto* cambia i posti dei colori della sfumatura di questo livello, non quella dell'elenco. Una sfumatura a disturbo resta com'è.
+- **Ripristina regolazione** torna dal nero al bianco. Con **più mappe selezionate** ogni voce che cambi vale per tutte: un trattino nelle caselle, o l'elenco dei passaggi vuoto, dice che sono diverse fra loro.
+- In **PSD** e **PSB** resta un livello Mappa sfumatura. Una sfumatura a disturbo ci entra come una sfumatura a punti, con quasi gli stessi colori.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -4096,7 +4132,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.54). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.55). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -4149,6 +4185,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Sessantunesima edizione: la regolazione Mappa sfumatura (§ 15.55, figura 15.107); §§ 15.40 e 15.42 aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantesima edizione: la regolazione Soglia (§ 15.54, figura 15.106); §§ 15.40 e 15.42 aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantanovesima edizione: la regolazione Posterizza (§ 15.53, figura 15.105); §§ 15.40 e 15.42 e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantottesima edizione: la regolazione Inverti (§ 15.52, figura 15.104); §§ 15.40 e 15.42 e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

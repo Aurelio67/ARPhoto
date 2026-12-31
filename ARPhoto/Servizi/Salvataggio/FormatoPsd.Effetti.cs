@@ -244,6 +244,8 @@ internal static partial class FormatoPsd
       _ => "dropShadowMulti"
    };
 
+   private static string NomeScritto(Gradiente gradiente) => GradientiInclusi.Testo(gradiente.Nome)?.Italiano ?? (gradiente.Nome.Length == 0 ? "ARPhoto" : gradiente.Nome);
+
    private static string NomeScritto(Pattern pattern) => PatternInclusi.Testo(pattern.Nome)?.Italiano ?? (pattern.Nome.Length == 0 ? "ARPhoto" : pattern.Nome);
 
    //I pattern usati dagli effetti e dai livelli di riempimento, ognuno una volta sola; niente se non ce ne sono
@@ -418,7 +420,7 @@ internal static partial class FormatoPsd
       /// <summary>I punti di una sfumatura. Una a disturbo si scrive con i colori che si vedono: il suo caso è solo di questo programma</summary>
       public void Sfumatura(Gradiente gradiente)
       {
-         string nome = GradientiInclusi.Testo(gradiente.Nome)?.Italiano ?? (gradiente.Nome.Length == 0 ? "ARPhoto" : gradiente.Nome);
+         string nome = NomeScritto(gradiente);
          gradiente = RampaSfumatura.ConMenoPunti(RampaSfumatura.ConPunti(gradiente), PuntiSfumatura);
          Oggetto("Grad", "Grdn", 5);
          Voce("Nm  ", "TEXT"u8);

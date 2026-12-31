@@ -45,6 +45,9 @@ public static class GradientiInclusi
          new("#disturboColorato", null, null, 100, Rumore.Iniziale with { Seme = 7, Rugosita = 40 }), new("#fibre", null, null, 100, new(21, 85, ModelloColoreRumore.Hsb, [6, 20, 30], [12, 55, 90])))
    ];
 
+   /// <summary>Quella di una mappa sfumatura appena creata</summary>
+   public static Gradiente NeroBianco { get; } = Tutti.SelectMany(g => g.Gradienti).First(g => g.Nome == Segno + "neroBianco");
+
    /// <summary>Quella di un effetto appena creato</summary>
    public static Gradiente Iniziale { get; } = new(string.Empty, [new(0, SKColors.Black), new(Gradiente.Lunghezza, SKColors.White)]);
 

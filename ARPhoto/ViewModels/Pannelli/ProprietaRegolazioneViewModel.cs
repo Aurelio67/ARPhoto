@@ -62,6 +62,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Filtro = new(this, () => _pannello.Documento);
       Miscelatore = new(this, () => _pannello.Documento);
       Ricerca = new(this, () => _pannello.Documento);
+      Mappa = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -77,6 +78,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
                : ConInversione ? Lingua.Istanza.T("regolazione.inverti.ripristina", "Torna a invertire tutto: colori e luminosità")
                : ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.ripristina", "Riporta la regolazione ai valori di partenza: 4 livelli, con i passaggi netti")
                : ConSoglia ? Lingua.Istanza.T("regolazione.soglia.ripristina", "Riporta la soglia al valore di partenza: 128, a metà fra il nero e il bianco")
+               : Mappa.Ha ? Lingua.Istanza.T("regolazione.mappa.ripristina", "Riporta la mappa a quella di partenza: dal nero al bianco, senza invertire e senza dithering")
                : Lingua.Istanza.T("regolazione.ripristina", "Riporta la regolazione ai valori di partenza, che non cambiano niente"),
             () => Cambiata || Ripristinabile),
          new("layer.hideLayers", MaterialIconKind.EyeOutline, Esegui, () => Lingua.Istanza.T("regolazione.visibile", "Mostra o nasconde la regolazione"),
@@ -144,6 +146,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>La tabella che dice che cosa diventa ogni colore</summary>
    public RicercaRegolazioneViewModel Ricerca { get; }
 
+   /// <summary>La sfumatura che dà il colore a ogni tono</summary>
+   public MappaRegolazioneViewModel Mappa { get; }
+
    /// <summary>Le parti delle regolazioni che hanno valori pronti, file e contagocce</summary>
    public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore, Ricerca];
 
@@ -162,9 +167,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       {
          Curve.VaiAlGrafico();
       }
-      else if (!Ricerca.Ha && !ConInversione)
+      else if (!Ricerca.Ha && !ConInversione && !Mappa.Ha)
       {
-         //Una ricerca colore e un'inversione non hanno campi da scrivere
+         //Una ricerca colore, un'inversione e una mappa sfumatura non hanno campi da scrivere
          (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
       }
    }
@@ -271,7 +276,8 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    public string SuggerimentoAuto => Puo && Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella")
       : Puo && ConInversione ? Lingua.Istanza.T("regolazione.inverti.auto", "Inverti non ha valori da scegliere: per invertire di meno abbassa l'opacità del livello")
       : Puo && ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.auto", "Posterizza non ha valori automatici: quanti livelli lasciare è una scelta tua") : Puo && ConSoglia
-      ? Lingua.Istanza.T("regolazione.soglia.auto", "Trova la soglia che separa meglio le parti scure da quelle chiare, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere") : Puo && ConToni
+      ? Lingua.Istanza.T("regolazione.soglia.auto", "Trova la soglia che separa meglio le parti scure da quelle chiare, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere") : Puo && Mappa.Ha
+      ? Lingua.Istanza.T("regolazione.mappa.auto", "Stende la sfumatura sui toni che ci sono sotto il livello, dove la maschera li lascia vedere: il primo colore va al più scuro e l'ultimo al più chiaro") : Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
 
    private bool Ritagliata => Stato is StatoDocumento s && Ha && RitaglioLivelli.Rilascia(s);
@@ -397,7 +403,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && canali.CanaleModificato), taglio, VoceMenu.Separatore,
          .. Curve.Ha ? Curve.VociMenu(voce) : []
       ];
-      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza || ConPosterizza || ConSoglia ? [] : ConInversione ? VociInverti(voce) : [modo] :
+      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza || ConPosterizza || ConSoglia ? [] : ConInversione ? VociInverti(voce) : Mappa.Ha ? Mappa.VociMenu(voce) : [modo] :
       [
          .. aCanali.Count > 0 ? aCanali : [VoceMenu.Separatore],
          .. Tonalita.Ha ? Tonalita.VociMenu(voce) : [],
@@ -481,6 +487,8 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          parte.Aggiorna();
       }
 
+      Mappa.Aggiorna();
+
       foreach (PulsanteLivelli pulsante in Comandi)
       {
          pulsante.AggiornaAttivo();
@@ -500,6 +508,8 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       {
          parte.AggiornaTesti();
       }
+
+      Mappa.AggiornaTesti();
 
       foreach (PulsanteLivelli pulsante in Comandi)
       {

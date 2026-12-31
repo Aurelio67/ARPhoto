@@ -191,6 +191,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaOpzioniToni -= MostraOpzioniToni;
          _viewModel.RichiestaColoreToni -= ScegliColoreToni;
          _viewModel.RichiestaColoreTinte -= ScegliColoreTinte;
+         _viewModel.RichiestaGradiente -= ModificaGradiente;
          _viewModel.RichiestaNomeToni -= ChiediNomeToni;
          _viewModel.RichiestaFileToni -= ScegliFileToni;
          _viewModel.RichiestaScalaEffetti -= MostraScalaEffetti;
@@ -235,6 +236,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaOpzioniToni += MostraOpzioniToni;
          _viewModel.RichiestaColoreToni += ScegliColoreToni;
          _viewModel.RichiestaColoreTinte += ScegliColoreTinte;
+         _viewModel.RichiestaGradiente += ModificaGradiente;
          _viewModel.RichiestaNomeToni += ChiediNomeToni;
          _viewModel.RichiestaFileToni += ScegliFileToni;
          _viewModel.RichiestaScalaEffetti += MostraScalaEffetti;
@@ -436,6 +438,8 @@ public partial class MainWindow : Window
    private Task<Color?> ScegliColoreToni(Color iniziale, string titolo) => SceltaColoreWindow.Scegli(this, iniziale, titolo: titolo);
 
    private Task<Color?> ScegliColoreTinte(Color iniziale, string titolo, Action<Color> prova) => SceltaColoreWindow.Scegli(this, iniziale, prova, titolo);
+
+   private Task<Gradiente?> ModificaGradiente(Gradiente iniziale, MetodoSfumatura metodo, ElencoSfumatureViewModel elenco, Action<Gradiente> prova) => ModificaSfumaturaWindow.Mostra(this, iniziale, metodo, elenco, prova);
 
    private Task<string?> ChiediNomeToni(string titolo, string proposto) => NomeVoceWindow.Chiedi(this, titolo, proposto);
 

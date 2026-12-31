@@ -50,6 +50,7 @@ public sealed partial class MainWindowViewModel
       regolazione.Tonalita.SubitoSullImmagine = () => OpzioniRegolazioni.TonalitaSullImmagine;
       regolazione.Tonalita.ChiediColore = (prima, titolo, prova) => RichiestaColoreTinte?.Invoke(prima, titolo, prova) ?? Task.FromResult<Avalonia.Media.Color?>(null);
       regolazione.Curve.Vista = () => OpzioniRegolazioni.Curve;
+      InizializzaMappa(regolazione.Mappa);
       _toni = OpzioniRegolazioni.Toni.NeiLimiti();
       //Con un altro strumento il quadro torna suo
       PropertyChanged += (_, e) =>
@@ -75,7 +76,8 @@ public sealed partial class MainWindowViewModel
       {
          case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve" or "layer.newAdjustmentLayer.esposizione" or "layer.newAdjustmentLayer.vividezza"
               or "layer.newAdjustmentLayer.tonalitaSaturazione" or "layer.newAdjustmentLayer.bilanciamentoColore" or "layer.newAdjustmentLayer.biancoENero" or "layer.newAdjustmentLayer.filtroFotografico" or "layer.newAdjustmentLayer.miscelatoreCanale"
-              or "layer.newAdjustmentLayer.ricercaColore" or "layer.newAdjustmentLayer.inverti" or "layer.newAdjustmentLayer.posterizza" or "layer.newAdjustmentLayer.soglia":
+              or "layer.newAdjustmentLayer.ricercaColore" or "layer.newAdjustmentLayer.inverti" or "layer.newAdjustmentLayer.posterizza" or "layer.newAdjustmentLayer.soglia"
+              or "layer.newAdjustmentLayer.mappaSfumatura":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":
@@ -126,6 +128,9 @@ public sealed partial class MainWindowViewModel
             return true;
          case string id when id.StartsWith("layer.adjustment.invert.", StringComparison.Ordinal):
             EseguiInverti(id);
+            return true;
+         case string id when id.StartsWith("layer.adjustment.gradient.", StringComparison.Ordinal):
+            EseguiMappa(id);
             return true;
          case string id when id.StartsWith("layer.adjustment.curve.", StringComparison.Ordinal):
             EseguiCurve(id);
