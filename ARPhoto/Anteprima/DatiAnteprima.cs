@@ -224,6 +224,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Un filtro fotografico nel pannello Proprietà</summary>
+   public static FiltroRegolazioneViewModel FiltroRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => FiltroFotografico.Neutri);
+         return regolazione.Filtro;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

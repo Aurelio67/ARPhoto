@@ -73,7 +73,7 @@
          </DockPanel>
       </Button>
 
-      <DockPanel>
+      <DockPanel IsVisible="{Binding ContagocceInRiga}">
          <!--  I canali ci sono solo se si può cambiare uno alla volta. I contagocce: il puntino è il colore a cui portano  -->
          <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Contagocce}">
             <ItemsControl.ItemsPanel>

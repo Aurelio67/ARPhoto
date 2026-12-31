@@ -41,6 +41,9 @@ public sealed class OpzioniRegolazioni
    /// <summary>I valori di Bianco e nero salvati dall'utente</summary>
    public List<PredefinitoBiancoENero> PredefinitiBiancoENero { get; set; } = [];
 
+   /// <summary>I filtri fotografici salvati dall'utente</summary>
+   public List<PredefinitoFiltro> PredefinitiFiltro { get; set; } = [];
+
    /// <summary>Selezionando un Bianco e nero si accende subito lo strumento che lo regola sull'immagine</summary>
    public bool BiancoENeroSullImmagine { get; set; }
 

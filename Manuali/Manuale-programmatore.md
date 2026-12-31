@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56.
 
 **File:**
 
@@ -3241,6 +3241,55 @@ protected override RegolazioneLivello DaPronto(RegolazioneLivello adesso, Regola
 
 <div style="page-break-after: always;"></div>
 
+### 9.56 La regolazione Filtro fotografico (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.filtroFotografico` e, nel gruppo *Pannello Filtro fotografico*, `layer.adjustment.photo.color`, `.opposite` e `.preserveLuminosity`. Il contagocce è `layer.adjustment.dropper.gray`, lo stesso dei Livelli.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/FiltroFotografico.cs` | Colore, densità e luminosità, il filtro, il contagocce, *Auto* e i venti filtri pronti |
+| `Modello/PredefinitoFiltro.cs`, `Servizi/FileFiltro.cs` | Un valore pronto dell'utente; i file `.arph` e il blocco del PSD |
+| `ViewModels/Pannelli/FiltroRegolazioneViewModel.cs`, `Views/Pannelli/FiltroRegolazioneView` | Le Proprietà |
+| `ViewModels/MainWindowViewModel.Filtro.cs` | `EseguiFiltro`: i comandi |
+
+**Il colore** è in Lab con il bianco D50, a due decimali, come nei PSD. Un filtro pronto può essere più intenso di quello che lo schermo mostra: `Colore` dà il più vicino, e serve solo a farlo vedere. `ConColore` va da un colore dello schermo a Lab; il ritorno dà lo stesso colore, senza scarti.
+
+**Il conto** lavora sulla luce, non sui numeri dei canali: il colore passa da sRGB alle tre parti della luce (XYZ), ognuna perde quello che il filtro trattiene, e si torna indietro.
+
+```csharp
+double[] resta = [.. Luce.Select(f => 1 - quanto + (quanto * f))];
+```
+
+`Luce` dice quanto passa di ogni parte, da 0 in su: un colore troppo intenso darebbe una parte negativa, che vale zero. I tre passaggi sono una sola matrice 3 × 3 (`Matrice`), quindi il filtro è un programma per punto con tre righe di numeri (§ 9.52). I programmi sono due: con *Mantieni luminosità* il secondo toglie al risultato la sua luce (30% di rosso, 59% di verde, 11% di blu) e gli rende quella di prima; dove un canale uscirebbe dai limiti il colore si spegne in proporzione. `Cambiato` fa lo stesso conto in C#, per il contagocce e le verifiche.
+
+> [!NOTE]
+> La radice della scheda grafica è approssimata: fra `Filtro` e `Cambiato` può esserci uno scarto di 1, e di qualche livello in più vicino ai limiti, dove una differenza piccola cambia quanto si spegne il colore.
+
+**Il contagocce** risolve il conto al contrario. `SenzaDominante` cerca il filtro con cui le tre parti della luce scendono alla più scarsa. La densità resta quella che c'è; sale, un punto alla volta, solo se con quella servirebbe un filtro impossibile. **Auto** (`Automatica`) fa la stessa cosa con il colore medio di `ToniSotto.QuasiGrigi` (§ 9.54), senza badare a quanto ogni fascia è chiara.
+
+**Nella base delle regolazioni** (`ParteRegolazioneViewModel`) ci sono tre cose nuove:
+
+- `contagocce`, nel costruttore, è l'elenco di quelli che servono: `null` per tutti e tre, `[]` per nessuno. Con uno solo `ContagocceInRiga` è falsa, e la View lo mette accanto al valore che cambia;
+- `ConPredefinito`, falsa quando i valori di partenza sono già uno di quelli pronti: qui sono il *Filtro caldo (85)*;
+- `CampioneDi` dà il colore da mostrare accanto a un valore pronto nell'elenco (`VoceMenu.Tinta`).
+
+I filtri pronti cambiano solo il colore, con `StessiPronti` e `DaPronto` (§ 9.55).
+
+**Il file `.arph`** è un JSON:
+
+```json
+{ "filtroFotografico": 1, "chiarezza": 67, "a": 32, "b": 120, "densita": 25, "mantieniLuminosita": true }
+```
+
+Nel PSD il blocco `phfl` ha 20 byte: versione 2, spazio del colore 7 (Lab), i tre valori in centesimi, un quarto a zero, la densità a 32 bit e la luminosità.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Il filtro contro 70 tavole di colori: senza *Mantieni luminosità* lo scarto massimo è 1; con la luminosità supera 1 al più nello 0,4% dei colori, vicino ai limiti. PSD fatti ridisegnare: 456; 311 sono entro 4 livelli e 392 entro 8. Spostando di ±1 i colori che entrano in ogni regolazione, 334 file sono dentro del tutto e fuori resta lo 0,5% dei punti, quasi tutti nei file con *Dissolvi*, che sorteggia, o con *Miscela dura*, *Colore più scuro* e *Colore più chiaro*, dove si passa una soglia. Valori riletti uguali in tutte le 667 regolazioni; 57 PSB uguali ai PSD punto per punto. Il confronto vale con il profilo sRGB: in un documento senza profilo l'altro programma può usare quello del monitor e dare colori un po' diversi. Il contagocce, provato su 20.000 colori, trova un filtro per 19.996 e lascia al massimo 2 livelli di differenza fra i canali. 3.000 file `.arph` rovinati: nessuna eccezione imprevista. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel una regolazione costa 150 millisecondi, 91 senza *Mantieni luminosità*, contro 6 del solo Sfondo.
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3525,6 +3574,8 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/MainWindowViewModel.Bilanciamento.cs`, `ViewModels/Pannelli/BilanciamentoRegolazioneViewModel.cs`, `VoceFasciaToni.cs`, `Views/Pannelli/BilanciamentoRegolazioneView.axaml` | La regolazione Bilanciamento colore: comandi e Proprietà (§ 9.54) |
 | `ARPhoto/Modello/BiancoENero.cs`, `PredefinitoBiancoENero.cs`, `Servizi/FileBiancoENero.cs` | La regolazione Bianco e nero: valori, tinta, filtro e *Auto*, file `.blw` (§ 9.55) |
 | `ARPhoto/ViewModels/MainWindowViewModel.BiancoENero.cs`, `ViewModels/Pannelli/BiancoENeroRegolazioneViewModel.cs`, `VoceTintaPronta.cs`, `Views/Pannelli/BiancoENeroRegolazioneView.axaml` | La regolazione Bianco e nero: comandi, Proprietà e strumento sull'immagine (§ 9.55) |
+| `ARPhoto/Modello/FiltroFotografico.cs`, `PredefinitoFiltro.cs`, `Servizi/FileFiltro.cs` | La regolazione Filtro fotografico: colore, filtro, contagocce e *Auto*, file `.arph` e blocco `phfl` (§ 9.56) |
+| `ARPhoto/ViewModels/MainWindowViewModel.Filtro.cs`, `ViewModels/Pannelli/FiltroRegolazioneViewModel.cs`, `Views/Pannelli/FiltroRegolazioneView.axaml` | La regolazione Filtro fotografico: comandi e Proprietà (§ 9.56) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3573,7 +3624,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3608,6 +3659,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Filtro fotografico: § 9.56, `FiltroFotografico` con un filtro che lavora sulla luce, `ConPredefinito`, `CampioneDi` e l'elenco dei contagocce in `ParteRegolazioneViewModel`, file `.arph` e blocco `phfl` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Bianco e nero: § 9.55, `BiancoENero` con un filtro che pesa i colori e una tabella per la tinta, `StessiPronti` e `DaPronto` in `ParteRegolazioneViewModel`, `CampoRegolazione.Unita`, `ToniSotto.Colori`, file `.blw` e blocco `blwh` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Bilanciamento colore: § 9.54, `BilanciamentoColore` sulle tabelle dei Livelli, contagocce e *Auto* che tolgono la dominante, `ToniSotto.QuasiGrigi`, file `.arbc` e blocco `blnc` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Tonalità/saturazione: § 9.53, `TonalitaColori` con le fasce in una tabella letta dal filtro, `BarraTinte`, striscia colorata sotto i cursori, file `.ahu` e blocco `hue2` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |

@@ -10,8 +10,8 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore e bianco e nero): i valori pronti e salvati, i loro file
-/// e i tre contagocce, che prendono i colori dal quadro
+/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero e filtro fotografico): i valori pronti e salvati, i loro file
+/// e i contagocce, che prendono i colori dal quadro
 /// </summary>
 public abstract partial class ParteRegolazioneViewModel : ObservableObject, IScelteSulQuadro
 {
@@ -21,12 +21,12 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
    /// <param name="regolazione">Da dove si leggono i livelli e chi li cambia</param>
    /// <param name="documento">Il documento del pannello</param>
-   /// <param name="conContagocce">Ha i contagocce del nero, del grigio e del bianco</param>
-   protected ParteRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento, bool conContagocce = true)
+   /// <param name="contagocce">I contagocce che ha; null = quelli del nero, del grigio e del bianco</param>
+   protected ParteRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento, IReadOnlyList<PuntoToni>? contagocce = null)
    {
       _regolazione = regolazione;
       _documento = documento;
-      Contagocce = !conContagocce ? [] : [.. Enum.GetValues<PuntoToni>().Select(p => new VoceContagocce(p, UsaContagocce, Descrivi, TintaDi))];
+      Contagocce = [.. (contagocce ?? Enum.GetValues<PuntoToni>()).Select(p => new VoceContagocce(p, UsaContagocce, Descrivi, TintaDi))];
    }
 
    #region Che cosa cambia da una regolazione all'altra
@@ -83,6 +83,12 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
    #region Valori pronti
 
+   /// <summary>I valori di partenza hanno un nome loro, in cima all'elenco</summary>
+   protected virtual bool ConPredefinito => true;
+
+   /// <summary>Il colore da mostrare accanto a dei valori pronti; null = nessuno</summary>
+   protected virtual IBrush? CampioneDi(RegolazioneLivello valori) => null;
+
    /// <summary>Due regolazioni hanno gli stessi valori, per l'elenco di quelli pronti</summary>
    protected virtual bool Stessi(RegolazioneLivello uno, RegolazioneLivello altro) => uno.Equals(altro);
 
@@ -94,7 +100,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
    //Il nome dei valori di partenza o di quelli pronti che sono gli stessi; null se non ce ne sono
    private string? NomeTra(Func<RegolazioneLivello, RegolazioneLivello, bool> stessi, RegolazioneLivello valori) =>
-      stessi(valori.Ripristinata, valori) ? Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito")
+      ConPredefinito && stessi(valori.Ripristinata, valori) ? Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito")
       : Pronti.FirstOrDefault(p => stessi(p.Valori, valori)) is { Chiave: string chiave } ? NomePronto(chiave) : null;
 
    /// <summary>Il nome dei valori di adesso, se sono fra quelli pronti o salvati</summary>
@@ -113,8 +119,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
       IReadOnlyList<(string Nome, RegolazioneLivello? Valori)> salvati = [.. Salvati().Where(p => p.Valori is not null)];
       return
       [
-         Uno(Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito"), Neutri, pronti: true),
-         VoceMenu.Separatore,
+         .. ConPredefinito ? [Uno(Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito"), Neutri, pronti: true), VoceMenu.Separatore] : Array.Empty<VoceMenu>(),
          .. Pronti.Select(p => Uno(NomePronto(p.Chiave), p.Valori, pronti: true)),
          .. salvati.Count > 0 ? [VoceMenu.Separatore, .. salvati.Select(p => Uno(p.Nome, p.Valori!, pronti: false))] : Array.Empty<VoceMenu>(),
          VoceMenu.Separatore,
@@ -125,7 +130,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
       VoceMenu Uno(string nome, RegolazioneLivello valori, bool pronti) => new()
       {
-         Titolo = nome, Attiva = Puo, Comando = new RelayCommand(() => Usa(r => pronti ? DaPronto(r, valori) : valori)),
+         Titolo = nome, Tinta = CampioneDi(valori), Attiva = Puo, Comando = new RelayCommand(() => Usa(r => pronti ? DaPronto(r, valori) : valori)),
          Spuntata = adesso is not null && (Stessi(valori, adesso) || (pronti && Salvato is null && StessiPronti(valori, adesso)))
       };
    }
@@ -152,6 +157,9 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
    public IReadOnlyList<VoceContagocce> Contagocce { get; }
 
+   /// <summary>I contagocce hanno una riga loro; uno solo sta accanto al valore che cambia</summary>
+   public bool ContagocceInRiga => Contagocce.Count != 1;
+
    /// <summary>Il contagocce acceso; null = nessuno</summary>
    public PuntoToni? ContagocceAcceso => Contagocce.FirstOrDefault(c => c.Acceso)?.Punto;
 
@@ -167,7 +175,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
       LasciaContagocce();
       if (accende && Prende(Lingua.Istanza.T("regolazione.livelli.contagocce.acceso", "Clicca sull'immagine il punto da usare: trascinando si prova · Esc: spegne il contagocce")))
       {
-         Contagocce[(int)punto].Acceso = true;
+         Contagocce.First(c => c.Punto == punto).Acceso = true;
       }
    }
 

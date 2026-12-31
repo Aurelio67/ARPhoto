@@ -26,7 +26,7 @@ public sealed partial class TonalitaRegolazioneViewModel : ParteRegolazioneViewM
    //I limiti che si stanno provando: si vedono sul quadro e nella barra, ma non sono ancora del documento
    private IntervalloTinte? _prova;
 
-   public TonalitaRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento) : base(regolazione, documento, conContagocce: false)
+   public TonalitaRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento) : base(regolazione, documento, contagocce: [])
    {
       _regolazione = regolazione;
       _documento = documento;

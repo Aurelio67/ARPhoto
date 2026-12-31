@@ -66,6 +66,7 @@ The interface is available in English and Italian. The screenshots on this page 
 - Change colors by hue with **Hue/Saturation**: all of them, or just the greens or the blues. Drag a color right on the image to boost it, mute it or turn it into another, choose what a color should become, or give the whole picture a single tint, like sepia. There are presets you can save, and `.ahu` files.
 - Remove a color cast, or set a mood, with **Color Balance**: shift shadows, midtones and highlights, each on their own, toward red or cyan, green or magenta, blue or yellow, without changing the brightness. Just click a point that should be gray, or let *Auto* do it. There are presets you can save, and `.arbc` files.
 - Go **Black & White** and decide how light each color becomes: drag the sky directly on the image to darken it, start from a red filter or an infrared film, or let *Auto* do it. Grays can take on a tint, like sepia or cyanotype. There are presets you can save, and `.blw` files.
+- Warm up or cool down the picture with a **Photo Filter**, like a colored glass in front of the lens: twenty filters, or a color of your own and its opposite. Click a point that should be gray, or let *Auto* do it, and the color cast is gone. There are presets you can save, and `.arph` files.
 - **Replace an adjustment** with another one and keep its mask, blend mode, effects and position, even on several layers at once.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
@@ -148,7 +149,7 @@ Every format with options has its own window, which also shows the file size bef
 
 ## Project status
 
-The catalog lists 1397 features, and as of December 2026, 285 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
+The catalog lists 1400 features, and as of December 2026, 289 are ready. The app shows the status of each one in **Help › Feature Roadmap**.
 
 | Phase | Content | Ready |
 |---|---|--:|
@@ -157,14 +158,14 @@ The catalog lists 1397 features, and as of December 2026, 285 are ready. The app
 | 2 | Document and workspace — **in progress** | 90 / 171 |
 | 3 | Selections and transformations | 5 / 104 |
 | 4 | Painting and color | 0 / 107 |
-| 5 | Advanced layers | 158 / 242 |
+| 5 | Advanced layers | 162 / 245 |
 | 6 | Adjustments and filters | 3 / 191 |
 | 7 | Retouching and smart features, with local models | 0 / 59 |
 | 8 | Text, paths and shapes | 0 / 212 |
 | 9 | Formats, color and printing | 0 / 130 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first eight adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance, Hue/Saturation, Color Balance and Black & White, are here, and you can switch a layer from one to another. The rest come next.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. The first nine adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance, Hue/Saturation, Color Balance, Black & White and Photo Filter, are here, and you can switch a layer from one to another. The rest come next.
 
 ## Manuals
 

@@ -23,7 +23,7 @@ public sealed partial class BiancoENeroRegolazioneViewModel : ParteRegolazioneVi
    private readonly ProprietaRegolazioneViewModel _regolazione;
    private readonly Func<DocumentoViewModel?> _documento;
 
-   public BiancoENeroRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento) : base(regolazione, documento, conContagocce: false)
+   public BiancoENeroRegolazioneViewModel(ProprietaRegolazioneViewModel regolazione, Func<DocumentoViewModel?> documento) : base(regolazione, documento, contagocce: [])
    {
       _regolazione = regolazione;
       _documento = documento;

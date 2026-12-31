@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore** o **Bianco e nero** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero** o **Filtro fotografico** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore* o *Bianco e nero*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero* o *Filtro fotografico*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3557,6 +3557,64 @@ L'elenco in alto imita i filtri colorati che si montavano davanti all'obiettivo 
 
 <div style="page-break-after: always;"></div>
 
+### 15.49 La regolazione Filtro fotografico
+
+**Filtro fotografico** fa quello che fa un vetro colorato davanti all'obiettivo: scalda o raffredda tutta l'immagine, toglie una dominante o dà un'atmosfera. Si crea, si ritaglia e si elimina come le altre (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-filtro-fotografico.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Filtro fotografico, accanto alle sue Proprietà">
+  <br><em>Figura 15.101 — A sinistra il paesaggio com'era, a destra con il filtro caldo (85) al 60%: la stessa scena verso sera.</em>
+</p>
+
+**Il filtro**
+
+L'elenco in alto ha venti filtri, ognuno con il suo colore accanto al nome:
+
+| Filtri | A che cosa servono |
+|---|---|
+| *Filtro caldo (85)*, *(LBA)* e *(81)* | Scaldano una luce troppo azzurra, come quella dell'ombra; l'81 è il più leggero |
+| *Filtro freddo (80)*, *(LBB)* e *(82)* | Raffreddano una luce troppo gialla, come quella di una lampada |
+| *Rosso*, *Arancione*, *Giallo*, *Verde*, *Ciano*, *Blu*, *Violetto*, *Magenta* | Danno un colore, o tolgono quello opposto |
+| *Seppia* e *Subacqueo* | L'aria di una vecchia stampa, o di una foto fatta sott'acqua |
+| *Rosso intenso*, *Blu intenso*, *Smeraldo intenso*, *Giallo intenso* | Colori molto carichi, per effetti forti |
+
+Scegliere un filtro cambia solo il colore: la densità e la luminosità che hai scelto restano.
+
+**Un colore tuo**
+
+| Dove | Che cosa si fa |
+|---|---|
+| Il **campione** | Apre la scelta del colore, con la prova sul quadro |
+| Le **due frecce** | Passano al colore opposto: un filtro caldo diventa freddo, e uno freddo caldo |
+| Il **contagocce** | Trova da solo il colore che toglie una dominante |
+
+**Densità e luminosità**
+
+| Opzione | Si parte da | Che cosa fa |
+|---|---|---|
+| **Densità** | 25% | Quanto è forte il filtro, da 0% a 100%. A zero non cambia niente |
+| **Mantieni luminosità** | accesa | Ogni punto resta chiaro o scuro com'era e prende solo il colore. Spenta, il filtro toglie luce come un vetro vero, e l'immagine si scurisce |
+
+La densità si scrive, si cambia con le frecce e la rotellina, o si trascinano il cursore e l'etichetta (§ 15.22). Il cursore è più lento nella prima metà, dove stanno i valori che si usano di più; la striscia sotto va dal bianco al colore del filtro.
+
+**Togliere una dominante**
+
+Premi il **contagocce** e clicca un punto che dovrebbe essere grigio: un muro, l'asfalto, una nuvola. Il filtro prende il colore che lo rende grigio, e la densità sale solo se serve. Trascinando si prova; <kbd>Esc</kbd> annulla la prova, o spegne il contagocce. Se il punto è già grigio la densità va a zero; se è nero o troppo colorato la barra di stato lo dice e non cambia niente.
+
+*Auto* fa lo stesso da solo: cerca i punti quasi grigi dell'immagine e toglie la dominante che hanno in comune. Se quei punti sono troppo pochi non cambia niente.
+
+**Da sapere**
+
+- *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41), e conservano anche densità e luminosità. I file sono `.arph`, di ARPhoto, e si aprono anche con un editor di testo.
+- **Ripristina regolazione** torna al filtro caldo (85) al 25%.
+- Con **più regolazioni Filtro fotografico selezionate** cambia in tutte solo il valore che si tocca.
+- In **PSD** e **PSB** resta un livello di regolazione, con tutti i suoi valori.
+
+> [!TIP]
+> Per una luce da tramonto usa *Filtro caldo (85)* fra il 40% e il 60%. Per scaldare solo il cielo, ritaglia la regolazione sul suo livello.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -3771,6 +3829,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Tonalità / saturazione / luminosità | da −180 a 180 gradi / da −100 a 100 tutte e due; con *Colora* da 0 a 360, da 0 a 100 e da −100 a 100 |
 | I valori di Bilanciamento colore | da −100 a 100, per ombre, mezzi toni e luci |
 | I sei colori di Bianco e nero | da −200% a 300%; tinta: tonalità da 0 a 359 gradi, saturazione da 0 a 100% |
+| Densità del Filtro fotografico | da 0% a 100% |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3782,7 +3841,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore* e di *Bianco e nero* | in `impostazioni.json` |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero* e del *Filtro fotografico* | in `impostazioni.json` |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -3802,7 +3861,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.48). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.49). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -3815,8 +3874,8 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Attraversa** | Il metodo dei gruppi che lascia i loro livelli mescolarsi con quelli sotto (§ 15.19). |
 | **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
 | **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
-| **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22). |
-| **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§ 15.47). |
+| **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22), o quanto è forte un filtro fotografico (§ 15.49). |
+| **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§§ 15.47 e 15.49). |
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
@@ -3854,6 +3913,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Cinquantacinquesima edizione: la regolazione Filtro fotografico (§ 15.49, figura 15.101); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantaquattresima edizione: la regolazione Bianco e nero (§ 15.48, figura 15.100); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantatreesima edizione: versione 0.6.0. |
 | Dicembre 2026 | 0.5.0 | Cinquantaduesima edizione: la regolazione Bilanciamento colore (§ 15.47, figura 15.99); §§ 15.40 e 15.42, scorciatoie, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

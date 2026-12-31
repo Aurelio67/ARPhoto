@@ -1,0 +1,97 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.FiltroRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:FiltroRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.FiltroRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button.icona.strumento">
+         <Setter Property="Width" Value="28" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+      <Style Selector="Button.icona.strumento.acceso mi|MaterialIcon">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+      </Style>
+      <Style Selector="Button.campione">
+         <Setter Property="Width" Value="52" />
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+         <Setter Property="VerticalContentAlignment" Value="Stretch" />
+         <Setter Property="Padding" Value="3" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="4">
+      <!--  I filtri pronti  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <!--  Il colore del filtro, con il contagocce che lo trova da un punto grigio  -->
+      <DockPanel>
+         <Button AutomationProperties.Name="{loc:T regolazione.filtro.colore.campione}"
+            Classes="campione"
+            Command="{Binding ScegliColoreCommand}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.filtro.colore.campione}">
+            <Border Background="{Binding Tinta}" CornerRadius="3" />
+         </Button>
+         <Button Margin="0,0,6,0"
+            AutomationProperties.Name="{loc:T regolazione.filtro.opposto}"
+            Classes="icona strumento"
+            Command="{Binding UsaOppostoCommand}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.filtro.opposto}">
+            <mi:MaterialIcon Width="16" Height="16" Kind="SwapHorizontal" />
+         </Button>
+         <Button Margin="0,0,2,0"
+            AutomationProperties.Name="{Binding Grigio.Suggerimento}"
+            Classes="icona strumento"
+            Classes.acceso="{Binding Grigio.Acceso}"
+            Command="{Binding Grigio.ScegliCommand}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{Binding Grigio.Suggerimento}">
+            <Panel>
+               <mi:MaterialIcon Width="16" Height="16" Kind="Eyedropper" />
+               <Border Width="8"
+                  Height="8"
+                  Margin="12,12,-3,-3"
+                  Background="{Binding Grigio.Tinta}"
+                  BorderBrush="{DynamicResource SemiColorText2}"
+                  BorderThickness="1"
+                  CornerRadius="4" />
+            </Panel>
+         </Button>
+         <TextBlock VerticalAlignment="Center" FontSize="12" Text="{loc:T regolazione.filtro.colore}" />
+      </DockPanel>
+
+      <pan:CampoNumericoView x:Name="Densita" DataContext="{Binding Densita}" />
+
+      <CheckBox MinHeight="22"
+         Content="{loc:T regolazione.filtro.luminosita}"
+         FontSize="12"
+         IsChecked="{Binding MantieniLuminosita}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Placement="Left"
+         ToolTip.Tip="{loc:T regolazione.filtro.luminosita.suggerimento}" />
+   </StackPanel>
+</UserControl>

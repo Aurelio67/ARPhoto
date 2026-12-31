@@ -47,6 +47,7 @@ internal static class NomiRegolazioni
       TonalitaColori => _icone["tonalitaSaturazione"],
       BilanciamentoColore => _icone["bilanciamentoColore"],
       BiancoENero => _icone["biancoENero"],
+      FiltroFotografico => _icone["filtroFotografico"],
       _ => MaterialIconKind.Tune
    };
 
@@ -60,6 +61,7 @@ internal static class NomiRegolazioni
       TonalitaColori => Lingua.Istanza.T("regolazione.tonalita", "Tonalità/saturazione"),
       BilanciamentoColore => Lingua.Istanza.T("regolazione.bilanciamento", "Bilanciamento colore"),
       BiancoENero => Lingua.Istanza.T("regolazione.biancoNero", "Bianco e nero"),
+      FiltroFotografico => Lingua.Istanza.T("regolazione.filtro", "Filtro fotografico"),
       _ => string.Empty
    };
 
@@ -74,6 +76,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.tonalitaSaturazione" => TonalitaColori.Neutri,
       "layer.newAdjustmentLayer.bilanciamentoColore" => BilanciamentoColore.Neutri,
       "layer.newAdjustmentLayer.biancoENero" => BiancoENero.Neutri,
+      "layer.newAdjustmentLayer.filtroFotografico" => FiltroFotografico.Neutri,
       _ => null
    };
 
@@ -118,6 +121,7 @@ internal static class NomiRegolazioni
       TonalitaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Tonalità/saturazione {0}", "Hue/Saturation {0}"),
       BilanciamentoColore => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Bilanciamento colore {0}", "Color Balance {0}"),
       BiancoENero => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Bianco e nero {0}", "Black & White {0}"),
+      FiltroFotografico => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Filtro fotografico {0}", "Photo Filter {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -140,6 +144,8 @@ internal static class NomiRegolazioni
          .. bilanciamento.MantieniLuminosita ? Array.Empty<string>() : [Lingua.Istanza.T("regolazione.bilanciamento.senzaLuminosita", "senza mantenere la luminosità")]]),
       BiancoENero grigi => Lingua.Istanza.F("regolazione.biancoNero.valori", grigi.Rossi, grigi.Gialli, grigi.Verdi, grigi.Cianici, grigi.Blu, grigi.Magenta)
          + (grigi.ConTinta ? " · " + Lingua.Istanza.F("regolazione.biancoNero.valori.tinta", Math.Round(grigi.Tonalita) % ValoriTinta.Giro, Math.Round(grigi.Saturazione)) : string.Empty),
+      FiltroFotografico filtro => Lingua.Istanza.F("regolazione.filtro.valori", FiltroRegolazioneViewModel.Nome(filtro), filtro.Densita)
+         + (filtro.MantieniLuminosita ? string.Empty : " · " + Lingua.Istanza.T("regolazione.bilanciamento.senzaLuminosita", "senza mantenere la luminosità")),
       _ => Nome(regolazione)
    };
 
@@ -153,6 +159,7 @@ internal static class NomiRegolazioni
       TonalitaColori => Lingua.Istanza.T("regolazione.tonalita.nome", "Tonalità/saturazione {0}"),
       BilanciamentoColore => Lingua.Istanza.T("regolazione.bilanciamento.nome", "Bilanciamento colore {0}"),
       BiancoENero => Lingua.Istanza.T("regolazione.biancoNero.nome", "Bianco e nero {0}"),
+      FiltroFotografico => Lingua.Istanza.T("regolazione.filtro.nome", "Filtro fotografico {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -166,6 +173,7 @@ internal static class NomiRegolazioni
       TonalitaColori => Lingua.Istanza.T("cronologia.nuovaTonalita", "Nuova tonalità/saturazione"),
       BilanciamentoColore => Lingua.Istanza.T("cronologia.nuovoBilanciamento", "Nuovo bilanciamento colore"),
       BiancoENero => Lingua.Istanza.T("cronologia.nuovoBiancoENero", "Nuovo bianco e nero"),
+      FiltroFotografico => Lingua.Istanza.T("cronologia.nuovoFiltroFotografico", "Nuovo filtro fotografico"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -179,6 +187,7 @@ internal static class NomiRegolazioni
       TonalitaColori => Lingua.Istanza.T("cronologia.modificaTonalita", "Modifica tonalità/saturazione"),
       BilanciamentoColore => Lingua.Istanza.T("cronologia.modificaBilanciamento", "Modifica bilanciamento colore"),
       BiancoENero => Lingua.Istanza.T("cronologia.modificaBiancoENero", "Modifica bianco e nero"),
+      FiltroFotografico => Lingua.Istanza.T("cronologia.modificaFiltroFotografico", "Modifica filtro fotografico"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

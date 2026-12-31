@@ -43,6 +43,8 @@ public sealed partial class MainWindowViewModel
       regolazione.BiancoENero.Salvati = () => OpzioniRegolazioni.PredefinitiBiancoENero.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.BiancoENero.SubitoSullImmagine = () => OpzioniRegolazioni.BiancoENeroSullImmagine;
       regolazione.BiancoENero.ChiediColore = (prima, titolo, prova) => RichiestaColoreTinte?.Invoke(prima, titolo, prova) ?? Task.FromResult<Avalonia.Media.Color?>(null);
+      regolazione.Filtro.Salvati = () => OpzioniRegolazioni.PredefinitiFiltro.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
+      regolazione.Filtro.ChiediColore = (prima, titolo, prova) => RichiestaColoreTinte?.Invoke(prima, titolo, prova) ?? Task.FromResult<Avalonia.Media.Color?>(null);
       regolazione.Tonalita.SubitoSullImmagine = () => OpzioniRegolazioni.TonalitaSullImmagine;
       regolazione.Tonalita.ChiediColore = (prima, titolo, prova) => RichiestaColoreTinte?.Invoke(prima, titolo, prova) ?? Task.FromResult<Avalonia.Media.Color?>(null);
       regolazione.Curve.Vista = () => OpzioniRegolazioni.Curve;
@@ -70,7 +72,7 @@ public sealed partial class MainWindowViewModel
       switch (funzione.Id)
       {
          case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve" or "layer.newAdjustmentLayer.esposizione" or "layer.newAdjustmentLayer.vividezza"
-              or "layer.newAdjustmentLayer.tonalitaSaturazione" or "layer.newAdjustmentLayer.bilanciamentoColore" or "layer.newAdjustmentLayer.biancoENero":
+              or "layer.newAdjustmentLayer.tonalitaSaturazione" or "layer.newAdjustmentLayer.bilanciamentoColore" or "layer.newAdjustmentLayer.biancoENero" or "layer.newAdjustmentLayer.filtroFotografico":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":
@@ -109,6 +111,9 @@ public sealed partial class MainWindowViewModel
             return true;
          case string id when id.StartsWith("layer.adjustment.balance.", StringComparison.Ordinal):
             EseguiBilanciamento(id);
+            return true;
+         case string id when id.StartsWith("layer.adjustment.photo.", StringComparison.Ordinal):
+            EseguiFiltro(id);
             return true;
          case string id when id.StartsWith("layer.adjustment.curve.", StringComparison.Ordinal):
             EseguiCurve(id);
