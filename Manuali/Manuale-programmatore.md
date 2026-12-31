@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60.
 
 **File:**
 
@@ -3404,6 +3404,48 @@ Rovesciare la luminosità e poi i colori è rovesciare tutto, e ogni scelta ripe
 
 <div style="page-break-after: always;"></div>
 
+### 9.60 La regolazione Posterizza (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.posterizza`. Nessun comando suo: ha due numeri e basta. `image.adjustments.posterizza`, che cambierà i pixel, è un'altra funzione, ancora da fare.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/PosterizzaColori.cs` | La regolazione: `Gradini`, `Morbidezza`, la tabella e la stessa tabella come curva |
+| `ViewModels/Pannelli/ProprietaRegolazioneViewModel.cs` | I due campi, la scala di grigi (`Scala`) e quanti colori restano (`QuantiColori`) |
+| `ViewModels/Pannelli/CampoRegolazione.cs` | `InProporzione`, il cursore che dà spazio ai valori piccoli |
+
+Nel codice i livelli di Posterizza si chiamano `Gradini`, perché «livelli» sono gli strati. Con n gradini un tono v da 0 a 255 finisce nel gradino k, e tutte le divisioni sono fra interi:
+
+```text
+k  = v · n / 256
+v' = k · 255 / (n − 1)
+```
+
+**La morbidezza** m (0–100) allarga il passaggio a cavallo del bordo b fra due gradini. Il tono sta nel suo centro, e il passaggio è una retta:
+
+```text
+p = (v + 0,5) · n / 256        b = p arrotondato
+s = (p − b) · 100 / m + 0,5    fra 0 e 1
+v' = (b − 1 + s) · 255 / (n − 1)
+```
+
+È sempre una tabella uguale per i tre canali, quindi il filtro è `SKColorFilter.CreateTable`. `Neutra` è sempre falsa: anche con 255 gradini qualche tono si sposta di 1.
+
+**Il cursore in proporzione.** Da 2 a 255, un cursore a passi uguali lascia ai primi venti valori un quattordicesimo della corsa. Con `CampoRegolazione.InProporzione` il valore è `minimo · (massimo / minimo) ^ (posto / 100)`, e gliene lascia quasi metà. Vale solo se il minimo è sopra zero.
+
+**La virgola nei campi interi.** `CampoRegolazione.Segni` la accetta sempre: «7,6» si arrotonda a 8. Se il tasto fosse ignorato, nel campo resterebbe 76.
+
+**La scala di grigi** è una sfumatura con due fermi per ogni tratto di toni uguali. Si rifà quando un campo cambia `Cursore`, che avviene anche mentre si prova un valore non ancora confermato.
+
+**Nel PSD** il blocco è `post`: i gradini in due byte e due byte vuoti. La morbidezza non c'è, e allora `InCurve` dà una curva a mano (§ 9.50) con la stessa tabella, scritta nel blocco `curv`.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Le tabelle da 2 a 255 livelli coincidono, tranne 90 toni su 65.024 che di là sono più bassi di 1: lì il conto ha la virgola mobile, e per esempio con 38 livelli il bianco diventa 254. Qui il bianco resta 255. Tavole di 524.288 colori con 2, 3, 4, 5, 7, 16 e 200 livelli: scarto 0. In 45 documenti con una regolazione sola lo scarto massimo è 1. Su 513 PSD con metodi, opacità, maschere, gruppi e più regolazioni, 304 restano entro 4 e 340 entro 8: negli altri uno scarto di 1 in un conto intermedio attraversa la soglia di un gradino e diventa un gradino intero, su meno dell'1% dei punti. Le 726 regolazioni rilette hanno gli stessi valori, e 65 PSB danno gli stessi colori dei PSD.
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3696,6 +3738,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Servizi/FileTabelle.cs`, `ProfiloColore.cs`, `ArchivioTabelle.cs` | Le tabelle nei file: cube, 3dl, csp, look, 1dls, 3dls, profili ICC, e la cartella di quelle salvate (§ 9.58) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Ricerca.cs`, `ViewModels/Pannelli/RicercaRegolazioneViewModel.cs`, `Views/Pannelli/RicercaRegolazioneView.axaml` | La regolazione Ricerca colore: comandi e Proprietà (§ 9.58) |
 | `ARPhoto/Modello/InversioneColori.cs`, `Enums/ParteInvertita.cs`, `ViewModels/MainWindowViewModel.Inverti.cs` | La regolazione Inverti: filtro, tabella per i PSD e comandi (§ 9.59) |
+| `ARPhoto/Modello/PosterizzaColori.cs` | La regolazione Posterizza: gradini, morbidezza e curva per i PSD (§ 9.60) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3744,7 +3787,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3779,6 +3822,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Posterizza: § 9.60, `PosterizzaColori`, blocco `post` del PSD, `CampoRegolazione.InProporzione`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Inverti: § 9.59, `InversioneColori`, blocco `nvrt` del PSD, `PuoAuto` e `SuggerimentoAuto` per le regolazioni senza *Auto*; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Ricerca colore: § 9.58, `RicercaColore` e `TabellaColori`, i file delle tabelle e i profili ICC, `RegolazioneLivello.Applica`, più tipi di file in `ParteRegolazioneViewModel.TipiDaLeggere`, blocco `clrL` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Miscelatore canale: § 9.57, `MiscelaCanale` e `MiscelatoreCanale`, file `.cha` e blocco `mixr` del PSD, `ContagocceInRiga` virtuale in `ParteRegolazioneViewModel`; § 9.47, mappa dei file e prefissi aggiornati. |

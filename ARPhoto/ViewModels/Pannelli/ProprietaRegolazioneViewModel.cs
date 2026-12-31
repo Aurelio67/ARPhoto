@@ -1,3 +1,6 @@
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
@@ -28,6 +31,19 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          (r, v) => r is VividezzaColori c ? (c with { Vividezza = (int)v }).NeiLimiti() : r, _ => (-VividezzaColori.Massimo, VividezzaColori.Massimo));
       Saturazione = new(this, "regolazione.saturazione.campo", r => (r as VividezzaColori)?.Saturazione,
          (r, v) => r is VividezzaColori c ? (c with { Saturazione = (int)v }).NeiLimiti() : r, _ => (-VividezzaColori.Massimo, VividezzaColori.Massimo));
+      Gradini = new(this, "regolazione.posterizza.gradini", r => (r as PosterizzaColori)?.Gradini,
+         (r, v) => r is PosterizzaColori p ? (p with { Gradini = (int)v }).NeiLimiti() : r, _ => (PosterizzaColori.GradiniMinimi, PosterizzaColori.GradiniMassimi))
+      {
+         Neutro = PosterizzaColori.GradiniIniziali, InProporzione = true
+      };
+      Morbidezza = new(this, "regolazione.posterizza.morbidezza", r => (r as PosterizzaColori)?.Morbidezza,
+         (r, v) => r is PosterizzaColori p ? (p with { Morbidezza = (int)v }).NeiLimiti() : r, _ => (0, PosterizzaColori.MorbidezzaMassima))
+      {
+         Unita = "%", Neutro = PosterizzaColori.MorbidezzaMassima / 2
+      };
+      //La scala di grigi segue anche i valori che si stanno provando
+      Gradini.PropertyChanged += AggiornaScala;
+      Morbidezza.PropertyChanged += AggiornaScala;
       Toni = new(this, () => _pannello.Documento);
       Curve = new(this, () => _pannello.Documento);
       Esposizione = new(this, () => _pannello.Documento);
@@ -50,6 +66,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
                : Filtro.Ha ? Lingua.Istanza.T("regolazione.filtro.ripristina", "Riporta il filtro a quello di partenza: caldo (85), densità 25%")
                : Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.ripristina", "Toglie la tabella: i colori tornano com'erano")
                : ConInversione ? Lingua.Istanza.T("regolazione.inverti.ripristina", "Torna a invertire tutto: colori e luminosità")
+               : ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.ripristina", "Riporta la regolazione ai valori di partenza: 4 livelli, con i passaggi netti")
                : Lingua.Istanza.T("regolazione.ripristina", "Riporta la regolazione ai valori di partenza, che non cambiano niente"),
             () => Cambiata || Ripristinabile),
          new("layer.hideLayers", MaterialIconKind.EyeOutline, Esegui, () => Lingua.Istanza.T("regolazione.visibile", "Mostra o nasconde la regolazione"),
@@ -80,6 +97,12 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
 
    /// <summary>Quanto si accendono tutti i colori allo stesso modo</summary>
    public CampoRegolazione Saturazione { get; }
+
+   /// <summary>Quanti toni restano in ogni canale posterizzando</summary>
+   public CampoRegolazione Gradini { get; }
+
+   /// <summary>Quanto è largo il passaggio da un tono al successivo</summary>
+   public CampoRegolazione Morbidezza { get; }
 
    /// <summary>I valori dei livelli tonali</summary>
    public ToniRegolazioneViewModel Toni { get; }
@@ -117,7 +140,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Quella che si vede, se cambia un canale alla volta</summary>
    public CanaliRegolazioneViewModel? ACanali => Parte as CanaliRegolazioneViewModel;
 
-   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto, Vividezza, Saturazione];
+   private IReadOnlyList<CampoRegolazione> Campi => [Luminosita, Contrasto, Vividezza, Saturazione, Gradini, Morbidezza];
 
    /// <summary>Si comincia a regolare: il fuoco va nel primo campo o, con le curve, nel grafico</summary>
    public void Scrivi()
@@ -129,7 +152,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       else if (!Ricerca.Ha && !ConInversione)
       {
          //Una ricerca colore e un'inversione non hanno campi da scrivere
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : ConPosterizza ? Gradini : Luminosita).Scrivi();
       }
    }
 
@@ -171,17 +194,58 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Sono Inverti: si vede che cosa rovesciano</summary>
    public bool ConInversione => Regolazioni is { Count: > 0 } r && r[^1] is InversioneColori;
 
+   /// <summary>Sono Posterizza: si vedono i loro campi e la scala di grigi</summary>
+   public bool ConPosterizza => Regolazioni is { Count: > 0 } r && r[^1] is PosterizzaColori;
+
+   //I valori dei campi, anche mentre si provano
+   private PosterizzaColori? Mostrata => ConPosterizza ? new PosterizzaColori((int)Gradini.Valore, (int)Morbidezza.Valore).NeiLimiti() : null;
+
+   /// <summary>Che cosa diventa una scala di grigi dal nero al bianco</summary>
+   public IBrush? Scala => Mostrata is not PosterizzaColori valori ? null
+      : new ImmutableLinearGradientBrush([.. Tratti(valori.Tabella).SelectMany(t => new[] { Fermo(t.Da, t.Tono), Fermo(t.A, t.Tono) })], startPoint: RelativePoint.TopLeft, endPoint: new RelativePoint(1, 0, RelativeUnit.Relative));
+
+   /// <summary>Quanti colori possono restare</summary>
+   public string QuantiColori => Mostrata is not PosterizzaColori valori ? string.Empty
+      : valori.ColoriMassimi is int colori ? Lingua.Istanza.F("regolazione.posterizza.colori", colori.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)) : Lingua.Istanza.T("regolazione.posterizza.colori.morbidi", "Con altri colori nei passaggi");
+
+   private static ImmutableGradientStop Fermo(int posto, byte tono) => new(posto / 256.0, Color.FromRgb(tono, tono, tono));
+
+   //I toni vicini che diventano lo stesso
+   private static IEnumerable<(int Da, int A, byte Tono)> Tratti(IReadOnlyList<byte> tabella)
+   {
+      for (int da = 0, a; da < tabella.Count; da = a)
+      {
+         a = da + 1;
+         while (a < tabella.Count && tabella[a] == tabella[da])
+         {
+            a++;
+         }
+
+         yield return (da, a, tabella[da]);
+      }
+   }
+
+   private void AggiornaScala(object? campo, System.ComponentModel.PropertyChangedEventArgs cambiato)
+   {
+      if (cambiato.PropertyName == nameof(CampoNumerico.Cursore))
+      {
+         OnPropertyChanged(nameof(Scala));
+         OnPropertyChanged(nameof(QuantiColori));
+      }
+   }
+
    //Con scelte diverse nessuna è accesa, così ognuna si può dare a tutte
    private ParteInvertita? Invertita => ConInversione && Regolazioni.OfType<InversioneColori>().Select(i => i.Parte).Distinct().ToArray() is [ParteInvertita una] ? una : null;
 
    /// <summary>Sono livelli tonali o curve: i valori automatici si scelgono con le stesse opzioni, e ci sono quelli pronti</summary>
    public bool ConToni => ACanali is not null;
 
-   /// <summary>I valori si possono scegliere da soli: una tabella e un'inversione no</summary>
-   public bool PuoAuto => Puo && !Ricerca.Ha && !ConInversione;
+   /// <summary>I valori si possono scegliere da soli: una tabella, un'inversione e una posterizza no</summary>
+   public bool PuoAuto => Puo && !Ricerca.Ha && !ConInversione && !ConPosterizza;
 
    public string SuggerimentoAuto => Puo && Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella")
-      : Puo && ConInversione ? Lingua.Istanza.T("regolazione.inverti.auto", "Inverti non ha valori da scegliere: per invertire di meno abbassa l'opacità del livello") : Puo && ConToni
+      : Puo && ConInversione ? Lingua.Istanza.T("regolazione.inverti.auto", "Inverti non ha valori da scegliere: per invertire di meno abbassa l'opacità del livello")
+      : Puo && ConPosterizza ? Lingua.Istanza.T("regolazione.posterizza.auto", "Posterizza non ha valori automatici: quanti livelli lasciare è una scelta tua") : Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
 
    private bool Ritagliata => Stato is StatoDocumento s && Ha && RitaglioLivelli.Rilascia(s);
@@ -307,7 +371,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          voce("layer.adjustment.autoOptions", Puo), voce("layer.adjustment.channel.reset", Puo && canali.CanaleModificato), taglio, VoceMenu.Separatore,
          .. Curve.Ha ? Curve.VociMenu(voce) : []
       ];
-      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza ? [] : ConInversione ? VociInverti(voce) : [modo] :
+      IReadOnlyList<VoceMenu> sue = Parte is not ParteRegolazioneViewModel parte ? ConVividezza || ConPosterizza ? [] : ConInversione ? VociInverti(voce) : [modo] :
       [
          .. aCanali.Count > 0 ? aCanali : [VoceMenu.Separatore],
          .. Tonalita.Ha ? Tonalita.VociMenu(voce) : [],

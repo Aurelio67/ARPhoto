@@ -3038,12 +3038,12 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore** o **Inverti** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti** o **Posterizza** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
 
-Appena creato non cambia niente, perché i valori sono a zero (*Bianco e nero*, *Filtro fotografico* e *Inverti* invece si vedono subito). Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
+Appena creato non cambia niente, perché i valori sono a zero (*Bianco e nero*, *Filtro fotografico*, *Inverti* e *Posterizza* invece si vedono subito). Si apre il pannello **Proprietà**, e si può già scrivere la luminosità.
 
 **I valori**
 
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore* o *Inverti*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti* o *Posterizza*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3183,7 +3183,7 @@ Si trova in due posti, e le voci sono le stesse:
   <br><em>Figura 15.93 — La spunta è sulla regolazione di adesso. Quelle grigie arriveranno con la loro funzione.</em>
 </p>
 
-La regolazione nuova parte dai suoi **valori di partenza**, cioè di solito non cambia ancora l'immagine (*Bianco e nero*, *Filtro fotografico* e *Inverti* sì): quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
+La regolazione nuova parte dai suoi **valori di partenza**, cioè di solito non cambia ancora l'immagine (*Bianco e nero*, *Filtro fotografico*, *Inverti* e *Posterizza* sì): quelli di prima non si possono tradurre da un tipo all'altro. Le Proprietà si aprono sul primo valore, e si può scrivere subito.
 
 | Che cosa | Dopo la sostituzione |
 |---|---|
@@ -3783,6 +3783,37 @@ Le stesse tre voci sono nel menu **☰** in fondo alle Proprietà.
 
 <div style="page-break-after: always;"></div>
 
+### 15.53 La regolazione Posterizza
+
+**Posterizza** lascia a ogni canale solo pochi toni, e l'immagine diventa a campiture piatte, come un manifesto stampato con pochi inchiostri. Serve per un effetto grafico, per preparare un disegno da ricalcare, o per vedere bene dove finiscono le luci e cominciano le ombre. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-posterizza.png" width="95%" alt="Il paesaggio in quattro strisce: com'era, con quattro livelli, con due livelli e con quattro livelli morbidi, accanto alle Proprietà di Posterizza">
+  <br><em>Figura 15.105 — Da sinistra: il paesaggio com'era, con 4 livelli, con 2 livelli e con 4 livelli e morbidezza 100%.</em>
+</p>
+
+Appena creata lascia 4 livelli per canale, e si vede subito.
+
+| Che cosa | Valori | Che cosa fa |
+|---|---|---|
+| **La striscia** in alto | — | Mostra che cosa diventa una scala di grigi, dal nero al bianco: ogni tratto è un livello. Cambia mentre muovi i cursori |
+| **Livelli** | da 2 a 255, all'inizio 4 | Quanti toni restano nel rosso, nel verde e nel blu, compresi il nero e il bianco. Con 2 restano otto colori soli; oltre una ventina la differenza quasi non si vede |
+| **Morbidezza** | da 0% a 100%, all'inizio 0% | Quanto è sfumato il passaggio da un livello al successivo. A 0% è netto; salendo i bordi seghettati si addolciscono, a 100% i gradini spariscono e resta un'immagine un po' più contrastata |
+| **Al massimo … colori** | — | Quanti colori diversi possono restare: con 4 livelli sono 4 × 4 × 4, cioè 64. Con la morbidezza se ne aggiungono altri nei passaggi |
+
+I numeri si cambiano come nelle altre regolazioni: si scrivono, si trascina il cursore o l'etichetta, o si usano le frecce e la rotellina nel campo (con <kbd>Shift</kbd> dieci alla volta). Il cursore dei livelli dà più spazio ai valori piccoli, che sono quelli che si usano.
+
+**Da sapere**
+
+- I livelli si contano **per canale**, non sull'immagine intera: per questo un colore può cambiare tinta. Se vuoi tenere le tinte, dai al livello il metodo di fusione **Luminosità**.
+- **Per toni di grigio** metti sotto a Posterizza un *Bianco e nero*: con 3 livelli restano nero, grigio e bianco.
+- In una foto con molta grana le campiture vengono sporche di puntini: una **morbidezza** del 20–40% le rende più pulite.
+- *Auto* qui è spento: quanti livelli lasciare è una scelta tua. **Ripristina regolazione** torna a 4 livelli e morbidezza 0%.
+- Con **più regolazioni Posterizza selezionate** ogni valore cambia solo quello in tutte; se sono diversi il campo mostra un trattino.
+- In **PSD** e **PSB** con morbidezza 0% resta un livello Posterizza. La morbidezza in quei file non esiste, quindi il livello diventa *Curve*, con una curva disegnata a mano che dà gli stessi colori.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -4032,7 +4063,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.52). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.53). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -4085,6 +4116,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Cinquantanovesima edizione: la regolazione Posterizza (§ 15.53, figura 15.105); §§ 15.40 e 15.42 e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantottesima edizione: la regolazione Inverti (§ 15.52, figura 15.104); §§ 15.40 e 15.42 e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantasettesima edizione: la regolazione Ricerca colore (§ 15.51, figura 15.103); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantaseiesima edizione: la regolazione Miscelatore canale (§ 15.50, figura 15.102); §§ 15.40 e 15.42, scorciatoie, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

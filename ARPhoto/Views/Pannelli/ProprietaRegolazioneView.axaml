@@ -81,6 +81,23 @@
          <pan:CampoNumericoView x:Name="Saturazione" DataContext="{Binding Saturazione}" />
       </StackPanel>
 
+      <StackPanel IsVisible="{Binding ConPosterizza}" Spacing="2">
+         <!--  Una scala di grigi, com'è diventata  -->
+         <Border Height="14"
+            Margin="0,2"
+            Background="{Binding Scala}"
+            BorderBrush="{DynamicResource SemiColorBorder}"
+            BorderThickness="1"
+            ToolTip.Placement="Left"
+            ToolTip.Tip="{loc:T regolazione.posterizza.scala}" />
+         <pan:CampoNumericoView x:Name="Gradini" DataContext="{Binding Gradini}" />
+         <pan:CampoNumericoView x:Name="Morbidezza" DataContext="{Binding Morbidezza}" />
+         <TextBlock Classes="secondario"
+            FontSize="12"
+            Text="{Binding QuantiColori}"
+            TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
       <!--  Che cosa si rovescia  -->
       <StackPanel IsVisible="{Binding ConInversione}" Spacing="2">
          <RadioButton Content="{loc:T regolazione.inverti.tutto}"

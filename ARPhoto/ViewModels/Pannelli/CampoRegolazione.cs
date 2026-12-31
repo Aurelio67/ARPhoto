@@ -43,6 +43,9 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
    /// <summary>Come va il cursore: 1 sempre uguale, sopra 1 piano vicino a metà e più in fretta verso i limiti</summary>
    public double Curva { get; init; } = 1;
 
+   /// <summary>Il cursore va in proporzione: a ogni passo il valore cresce della stessa parte di sé, così quelli piccoli hanno spazio anche con un massimo lontano. Vale solo con un minimo sopra zero</summary>
+   public bool InProporzione { get; init; }
+
    /// <summary>La larghezza del campo</summary>
    public double Largo { get; init; } = 52;
 
@@ -78,7 +81,8 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
 
    public override double PassoFreccia => Math.Pow(10, -Decimali);
 
-   public override string Segni => (ConCursore ? "-+" : string.Empty) + (Decimali > 0 ? ",." : string.Empty) + Unita;
+   //La virgola vale anche senza decimali: "7,6" si arrotonda, non diventa 76
+   public override string Segni => (ConCursore ? "-+" : string.Empty) + ",." + Unita;
 
    protected override double? DelDocumento => Valori is { Count: > 0 } valori ? valori[^1] : null;
 
@@ -96,9 +100,11 @@ public sealed class CampoRegolazione(ProprietaRegolazioneViewModel regolazione, 
    public override void Esegui(string idFunzione) => regolazione.Esegui(idFunzione);
 
    protected override double DaCursore(double posto) => !ConCursore ? Valore
+      : InProporzione ? Minimo * Math.Pow(Massimo / Minimo, posto / 100)
       : posto < MetaCursore ? Neutro + ((Minimo - Neutro) * Math.Pow(1 - (posto / MetaCursore), Curva)) : Neutro + ((Massimo - Neutro) * Math.Pow((posto / MetaCursore) - 1, Curva));
 
    protected override double InCursore(double valore) => !ConCursore ? 0
+      : InProporzione ? 100 * Math.Log(valore / Minimo) / Math.Log(Massimo / Minimo)
       : valore < Neutro ? MetaCursore * (1 - Math.Pow((valore - Neutro) / (Minimo - Neutro), 1 / Curva)) : MetaCursore * (1 + Math.Pow((valore - Neutro) / (Massimo - Neutro), 1 / Curva));
 
    protected override string Scritto(double valore) => valore.ToString("F" + Decimali, CultureInfo.CurrentCulture) + Unita;

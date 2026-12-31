@@ -51,6 +51,7 @@ internal static class NomiRegolazioni
       MiscelatoreCanale => _icone["miscelatoreCanale"],
       RicercaColore => _icone["ricercaColore"],
       InversioneColori => _icone["inverti"],
+      PosterizzaColori => _icone["posterizza"],
       _ => MaterialIconKind.Tune
    };
 
@@ -68,6 +69,7 @@ internal static class NomiRegolazioni
       MiscelatoreCanale => Lingua.Istanza.T("regolazione.miscelatore", "Miscelatore canale"),
       RicercaColore => Lingua.Istanza.T("regolazione.ricerca", "Ricerca colore"),
       InversioneColori => Lingua.Istanza.T("regolazione.inverti", "Inverti"),
+      PosterizzaColori => Lingua.Istanza.T("regolazione.posterizza", "Posterizza"),
       _ => string.Empty
    };
 
@@ -86,6 +88,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.miscelatoreCanale" => MiscelatoreCanale.Neutri,
       "layer.newAdjustmentLayer.ricercaColore" => RicercaColore.Neutri,
       "layer.newAdjustmentLayer.inverti" => InversioneColori.Tutto,
+      "layer.newAdjustmentLayer.posterizza" => PosterizzaColori.Iniziali,
       _ => null
    };
 
@@ -134,6 +137,7 @@ internal static class NomiRegolazioni
       MiscelatoreCanale => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Miscelatore canale {0}", "Channel Mixer {0}"),
       RicercaColore => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Ricerca colore {0}", "Color Lookup {0}"),
       InversioneColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Inverti {0}", "Invert {0}"),
+      PosterizzaColori => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Posterizza {0}", "Posterize {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -171,6 +175,8 @@ internal static class NomiRegolazioni
       }.OfType<string>()),
       InversioneColori { Parte: ParteInvertita.Luminosita } => Lingua.Istanza.T("regolazione.inverti.valori.luminosita", "Inverti: solo la luminosità"),
       InversioneColori { Parte: ParteInvertita.Colori } => Lingua.Istanza.T("regolazione.inverti.valori.colori", "Inverti: solo i colori"),
+      PosterizzaColori { Morbidezza: 0 } netti => Lingua.Istanza.F("regolazione.posterizza.valori", netti.Gradini),
+      PosterizzaColori morbidi => Lingua.Istanza.F("regolazione.posterizza.valori.morbidi", morbidi.Gradini, morbidi.Morbidezza),
       _ => Nome(regolazione)
    };
 
@@ -188,6 +194,7 @@ internal static class NomiRegolazioni
       MiscelatoreCanale => Lingua.Istanza.T("regolazione.miscelatore.nome", "Miscelatore canale {0}"),
       RicercaColore => Lingua.Istanza.T("regolazione.ricerca.nome", "Ricerca colore {0}"),
       InversioneColori => Lingua.Istanza.T("regolazione.inverti.nome", "Inverti {0}"),
+      PosterizzaColori => Lingua.Istanza.T("regolazione.posterizza.nome", "Posterizza {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -205,6 +212,7 @@ internal static class NomiRegolazioni
       MiscelatoreCanale => Lingua.Istanza.T("cronologia.nuovoMiscelatore", "Nuovo miscelatore canale"),
       RicercaColore => Lingua.Istanza.T("cronologia.nuovaRicerca", "Nuova ricerca colore"),
       InversioneColori => Lingua.Istanza.T("cronologia.nuovaInversione", "Nuova inversione"),
+      PosterizzaColori => Lingua.Istanza.T("cronologia.nuovaPosterizza", "Nuova posterizza"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -222,6 +230,7 @@ internal static class NomiRegolazioni
       MiscelatoreCanale => Lingua.Istanza.T("cronologia.modificaMiscelatore", "Modifica miscelatore canale"),
       RicercaColore => Lingua.Istanza.T("cronologia.modificaRicerca", "Modifica ricerca colore"),
       InversioneColori => Lingua.Istanza.T("cronologia.modificaInversione", "Modifica inversione"),
+      PosterizzaColori => Lingua.Istanza.T("cronologia.modificaPosterizza", "Modifica posterizza"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

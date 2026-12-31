@@ -304,6 +304,23 @@ internal static partial class FormatoPsd
    private static void Regolazione(Scrittore e, RegolazioneLivello regolazione)
    {
       const int Media = 127;
+      if (regolazione is PosterizzaColori posterizza)
+      {
+         //Il blocco dice solo quanti toni restano: con i passaggi morbidi vale la curva che dà gli stessi colori
+         if (posterizza.Morbidezza > 0)
+         {
+            regolazione = posterizza.InCurve();
+         }
+         else
+         {
+            e.Byte("8BIMpost"u8);
+            e.U32(4);
+            e.U16((ushort)posterizza.NeiLimiti().Gradini);
+            e.U16(0);
+            return;
+         }
+      }
+
       byte[]? dati = regolazione switch
       {
          LivelliTonali livelli => FileToni.InByte(livelli),
