@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico** o **Miscelatore canale** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale** o **Ricerca colore** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico* o *Miscelatore canale*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale* o *Ricerca colore*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3682,6 +3682,74 @@ A colori, premi il **contagocce** e clicca un punto che dovrebbe essere grigio: 
 
 <div style="page-break-after: always;"></div>
 
+### 15.51 La regolazione Ricerca colore
+
+**Ricerca colore** cambia i colori seguendo una **tabella**, che per ogni colore dice quale mettere al suo posto. In un clic dà all'immagine un'aria precisa: una vecchia pellicola, una notte di luna, un tramonto. Le tabelle si chiamano anche *LUT*, e si usano molto nel cinema. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-ricerca-colore.png" width="95%" alt="Il paesaggio diviso in due: a sinistra com'era, a destra con una regolazione Ricerca colore, accanto alle sue Proprietà">
+  <br><em>Figura 15.103 — A sinistra il paesaggio com'era, a destra con la tabella *Foglie d'autunno*: i verdi diventano dorati, il resto cambia poco.</em>
+</p>
+
+**Come si usa**
+
+1. Scegli una tabella dall'elenco. Il campione accanto a ogni nome mostra che cosa diventano cinque colori: un'ombra, un cielo, le foglie, la pelle e le nuvole.
+2. Per provarle una dopo l'altra, premi le due frecce **‹** e **›** accanto a *Carica file…*.
+3. Se l'effetto è troppo forte, abbassa l'opacità del livello.
+
+Appena creata la regolazione non ha tabella, e i colori restano com'erano.
+
+**Le tabelle pronte**
+
+| Tabelle | Che cosa danno |
+|---|---|
+| *Caldo e freddo* | Luci calde e ombre fredde, come in molti film |
+| *Ora d'oro*, *Lume di candela* | La luce prima del tramonto, e quella di una fiamma |
+| *Luna piena* | Una scena di giorno diventa notte |
+| *Inverno*, *Acqua profonda* | Colori freddi e un po' spenti; tutto verso l'azzurro, con poco rosso |
+| *Foglie d'autunno* | I verdi diventano dorati |
+| *Pellicola calda*, *Pellicola fredda*, *Pellicola sbiadita* | Tre aspetti da fotografia su pellicola; l'ultima ha i neri grigi delle vecchie stampe |
+| *Processo incrociato* | Colori forti e strani, come una pellicola sviluppata nel bagno sbagliato |
+| *Riflessi d'argento* | Pochi colori e molto contrasto |
+| *Pastello*, *Luci al neon* | Colori chiari e morbidi; colori accesi |
+| *Seppia antico*, *Blu notte e oro* | Due tinte: marrone e crema, blu scuro e oro |
+| *Bianco e nero morbido*, *Bianco e nero deciso* | Senza colori, con poco e con molto contrasto |
+
+**Usare una tabella tua**
+
+Premi **Carica file…** e scegli il file. ARPhoto capisce da solo che cos'è:
+
+| File | Che cosa sono |
+|---|---|
+| **CUBE**, **3DL**, **CSP**, **LOOK**, **3DLS** | Tabelle a tre dimensioni, il tipo più comune |
+| **1DLS**, e alcuni CUBE e CSP | Una curva per canale: cambiano luce e contrasto, ma non mescolano i colori |
+| **ICC**, **ICM** | Profili colore *astratti* o *device link* per immagini RGB |
+
+Sotto il pulsante leggi il tipo di file e quanti colori ha. Un file rovinato, o che non è una tabella, viene rifiutato con un avviso e non cambia niente.
+
+> [!IMPORTANT]
+> Una tabella caricata sta nel documento, non nell'elenco. Per ritrovarla con altre immagini scegli **☰ › Salva predefinito…**: ARPhoto ne tiene una copia, e puoi anche cancellare il file.
+
+**Dithering**
+
+È acceso dall'inizio. Una tabella può allargare le differenze fra due colori vicini, e un cielo si spezzerebbe in strisce: il dithering arrotonda in modo un po' diverso da un punto all'altro, e le strisce spariscono. Spegnilo se ti servono tinte perfettamente uniformi, per esempio in un disegno.
+
+**Ordine dei dati e ordine della tabella**
+
+Si scelgono solo con i file **CUBE** a tre dimensioni: gli altri si leggono in un modo solo. Di solito non serve toccarli. Se con una tabella il rosso e il blu sono scambiati cambia **Ordine dei dati**; se i colori sono del tutto sbagliati cambia **Ordine della tabella**.
+
+**Da sapere**
+
+- **Salva valori in un file…**, nel menu **☰**, scrive la tabella in un file `.cube`, che leggono molti programmi di fotografia e di video. *Elimina predefinito* funziona come nei *Livelli* (§ 15.41).
+- **Ripristina regolazione** toglie la tabella. *Auto* e contagocce qui non ci sono: i colori li decide la tabella.
+- Con **più regolazioni Ricerca colore selezionate** la scelta vale per tutte.
+- In **PSD** e **PSB** resta un livello di regolazione, con la tabella dentro il file.
+
+> [!TIP]
+> *Luna piena* con una maschera sfumata sul cielo, o *Foglie d'autunno* ritagliata su un prato: una tabella rende di più dove serve che su tutta l'immagine.
+
+<div style="page-break-after: always;"></div>
+
 # Appendici
 
 ## Appendice A — Scorciatoie da tastiera e mouse
@@ -3899,6 +3967,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | I sei colori di Bianco e nero | da −200% a 300%; tinta: tonalità da 0 a 359 gradi, saturazione da 0 a 100% |
 | Densità del Filtro fotografico | da 0% a 100% |
 | Rosso, verde, blu e costante del Miscelatore canale | da −200% a 200% |
+| Tabella di Ricerca colore | fino a 256 colori per lato |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
 | Formati recenti nella finestra Nuovo | 14 |
@@ -3910,7 +3979,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico* e del *Miscelatore canale* | in `impostazioni.json` |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale* e di *Ricerca colore* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -3930,7 +3999,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.50). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.51). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
 | **Saturazione** | Quanto un colore è lontano dal grigio della stessa luce: a zero è grigio, al massimo è pieno (§§ 15.45 e 15.46). |
@@ -3944,6 +4013,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Livello attivo** | Il livello su cui si lavora, evidenziato nel pannello Livelli. |
 | **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
 | **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22), o quanto è forte un filtro fotografico (§ 15.49). |
+| **Dithering** | Un modo di arrotondare i colori che cambia un poco da un punto all'altro, così una sfumatura non si spezza in strisce (§ 15.51). |
 | **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§§ 15.47, 15.49 e 15.50). |
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
@@ -3982,6 +4052,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Cinquantasettesima edizione: la regolazione Ricerca colore (§ 15.51, figura 15.103); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantaseiesima edizione: la regolazione Miscelatore canale (§ 15.50, figura 15.102); §§ 15.40 e 15.42, scorciatoie, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantacinquesima edizione: la regolazione Filtro fotografico (§ 15.49, figura 15.101); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Cinquantaquattresima edizione: la regolazione Bianco e nero (§ 15.48, figura 15.100); §§ 15.40 e 15.42, scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

@@ -35,6 +35,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       BiancoENero = new(this, () => _pannello.Documento);
       Filtro = new(this, () => _pannello.Documento);
       Miscelatore = new(this, () => _pannello.Documento);
+      Ricerca = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -46,6 +47,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
                ? Lingua.Istanza.T("regolazione.ripristina.precedente", "Torna allo stato precedente: i valori che c'erano quando hai selezionato il livello")
                : BiancoENero.Ha ? Lingua.Istanza.T("regolazione.biancoNero.ripristina", "Riporta la regolazione ai valori di partenza, senza tinta")
                : Filtro.Ha ? Lingua.Istanza.T("regolazione.filtro.ripristina", "Riporta il filtro a quello di partenza: caldo (85), densità 25%")
+               : Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.ripristina", "Toglie la tabella: i colori tornano com'erano")
                : Lingua.Istanza.T("regolazione.ripristina", "Riporta la regolazione ai valori di partenza, che non cambiano niente"),
             () => Cambiata || Ripristinabile),
          new("layer.hideLayers", MaterialIconKind.EyeOutline, Esegui, () => Lingua.Istanza.T("regolazione.visibile", "Mostra o nasconde la regolazione"),
@@ -101,8 +103,11 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Di che cosa è fatto ogni canale</summary>
    public MiscelatoreRegolazioneViewModel Miscelatore { get; }
 
+   /// <summary>La tabella che dice che cosa diventa ogni colore</summary>
+   public RicercaRegolazioneViewModel Ricerca { get; }
+
    /// <summary>Le parti delle regolazioni che hanno valori pronti, file e contagocce</summary>
-   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore];
+   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore, Ricerca];
 
    /// <summary>Quella che si vede; null se la regolazione è un'altra</summary>
    public ParteRegolazioneViewModel? Parte => Parti.FirstOrDefault(p => p.Ha);
@@ -119,8 +124,9 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       {
          Curve.VaiAlGrafico();
       }
-      else
+      else if (!Ricerca.Ha)
       {
+         //Una ricerca colore non ha campi da scrivere
          (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : ConVividezza ? Vividezza : Luminosita).Scrivi();
       }
    }
@@ -163,7 +169,10 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Sono livelli tonali o curve: i valori automatici si scelgono con le stesse opzioni, e ci sono quelli pronti</summary>
    public bool ConToni => ACanali is not null;
 
-   public string SuggerimentoAuto => Puo && ConToni
+   /// <summary>I valori si possono scegliere da soli: una tabella no</summary>
+   public bool PuoAuto => Puo && !Ricerca.Ha;
+
+   public string SuggerimentoAuto => Puo && Ricerca.Ha ? Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella") : Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
 
    private bool Ritagliata => Stato is StatoDocumento s && Ha && RitaglioLivelli.Rilascia(s);
@@ -258,9 +267,10 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
          .. BiancoENero.Ha ? BiancoENero.VociMenu(voce) : [],
          .. Filtro.Ha ? Filtro.VociMenu(voce) : [],
          .. Miscelatore.Ha ? Miscelatore.VociMenu(voce) : [],
+         .. Ricerca.Ha ? Ricerca.VociMenu(voce) : [],
          voce("layer.adjustment.preset.save", true), voce("layer.adjustment.preset.delete", parte.Salvato is not null), voce("layer.adjustment.preset.load", Puo), voce("layer.adjustment.preset.export", true)
       ];
-      return [voce("layer.adjustment.auto", Puo), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];
+      return [voce("layer.adjustment.auto", PuoAuto), voce("layer.adjustment.reset", Cambiata || Ripristinabile), .. sue, VoceMenu.Separatore, scrivi, NomiRegolazioni.VoceSostituisci(Stato, id => Sostituisci?.Invoke(id))];
    }
 
    internal void Prova(Func<RegolazioneLivello, RegolazioneLivello>? come) => _pannello.Anteprima(come is null ? null

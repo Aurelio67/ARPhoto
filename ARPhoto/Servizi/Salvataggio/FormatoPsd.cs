@@ -327,6 +327,12 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is RicercaColore ricerca)
+      {
+         Tabella(e, ricerca);
+         return;
+      }
+
       if (regolazione is VividezzaColori vividezza)
       {
          (string Chiave, int Valore)[] voci = [.. new[] { ("vibrance", vividezza.Vividezza), ("Strt", vividezza.Saturazione) }.Where(v => v.Item2 != 0)];
@@ -370,10 +376,15 @@ internal static partial class FormatoPsd
    }
 
    //Un blocco con un descrittore solo, riempito fino a un multiplo di quattro
-   private static void Descritta(Scrittore e, ReadOnlySpan<byte> firma, int voci, Action<Descrittore> scrivi)
+   private static void Descritta(Scrittore e, ReadOnlySpan<byte> firma, int voci, Action<Descrittore> scrivi, int? versione = null)
    {
       using MemoryStream blocco = new();
       Scrittore s = new(blocco);
+      if (versione is int davanti)
+      {
+         s.U16((ushort)davanti);
+      }
+
       s.U32(16);
       Descrittore d = new(s);
       d.Inizio("null", voci);
@@ -386,6 +397,55 @@ internal static partial class FormatoPsd
       e.Byte(firma);
       e.U32((uint)blocco.Length);
       e.Byte(blocco.ToArray());
+   }
+
+   //Una ricerca colore: il file da cui viene la tabella e il suo profilo, che è quello che si applica. I file che non tutti leggono si riscrivono come cube.
+   //Del percorso resta solo il nome
+   private static void Tabella(Scrittore e, RicercaColore ricerca)
+   {
+      const string Tipo = "colorLookupType", Ordine = "colorLookupOrder";
+      if (ricerca.Tabella is not TabellaColori tabella)
+      {
+         Descritta(e, "8BIMclrL"u8, 2, d =>
+         {
+            d.Scelta("lookupType", Tipo, "3DLUT");
+            d.Vero("Dthr", ricerca.Dithering);
+         }, versione: 1);
+         return;
+      }
+
+      if (tabella.Profilo)
+      {
+         Descritta(e, "8BIMclrL"u8, 4, d =>
+         {
+            d.Scelta("lookupType", Tipo, tabella.Formato == FormatoTabella.Astratto ? "abstractProfile" : "deviceLinkProfile");
+            d.Testo("Nm  ", tabella.Nome + ".icc");
+            d.Vero("Dthr", ricerca.Dithering);
+            d.Dati("profile", tabella.File);
+         }, versione: 1);
+         return;
+      }
+
+      string? formato = tabella.Formato switch { FormatoTabella.Tridielle => "3DL", FormatoTabella.Csp => "CSP", FormatoTabella.Look => "LOOK", _ => null };
+      bool cube = formato is null;
+      string titolo = ViewModels.Pannelli.RicercaRegolazioneViewModel.NomeDi(tabella), nome = titolo + "." + (formato ?? "cube").ToLowerInvariant();
+      byte[] profilo = ProfiloColore.Scrivi(titolo, FileTabelle.Ordinata(ricerca, tabella.Contenuto)), file = tabella.Formato is FormatoTabella.Curve or FormatoTabella.Testo ? FileTabelle.InCube(tabella.Nome, tabella.Contenuto) : tabella.File;
+      Descritta(e, "8BIMclrL"u8, cube ? 9 : 7, d =>
+      {
+         d.Scelta("lookupType", Tipo, "3DLUT");
+         d.Testo("Nm  ", nome);
+         d.Vero("Dthr", ricerca.Dithering);
+         d.Dati("profile", profilo);
+         d.Scelta("LUTFormat", "LUTFormatType", "LUTFormat" + (formato ?? "CUBE"));
+         if (cube)
+         {
+            d.Scelta("dataOrder", Ordine, ricerca.DatiBgr ? "bgrOrder" : "rgbOrder");
+            d.Scelta("tableOrder", Ordine, ricerca.TabellaRgb ? "rgbOrder" : "bgrOrder");
+         }
+
+         d.Dati("LUT3DFileData", file);
+         d.Testo("LUT3DFileName", nome);
+      }, versione: 1);
    }
 
    //Il contenuto di un livello di riempimento: il suo colore, o la sfumatura o il pattern con tutto quello che dice come si stende

@@ -119,7 +119,6 @@ public static partial class Fusione
    private static SKShader Regolati(SKImage sotto, RegolazioneLivello regolazione, SKMatrix matrice)
    {
       using SKShader colori = sotto.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKSamplingOptions.Default, matrice.Invert());
-      using SKColorFilter cambia = regolazione.Filtro();
-      return colori.WithColorFilter(cambia);
+      return regolazione.Applica(colori);
    }
 }

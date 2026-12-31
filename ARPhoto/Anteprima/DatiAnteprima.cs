@@ -246,6 +246,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Una ricerca colore nel pannello Proprietà</summary>
+   public static RicercaRegolazioneViewModel RicercaRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => RicercaColore.Neutri.Con(TabelleIncluse.Tutte[0]));
+         return regolazione.Ricerca;
+      }
+   }
+
    /// <summary>Il pannello Regolazioni</summary>
    public static RegolazioniViewModel Regolazioni => (RegolazioniViewModel)PannelloDellaDisposizione("regolazioni");
 

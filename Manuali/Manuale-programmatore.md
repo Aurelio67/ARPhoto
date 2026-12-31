@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58.
 
 **File:**
 
@@ -3331,6 +3331,45 @@ Un canale dipende dagli altri, quindi il filtro è un programma per punto come n
 
 <div style="page-break-after: always;"></div>
 
+### 9.58 La regolazione Ricerca colore (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.ricercaColore` e, nel gruppo *Pannello Ricerca colore*, `layer.adjustment.lookup.previous`, `.next`, `.dither`, `.dataOrder` e `.tableOrder`. Tabelle pronte, salvate e file usano gli stessi comandi delle altre regolazioni.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/ContenutoTabella.cs` | I numeri di una tabella: la griglia, le curve d'ingresso e d'uscita, e `Colore`, il conto fatto in C# |
+| `Modello/TabellaColori.cs` | Una tabella con il suo nome e il suo file: immutabile, uguale a un'altra se lo è il contenuto del file. Prepara le immagini che legge il filtro |
+| `Modello/RicercaColore.cs` | La regolazione: tabella, dithering, i due ordini, il filtro |
+| `Modello/TabelleIncluse.cs` | Le 18 tabelle pronte, calcolate dal codice la prima volta che servono: nel programma non c'è nessun file |
+| `Servizi/FileTabelle.cs` | Legge cube, 3dl, csp, look, 1dls e 3dls e scrive i cube. Il tipo si riconosce dal contenuto |
+| `Servizi/ProfiloColore.cs` | Legge i profili ICC astratti e device link e scrive il device link che va nel PSD |
+| `Modello/PredefinitoRicerca.cs`, `Servizi/ArchivioTabelle.cs` | Le tabelle salvate: nome e ordini nelle impostazioni, il file nella cartella `Tabelle` accanto |
+| `ViewModels/Pannelli/RicercaRegolazioneViewModel.cs`, `Views/Pannelli/RicercaRegolazioneView`, `ViewModels/MainWindowViewModel.Ricerca.cs` | Le Proprietà e i comandi |
+
+**Il conto.** La griglia ha pochi colori, di solito 33 per lato. Un colore cade in un cubetto fra otto nodi, ma se ne usano quattro: quelli del tetraedro che lo contiene, scelto guardando quale canale è più avanti. Così un grigio dipende solo da nodi grigi e resta grigio:
+
+```csharp
+x = (1.0 - alto) * nodo(i) + (alto - mezzo) * nodo(i + primo) + (mezzo - basso) * nodo(i + secondo) + basso * nodo(i + 1.0);
+```
+
+Il filtro è un programma per punto (§ 9.52) che legge due immagini a virgola mobile: una con i nodi, stesi riga dopo riga, e una con le curve. Le parole `INGRESSO`, `NODI` e `USCITA` del programma diventano vero o falso prima di compilarlo, così ogni tabella fa solo i passi che ha.
+
+**Il dithering** ha bisogno di sapere dove sta il punto, e un filtro di colore non lo sa. Per questo `RegolazioneLivello` ha un metodo nuovo, `Applica`, che riceve i colori da cambiare come `SKShader`: di norma ci passa sopra `Filtro`, qui invece usa un programma che legge anche la posizione. `Fusione` chiama sempre `Applica`. Il rumore dipende solo dal punto, quindi la stessa immagine dà sempre gli stessi byte, ed è uguale per i tre canali: un grigio non prende colore.
+
+**I profili.** Un *device link* va da RGB a RGB e diventa subito una tabella. Un profilo *astratto* lavora in Lab o in XYZ: si prepara una griglia di 65 per lato passando da sRGB al suo spazio e ritorno. I profili per altri colori, per esempio CMYK, si rifiutano.
+
+**Nel PSD** il blocco `clrL` contiene un descrittore con il file originale della tabella e un profilo device link con gli stessi colori: chi apre il PSD disegna con quello, e senza non applicherebbe niente. Lo scrive `ProfiloColore.Scrivi`, con numeri a virgola mobile e la stessa griglia della tabella, fino a 129 per lato.
+
+> [!WARNING]
+> Un'immagine dei nodi si crea una volta sola e resta della tabella: tutti gli stati della cronologia la condividono, e nessuno la libera a mano.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** 18 file di prova, uno o più per ogni tipo di tabella e di profilo, su una tavola di 524.288 colori: le tabelle e i device link hanno uno scarto massimo di 1 livello, sia dal file sia dal profilo scritto nel PSD. Fanno eccezione tre casi, dove ARPhoto segue il file: i limiti `DOMAIN` di un cube, che l'altro programma non guarda; un csp a una dimensione, dove un canale tutto pieno gli diventa zero; i profili astratti, che lui calcola con una tabella più grossolana (un profilo che non cambia niente sposta i suoi colori fino a 8 livelli, i nostri di nessuno). PSD fatti ridisegnare: 528; i 142 con una sola tabella, con e senza dithering, hanno uno scarto massimo di 1; in tutto 439 file sono entro 4 livelli e 466 entro 8. Spostando di ±1 i colori che entrano in ogni regolazione, 436 file sono dentro del tutto e fuori resta lo 0,9% dei punti, quasi tutti nei file con profili astratti, con *Dissolvi*, che sorteggia, o con *Miscela dura*, *Colore più scuro* e *Colore più chiaro*, dove si passa una soglia; negli altri sono 1.132 su 3,1 milioni. Tipo, dithering, ordini e file riletti uguali in tutte le 735 regolazioni; 66 PSB uguali ai PSD punto per punto. 3.000 file rovinati: nessuna eccezione imprevista. 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel una regolazione costa circa 200 millisecondi, con o senza dithering, e 360 se ha anche le curve, contro 6 del solo Sfondo. I file `.1dls` e `.3dls` si leggono come elenchi di numeri, ma non è stato possibile confrontarli: non si sono trovati esempi pubblici.
+
+<div style="page-break-after: always;"></div>
+
 # Parte IV — Il metodo
 
 ## 10. Il processo per realizzare una funzione
@@ -3619,6 +3658,9 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/ViewModels/MainWindowViewModel.Filtro.cs`, `ViewModels/Pannelli/FiltroRegolazioneViewModel.cs`, `Views/Pannelli/FiltroRegolazioneView.axaml` | La regolazione Filtro fotografico: comandi e Proprietà (§ 9.56) |
 | `ARPhoto/Modello/MiscelatoreCanale.cs`, `MiscelaCanale.cs`, `PredefinitoMiscela.cs`, `Servizi/FileMiscela.cs` | La regolazione Miscelatore canale: miscele, filtro, contagocce e *Auto*, file `.cha` e blocco `mixr` (§ 9.57) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Miscelatore.cs`, `ViewModels/Pannelli/MiscelatoreRegolazioneViewModel.cs`, `Views/Pannelli/MiscelatoreRegolazioneView.axaml` | La regolazione Miscelatore canale: comandi e Proprietà (§ 9.57) |
+| `ARPhoto/Modello/RicercaColore.cs`, `TabellaColori.cs`, `ContenutoTabella.cs`, `TabelleIncluse.cs`, `PredefinitoRicerca.cs`, `Enums/FormatoTabella.cs` | La regolazione Ricerca colore: filtro, dithering, tabelle e quelle pronte (§ 9.58) |
+| `ARPhoto/Servizi/FileTabelle.cs`, `ProfiloColore.cs`, `ArchivioTabelle.cs` | Le tabelle nei file: cube, 3dl, csp, look, 1dls, 3dls, profili ICC, e la cartella di quelle salvate (§ 9.58) |
+| `ARPhoto/ViewModels/MainWindowViewModel.Ricerca.cs`, `ViewModels/Pannelli/RicercaRegolazioneViewModel.cs`, `Views/Pannelli/RicercaRegolazioneView.axaml` | La regolazione Ricerca colore: comandi e Proprietà (§ 9.58) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -3667,7 +3709,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -3702,6 +3744,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Ricerca colore: § 9.58, `RicercaColore` e `TabellaColori`, i file delle tabelle e i profili ICC, `RegolazioneLivello.Applica`, più tipi di file in `ParteRegolazioneViewModel.TipiDaLeggere`, blocco `clrL` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Miscelatore canale: § 9.57, `MiscelaCanale` e `MiscelatoreCanale`, file `.cha` e blocco `mixr` del PSD, `ContagocceInRiga` virtuale in `ParteRegolazioneViewModel`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Filtro fotografico: § 9.56, `FiltroFotografico` con un filtro che lavora sulla luce, `ConPredefinito`, `CampioneDi` e l'elenco dei contagocce in `ParteRegolazioneViewModel`, file `.arph` e blocco `phfl` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Bianco e nero: § 9.55, `BiancoENero` con un filtro che pesa i colori e una tabella per la tinta, `StessiPronti` e `DaPronto` in `ParteRegolazioneViewModel`, `CampoRegolazione.Unita`, `ToniSotto.Colori`, file `.blw` e blocco `blwh` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |

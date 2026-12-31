@@ -57,7 +57,8 @@
             Classes="comando"
             Click="Auto_Click"
             Content="{loc:T regolazione.auto}"
-            IsEnabled="{Binding Puo}"
+            IsEnabled="{Binding PuoAuto}"
+            ToolTip.ShowOnDisabled="True"
             ToolTip.Tip="{Binding SuggerimentoAuto}" />
       </Grid>
 
@@ -83,6 +84,7 @@
       <pan:BiancoENeroRegolazioneView x:Name="BiancoENero" DataContext="{Binding BiancoENero}" IsVisible="{Binding Ha}" />
       <pan:FiltroRegolazioneView x:Name="Filtro" DataContext="{Binding Filtro}" IsVisible="{Binding Ha}" />
       <pan:MiscelatoreRegolazioneView x:Name="Miscelatore" DataContext="{Binding Miscelatore}" IsVisible="{Binding Ha}" />
+      <pan:RicercaRegolazioneView x:Name="Ricerca" DataContext="{Binding Ricerca}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>

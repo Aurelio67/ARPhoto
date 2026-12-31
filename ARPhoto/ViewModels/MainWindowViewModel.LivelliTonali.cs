@@ -2,6 +2,7 @@ using Avalonia.Media;
 using ARPhoto.Enums;
 using ARPhoto.Localizzazione;
 using ARPhoto.Modello;
+using ARPhoto.Servizi;
 using ARPhoto.ViewModels.Documenti;
 using ARPhoto.ViewModels.Pannelli;
 
@@ -77,7 +78,7 @@ public sealed partial class MainWindowViewModel
 
       if (regolazione.Parte is not ParteRegolazioneViewModel toni)
       {
-         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico o Miscelatore canale");
+         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale o Ricerca colore");
          return;
       }
 
@@ -201,8 +202,14 @@ public sealed partial class MainWindowViewModel
    {
       _factory.Proprieta.Regolazione.ConfermaInSospeso();
       string titolo = Lingua.Istanza.T(toni.Chiave + ".salva");
+      if (toni.Attuali is RicercaColore { Tabella: null })
+      {
+         Messaggio = Lingua.Istanza.T("regolazione.ricerca.salva.niente", "Prima scegli o carica una tabella");
+         return;
+      }
+
       if (toni.Attuali is not RegolazioneLivello valori || RichiestaNomeToni is null
-          || await RichiestaNomeToni(titolo, Lingua.Istanza.F(toni.Chiave + ".nome", toni.Salvati().Count() + 1)) is not string nome)
+          || await RichiestaNomeToni(titolo, toni.NomeProposto) is not string nome)
       {
          return;
       }
@@ -240,6 +247,9 @@ public sealed partial class MainWindowViewModel
                break;
             case MiscelatoreCanale miscelatore:
                Metti(o.PredefinitiMiscela, PredefinitoMiscela.Di(nome, miscelatore), p => p.Nome);
+               break;
+            case RicercaColore ricerca:
+               ArchivioTabelle.Aggiorna(o.PredefinitiRicerca, () => Metti(o.PredefinitiRicerca, PredefinitoRicerca.Di(nome, ricerca), p => p.Nome));
                break;
          }
       });
@@ -280,9 +290,17 @@ public sealed partial class MainWindowViewModel
             BiancoENero => o.PredefinitiBiancoENero.RemoveAll(p => p.Nome == nome),
             FiltroFotografico => o.PredefinitiFiltro.RemoveAll(p => p.Nome == nome),
             MiscelatoreCanale => o.PredefinitiMiscela.RemoveAll(p => p.Nome == nome),
+            RicercaColore => TogliTabella(o, nome),
             _ => o.PredefinitiToni.RemoveAll(p => p.Nome == nome)
          });
          toni.Aggiorna();
+      }
+
+      static int TogliTabella(OpzioniRegolazioni o, string nome)
+      {
+         int prima = o.PredefinitiRicerca.Count;
+         ArchivioTabelle.Aggiorna(o.PredefinitiRicerca, () => o.PredefinitiRicerca.RemoveAll(p => p.Nome == nome));
+         return prima - o.PredefinitiRicerca.Count;
       }
    }
 

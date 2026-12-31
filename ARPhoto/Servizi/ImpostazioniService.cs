@@ -408,7 +408,7 @@ public sealed class FileRecente
 /// <summary>Legge e salva le impostazioni in %APPDATA%\ARPhoto\impostazioni.json (su Linux ~/.config/ARPhoto)</summary>
 public sealed class ImpostazioniService
 {
-   private static readonly JsonSerializerOptions _opzioni = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter(), new ArchivioPattern(), new ArchivioStili() } };
+   private static readonly JsonSerializerOptions _opzioni = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter(), new ArchivioPattern(), new ArchivioStili(), new ArchivioTabelle() } };
 
    private readonly string _percorso = Path.Combine(
       Sistema.CartellaUtente(Environment.SpecialFolder.ApplicationData), "impostazioni.json");

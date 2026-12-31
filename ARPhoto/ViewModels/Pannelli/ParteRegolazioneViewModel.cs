@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico e miscelatore canale): i valori pronti e salvati, i loro file
+/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico, miscelatore canale e ricerca colore): i valori pronti e salvati, i loro file
 /// e i contagocce, che prendono i colori dal quadro
 /// </summary>
 public abstract partial class ParteRegolazioneViewModel : ObservableObject, IScelteSulQuadro
@@ -52,6 +52,9 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
    /// <summary>Le estensioni dei file che si possono leggere</summary>
    public abstract IReadOnlyList<string> Estensioni { get; }
 
+   /// <summary>I tipi di file fra cui scegliere quando se ne legge uno; prima quello che li ha tutti</summary>
+   public virtual IReadOnlyList<(string Testo, IReadOnlyList<string> Estensioni)> TipiDaLeggere => [(Lingua.Istanza.T(Chiave + ".file"), Estensioni)];
+
    public abstract RegolazioneLivello Leggi(string percorso);
 
    public abstract void Scrivi(string percorso, RegolazioneLivello valori);
@@ -86,6 +89,15 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
    /// <summary>I valori di partenza hanno un nome loro, in cima all'elenco</summary>
    protected virtual bool ConPredefinito => true;
 
+   /// <summary>Il nome dei valori di partenza nell'elenco</summary>
+   protected virtual string NomePredefinito => Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito");
+
+   /// <summary>Il nome dei valori che non sono nell'elenco</summary>
+   protected virtual string NomePersonale => Lingua.Istanza.T("regolazione.livelli.pronti.personale", "Personale");
+
+   /// <summary>Il nome da proporre salvando i valori di adesso</summary>
+   internal virtual string NomeProposto => Lingua.Istanza.F(Chiave + ".nome", Salvati().Count() + 1);
+
    /// <summary>Il colore da mostrare accanto a dei valori pronti; null = nessuno</summary>
    protected virtual IBrush? CampioneDi(RegolazioneLivello valori) => null;
 
@@ -100,12 +112,12 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
    //Il nome dei valori di partenza o di quelli pronti che sono gli stessi; null se non ce ne sono
    private string? NomeTra(Func<RegolazioneLivello, RegolazioneLivello, bool> stessi, RegolazioneLivello valori) =>
-      ConPredefinito && stessi(valori.Ripristinata, valori) ? Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito")
+      ConPredefinito && stessi(valori.Ripristinata, valori) ? NomePredefinito
       : Pronti.FirstOrDefault(p => stessi(p.Valori, valori)) is { Chiave: string chiave } ? NomePronto(chiave) : null;
 
    /// <summary>Il nome dei valori di adesso, se sono fra quelli pronti o salvati</summary>
    public string Predefinito => Attuali is not RegolazioneLivello valori ? string.Empty
-      : NomeTra(Stessi, valori) ?? Salvato ?? NomeTra(StessiPronti, valori) ?? Lingua.Istanza.T("regolazione.livelli.pronti.personale", "Personale");
+      : NomeTra(Stessi, valori) ?? Salvato ?? NomeTra(StessiPronti, valori) ?? NomePersonale;
 
    /// <summary>Il nome dei valori salvati dall'utente che sono quelli di adesso</summary>
    internal string? Salvato => Attuali is RegolazioneLivello valori ? Salvati().FirstOrDefault(p => p.Valori is not null && Stessi(p.Valori, valori)).Nome : null;
@@ -119,7 +131,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
       IReadOnlyList<(string Nome, RegolazioneLivello? Valori)> salvati = [.. Salvati().Where(p => p.Valori is not null)];
       return
       [
-         .. ConPredefinito ? [Uno(Lingua.Istanza.T("regolazione.livelli.pronti.predefinito", "Predefinito"), Neutri, pronti: true), VoceMenu.Separatore] : Array.Empty<VoceMenu>(),
+         .. ConPredefinito ? [Uno(NomePredefinito, Neutri, pronti: true), VoceMenu.Separatore] : Array.Empty<VoceMenu>(),
          .. Pronti.Select(p => Uno(NomePronto(p.Chiave), p.Valori, pronti: true)),
          .. salvati.Count > 0 ? [VoceMenu.Separatore, .. salvati.Select(p => Uno(p.Nome, p.Valori!, pronti: false))] : Array.Empty<VoceMenu>(),
          VoceMenu.Separatore,

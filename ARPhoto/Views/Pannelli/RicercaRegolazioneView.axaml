@@ -1,0 +1,112 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.RicercaRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:RicercaRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.RicercaRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button">
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button.icona.strumento">
+         <Setter Property="Width" Value="28" />
+      </Style>
+      <Style Selector="RadioButton">
+         <Setter Property="MinHeight" Value="22" />
+         <Setter Property="FontSize" Value="12" />
+      </Style>
+      <Style Selector="Grid.ordine">
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+      </Style>
+      <Style Selector="Grid.ordine TextBlock">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="4">
+      <!--  Le tabelle pronte e salvate  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <!--  Un file, o la tabella prima e dopo nell'elenco  -->
+      <DockPanel>
+         <Button Margin="2,0,0,0"
+            AutomationProperties.Name="{loc:T regolazione.ricerca.dopo}"
+            Classes="icona strumento"
+            Command="{Binding DopoCommand}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.ricerca.dopo}">
+            <mi:MaterialIcon Width="18" Height="18" Kind="ChevronRight" />
+         </Button>
+         <Button Margin="6,0,0,0"
+            AutomationProperties.Name="{loc:T regolazione.ricerca.prima}"
+            Classes="icona strumento"
+            Command="{Binding PrimaCommand}"
+            DockPanel.Dock="Right"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.ricerca.prima}">
+            <mi:MaterialIcon Width="18" Height="18" Kind="ChevronLeft" />
+         </Button>
+         <Button HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Center"
+            Command="{Binding CaricaCommand}"
+            Content="{loc:T regolazione.ricerca.carica.pulsante}"
+            IsEnabled="{Binding Puo}"
+            ToolTip.Tip="{loc:T regolazione.ricerca.carica.suggerimento}" />
+      </DockPanel>
+
+      <TextBlock Classes="secondario"
+         FontSize="12"
+         Text="{Binding Descrizione}"
+         TextWrapping="Wrap" />
+
+      <CheckBox MinHeight="22"
+         Content="{loc:T regolazione.ricerca.dithering}"
+         FontSize="12"
+         IsChecked="{Binding Dithering}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Placement="Left"
+         ToolTip.Tip="{loc:T regolazione.ricerca.dithering.suggerimento}" />
+
+      <Grid Classes="ordine" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" ToolTip.Tip="{Binding SuggerimentoDati}">
+         <TextBlock Text="{loc:T regolazione.ricerca.dati}" />
+         <RadioButton Grid.Column="1"
+            Content="RGB"
+            GroupName="dati"
+            IsChecked="{Binding DatiRgb}"
+            IsEnabled="{Binding PuoOrdine}" />
+         <RadioButton Grid.Column="2"
+            Content="BGR"
+            GroupName="dati"
+            IsChecked="{Binding DatiBgr}"
+            IsEnabled="{Binding PuoOrdine}" />
+      </Grid>
+      <Grid Classes="ordine" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" ToolTip.Tip="{Binding SuggerimentoTabella}">
+         <TextBlock Text="{loc:T regolazione.ricerca.tabella}" />
+         <RadioButton Grid.Column="1"
+            Content="RGB"
+            GroupName="tabella"
+            IsChecked="{Binding TabellaRgb}"
+            IsEnabled="{Binding PuoOrdine}" />
+         <RadioButton Grid.Column="2"
+            Content="BGR"
+            GroupName="tabella"
+            IsChecked="{Binding TabellaBgr}"
+            IsEnabled="{Binding PuoOrdine}" />
+      </Grid>
+   </StackPanel>
+</UserControl>

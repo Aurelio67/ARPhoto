@@ -19,6 +19,13 @@ public abstract record RegolazioneLivello : RiempimentoLivello
    /// <summary>Il cambio dei colori, che Skia applica a quelli non premoltiplicati; il risultato è senza trasparenza</summary>
    public abstract SKColorFilter Filtro();
 
+   /// <summary>Quei colori, cambiati. Chi ha bisogno di sapere anche in che punto è fa a meno del filtro</summary>
+   public virtual SKShader Applica(SKShader colori)
+   {
+      using SKColorFilter cambia = Filtro();
+      return colori.WithColorFilter(cambia);
+   }
+
    /// <summary>I pixel che un'altra regolazione del documento ha già: sono tutti uguali, e una bitmap basta per tutte. null = non ce n'è</summary>
    public static SKBitmap? Pronti(StatoDocumento stato) => stato.Livelli.FirstOrDefault(l => l.Contenuto is RegolazioneLivello)?.Pixel;
 

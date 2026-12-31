@@ -49,6 +49,7 @@ internal static class NomiRegolazioni
       BiancoENero => _icone["biancoENero"],
       FiltroFotografico => _icone["filtroFotografico"],
       MiscelatoreCanale => _icone["miscelatoreCanale"],
+      RicercaColore => _icone["ricercaColore"],
       _ => MaterialIconKind.Tune
    };
 
@@ -64,6 +65,7 @@ internal static class NomiRegolazioni
       BiancoENero => Lingua.Istanza.T("regolazione.biancoNero", "Bianco e nero"),
       FiltroFotografico => Lingua.Istanza.T("regolazione.filtro", "Filtro fotografico"),
       MiscelatoreCanale => Lingua.Istanza.T("regolazione.miscelatore", "Miscelatore canale"),
+      RicercaColore => Lingua.Istanza.T("regolazione.ricerca", "Ricerca colore"),
       _ => string.Empty
    };
 
@@ -80,6 +82,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.biancoENero" => BiancoENero.Neutri,
       "layer.newAdjustmentLayer.filtroFotografico" => FiltroFotografico.Neutri,
       "layer.newAdjustmentLayer.miscelatoreCanale" => MiscelatoreCanale.Neutri,
+      "layer.newAdjustmentLayer.ricercaColore" => RicercaColore.Neutri,
       _ => null
    };
 
@@ -126,6 +129,7 @@ internal static class NomiRegolazioni
       BiancoENero => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Bianco e nero {0}", "Black & White {0}"),
       FiltroFotografico => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Filtro fotografico {0}", "Photo Filter {0}"),
       MiscelatoreCanale => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Miscelatore canale {0}", "Channel Mixer {0}"),
+      RicercaColore => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Ricerca colore {0}", "Color Lookup {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -153,6 +157,14 @@ internal static class NomiRegolazioni
       MiscelatoreCanale { Neutra: true } => Lingua.Istanza.T("regolazione.miscelatore.neutro", "Miscelatore canale: valori di partenza"),
       MiscelatoreCanale { Monocromatico: true } grigio => Valori(Lingua.Istanza.T("regolazione.miscelatore.grigio", "Grigio"), grigio.Rosso),
       MiscelatoreCanale miscele => string.Join(" · ", new[] { CanaleToni.Rosso, CanaleToni.Verde, CanaleToni.Blu }.Where(c => miscele.Di(c) != MiscelatoreCanale.Neutri.Di(c)).Select(c => Valori(Canale(c), miscele.Di(c)))),
+      RicercaColore { Tabella: null } => Lingua.Istanza.T("regolazione.ricerca.neutra", "Ricerca colore: nessuna tabella"),
+      RicercaColore ricerca => string.Join(" · ", new[]
+      {
+         Lingua.Istanza.F("regolazione.ricerca.valori", RicercaRegolazioneViewModel.NomeDi(ricerca.Tabella)),
+         ricerca.Dithering ? null : Lingua.Istanza.T("regolazione.ricerca.valori.senzaDithering", "senza dithering"),
+         ricerca.DatiBgr ? Lingua.Istanza.T("regolazione.ricerca.valori.dati", "dati BGR") : null,
+         ricerca.TabellaRgb ? Lingua.Istanza.T("regolazione.ricerca.valori.tabella", "tabella RGB") : null
+      }.OfType<string>()),
       _ => Nome(regolazione)
    };
 
@@ -168,6 +180,7 @@ internal static class NomiRegolazioni
       BiancoENero => Lingua.Istanza.T("regolazione.biancoNero.nome", "Bianco e nero {0}"),
       FiltroFotografico => Lingua.Istanza.T("regolazione.filtro.nome", "Filtro fotografico {0}"),
       MiscelatoreCanale => Lingua.Istanza.T("regolazione.miscelatore.nome", "Miscelatore canale {0}"),
+      RicercaColore => Lingua.Istanza.T("regolazione.ricerca.nome", "Ricerca colore {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -183,6 +196,7 @@ internal static class NomiRegolazioni
       BiancoENero => Lingua.Istanza.T("cronologia.nuovoBiancoENero", "Nuovo bianco e nero"),
       FiltroFotografico => Lingua.Istanza.T("cronologia.nuovoFiltroFotografico", "Nuovo filtro fotografico"),
       MiscelatoreCanale => Lingua.Istanza.T("cronologia.nuovoMiscelatore", "Nuovo miscelatore canale"),
+      RicercaColore => Lingua.Istanza.T("cronologia.nuovaRicerca", "Nuova ricerca colore"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -198,6 +212,7 @@ internal static class NomiRegolazioni
       BiancoENero => Lingua.Istanza.T("cronologia.modificaBiancoENero", "Modifica bianco e nero"),
       FiltroFotografico => Lingua.Istanza.T("cronologia.modificaFiltroFotografico", "Modifica filtro fotografico"),
       MiscelatoreCanale => Lingua.Istanza.T("cronologia.modificaMiscelatore", "Modifica miscelatore canale"),
+      RicercaColore => Lingua.Istanza.T("cronologia.modificaRicerca", "Modifica ricerca colore"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

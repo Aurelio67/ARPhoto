@@ -47,6 +47,9 @@ public sealed class OpzioniRegolazioni
    /// <summary>I valori del Miscelatore canale salvati dall'utente</summary>
    public List<PredefinitoMiscela> PredefinitiMiscela { get; set; } = [];
 
+   /// <summary>Le tabelle di Ricerca colore salvate dall'utente. Si cambiano con <see cref="Servizi.ArchivioTabelle.Aggiorna"/></summary>
+   public List<PredefinitoRicerca> PredefinitiRicerca { get; set; } = [];
+
    /// <summary>Selezionando un Bianco e nero si accende subito lo strumento che lo regola sull'immagine</summary>
    public bool BiancoENeroSullImmagine { get; set; }
 

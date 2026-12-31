@@ -445,7 +445,7 @@ public partial class MainWindow : Window
       string testo = Lingua.Istanza.T(regolazione.Chiave + ".file");
       if (nome is null)
       {
-         IReadOnlyList<IStorageFile> scelti = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = titolo, FileTypeFilter = [Tipo([.. regolazione.Estensioni])] });
+         IReadOnlyList<IStorageFile> scelti = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = titolo, FileTypeFilter = [.. regolazione.TipiDaLeggere.Select(t => Tipo(t.Testo, [.. t.Estensioni]))] });
          return scelti.Count == 0 ? null : scelti[0].TryGetLocalPath();
       }
 
@@ -454,11 +454,11 @@ public partial class MainWindow : Window
       IStorageFile? scelto = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
       {
          Title = titolo, SuggestedFileName = string.Concat(nome.Split(Path.GetInvalidFileNameChars())), DefaultExtension = prima,
-         FileTypeChoices = [.. regolazione.Estensioni.OrderBy(e => e != prima).Select(e => Tipo(e))], ShowOverwritePrompt = true
+         FileTypeChoices = [.. regolazione.Estensioni.OrderBy(e => e != prima).Select(e => Tipo(testo, e))], ShowOverwritePrompt = true
       });
       return scelto?.TryGetLocalPath();
 
-      FilePickerFileType Tipo(params string[] estensioni)
+      static FilePickerFileType Tipo(string testo, params string[] estensioni)
       {
          string[] modelli = [.. estensioni.Select(e => "*." + e)];
          return new(testo + " (" + string.Join(", ", modelli) + ")") { Patterns = modelli };

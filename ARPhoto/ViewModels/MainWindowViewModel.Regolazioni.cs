@@ -46,6 +46,7 @@ public sealed partial class MainWindowViewModel
       regolazione.Filtro.Salvati = () => OpzioniRegolazioni.PredefinitiFiltro.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Filtro.ChiediColore = (prima, titolo, prova) => RichiestaColoreTinte?.Invoke(prima, titolo, prova) ?? Task.FromResult<Avalonia.Media.Color?>(null);
       regolazione.Miscelatore.Salvati = () => OpzioniRegolazioni.PredefinitiMiscela.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
+      regolazione.Ricerca.Salvati = () => OpzioniRegolazioni.PredefinitiRicerca.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Tonalita.SubitoSullImmagine = () => OpzioniRegolazioni.TonalitaSullImmagine;
       regolazione.Tonalita.ChiediColore = (prima, titolo, prova) => RichiestaColoreTinte?.Invoke(prima, titolo, prova) ?? Task.FromResult<Avalonia.Media.Color?>(null);
       regolazione.Curve.Vista = () => OpzioniRegolazioni.Curve;
@@ -73,7 +74,8 @@ public sealed partial class MainWindowViewModel
       switch (funzione.Id)
       {
          case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve" or "layer.newAdjustmentLayer.esposizione" or "layer.newAdjustmentLayer.vividezza"
-              or "layer.newAdjustmentLayer.tonalitaSaturazione" or "layer.newAdjustmentLayer.bilanciamentoColore" or "layer.newAdjustmentLayer.biancoENero" or "layer.newAdjustmentLayer.filtroFotografico" or "layer.newAdjustmentLayer.miscelatoreCanale":
+              or "layer.newAdjustmentLayer.tonalitaSaturazione" or "layer.newAdjustmentLayer.bilanciamentoColore" or "layer.newAdjustmentLayer.biancoENero" or "layer.newAdjustmentLayer.filtroFotografico" or "layer.newAdjustmentLayer.miscelatoreCanale"
+              or "layer.newAdjustmentLayer.ricercaColore":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":
@@ -118,6 +120,9 @@ public sealed partial class MainWindowViewModel
             return true;
          case string id when id.StartsWith("layer.adjustment.mixer.", StringComparison.Ordinal):
             EseguiMiscelatore(id);
+            return true;
+         case string id when id.StartsWith("layer.adjustment.lookup.", StringComparison.Ordinal):
+            EseguiRicerca(id);
             return true;
          case string id when id.StartsWith("layer.adjustment.curve.", StringComparison.Ordinal):
             EseguiCurve(id);
@@ -276,6 +281,12 @@ public sealed partial class MainWindowViewModel
    {
       if (DocumentoPerCronologia is not DocumentoViewModel documento || RegolazioniDaCambiare(documento) is not { Count: > 0 } indici)
       {
+         return;
+      }
+
+      if (_factory.Proprieta.Regolazione.Ricerca.Ha)
+      {
+         Messaggio = Lingua.Istanza.T("regolazione.ricerca.auto", "Ricerca colore non ha valori automatici: i colori li dice la tabella");
          return;
       }
 

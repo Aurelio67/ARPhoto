@@ -311,6 +311,20 @@ internal static partial class FormatoPsd
          s.Byte([valore ? (byte)1 : (byte)0]);
       }
 
+      public void Testo(string chiave, string testo)
+      {
+         Voce(chiave, "TEXT"u8);
+         s.Unicode(testo + "\0");
+      }
+
+      /// <summary>Un file intero dentro il descrittore</summary>
+      public void Dati(string chiave, byte[] dati)
+      {
+         Voce(chiave, "tdta"u8);
+         s.U32((uint)dati.Length);
+         s.Byte(dati);
+      }
+
       public void Intero(string chiave, int valore)
       {
          Voce(chiave, "long"u8);
