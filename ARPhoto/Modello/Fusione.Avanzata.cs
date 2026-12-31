@@ -313,7 +313,7 @@ public static partial class Fusione
          return;
       }
 
-      Livello libero = livello with { Avanzata = livello.Avanzata.SenzaSoglieSotto with { Canali = CanaliFusione.Tutti } };
+      Livello libero = livello with { Avanzata = livello.Avanzata.SenzaSoglieSotto() with { Canali = CanaliFusione.Tutti } };
       _originali.Add(libero, livello);
       using ColoriDelGruppo? colori = ConColoriDelGruppo(livello) ? new(livello, sotto, gia) : null;
       bool incontro = colori is null && ConIncontro(livello);
@@ -568,7 +568,7 @@ public static partial class Fusione
       //Il riempimento e le soglie del livello di un gruppo che attraversa velano il suo contenuto, non gli effetti che ha sopra
       using SKImage velato = foglio.AParte(null, t =>
       {
-         Vela(t, dopo, unitoSopra, insieme, soglieAllaFine ? fondo with { Avanzata = fondo.Avanzata.SenzaSoglieSotto } : fondo);
+         Vela(t, dopo, unitoSopra, insieme, soglieAllaFine ? fondo with { Avanzata = fondo.Avanzata.SenzaSoglieSotto() } : fondo);
          DisegnaSopra(t, fondo, ritaglio: false);
       });
       Conclude(foglio, fondo, prima, velato, partenza, formaInsieme, destinazione, coperto: coperto, ombrato: ombrato);
@@ -579,7 +579,7 @@ public static partial class Fusione
          {
             //I suoi livelli si mescolano con quello che c'era prima dell'ombra del gruppo. I bordi da togliere sono quelli del contenuto: la maschera del gruppo arriva dopo
             using SKImage bordi = foglio.AParte(null, t => DisegnaGruppo(t, livelli, da, posto, destinazione, null));
-            Livello gruppo = insieme ? fondo : fondo with { Avanzata = fondo.Avanzata.SenzaSoglieSotto };
+            Livello gruppo = insieme ? fondo : fondo with { Avanzata = fondo.Avanzata.SenzaSoglieSotto() };
             bool dentro = !insieme && fondo.Avanzata.EffettiInsieme && fondo.Effetti.SiVedono;
             if (!dentro)
             {

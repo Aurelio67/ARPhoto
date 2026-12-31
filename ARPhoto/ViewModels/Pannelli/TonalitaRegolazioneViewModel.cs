@@ -73,7 +73,7 @@ public sealed partial class TonalitaRegolazioneViewModel : ParteRegolazioneViewM
    protected override RegolazioneLivello Neutri => TonalitaColori.Neutri;
 
    //I valori che adesso non servono, cioè quelli di Colora o quelli delle fasce, non contano
-   protected override bool Stessi(RegolazioneLivello uno, RegolazioneLivello altro) => uno is TonalitaColori a && altro is TonalitaColori b && a.InUso.Equals(b.InUso);
+   protected override bool Stessi(RegolazioneLivello uno, RegolazioneLivello altro) => uno is TonalitaColori a && altro is TonalitaColori b && a.InUso().Equals(b.InUso());
 
    protected override IEnumerable<(string Chiave, RegolazioneLivello Valori)> Pronti => TonalitaColori.Predefiniti.Select(p => (p.Chiave, (RegolazioneLivello)p.Valori));
 

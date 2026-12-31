@@ -54,8 +54,8 @@ public sealed record FusioneAvanzata
    /// <summary>Una soglia guarda i colori che ci sono sotto</summary>
    public bool ConSoglieSotto => Enum.GetValues<CanaleFondiSe>().Any(c => Soglie(c, sotto: true) != SoglieFusione.Piene);
 
-   /// <summary>Le stesse opzioni, ma senza le soglie sui colori di quello che c'è sotto</summary>
-   public FusioneAvanzata SenzaSoglieSotto => this with { GrigioSotto = SoglieFusione.Piene, RossoSotto = SoglieFusione.Piene, VerdeSotto = SoglieFusione.Piene, BluSotto = SoglieFusione.Piene };
+   /// <summary>Le stesse opzioni, ma senza le soglie sui colori di quello che c'è sotto. Non è una proprietà: il testo del record la scriverebbe senza finire mai</summary>
+   public FusioneAvanzata SenzaSoglieSotto() => this with { GrigioSotto = SoglieFusione.Piene, RossoSotto = SoglieFusione.Piene, VerdeSotto = SoglieFusione.Piene, BluSotto = SoglieFusione.Piene };
 
    public SoglieFusione Soglie(CanaleFondiSe canale, bool sotto) => (canale, sotto) switch
    {

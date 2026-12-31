@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text;
 using SkiaSharp;
 
 namespace ARPhoto.Modello;
@@ -28,6 +29,9 @@ public abstract record RegolazioneLivello : RiempimentoLivello
       pixel.Erase(SKColors.Black);
       return pixel;
    }
+
+   //Il testo di un record scrive tutte le proprietà: con Ripristinata, che ne ha una sua, non finirebbe mai
+   protected override bool PrintMembers(StringBuilder builder) => base.PrintMembers(builder);
 }
 
 /// <summary>

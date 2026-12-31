@@ -1888,7 +1888,7 @@ Modifica(documento, nome, "layer.layerStyle.opzioniDiFusione", s => StileLivello
 |---|---|
 | Canali esclusi | Resta il valore premoltiplicato di sotto; l'alfa è il massimo dei due |
 | Soglie | Nero `(v − da + 1) / (a − da + 1)`, bianco `(a − v + 1) / (a − da + 1)`, tenuti fra 0 e 1 e arrotondati in basso a 1/255. Si prende il minore dei due; il maggiore, se il nero supera il bianco. Grigio = `(4915 R + 9667 G + 1802 B + 8192) / 16384` |
-| Soglie del livello sottostante | Dove sotto è trasparente non contano; dentro una maschera di ritaglio contano per intero. Con i ritagliati non insieme velano anche loro: `coperto` le porta alla fine, in `ConForma`. Per un gruppo che attraversa il suo contenuto si prepara con `SenzaSoglieSotto`, altrimenti conterebbero due volte |
+| Soglie del livello sottostante | Dove sotto è trasparente non contano; dentro una maschera di ritaglio contano per intero. Con i ritagliati non insieme velano anche loro: `coperto` le porta alla fine, in `ConForma`. Per un gruppo che attraversa il suo contenuto si prepara con `SenzaSoglieSotto()`, altrimenti conterebbero due volte |
 | Soglie del livello sottostante, in un gruppo che attraversa con effetti o foratura | Velano anche gli effetti, la traccia e il buco: arrivano alla fine per tutto (`soglieAllaFine`), e il contenuto si prepara senza. Le soglie del gruppo stesso e il riempimento velano invece solo il contenuto |
 | Soglie *Questo livello* di un gruppo che attraversa | Guardano i colori del gruppo già mescolati con quello che c'è sotto, con i ritagliati e gli effetti interni se ne fanno parte, non quelli del gruppo da solo |
 | Soglie del livello con gli otto metodi del § 9.25 | Agiscono come il riempimento, punto per punto: `pieno · mostrato(s)` ammorbidisce il colore (`ElementoConSoglie`, `LivelloPienoConSoglie`, con `MescolaTratti`). Quelle di sotto agiscono sempre come l'opacità |
@@ -2817,6 +2817,8 @@ public abstract record RegolazioneLivello : RiempimentoLivello
    public abstract SKColorFilter Filtro();                    //il cambio dei colori
 }
 ```
+
+`ToString()` di un record scrive tutte le sue proprietà pubbliche, e una dello stesso tipo, come `Ripristinata`, lo farebbe richiamare senza fine. Per questo `RegolazioneLivello` riscrive `PrintMembers` e la lascia fuori; in una regolazione nuova, un valore calcolato dello stesso tipo si scrive come metodo (`TonalitaColori.InUso()`, e fuori dalle regolazioni `FusioneAvanzata.SenzaSoglieSotto()`).
 
 **Nella composizione** `Fusione` prende l'immagine già fatta, la ricolora con `Filtro` rendendola opaca (`Regolati`) e la disegna come il colore di un livello ritagliato su quello che c'è. Metodo, opacità, maschera, canali e soglie valgono così senza altro codice, e la trasparenza di sotto non cambia. Casi particolari:
 

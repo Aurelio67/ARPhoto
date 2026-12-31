@@ -48,8 +48,8 @@ public sealed record TonalitaColori : RegolazioneLivello
 
    public TonalitaColori NeiLimiti() => this with { Unica = Unica.PerColora(), Tutte = Tutte.NeiLimiti(), Bande = [.. Bande.Select(b => b.NeiLimiti())] };
 
-   /// <summary>Gli stessi valori, con quelli che adesso non cambiano niente come all'inizio</summary>
-   public TonalitaColori InUso => Colora ? new() { Colora = true, Unica = Unica } : this with { Unica = Neutri.Unica };
+   /// <summary>Gli stessi valori, con quelli che adesso non cambiano niente come all'inizio. Non è una proprietà: il testo del record la scriverebbe senza finire mai</summary>
+   public TonalitaColori InUso() => Colora ? new() { Colora = true, Unica = Unica } : this with { Unica = Neutri.Unica };
 
    #region Una parte alla volta
 
