@@ -1,0 +1,62 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.ColoreRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:ColoreRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.ColoreRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button.bianco">
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="Padding" Value="8,0" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="FontWeight" Value="Normal" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button.bianco.acceso">
+         <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      </Style>
+   </UserControl.Styles>
+
+   <StackPanel Spacing="4">
+      <!--  Valori pronti  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <!--  Il colore della luce  -->
+      <pan:CampoNumericoView x:Name="Temperatura" DataContext="{Binding Temperatura}" />
+      <pan:CampoNumericoView x:Name="Tinta" DataContext="{Binding Tinta}" />
+      <Button HorizontalAlignment="Left"
+         AutomationProperties.Name="{Binding Bianco.Suggerimento}"
+         Classes="bianco"
+         Classes.acceso="{Binding Bianco.Acceso}"
+         Command="{Binding Bianco.ScegliCommand}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Tip="{Binding Bianco.Suggerimento}">
+         <StackPanel Orientation="Horizontal" Spacing="6">
+            <mi:MaterialIcon Width="16" Height="16" Kind="Eyedropper" />
+            <TextBlock VerticalAlignment="Center" Text="{loc:T regolazione.colore.bianco}" />
+         </StackPanel>
+      </Button>
+
+      <!--  Quanto sono vivi i colori  -->
+      <pan:CampoNumericoView x:Name="Vividezza" DataContext="{Binding Vividezza}" />
+      <pan:CampoNumericoView x:Name="Saturazione" DataContext="{Binding Saturazione}" />
+
+      <CheckBox MinHeight="22"
+         Content="{loc:T regolazione.luminosita.precedente}"
+         FontSize="12"
+         IsChecked="{Binding ModoPrecedente}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Placement="Left"
+         ToolTip.Tip="{loc:T regolazione.colore.precedente.suggerimento}" />
+   </StackPanel>
+</UserControl>

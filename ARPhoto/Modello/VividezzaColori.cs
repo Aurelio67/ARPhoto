@@ -11,11 +11,9 @@ public sealed record VividezzaColori(int Vividezza, int Saturazione) : Regolazio
 {
    public const int Massimo = 100;
 
-   //"v" e "s" vanno da -1 a 1. Il colore si descrive con il canale più chiaro (alto), il più scuro (basso) e quanto è saturo; quello di mezzo tiene il suo posto fra i due, così la tinta non cambia
-   private const string Conto = """
+   //"v" va da -1 a 1 e "x" è in quantità di luce. Il colore si descrive con il canale più chiaro (alto), il più scuro (basso) e quanto è saturo; quello di mezzo tiene il suo posto fra i due, così la tinta non cambia
+   internal const string Vivi = """
       uniform float v;
-      uniform float s;
-      const float curva = 563.0 / 256.0;
 
       float3 vivi(float3 x) {
          float alto = max(x.r, max(x.g, x.b)), basso = min(x.r, min(x.g, x.b)), largo = alto - basso;
@@ -40,6 +38,13 @@ public sealed record VividezzaColori(int Vividezza, int Saturazione) : Regolazio
          float fondo = nuovo * (1.0 - saturo * volte);
          return fondo + (nuovo - fondo) * (x - basso) / largo;
       }
+      """;
+
+   //"s" va da -1 a 1
+   private const string Conto = Vivi + """
+
+      uniform float s;
+      const float curva = 563.0 / 256.0;
 
       half4 main(half4 c) {
          float3 x = vivi(pow(clamp(float3(c.rgb) / max(float(c.a), 0.001), 0.0, 1.0), float3(curva)));

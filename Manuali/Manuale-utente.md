@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo** o **Luce** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo**, **Luce** o **Colore e vividezza** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo* o *Luce*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo*, *Luce* o *Colore e vividezza*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -3355,6 +3355,7 @@ Si scrivono, si cambiano con le frecce e la rotellina, o si trascinano il cursor
 - I due valori valgono per tutti i colori insieme: i canali non si scelgono, e non ci sono valori pronti.
 - Con **più regolazioni Vividezza selezionate** cambia in tutte solo il valore che si tocca.
 - In **PSD** e **PSB** resta un livello di regolazione, con i suoi due valori.
+- Nel menu **☰** *Versione del colore* la fa diventare una *Colore e vividezza*, che ha anche temperatura e tinta (§ 15.58).
 
 > [!TIP]
 > Per una foto spenta alza la vividezza e abbassa un po' la saturazione: i colori deboli escono, quelli forti non gridano.
@@ -3955,6 +3956,59 @@ L'esposizione si scrive con due decimali, gli altri sono numeri interi. Nei camp
 - Con **più livelli selezionati** ogni valore che cambi vale per tutti; un trattino dice che sono diversi fra loro.
 - In **PSD** e **PSB** resta un livello di regolazione con gli stessi sei valori. Un altro programma che li riapre fa i suoi conti: i colori sono molto vicini ma non identici, soprattutto con valori alti di *Luci*, *Ombre* e *Bianchi*. L'immagine unita dentro il file è quella che vedi in ARPhoto.
 
+### 15.58 La regolazione Colore e vividezza
+
+**Colore e vividezza** sistema i colori di una fotografia in un solo livello: toglie il giallo di una lampada o il blu dell'ombra, scalda un tramonto, accende i colori spenti. Unisce il bilanciamento del bianco e la *Vividezza* (§ 15.45). Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-colore-vividezza.png" width="95%" alt="Il paesaggio diviso a metà, prima e dopo Colore e vividezza, accanto alle sue Proprietà">
+  <br><em>Figura 15.110 — A sinistra com'era; a destra il valore pronto Tramonto: la luce è più calda e i colori sono più vivi.</em>
+</p>
+
+Appena creata non cambia niente.
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Predefinito** | I valori pronti: *Tramonto*, *Mattino*, *Togli la luce delle lampadine*, *Togli la luce dei neon*, *Scalda le foto all'ombra*, *Chiaro di luna*, *Colori vivaci*, *Natura*, *Ritratto*, *Pastello* e *Sbiadito*, e quelli salvati da te |
+| **Temperatura** | Da −100 a 100. A sinistra la luce è più **fredda**, verso il blu; a destra più **calda**, verso il giallo |
+| **Tinta** | Da −100 a 100. A sinistra va verso il **verde**, a destra verso il **magenta** |
+| **Bilanciamento del bianco** | Un contagocce che trova da solo temperatura e tinta |
+| **Vividezza** | Da −100 a 100. Accende soprattutto i colori spenti, e va piano su quelli già vivi e sulla pelle; a sinistra li smorza |
+| **Saturazione** | Da −100 a 100. Accende o spegne tutti i colori nello stesso modo; a −100 l'immagine è in bianco e nero |
+| **Usa modo precedente** | Vividezza e saturazione fanno i conti della regolazione *Vividezza*. Temperatura e tinta non cambiano |
+| **Auto** | Sceglie temperatura, tinta e vividezza guardando quello che c'è sotto, dove la maschera lo lascia vedere |
+
+I valori sono numeri interi. Nei campi le frecce e la rotellina cambiano di uno, con <kbd>Shift</kbd> di dieci; si trascinano anche il cursore e l'etichetta (§ 15.22).
+
+**Bilanciamento del bianco**
+
+1. Premi **Bilanciamento del bianco**.
+2. Clicca sull'immagine un punto che dovrebbe essere grigio o bianco: un muro, una camicia, una nuvola. Trascinando si prova.
+3. Il punto diventa grigio, e temperatura e tinta si vedono nei campi. Il contagocce resta acceso: puoi provare un altro punto. <kbd>Esc</kbd>, o di nuovo il pulsante, lo spegne.
+
+Vividezza e saturazione restano come sono. Un punto nero non dice di che colore è la luce, e la barra di stato lo avvisa. Un punto bianco bruciato è già bianco, e non cambia niente: scegline uno un po' più scuro. Se il punto è molto colorato, i valori arrivano fin dove possono.
+
+**La versione del colore.** Nel menu **☰** di *Colore e vividezza* e di *Vividezza* c'è **Versione del colore**, che passa dall'una all'altra:
+
+| Versione | Che cosa succede |
+|---|---|
+| *Colore e vividezza (consigliata)* | I conti nuovi: i colori forti restano più naturali |
+| *Colore e vividezza, modo precedente* | Una *Vividezza* che passa qui resta **identica**, e in più ha temperatura e tinta |
+| *Vividezza* | Restano vividezza e saturazione. Temperatura e tinta si perdono, e la barra di stato lo dice; <kbd>Ctrl</kbd>+<kbd>Z</kbd> le riporta |
+
+**Da sapere**
+
+- L'ordine è fisso: prima il colore della luce, poi la saturazione, poi la vividezza. Nel modo precedente la vividezza viene prima della saturazione.
+- **I grigi restano grigi** con qualunque vividezza e saturazione. Temperatura e tinta invece li colorano: servono a quello.
+- *Auto* toglie gran parte di una dominante, non tutta, e non va lontano da zero: un tramonto resta un tramonto. Per togliere tutto usa il contagocce.
+- Un valore pronto cambia tutti e quattro i numeri, ma lascia il modo che hai scelto.
+- *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41). I file hanno estensione `.arcv`.
+- Con **più livelli selezionati** ogni valore che cambi vale per tutti; un trattino dice che sono diversi fra loro.
+- In **PSD** e **PSB** resta un livello di regolazione con gli stessi valori. Un altro programma che li riapre fa i suoi conti: i colori sono molto vicini ma non identici, soprattutto con temperature forti o con colori molto accesi. L'immagine unita dentro il file è quella che vedi in ARPhoto.
+
+> [!TIP]
+> Comincia dal contagocce, su qualcosa di grigio. Poi alza un po' la vividezza e, se serve, scalda la luce di qualche punto: una foto neutra è corretta, una appena calda è più piacevole.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -4180,6 +4234,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Ciano, magenta, giallo e nero di Colore selettivo | da −100% a 100%, per ognuno dei nove gruppi |
 | Esposizione di Luce | da −5 a 5 stop, con due decimali |
 | Contrasto, luci, ombre, bianchi e neri di Luce | da −100 a 100 |
+| Temperatura, tinta, vividezza e saturazione di Colore e vividezza | da −100 a 100 |
 | Tabella di Ricerca colore | fino a 256 colori per lato |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
@@ -4192,7 +4247,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore* e di *Colore selettivo* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore*, di *Colore selettivo* e di *Colore e vividezza* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -4212,7 +4267,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.57). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.58). |
 | **Inchiostri** | Ciano, magenta, giallo e nero, i colori della stampa. Aggiungerne uno toglie luce: il ciano toglie rosso, il magenta toglie verde, il giallo toglie blu, il nero scurisce tutto (§ 15.56). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
@@ -4228,7 +4283,8 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
 | **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22), o quanto è forte un filtro fotografico (§ 15.49). |
 | **Dithering** | Un modo di arrotondare i colori che cambia un poco da un punto all'altro, così una sfumatura non si spezza in strisce (§ 15.51). |
-| **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§§ 15.47, 15.49 e 15.50). |
+| **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§§ 15.47, 15.49, 15.50 e 15.58). |
+| **Temperatura** | Quanto una luce è calda (gialla) o fredda (blu). Insieme alla tinta, dal verde al magenta, dice di che colore è il bianco (§ 15.58). |
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
 | **Metodo di fusione** | Il modo in cui i colori di un livello si mescolano con quelli sotto. |
@@ -4266,6 +4322,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Sessantaquattresima edizione: la regolazione Colore e vividezza (§ 15.58, figura 15.110) e la *Versione del colore* di Vividezza (§ 15.45); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantatreesima edizione: la regolazione Luce (§ 15.57, figura 15.109) e la *Versione della luce* di Luminosità/contrasto; §§ 15.40 e 15.42, limiti e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantaduesima edizione: la regolazione Colore selettivo (§ 15.56, figura 15.108); §§ 15.40 e 15.42, *Ripristina solo questo canale o colore* (§§ 15.43 e 15.50), scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantunesima edizione: la regolazione Mappa sfumatura (§ 15.55, figura 15.107); §§ 15.40 e 15.42 aggiornati; figure 15.90 e 15.93 rifatte. |

@@ -53,6 +53,9 @@ public sealed class OpzioniRegolazioni
    /// <summary>I valori di Colore selettivo salvati dall'utente</summary>
    public List<PredefinitoSelettivo> PredefinitiSelettivo { get; set; } = [];
 
+   /// <summary>I valori di Colore e vividezza salvati dall'utente</summary>
+   public List<PredefinitoColore> PredefinitiColore { get; set; } = [];
+
    /// <summary>Selezionando un Bianco e nero si accende subito lo strumento che lo regola sull'immagine</summary>
    public bool BiancoENeroSullImmagine { get; set; }
 

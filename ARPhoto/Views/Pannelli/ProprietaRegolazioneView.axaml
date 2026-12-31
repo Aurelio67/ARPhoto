@@ -165,6 +165,8 @@
       <pan:MappaRegolazioneView x:Name="Mappa" DataContext="{Binding Mappa}" IsVisible="{Binding Ha}" />
       <pan:SelettivoRegolazioneView x:Name="Selettivo" DataContext="{Binding Selettivo}" IsVisible="{Binding Ha}" />
 
+      <pan:ColoreRegolazioneView x:Name="Colore" DataContext="{Binding Colore}" IsVisible="{Binding Ha}" />
+
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>
          <Button Classes="icona piccola"

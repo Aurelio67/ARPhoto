@@ -280,6 +280,9 @@ internal static partial class FormatoPsd
    //Le voci di un descrittore
    private sealed class Descrittore(Scrittore s)
    {
+      /// <summary>La tinta di Colore e vividezza: ha quattro lettere, ma è un nome intero e non un codice</summary>
+      public const string Tinta = "tint";
+
       public void Inizio(string classe, int voci)
       {
          s.Unicode("\0");
@@ -488,9 +491,10 @@ internal static partial class FormatoPsd
          s.Byte(tipo);
       }
 
+      //Un codice di quattro lettere non ha la lunghezza davanti; un nome intero che ne ha quattro sì, altrimenti chi legge non lo riconosce
       private void Chiave(string testo)
       {
-         s.U32(testo.Length == 4 ? 0 : (uint)testo.Length);
+         s.U32(testo.Length == 4 && testo != Tinta ? 0 : (uint)testo.Length);
          s.Byte(Encoding.ASCII.GetBytes(testo));
       }
 

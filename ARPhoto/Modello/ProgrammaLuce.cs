@@ -16,9 +16,9 @@ internal sealed class ProgrammaLuce : IEquatable<ProgrammaLuce>
    //Le luci della prima tabella vanno da 2 alla meno 24 a 1, e gli stop della seconda da -24 a 12
    private const double MinimaLuce = -24, MinimoStop = -24, MassimoStop = 12;
 
-   //Dai colori dell'immagine a quelli larghi, e ritorno; ogni riga somma a 1, così un grigio resta un grigio
-   private static readonly double[] _larghi = [0.5293459267, 0.3300727994, 0.140581274, 0.0983743425, 0.873461024, 0.0281646335, 0.0168832176, 0.1176724712, 0.8654443111];
-   private static readonly double[] _stretti = Inversa(_larghi);
+   //Dai colori dell'immagine a quelli larghi, e ritorno; ogni riga somma a 1, così un grigio resta un grigio. Li usa anche ProgrammaColore
+   internal static readonly double[] Larghi = [0.5293459267, 0.3300727994, 0.140581274, 0.0983743425, 0.873461024, 0.0281646335, 0.0168832176, 0.1176724712, 0.8654443111];
+   private static readonly double[] _stretti = Inversa(Larghi);
 
    private const string Conto = """
       uniform shader luci;
@@ -145,7 +145,7 @@ internal sealed class ProgrammaLuce : IEquatable<ProgrammaLuce>
 
    /// <summary>Un colore dell'immagine, già in luce, nei colori larghi</summary>
    public static double[] InLarghi(double r, double g, double b) =>
-      [(_larghi[0] * r) + (_larghi[1] * g) + (_larghi[2] * b), (_larghi[3] * r) + (_larghi[4] * g) + (_larghi[5] * b), (_larghi[6] * r) + (_larghi[7] * g) + (_larghi[8] * b)];
+      [(Larghi[0] * r) + (Larghi[1] * g) + (Larghi[2] * b), (Larghi[3] * r) + (Larghi[4] * g) + (Larghi[5] * b), (Larghi[6] * r) + (Larghi[7] * g) + (Larghi[8] * b)];
 
    /// <summary>Un'immagine di numeri con la virgola, quattro per punto</summary>
    public static SKImage Numeri(float[] numeri, int larghezza, int altezza)
@@ -160,7 +160,7 @@ internal sealed class ProgrammaLuce : IEquatable<ProgrammaLuce>
       string testo = Conto.Replace("DIRETTA", Vero(p.Item1)).Replace("VICINI", Vero(p.Item2)).Replace("BAGLIORE", Vero(p.Item3)).Replace("MEZZO", Vero(p.Item4)).Replace("FINE", Vero(p.Item5))
          .Replace("MINIMALUCE", Numero(MinimaLuce)).Replace("PASSILUCE", Numero((Largo - 1) / -MinimaLuce)).Replace("MINIMOSTOP", Numero(MinimoStop)).Replace("PASSISTOP", Numero((Largo - 1) / (MassimoStop - MinimoStop)))
          .Replace("ULTIMO", Numero(Largo - 1.001)).Replace("NERO", Numero(ContoLuce.Nero)).Replace("PESI", Tre(ScenaLuce.Pesi, 0))
-         .Replace("LARGHI0", Tre(_larghi, 0)).Replace("LARGHI1", Tre(_larghi, 1)).Replace("LARGHI2", Tre(_larghi, 2))
+         .Replace("LARGHI0", Tre(Larghi, 0)).Replace("LARGHI1", Tre(Larghi, 1)).Replace("LARGHI2", Tre(Larghi, 2))
          .Replace("STRETTI0", Tre(_stretti, 0)).Replace("STRETTI1", Tre(_stretti, 1)).Replace("STRETTI2", Tre(_stretti, 2)), errori;
       return (p.Item6 ? SKRuntimeEffect.CreateShader(testo + SulPosto, out errori) : SKRuntimeEffect.CreateColorFilter(testo + InFiltro, out errori)) ?? throw new InvalidOperationException(errori);
 
@@ -171,7 +171,7 @@ internal sealed class ProgrammaLuce : IEquatable<ProgrammaLuce>
       static string Tre(double[] v, int riga) => string.Join(", ", v.Skip(riga * 3).Take(3).Select(Numero));
    });
 
-   private static double[] Inversa(double[] m)
+   internal static double[] Inversa(double[] m)
    {
       double a = (m[4] * m[8]) - (m[5] * m[7]), b = (m[5] * m[6]) - (m[3] * m[8]), c = (m[3] * m[7]) - (m[4] * m[6]), tutto = (m[0] * a) + (m[1] * b) + (m[2] * c);
       return

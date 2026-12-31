@@ -56,6 +56,7 @@ internal static class NomiRegolazioni
       MappaSfumatura => _icone["mappaSfumatura"],
       ColoreSelettivo => _icone["coloreSelettivo"],
       LuceImmagine => _icone["light"],
+      ColoreVividezza => _icone["colorVibrance"],
       _ => MaterialIconKind.Tune
    };
 
@@ -78,6 +79,7 @@ internal static class NomiRegolazioni
       MappaSfumatura => Lingua.Istanza.T("regolazione.mappa", "Mappa sfumatura"),
       ColoreSelettivo => Lingua.Istanza.T("regolazione.selettivo", "Colore selettivo"),
       LuceImmagine => Lingua.Istanza.T("regolazione.luce", "Luce"),
+      ColoreVividezza => Lingua.Istanza.T("regolazione.colore", "Colore e vividezza"),
       _ => string.Empty
    };
 
@@ -101,6 +103,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.mappaSfumatura" => MappaSfumatura.Iniziale,
       "layer.newAdjustmentLayer.coloreSelettivo" => ColoreSelettivo.Iniziale,
       "layer.newAdjustmentLayer.light" => LuceImmagine.Neutre,
+      "layer.newAdjustmentLayer.colorVibrance" => ColoreVividezza.Neutri,
       _ => null
    };
 
@@ -154,6 +157,7 @@ internal static class NomiRegolazioni
       MappaSfumatura => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Mappa sfumatura {0}", "Gradient Map {0}"),
       ColoreSelettivo => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Colore selettivo {0}", "Selective Color {0}"),
       LuceImmagine => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luce {0}", "Light {0}"),
+      ColoreVividezza => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Colore e vividezza {0}", "Color and Vibrance {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -212,6 +216,15 @@ internal static class NomiRegolazioni
          luce.Bianchi == 0 ? null : Lingua.Istanza.F("regolazione.luce.valori.bianchi", luce.Bianchi),
          luce.Neri == 0 ? null : Lingua.Istanza.F("regolazione.luce.valori.neri", luce.Neri)
       }.OfType<string>()),
+      ColoreVividezza { Neutra: true } => Lingua.Istanza.T("regolazione.colore.neutro", "Colore e vividezza: valori di partenza"),
+      ColoreVividezza colore => string.Join(" · ", new[]
+      {
+         colore.Temperatura == 0 ? null : Lingua.Istanza.F("regolazione.colore.valori.temperatura", colore.Temperatura),
+         colore.Tinta == 0 ? null : Lingua.Istanza.F("regolazione.colore.valori.tinta", colore.Tinta),
+         colore.Vividezza == 0 ? null : Lingua.Istanza.F("regolazione.colore.valori.vividezza", colore.Vividezza),
+         colore.Saturazione == 0 ? null : Lingua.Istanza.F("regolazione.colore.valori.saturazione", colore.Saturazione),
+         colore.ModoPrecedente ? Lingua.Istanza.T("regolazione.luminosita.precedente.nome", "modo precedente") : null
+      }.OfType<string>()),
       _ => Nome(regolazione)
    };
 
@@ -234,6 +247,7 @@ internal static class NomiRegolazioni
       MappaSfumatura => Lingua.Istanza.T("regolazione.mappa.nome", "Mappa sfumatura {0}"),
       ColoreSelettivo => Lingua.Istanza.T("regolazione.selettivo.nome", "Colore selettivo {0}"),
       LuceImmagine => Lingua.Istanza.T("regolazione.luce.nome", "Luce {0}"),
+      ColoreVividezza => Lingua.Istanza.T("regolazione.colore.nome", "Colore e vividezza {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -256,6 +270,7 @@ internal static class NomiRegolazioni
       MappaSfumatura => Lingua.Istanza.T("cronologia.nuovaMappa", "Nuova mappa sfumatura"),
       ColoreSelettivo => Lingua.Istanza.T("cronologia.nuovoSelettivo", "Nuovo colore selettivo"),
       LuceImmagine => Lingua.Istanza.T("cronologia.nuovaLuce", "Nuova luce"),
+      ColoreVividezza => Lingua.Istanza.T("cronologia.nuovoColoreVividezza", "Nuovo colore e vividezza"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -278,6 +293,7 @@ internal static class NomiRegolazioni
       MappaSfumatura => Lingua.Istanza.T("cronologia.modificaMappa", "Modifica mappa sfumatura"),
       ColoreSelettivo => Lingua.Istanza.T("cronologia.modificaSelettivo", "Modifica colore selettivo"),
       LuceImmagine => Lingua.Istanza.T("cronologia.modificaLuce", "Modifica luce"),
+      ColoreVividezza => Lingua.Istanza.T("cronologia.modificaColoreVividezza", "Modifica colore e vividezza"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

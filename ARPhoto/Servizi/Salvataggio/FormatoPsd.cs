@@ -395,6 +395,24 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is ColoreVividezza colore)
+      {
+         //Il blocco è quello di Vividezza: i valori a zero non ci sono, e senza la scritta del modo vale quello precedente
+         (string Chiave, int Valore)[] prima = [.. new[] { ("temperature", colore.Temperatura), (Descrittore.Tinta, colore.Tinta) }.Where(v => v.Item2 != 0)],
+            dopo = [.. new[] { ("vibrance", colore.Vividezza), ("Strt", colore.Saturazione) }.Where(v => v.Item2 != 0)];
+         Descritta(e, "8BIMvibA"u8, prima.Length + dopo.Length + (colore.ModoPrecedente ? 0 : 1), d =>
+         {
+            Array.ForEach(prima, v => d.Intero(v.Chiave, v.Valore));
+            if (!colore.ModoPrecedente)
+            {
+               d.Vero("useLegacy", false);
+            }
+
+            Array.ForEach(dopo, v => d.Intero(v.Chiave, v.Valore));
+         });
+         return;
+      }
+
       if (regolazione is LuceImmagine luce)
       {
          //I valori sono solo nel descrittore: il blocco di una volta resta a zero

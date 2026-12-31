@@ -257,6 +257,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Un colore e vividezza nel pannello Proprietà</summary>
+   public static ColoreRegolazioneViewModel ColoreRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => new ColoreVividezza(20, -5, 30));
+         return regolazione.Colore;
+      }
+   }
+
    /// <summary>Una ricerca colore nel pannello Proprietà</summary>
    public static RicercaRegolazioneViewModel RicercaRegolazione
    {

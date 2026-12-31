@@ -72,7 +72,7 @@ public static class RegolazioneLivelli
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore or BiancoENero or FiltroFotografico or MiscelatoreCanale or SogliaColori or MappaSfumatura or ColoreSelettivo or LuceImmagine)
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore or BiancoENero or FiltroFotografico or MiscelatoreCanale or SogliaColori or MappaSfumatura or ColoreSelettivo or LuceImmagine or ColoreVividezza)
          {
             ToniSotto toni = (toniDi ?? Toni)(stato, indice);
             stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
@@ -91,6 +91,7 @@ public static class RegolazioneLivelli
                MappaSfumatura valori => valori.Automatica(toni.Grigi),
                ColoreSelettivo valori => ColoreSelettivo.Automatica(toni.QuasiGrigi, valori),
                LuceImmagine => LuceImmagine.Automatica(toni.Grigi),
+               ColoreVividezza valori => ColoreVividezza.Automatica(toni.QuasiGrigi, toni.Intensita, valori),
                _ => c
             });
          }

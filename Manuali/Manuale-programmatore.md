@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64, Colore e vividezza nel § 9.65.
 
 **File:**
 
@@ -3057,13 +3057,13 @@ La View dei valori pronti e dei contagocce è `CanaliRegolazioneView`: se `Canal
 
 ### 9.52 La regolazione Vividezza (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.vividezza`. *Auto*, *Ripristina* e la scelta del campo hanno i comandi del § 9.47; valori pronti, file e contagocce non ci sono.
+**ID:** `layer.newAdjustmentLayer.vividezza`. *Auto*, *Ripristina* e la scelta del campo hanno i comandi del § 9.47; valori pronti, file e contagocce non ci sono. *Versione del colore*, nel ☰, è nel § 9.65.
 
 **File:**
 
 | File | Cosa fa |
 |---|---|
-| `Modello/VividezzaColori.cs` | I due valori, il filtro e *Auto* |
+| `Modello/VividezzaColori.cs` | I due valori, il filtro e *Auto*. Il testo di `Vivi` serve anche a Colore e vividezza (§ 9.65) |
 | `Modello/ToniSotto.cs`, `RegolazioneLivelli.cs` | `Intensita`: quanti punti hanno ogni intensità di colore, per *Auto* |
 | `ViewModels/Pannelli/ProprietaRegolazioneViewModel.cs`, `Views/Pannelli/ProprietaRegolazioneView` | I due campi |
 | `Servizi/Salvataggio/FormatoPsd.cs` | Il blocco `vibA` |
@@ -3654,9 +3654,67 @@ luci e ombre → bianchi in su → esposizione → bianchi in giù → neri → 
 > [!TIP]
 > Per ricavare un conto da un altro programma servono immagini diverse fra loro. Le prime foto di prova avevano tutte sotto una scala dal nero al bianco: avevano quindi sempre un nero e un bianco pieni, e nascondevano che i *Neri* dipendono dall'immagine.
 
+### 9.65 La regolazione Colore e vividezza (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.colorVibrance`, `layer.adjustment.color.whiteBalance` (il contagocce del bianco), `.latest`, `.legacy`, `.vibrance` (la *Versione del colore*). Il modo precedente è anche `layer.adjustment.legacy`. *Auto*, *Ripristina*, valori pronti, file e contagocce sono quelli di tutte le regolazioni (§§ 9.47 e 9.48).
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/ColoreVividezza.cs` | La regolazione: quattro valori e il modo, i valori pronti, il bianco da un colore, *Auto*, il passaggio a Vividezza e ritorno |
+| `Modello/ProgrammaColore.cs` | I conti: la luce della scena, i guadagni del bianco, il programma per Skia |
+| `Modello/PredefinitoColore.cs`, `Servizi/FileColore.cs` | I valori salvati e i file `.arcv` |
+| `ViewModels/Pannelli/ColoreRegolazioneViewModel.cs`, `Views/Pannelli/ColoreRegolazioneView.axaml` | Le Proprietà |
+| `ViewModels/MainWindowViewModel.Colore.cs` | I tre comandi della versione |
+
+Il risultato dipende solo dal colore del punto, non dai vicini né dal resto dell'immagine: basta un `Filtro`, e `Fusione` non cambia.
+
+**I conti** (`ProgrammaColore`) hanno sempre quest'ordine:
+
+```text
+colori larghi → luce della scena → bianco → saturazione → vividezza → luce dell'immagine
+```
+
+| Passaggio | Come |
+|---|---|
+| Luce della scena | Una fotografia è stata resa per lo schermo: i mezzi toni sono stati alzati e le luci compresse. `Scala()` dice di quanti stop, per ogni tono. Come in `ProgrammaLuce` (§ 9.64), la curva cambia il canale più alto e il più basso e rimette in proporzione quello di mezzo |
+| Bianco | Tre guadagni su tre canali che somigliano a quelli dell'occhio (`_bianco`). Dopo, il più basso dei tre colori di un grigio non è cambiato: così i chiari non si tagliano |
+| Saturazione | Ogni canale si allontana dal grigio. Il grigio sta fra la luce della scena e quella resa (`Resa`) |
+| Vividezza | `VividezzaColori.Vivi`, lo stesso testo della regolazione Vividezza (§ 9.52), ma sulla luce della scena. Prima i valori sotto zero si tagliano |
+
+**Da temperatura e tinta al bianco.** I due numeri descrivono un bianco vero: la temperatura il calore di un corpo che emette luce, in mired (`_mired`), la tinta quanto la luce è lontana da quella linea (`_distanze`). Con tutti e due a zero è la luce D50. I due assi non si influenzano, e bastano undici punti per ognuno, uniti da una `Curva` che non sale né scende più di loro:
+
+```csharp
+double[] altro = Per(_occhio, Bianco(_aMired.In(temperatura), _aDistanza.In(tinta)));
+```
+
+**Il contagocce** fa la strada al contrario (`PerGrigio`): dal colore ai guadagni che lo rendono grigio, dai guadagni al bianco, dal bianco ai due numeri. Non cerca per tentativi. Se il colore è troppo carico i valori si fermano ai limiti.
+
+**Auto** (`Automatica`) prende i colori quasi grigi (`ToniSotto.QuasiGrigi`), trova per ognuno il bianco e fa la media. Poi la accorcia con una tangente iperbolica: vicino a zero toglie i tre quarti della dominante, e oltre 30 non va. La vividezza è quella di `VividezzaColori.Automatica`.
+
+**Il modo precedente** compone due filtri: prima temperatura e tinta con i conti nuovi, poi la Vividezza com'è sempre stata. Senza temperatura e tinta resta il filtro di Vividezza, e l'immagine è identica byte per byte.
+
+```csharp
+return SKColorFilter.CreateCompose(fuori, dentro);
+```
+
+**Nel PSD** il blocco è `vibA`, lo stesso di Vividezza, con in più `temperature`, `tint` e `useLegacy`. I valori a zero non si scrivono, e **senza `useLegacy` vale il modo precedente**: per questo il blocco di Vividezza non cambia.
+
+> [!WARNING]
+> Nei descrittori un codice di quattro lettere si scrive senza la lunghezza davanti, un nome intero con la lunghezza. `tint` ha quattro lettere ma è un nome intero: scritto come un codice, chi legge il file ignora la tinta senza dire niente. `Descrittore.Tinta` è l'eccezione. Prima di scrivere una chiave nuova di quattro lettere, guarda come sta in un file vero.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Le formule non sono scritte da nessuna parte: i numeri vengono da 36.000 colori e 2.000 grigi ridisegnati là con ogni valore. È una regolazione **molto vicina, non identica**. Scarto medio, in livelli su 255: temperatura 1,3–1,5 a 20, 2,4–2,9 a 60, 3 a 100 e 4,9 a −100; tinta 0,7 a 20, 1,5 a 60, 2,4–2,6 a 100; vividezza da 0,7 a 2,4; saturazione da 0,4 a 1,5. I grigi stanno entro 0,6 con valori normali, e con vividezza e saturazione non cambiano. Lontani sono solo i colori quasi puri, che escono da quelli dello schermo: lì si arriva a 20 e oltre. La combinazione meno precisa è saturazione in su con vividezza in giù (3,4).
+>
+> 513 PSD ridisegnati là: le 722 regolazioni si rileggono con gli stessi valori, e i 65 PSB sono uguali ai PSD. Nei 494 file senza Dissolvi, che sorteggia i punti, lo scarto medio di un file è 0,6 in quello di mezzo, sotto 2,1 in nove su dieci, e al massimo 5,6. Una foto da 21 megapixel salvata dall'app: scarto medio 0,6, massimo 10.
+>
+> 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel un livello costa circa 300 ms (6 il solo Sfondo), tre livelli 1.430.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
+
 
 ## 10. Il processo per realizzare una funzione
 
@@ -3953,6 +4011,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/MappaSfumatura.cs`, `ViewModels/Pannelli/MappaRegolazioneViewModel.cs`, `Views/Pannelli/MappaRegolazioneView.axaml`, `Views/IstogrammaToni.cs` | La regolazione Mappa sfumatura (§ 9.62) |
 | `ARPhoto/Enums/GruppoColori.cs`, `Modello/InchiostriColore.cs`, `Modello/ColoreSelettivo.cs`, `Modello/PredefinitoSelettivo.cs`, `Servizi/FileSelettivo.cs`, `ViewModels/Pannelli/SelettivoRegolazioneViewModel.cs`, `VoceGruppoColori.cs`, `Views/Pannelli/SelettivoRegolazioneView.axaml` | La regolazione Colore selettivo (§ 9.63) |
 | `ARPhoto/Modello/LuceImmagine.cs`, `Modello/ContoLuce.cs`, `Modello/ScenaLuce.cs`, `Modello/ProgrammaLuce.cs`, `ViewModels/MainWindowViewModel.Luce.cs` | La regolazione Luce (§ 9.64) |
+| `ARPhoto/Modello/ColoreVividezza.cs`, `Modello/ProgrammaColore.cs`, `Modello/PredefinitoColore.cs`, `Servizi/FileColore.cs`, `ViewModels/MainWindowViewModel.Colore.cs`, `ViewModels/Pannelli/ColoreRegolazioneViewModel.cs`, `Views/Pannelli/ColoreRegolazioneView.axaml` | La regolazione Colore e vividezza (§ 9.65) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -4001,7 +4060,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce, `regolazione.colore.` per Colore e vividezza); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -4036,6 +4095,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Colore e vividezza: § 9.65, `ColoreVividezza`, `ProgrammaColore`, `FileColore`, `VividezzaColori.Vivi`; §§ 9.47 e 9.52, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Luce: § 9.64, `LuceImmagine`, `ContoLuce`, `ScenaLuce`, `ProgrammaLuce`, `Fusione.ConLuci`, `RegolazioneLivelli.Converti`, `Applica(colori, quadro)`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Colore selettivo: § 9.63, `ColoreSelettivo`, `InchiostriColore`, `SelettivoRegolazioneViewModel`, `FileSelettivo`, blocco `selc` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Mappa sfumatura: § 9.62, `MappaSfumatura`, `MappaRegolazioneViewModel`, `IstogrammaToni`, blocco `grdm` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |
