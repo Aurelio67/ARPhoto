@@ -72,7 +72,7 @@ public static class RegolazioneLivelli
       //Dal basso: una regolazione più alta guarda anche quello che ha fatto la più bassa
       foreach (int indice in indici.Order())
       {
-         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore or BiancoENero or FiltroFotografico or MiscelatoreCanale or SogliaColori or MappaSfumatura or ColoreSelettivo or LuceImmagine or ColoreVividezza)
+         if (stato.Livelli[indice].Contenuto is LuminositaContrasto or LivelliTonali or CurveTonali or EsposizioneLuce or VividezzaColori or TonalitaColori { Colora: false } or BilanciamentoColore or BiancoENero or FiltroFotografico or MiscelatoreCanale or SogliaColori or MappaSfumatura or ColoreSelettivo or LuceImmagine or ColoreVividezza or ChiarezzaFoschia)
          {
             ToniSotto toni = (toniDi ?? Toni)(stato, indice);
             stato = RiempimentoLivelli.Cambia(stato, [indice], c => c switch
@@ -92,6 +92,7 @@ public static class RegolazioneLivelli
                ColoreSelettivo valori => ColoreSelettivo.Automatica(toni.QuasiGrigi, valori),
                LuceImmagine => LuceImmagine.Automatica(toni.Grigi),
                ColoreVividezza valori => ColoreVividezza.Automatica(toni.QuasiGrigi, toni.Intensita, valori),
+               ChiarezzaFoschia => ChiarezzaFoschia.Automatica(toni.Grigi),
                _ => c
             });
          }
@@ -208,7 +209,7 @@ public static class RegolazioneLivelli
 
    private static IReadOnlyList<Livello> Sotto(StatoDocumento stato, int indice) => Sotto(stato.Livelli, indice);
 
-   /// <summary>La pila com'è appena sotto un livello, con i gruppi che lo contengono. Dentro un gruppo che si unisce da solo conta solo il suo contenuto, e di un livello ritagliato solo il suo fondo con i ritagliati più bassi</summary>
+   /// <summary>La pila com'è appena sotto un livello, con i gruppi che lo contengono. Dentro un gruppo che si unisce da solo conta solo il suo contenuto, e di un livello ritagliato solo il suo fondo con i ritagliati più bassi, a meno che il fondo sia una regolazione</summary>
    internal static IReadOnlyList<Livello> Sotto(IReadOnlyList<Livello> livelli, int indice)
    {
       //Il gruppo sta sopra il suo contenuto, ed è meno profondo
@@ -222,15 +223,18 @@ public static class RegolazioneLivelli
          }
       }
 
-      int da = 0;
+      int da = 0, fondo = indice;
       if (livelli[indice].Ritaglio)
       {
-         int fondo = indice;
          while (fondo > 0 && (livelli[fondo].Ritaglio || livelli[fondo].Profondita != livelli[indice].Profondita))
          {
             fondo--;
          }
+      }
 
+      //Una regolazione che fa da fondo non ha pixel suoi: il ritaglio non toglie niente a quello che c'è sotto
+      if (fondo != indice && livelli[fondo].Contenuto is not RegolazioneLivello)
+      {
          da = GruppiLivelli.Inizio(livelli, fondo);
       }
       else if (contenitori.FindIndex(i => livelli[i].Metodo != MetodoFusione.Attraversa) is >= 0 and int chiuso)

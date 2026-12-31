@@ -516,7 +516,7 @@ public static partial class CatalogoFunzioni
          F("layer.newAdjustmentLayer." + Slug(_regolazioni[17]), _regolazioni[17], 5, icona: MaterialIconKind.EyedropperVariant, stato: StatoFunzione.Completata), S,
          F("layer.newAdjustmentLayer.light", "Luce…", 5, icona: MaterialIconKind.WhiteBalanceSunny, stato: StatoFunzione.Completata),
          F("layer.newAdjustmentLayer.colorVibrance", "Colore e vividezza…", 5, icona: MaterialIconKind.PaletteOutline, stato: StatoFunzione.Completata),
-         F("layer.newAdjustmentLayer.clarityDehaze", "Chiarezza e rimozione foschia…", 5),
+         F("layer.newAdjustmentLayer.clarityDehaze", "Chiarezza e rimozione foschia…", 5, icona: MaterialIconKind.WeatherFog, stato: StatoFunzione.Completata),
          F("layer.newAdjustmentLayer.grain", "Grana…", 5),
          F("layer.newAdjustmentLayer.openColorIO", "Trasformazione OpenColorIO…", 9)]),
       F("layer.contentOptions", "Opzioni contenuto livello…", 5, stato: StatoFunzione.Completata),

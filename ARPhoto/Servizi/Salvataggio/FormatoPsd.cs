@@ -413,6 +413,14 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is ChiarezzaFoschia chiarezza)
+      {
+         //I valori a zero non ci sono
+         (string Chiave, int Valore)[] numeri = [.. new[] { ("clarity", chiarezza.Chiarezza), ("dehaze", chiarezza.Foschia) }.Where(v => v.Item2 != 0)];
+         Descritta(e, "8BIMclrd"u8, numeri.Length, d => Array.ForEach(numeri, v => d.Intero(v.Chiave, v.Valore)));
+         return;
+      }
+
       if (regolazione is LuceImmagine luce)
       {
          //I valori sono solo nel descrittore: il blocco di una volta resta a zero

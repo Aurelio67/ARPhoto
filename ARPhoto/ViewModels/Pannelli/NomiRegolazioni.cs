@@ -57,6 +57,7 @@ internal static class NomiRegolazioni
       ColoreSelettivo => _icone["coloreSelettivo"],
       LuceImmagine => _icone["light"],
       ColoreVividezza => _icone["colorVibrance"],
+      ChiarezzaFoschia => _icone["clarityDehaze"],
       _ => MaterialIconKind.Tune
    };
 
@@ -80,6 +81,7 @@ internal static class NomiRegolazioni
       ColoreSelettivo => Lingua.Istanza.T("regolazione.selettivo", "Colore selettivo"),
       LuceImmagine => Lingua.Istanza.T("regolazione.luce", "Luce"),
       ColoreVividezza => Lingua.Istanza.T("regolazione.colore", "Colore e vividezza"),
+      ChiarezzaFoschia => Lingua.Istanza.T("regolazione.chiarezza", "Chiarezza e rimozione foschia"),
       _ => string.Empty
    };
 
@@ -104,6 +106,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.coloreSelettivo" => ColoreSelettivo.Iniziale,
       "layer.newAdjustmentLayer.light" => LuceImmagine.Neutre,
       "layer.newAdjustmentLayer.colorVibrance" => ColoreVividezza.Neutri,
+      "layer.newAdjustmentLayer.clarityDehaze" => ChiarezzaFoschia.Neutri,
       _ => null
    };
 
@@ -158,6 +161,7 @@ internal static class NomiRegolazioni
       ColoreSelettivo => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Colore selettivo {0}", "Selective Color {0}"),
       LuceImmagine => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luce {0}", "Light {0}"),
       ColoreVividezza => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Colore e vividezza {0}", "Color and Vibrance {0}"),
+      ChiarezzaFoschia => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Chiarezza e rimozione foschia {0}", "Clarity and Dehaze {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -225,6 +229,12 @@ internal static class NomiRegolazioni
          colore.Saturazione == 0 ? null : Lingua.Istanza.F("regolazione.colore.valori.saturazione", colore.Saturazione),
          colore.ModoPrecedente ? Lingua.Istanza.T("regolazione.luminosita.precedente.nome", "modo precedente") : null
       }.OfType<string>()),
+      ChiarezzaFoschia { Neutra: true } => Lingua.Istanza.T("regolazione.chiarezza.neutra", "Chiarezza e rimozione foschia: valori di partenza"),
+      ChiarezzaFoschia chiarezza => string.Join(" · ", new[]
+      {
+         chiarezza.Chiarezza == 0 ? null : Lingua.Istanza.F("regolazione.chiarezza.valori.chiarezza", chiarezza.Chiarezza),
+         chiarezza.Foschia == 0 ? null : Lingua.Istanza.F("regolazione.chiarezza.valori.foschia", chiarezza.Foschia)
+      }.OfType<string>()),
       _ => Nome(regolazione)
    };
 
@@ -248,6 +258,7 @@ internal static class NomiRegolazioni
       ColoreSelettivo => Lingua.Istanza.T("regolazione.selettivo.nome", "Colore selettivo {0}"),
       LuceImmagine => Lingua.Istanza.T("regolazione.luce.nome", "Luce {0}"),
       ColoreVividezza => Lingua.Istanza.T("regolazione.colore.nome", "Colore e vividezza {0}"),
+      ChiarezzaFoschia => Lingua.Istanza.T("regolazione.chiarezza.nome", "Chiarezza e rimozione foschia {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -271,6 +282,7 @@ internal static class NomiRegolazioni
       ColoreSelettivo => Lingua.Istanza.T("cronologia.nuovoSelettivo", "Nuovo colore selettivo"),
       LuceImmagine => Lingua.Istanza.T("cronologia.nuovaLuce", "Nuova luce"),
       ColoreVividezza => Lingua.Istanza.T("cronologia.nuovoColoreVividezza", "Nuovo colore e vividezza"),
+      ChiarezzaFoschia => Lingua.Istanza.T("cronologia.nuovaChiarezza", "Nuova chiarezza e rimozione foschia"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -294,6 +306,7 @@ internal static class NomiRegolazioni
       ColoreSelettivo => Lingua.Istanza.T("cronologia.modificaSelettivo", "Modifica colore selettivo"),
       LuceImmagine => Lingua.Istanza.T("cronologia.modificaLuce", "Modifica luce"),
       ColoreVividezza => Lingua.Istanza.T("cronologia.modificaColoreVividezza", "Modifica colore e vividezza"),
+      ChiarezzaFoschia => Lingua.Istanza.T("cronologia.modificaChiarezza", "Modifica chiarezza e rimozione foschia"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 

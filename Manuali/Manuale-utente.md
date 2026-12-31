@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo**, **Luce** o **Colore e vividezza** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo**, **Luce**, **Colore e vividezza** o **Chiarezza e rimozione foschia** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo*, *Luce* o *Colore e vividezza*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo*, *Luce*, *Colore e vividezza* o *Chiarezza e rimozione foschia*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -4009,6 +4009,51 @@ Vividezza e saturazione restano come sono. Un punto nero non dice di che colore 
 > [!TIP]
 > Comincia dal contagocce, su qualcosa di grigio. Poi alza un po' la vividezza e, se serve, scalda la luce di qualche punto: una foto neutra è corretta, una appena calda è più piacevole.
 
+### 15.59 La regolazione Chiarezza e rimozione foschia
+
+**Chiarezza e rimozione foschia** dà forza a una fotografia spenta. La *Chiarezza* stacca ogni cosa da quello che ha intorno: si vedono meglio le nuvole, le pietre, le foglie. La *Rimozione foschia* toglie il velo chiaro che l'aria mette sulle montagne lontane, sulla nebbia e sulle foto in controluce. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-chiarezza-foschia.png" width="95%" alt="Il paesaggio diviso a metà, prima e dopo Chiarezza e rimozione foschia, accanto alle sue Proprietà">
+  <br><em>Figura 15.111 — A sinistra com'era; a destra il valore pronto Effetto grafico: ogni cosa si stacca da quello che ha intorno e i colori sono più pieni.</em>
+</p>
+
+Appena creata non cambia niente.
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Predefinito** | I valori pronti: *Più nitido*, *Contrasto deciso*, *Effetto grafico*, *Togli una foschia leggera*, *Togli una foschia forte*, *Recupera il controluce*, *Panorama*, *Ritratto morbido*, *Sogno* e *Aggiungi nebbia*, e quelli salvati da te |
+| **Chiarezza** | Da −100 a 100. A destra i particolari hanno più rilievo; a sinistra si ammorbidiscono, come con un filtro diffusore |
+| **Rimozione foschia** | Da −100 a 100. A destra toglie il velo e i colori tornano pieni; a sinistra aggiunge nebbia |
+| **Auto** | Sceglie i due valori guardando quello che c'è sotto, dove la maschera lo lascia vedere |
+
+I valori sono numeri interi. Nei campi le frecce e la rotellina cambiano di uno, con <kbd>Shift</kbd> di dieci; si trascinano anche il cursore e l'etichetta (§ 15.22).
+
+**Quale usare**
+
+| La foto | Che cosa provare |
+|---|---|
+| Montagne o città lontane, pallide | *Rimozione foschia* da 20 a 50 |
+| Luce del sole nell'obiettivo | *Recupera il controluce* |
+| Pietre, legno, nuvole, metallo | *Chiarezza* da 20 a 50 |
+| Un viso | *Chiarezza* sotto zero, da −15 a −30: la pelle è più morbida |
+| Un bosco da favola | *Aggiungi nebbia* |
+
+**Da sapere**
+
+- La regolazione **guarda l'immagine intera**: gli stessi numeri fanno di più o di meno secondo la foto. Se cambi quello che c'è sotto, cambia anche il risultato.
+- La *Chiarezza* non tocca una zona di un colore solo: senza differenze non c'è niente da staccare.
+- La *Rimozione foschia* rende l'immagine più scura e i colori più vivi. Se è troppo, metti sopra una *Luce* (§ 15.57) o abbassa l'opacità del livello.
+- Insieme si rafforzano: con molta chiarezza basta meno rimozione foschia.
+- Per trattare solo lo sfondo usa la maschera del livello: la foschia sta quasi sempre lontano.
+- *Auto* non va mai sotto zero, e su una foto che ha già un nero e tanti toni lascia i valori a zero.
+- *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41). I file hanno estensione `.arcf`.
+- Con **più livelli selezionati** ogni valore che cambi vale per tutti; un trattino dice che sono diversi fra loro.
+- In **PSD** e **PSB** resta un livello di regolazione con gli stessi valori. Un altro programma che li riapre fa i suoi conti: il risultato è simile ma non identico, e la differenza si vede con valori oltre 50 e nelle immagini con grandi zone di nero o bianco pieno. L'immagine unita dentro il file è quella che vedi in ARPhoto.
+
+> [!TIP]
+> Comincia dalla foschia, finché i punti più scuri sembrano neri davvero. Poi aggiungi poca chiarezza: oltre 50 intorno ai bordi si vedono aloni, e la foto sembra un disegno.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -4235,6 +4280,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Esposizione di Luce | da −5 a 5 stop, con due decimali |
 | Contrasto, luci, ombre, bianchi e neri di Luce | da −100 a 100 |
 | Temperatura, tinta, vividezza e saturazione di Colore e vividezza | da −100 a 100 |
+| Chiarezza e rimozione foschia | da −100 a 100 tutte e due |
 | Tabella di Ricerca colore | fino a 256 colori per lato |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
@@ -4247,7 +4293,7 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore*, di *Colore selettivo* e di *Colore e vividezza* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore*, di *Colore selettivo*, di *Colore e vividezza* e di *Chiarezza e rimozione foschia* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -4267,7 +4313,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.58). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.59). |
 | **Inchiostri** | Ciano, magenta, giallo e nero, i colori della stampa. Aggiungerne uno toglie luce: il ciano toglie rosso, il magenta toglie verde, il giallo toglie blu, il nero scurisce tutto (§ 15.56). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
@@ -4283,7 +4329,9 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Maschera di livello** | Un'immagine in grigi che nasconde parti di un livello senza cancellarle (§ 15.21). |
 | **Densità** | Quanto nasconde una maschera, dal 100% a niente (§ 15.22), o quanto è forte un filtro fotografico (§ 15.49). |
 | **Dithering** | Un modo di arrotondare i colori che cambia un poco da un punto all'altro, così una sfumatura non si spezza in strisce (§ 15.51). |
+| **Chiarezza** | Il contrasto fra ogni punto e quelli che ha intorno: dà rilievo ai particolari senza cambiare le zone di un colore solo (§ 15.59). |
 | **Dominante** | Un colore che si stende su tutta l'immagine e tinge anche i grigi: il giallo di una lampada, il blu dell'ombra (§§ 15.47, 15.49, 15.50 e 15.58). |
+| **Foschia** | Il velo chiaro che l'aria mette sulle cose lontane: schiarisce i neri e spegne i colori (§ 15.59). |
 | **Temperatura** | Quanto una luce è calda (gialla) o fredda (blu). Insieme alla tinta, dal verde al magenta, dice di che colore è il bianco (§ 15.58). |
 | **Sfumatura** | Quanto sono morbidi i bordi di una maschera, in pixel (§ 15.22). |
 | **Maschera di ritaglio** | Un livello che si vede solo dov'è quello sotto (§ 15.23). |
@@ -4322,6 +4370,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Dicembre 2026 | 0.6.0 | Sessantacinquesima edizione: la regolazione Chiarezza e rimozione foschia (§ 15.59, figura 15.111); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantaquattresima edizione: la regolazione Colore e vividezza (§ 15.58, figura 15.110) e la *Versione del colore* di Vividezza (§ 15.45); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantatreesima edizione: la regolazione Luce (§ 15.57, figura 15.109) e la *Versione della luce* di Luminosità/contrasto; §§ 15.40 e 15.42, limiti e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantaduesima edizione: la regolazione Colore selettivo (§ 15.56, figura 15.108); §§ 15.40 e 15.42, *Ripristina solo questo canale o colore* (§§ 15.43 e 15.50), scorciatoie, gesti del mouse, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

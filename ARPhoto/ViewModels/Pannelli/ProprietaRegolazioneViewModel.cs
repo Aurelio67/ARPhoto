@@ -72,6 +72,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       Selettivo = new(this, () => _pannello.Documento);
       Mappa = new(this, () => _pannello.Documento);
       Colore = new(this, () => _pannello.Documento);
+      Chiarezza = new(this, () => _pannello.Documento);
       Comandi =
       [
          new("layer.createClippingMask", MaterialIconKind.ArrowDownLeft, Esegui, () => Ritagliata
@@ -90,6 +91,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
                : Mappa.Ha ? Lingua.Istanza.T("regolazione.mappa.ripristina", "Riporta la mappa a quella di partenza: dal nero al bianco, senza invertire e senza dithering")
                : Selettivo.Ha ? Lingua.Istanza.T("regolazione.selettivo.ripristina", "Riporta a zero gli inchiostri di tutti i colori, con il metodo relativo")
                : Colore.Ha ? Lingua.Istanza.T("regolazione.colore.ripristina", "Riporta a zero temperatura, tinta, vividezza e saturazione")
+               : Chiarezza.Ha ? Lingua.Istanza.T("regolazione.chiarezza.ripristina", "Riporta a zero chiarezza e rimozione foschia")
                : Lingua.Istanza.T("regolazione.ripristina", "Riporta la regolazione ai valori di partenza, che non cambiano niente"),
             () => Cambiata || Ripristinabile),
          new("layer.hideLayers", MaterialIconKind.EyeOutline, Esegui, () => Lingua.Istanza.T("regolazione.visibile", "Mostra o nasconde la regolazione"),
@@ -184,11 +186,14 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
    /// <summary>Temperatura, tinta, vividezza e saturazione</summary>
    public ColoreRegolazioneViewModel Colore { get; }
 
+   /// <summary>Chiarezza e rimozione foschia</summary>
+   public ChiarezzaRegolazioneViewModel Chiarezza { get; }
+
    /// <summary>La sfumatura che dà il colore a ogni tono</summary>
    public MappaRegolazioneViewModel Mappa { get; }
 
    /// <summary>Le parti delle regolazioni che hanno valori pronti, file e contagocce</summary>
-   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore, Ricerca, Selettivo, Colore];
+   public IReadOnlyList<ParteRegolazioneViewModel> Parti => [Toni, Curve, Esposizione, Tonalita, Bilanciamento, BiancoENero, Filtro, Miscelatore, Ricerca, Selettivo, Colore, Chiarezza];
 
    /// <summary>Quella che si vede; null se la regolazione è un'altra</summary>
    public ParteRegolazioneViewModel? Parte => Parti.FirstOrDefault(p => p.Ha);
@@ -208,7 +213,7 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       else if (!Ricerca.Ha && !ConInversione && !Mappa.Ha)
       {
          //Una ricerca colore, un'inversione e una mappa sfumatura non hanno campi da scrivere
-         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : Selettivo.Ha ? Selettivo.Ciano : Colore.Ha ? Colore.Temperatura : ConVividezza ? Vividezza : ConLuce ? LuceEsposizione : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
+         (Toni.Ha ? Toni.Nero : Esposizione.Ha ? Esposizione.Esposizione : Tonalita.Ha ? Tonalita.Tonalita : Bilanciamento.Ha ? Bilanciamento.Rosso : BiancoENero.Ha ? BiancoENero.Colori[0] : Filtro.Ha ? Filtro.Densita : Miscelatore.Ha ? Miscelatore.Rosso : Selettivo.Ha ? Selettivo.Ciano : Colore.Ha ? Colore.Temperatura : Chiarezza.Ha ? Chiarezza.Chiarezza : ConVividezza ? Vividezza : ConLuce ? LuceEsposizione : ConPosterizza ? Gradini : ConSoglia ? Soglia : Luminosita).Scrivi();
       }
    }
 
@@ -321,7 +326,8 @@ public sealed partial class ProprietaRegolazioneViewModel : ObservableObject
       ? Lingua.Istanza.T("regolazione.luce.auto", "Sceglie tutti e sei i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere: prima l'esposizione, poi luci, ombre e contrasto, e alla fine i due estremi") : Puo && Mappa.Ha
       ? Lingua.Istanza.T("regolazione.mappa.auto", "Stende la sfumatura sui toni che ci sono sotto il livello, dove la maschera li lascia vedere: il primo colore va al più scuro e l'ultimo al più chiaro") : Puo && Selettivo.Ha
       ? Lingua.Istanza.T("regolazione.selettivo.auto", "Toglie la dominante di colore da neri, neutri e bianchi, guardando quello che c'è sotto il livello dove la maschera lo lascia vedere; le tinte restano come le hai messe") : Puo && Colore.Ha
-      ? Lingua.Istanza.T("regolazione.colore.auto", "Sceglie temperatura, tinta e vividezza guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere: toglie gran parte della dominante e accende o smorza i colori; la saturazione torna a zero") : Puo && ConToni
+      ? Lingua.Istanza.T("regolazione.colore.auto", "Sceglie temperatura, tinta e vividezza guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere: toglie gran parte della dominante e accende o smorza i colori; la saturazione torna a zero") : Puo && Chiarezza.Ha
+      ? Lingua.Istanza.T("regolazione.chiarezza.auto", "Sceglie quanta foschia togliere e quanta chiarezza dare guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere: più i toni scuri sono lontani dal nero più foschia toglie, e più i toni sono vicini fra loro più chiarezza dà") : Puo && ConToni
       ? Lingua.Istanza.T("regolazione.livelli.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere\nAlt+clic: come si scelgono") : Puo ? Lingua.Istanza.T("regolazione.auto.suggerimento", "Sceglie i valori guardando quello che c'è sotto il livello, dove la maschera lo lascia vedere") : Motivo;
 
    private bool Ritagliata => Stato is StatoDocumento s && Ha && RitaglioLivelli.Rilascia(s);

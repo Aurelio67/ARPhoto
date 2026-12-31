@@ -1,0 +1,20 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.ChiarezzaRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:ChiarezzaRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.ChiarezzaRegolazione" />
+   </Design.DataContext>
+
+   <StackPanel Spacing="4">
+      <!--  Valori pronti  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <pan:CampoNumericoView x:Name="Chiarezza" DataContext="{Binding Chiarezza}" />
+      <pan:CampoNumericoView x:Name="Foschia" DataContext="{Binding Foschia}" />
+   </StackPanel>
+</UserControl>

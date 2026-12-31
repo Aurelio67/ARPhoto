@@ -122,7 +122,7 @@ public static partial class Fusione
       return regolazione.Applica(colori, quadro);
    }
 
-   //Una regolazione Luce fa cose diverse secondo com'è l'immagine sotto, e qui si disegna una striscia alla volta: prima di cominciare si guarda l'immagine intera
+   //Luce, e Chiarezza e rimozione foschia, fanno cose diverse secondo com'è l'immagine sotto, e qui si disegna una striscia alla volta: prima di cominciare si guarda l'immagine intera
    private static IReadOnlyList<Livello> ConLuci(IReadOnlyList<Livello> livelli)
    {
       List<Livello>? nuovi = null;
@@ -135,6 +135,12 @@ public static partial class Fusione
             LuceImmagine valori = luce.NeiLimiti();
             ScenaLuce scena = valori.GuardaLaScena ? ScenaLuce.Sotto(RegolazioneLivelli.Sotto(nuovi, i), livello.Pixel.Width, livello.Pixel.Height) : ScenaLuce.Media;
             nuovi[i] = livello with { Contenuto = valori with { Pronta = new(valori, scena) } };
+         }
+         else if (livelli[i] is { Visibile: true, Opacita: > 0, Contenuto: ChiarezzaFoschia { Neutra: false, Pronta: null } chiarezza } altro)
+         {
+            nuovi ??= [.. livelli];
+            ChiarezzaFoschia valori = chiarezza.NeiLimiti();
+            nuovi[i] = altro with { Contenuto = valori with { Pronta = new(valori, ScenaLuce.Sotto(RegolazioneLivelli.Sotto(nuovi, i), altro.Pixel.Width, altro.Pixel.Height)) } };
          }
       }
 

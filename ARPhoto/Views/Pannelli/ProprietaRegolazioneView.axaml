@@ -166,6 +166,7 @@
       <pan:SelettivoRegolazioneView x:Name="Selettivo" DataContext="{Binding Selettivo}" IsVisible="{Binding Ha}" />
 
       <pan:ColoreRegolazioneView x:Name="Colore" DataContext="{Binding Colore}" IsVisible="{Binding Ha}" />
+      <pan:ChiarezzaRegolazioneView x:Name="Chiarezza" DataContext="{Binding Chiarezza}" IsVisible="{Binding Ha}" />
 
       <!--  I pulsanti che valgono per ogni regolazione  -->
       <DockPanel>

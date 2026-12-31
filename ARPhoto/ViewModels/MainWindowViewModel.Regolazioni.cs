@@ -49,6 +49,7 @@ public sealed partial class MainWindowViewModel
       regolazione.Ricerca.Salvati = () => OpzioniRegolazioni.PredefinitiRicerca.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Selettivo.Salvati = () => OpzioniRegolazioni.PredefinitiSelettivo.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Colore.Salvati = () => OpzioniRegolazioni.PredefinitiColore.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
+      regolazione.Chiarezza.Salvati = () => OpzioniRegolazioni.PredefinitiChiarezza.Select(p => (p.Nome, (RegolazioneLivello?)p.Valori()));
       regolazione.Selettivo.SubitoSullImmagine = () => OpzioniRegolazioni.SelettivoSullImmagine;
       regolazione.Tonalita.SubitoSullImmagine = () => OpzioniRegolazioni.TonalitaSullImmagine;
       regolazione.Tonalita.ChiediColore = (prima, titolo, prova) => RichiestaColoreTinte?.Invoke(prima, titolo, prova) ?? Task.FromResult<Avalonia.Media.Color?>(null);
@@ -80,7 +81,7 @@ public sealed partial class MainWindowViewModel
          case "layer.newAdjustmentLayer.luminositaContrasto" or "layer.newAdjustmentLayer.livelli" or "layer.newAdjustmentLayer.curve" or "layer.newAdjustmentLayer.esposizione" or "layer.newAdjustmentLayer.vividezza"
               or "layer.newAdjustmentLayer.tonalitaSaturazione" or "layer.newAdjustmentLayer.bilanciamentoColore" or "layer.newAdjustmentLayer.biancoENero" or "layer.newAdjustmentLayer.filtroFotografico" or "layer.newAdjustmentLayer.miscelatoreCanale"
               or "layer.newAdjustmentLayer.ricercaColore" or "layer.newAdjustmentLayer.inverti" or "layer.newAdjustmentLayer.posterizza" or "layer.newAdjustmentLayer.soglia"
-              or "layer.newAdjustmentLayer.mappaSfumatura" or "layer.newAdjustmentLayer.coloreSelettivo" or "layer.newAdjustmentLayer.light" or "layer.newAdjustmentLayer.colorVibrance":
+              or "layer.newAdjustmentLayer.mappaSfumatura" or "layer.newAdjustmentLayer.coloreSelettivo" or "layer.newAdjustmentLayer.light" or "layer.newAdjustmentLayer.colorVibrance" or "layer.newAdjustmentLayer.clarityDehaze":
             _ = NuovaRegolazione(funzione.Id, conFinestra: !AltSullaVoce);
             return true;
          case "layer.setAdjustment":

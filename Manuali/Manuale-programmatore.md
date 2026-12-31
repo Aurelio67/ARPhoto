@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64, Colore e vividezza nel § 9.65.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64, Colore e vividezza nel § 9.65, Chiarezza e rimozione foschia nel § 9.66.
 
 **File:**
 
@@ -2839,7 +2839,7 @@ public abstract record RegolazioneLivello : RiempimentoLivello
 
 **Come si aggiunge una regolazione:**
 
-1. un `record` che deriva da `RegolazioneLivello`, con il suo `Filtro`: una tabella per canale o, se un canale dipende dagli altri, un programma per punto (§ 9.52); se dipende da tutta l'immagine, si prepara in `Fusione.ConLuci` (§ 9.64);
+1. un `record` che deriva da `RegolazioneLivello`, con il suo `Filtro`: una tabella per canale o, se un canale dipende dagli altri, un programma per punto (§ 9.52); se dipende da tutta l'immagine, si prepara in `Fusione.ConLuci` (§§ 9.64 e 9.66);
 2. nel catalogo lo stato `Completata` e l'icona, in `NomiRegolazioni` nome, simbolo e valori di partenza (`Neutra`): si accendono i pulsanti, i menu e la voce di *Sostituisci regolazione*;
 3. il ramo in `EseguiRegolazioni`;
 4. i campi in `ProprietaRegolazioneViewModel` (un `CampoRegolazione` per ogni numero) e nella sua View; se ha valori pronti, file o contagocce, in un ViewModel a parte che deriva da `ParteRegolazioneViewModel` (§ 9.51) ed entra in `ProprietaRegolazioneViewModel.Parti`. Se lavora un canale alla volta deriva invece da `CanaliRegolazioneViewModel` (§ 9.50), che aggiunge canali e istogramma;
@@ -3616,7 +3616,7 @@ nuovi[i] = livello with { Contenuto = valori with { Pronta = new(valori, scena) 
 
 `Pronta` vive solo durante la composizione, mai nel documento. Una regolazione nuova che dipende dall'immagine intera si prepara lì, mai dentro una striscia. Chi deve anche sapere dove si trova un punto riscrive `Applica(colori, quadro)`: `quadro` è il posto dell'immagine intera, vera o in miniatura.
 
-**La scena** (`ScenaLuce`) si misura su una copia con il lato lungo di 256 punti, sempre la stessa, e per questo l'immagine e le miniature danno gli stessi colori. Sono sei posti dell'istogramma (0,02%, 0,1%, 1%, 25%, 75% e 99%), il canale più scuro, la media, la distanza fra i canali e la parte in ombra. I punti trasparenti non contano. Una scena già misurata si ricorda finché i livelli sotto sono gli stessi: trascinando un cursore non si misura di nuovo. Quello che c'è sotto lo dà `RegolazioneLivelli.Sotto`, che tiene conto di gruppi chiusi e ritagli.
+**La scena** (`ScenaLuce`) si misura su una copia con il lato lungo di 256 punti, sempre la stessa, e per questo l'immagine e le miniature danno gli stessi colori. Sono sei posti dell'istogramma (0,02%, 0,1%, 1%, 25%, 75% e 99%), il canale più scuro, la media, la distanza fra i canali e la parte in ombra. I punti trasparenti non contano. Una scena già misurata si ricorda finché i livelli sotto sono gli stessi: trascinando un cursore non si misura di nuovo. Quello che c'è sotto lo dà `RegolazioneLivelli.Sotto`, che tiene conto di gruppi chiusi e ritagli: di un livello ritagliato conta solo il suo fondo, ma se il fondo è un'altra regolazione, che non ha pixel suoi, conta tutto quello che c'è sotto anche a lei.
 
 **I punti intorno** servono a *Luci* e *Ombre*. `Dintorni` è un filtro che segue i bordi (*guided filter*): per ogni zona calcola due numeri, *volte* e *più*, e i dintorni di un punto sono `volte · stop + più`. Così la copia piccola basta anche per un'immagine grande, e i bordi restano netti senza aloni.
 
@@ -3710,6 +3710,56 @@ return SKColorFilter.CreateCompose(fuori, dentro);
 > 513 PSD ridisegnati là: le 722 regolazioni si rileggono con gli stessi valori, e i 65 PSB sono uguali ai PSD. Nei 494 file senza Dissolvi, che sorteggia i punti, lo scarto medio di un file è 0,6 in quello di mezzo, sotto 2,1 in nove su dieci, e al massimo 5,6. Una foto da 21 megapixel salvata dall'app: scarto medio 0,6, massimo 10.
 >
 > 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel un livello costa circa 300 ms (6 il solo Sfondo), tre livelli 1.430.
+
+### 9.66 La regolazione Chiarezza e rimozione foschia (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.clarityDehaze`. *Auto*, *Ripristina*, valori pronti e file sono quelli di tutte le regolazioni (§§ 9.47 e 9.48). Contagocce non ne ha.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/ChiarezzaFoschia.cs` | La regolazione: due valori, i valori pronti, *Auto* |
+| `Modello/VeloFoschia.cs` | Quanto velo c'è in ogni zona, e di che colore è l'aria |
+| `Modello/ZoneChiarezza.cs` | Di quanto si sposta ogni tono in ogni zona, e la curva finale |
+| `Modello/ProgrammaChiarezza.cs` | I conti per Skia |
+| `Modello/CopiaPiccola.cs` | La copia di 256 punti su cui si misura, e le somme veloci in una finestra (`Somme`), in comune con `ScenaLuce` |
+| `Modello/PredefinitoChiarezza.cs`, `Servizi/FileChiarezza.cs` | I valori salvati e i file `.arcf` |
+| `ViewModels/Pannelli/ChiarezzaRegolazioneViewModel.cs`, `Views/Pannelli/ChiarezzaRegolazioneView.axaml` | Le Proprietà |
+
+Il risultato dipende dai punti vicini e dall'immagine intera, quindi la strada è quella di Luce (§ 9.64): `Fusione.ConLuci` misura la scena prima delle strisce e mette nel livello una copia con `Pronta`; `Applica(colori, quadro)` sa dove si trova ogni punto. `Filtro()` da solo non cambia niente, perché un colore senza un'immagine intorno non ha né contrasto né foschia.
+
+L'ordine è fisso:
+
+```text
+colori larghi → foschia → chiarezza → colori dello schermo
+```
+
+**La foschia** (`VeloFoschia`). In una fotografia nitida quasi ogni zona ha un punto con un canale vicino al nero; la foschia lo schiarisce. Il canale più scuro intorno a un punto dice quindi quanto velo c'è:
+
+1. il **colore dell'aria** è la media dei punti dove anche il canale più scuro è molto chiaro (lo 0,3%);
+2. il canale più scuro, diviso per l'aria, passa per una tabella (`_togli` o `_aggiungi`) che dice quanto velo togliere o mettere;
+3. un filtro che segue i bordi trasforma il velo in due numeri per zona, *volte* e *più*: così dalla copia piccola si passa all'immagine intera senza aloni.
+
+**La chiarezza** (`ZoneChiarezza`). Ogni tono si allontana da quelli che ha intorno, misurati in stop. Di quanto dipende dal tono, quindi non basta una sfocatura: per sedici toni si calcola lo spostamento in ogni zona, e il programma legge i due più vicini. Quattro toni stanno nei quattro canali di un'immagine, e le cinque immagini sono una sotto l'altra. Sopra zero si sommano otto raggi, da 2 a 400 punti su 480; sotto zero ce n'è uno solo. Una differenza di molti stop è un bordo e conta poco.
+
+Sopra zero, alla fine, una curva con sei posti rimette i toni dove l'immagine li ha: i suoi valori vengono da diciotto misure (`_misure`). Il programma la calcola come una retta che cambia pendenza quattro volte (`Pieghe`).
+
+**Tutte e due insieme.** La chiarezza rafforza la foschia, tolta o aggiunta (`Forza`), e quando è sotto zero ne toglie di meno dalle parti chiare. Le zone della chiarezza si misurano sulla copia già cambiata (`VeloFoschia.Su`), che fa gli stessi conti del programma: **chi cambia una formula la cambia in tutti e due i posti**.
+
+**Quando si ricalcola.** Senza foschia le zone dipendono solo dal verso della chiarezza, e `ScenaLuce.Zone` le tiene: trascinando il cursore non si rifanno. Con la foschia si rifanno a ogni valore.
+
+**Auto** (`Automatica`) guarda i toni di grigio che ci sono sotto. Se i più scuri sono lontani dal nero toglie foschia, fino a 60; se i toni di mezzo sono vicini fra loro dà chiarezza, fino a 30. Sceglie a passi di cinque, e non va mai sotto zero.
+
+**Nel PSD** il blocco è `clrd`, un descrittore con `clarity` e `dehaze`. I valori a zero non si scrivono.
+
+> [!NOTE]
+> **Confronto con un programma esterno.** Le formule non sono scritte da nessuna parte: i numeri vengono da circa 115 immagini ridisegnate là. È una regolazione **vicina, non identica**, e fra tutte è la meno precisa. Scarto medio, in livelli su 255, e fra parentesi di quanto la regolazione cambia l'immagine: chiarezza 50, 2,8 (4,3); chiarezza 100, 5,3 (8,3); chiarezza −100, 1,6 (2,6); foschia 50, 3,3 (15,8); foschia 100, 7,1 (36,4); foschia −50, 3,2 (21,8); foschia −100, 6,2 (46,1); tutte e due insieme, 9,4 (31). Il punto debole è la curva finale della chiarezza: dove metà immagine è nera o bianca piena lo scarto medio arriva a 14–37.
+>
+> 513 PSD ridisegnati là: le 709 regolazioni si rileggono con gli stessi valori, e i 65 PSB sono uguali ai PSD. Nei 490 file senza Dissolvi, che sorteggia i punti, lo scarto medio di un file è 1,6 in quello di mezzo e sotto 6,1 in nove su dieci; in 12 supera 10, e il peggiore arriva a 29. Quasi tutti hanno la foschia oltre 80 su colori quasi puri; gli altri hanno sopra un metodo che ingrandisce le differenze, come Dividi o Luce lineare. Una foto da 21 megapixel salvata dall'app con chiarezza 40 e foschia 35: scarto medio 7,7 su un cambiamento di 16,9, massimo 63.
+>
+> 4.800 documenti a caso senza regolazioni e 600 con Luce danno gli stessi byte di prima. A 21 megapixel la chiarezza costa circa 270 ms, la foschia 220, tutte e due 435, tre livelli 890 (6 il solo Sfondo).
+
 
 <div style="page-break-after: always;"></div>
 
@@ -4012,6 +4062,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Enums/GruppoColori.cs`, `Modello/InchiostriColore.cs`, `Modello/ColoreSelettivo.cs`, `Modello/PredefinitoSelettivo.cs`, `Servizi/FileSelettivo.cs`, `ViewModels/Pannelli/SelettivoRegolazioneViewModel.cs`, `VoceGruppoColori.cs`, `Views/Pannelli/SelettivoRegolazioneView.axaml` | La regolazione Colore selettivo (§ 9.63) |
 | `ARPhoto/Modello/LuceImmagine.cs`, `Modello/ContoLuce.cs`, `Modello/ScenaLuce.cs`, `Modello/ProgrammaLuce.cs`, `ViewModels/MainWindowViewModel.Luce.cs` | La regolazione Luce (§ 9.64) |
 | `ARPhoto/Modello/ColoreVividezza.cs`, `Modello/ProgrammaColore.cs`, `Modello/PredefinitoColore.cs`, `Servizi/FileColore.cs`, `ViewModels/MainWindowViewModel.Colore.cs`, `ViewModels/Pannelli/ColoreRegolazioneViewModel.cs`, `Views/Pannelli/ColoreRegolazioneView.axaml` | La regolazione Colore e vividezza (§ 9.65) |
+| `ARPhoto/Modello/ChiarezzaFoschia.cs`, `Modello/VeloFoschia.cs`, `Modello/ZoneChiarezza.cs`, `Modello/ProgrammaChiarezza.cs`, `Modello/CopiaPiccola.cs`, `Modello/PredefinitoChiarezza.cs`, `Servizi/FileChiarezza.cs`, `ViewModels/Pannelli/ChiarezzaRegolazioneViewModel.cs`, `Views/Pannelli/ChiarezzaRegolazioneView.axaml` | La regolazione Chiarezza e rimozione foschia (§ 9.66) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -4060,7 +4111,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce, `regolazione.colore.` per Colore e vividezza); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce, `regolazione.colore.` per Colore e vividezza, `regolazione.chiarezza.` per Chiarezza e rimozione foschia); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -4095,6 +4146,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Dicembre 2026 | La regolazione Chiarezza e rimozione foschia: § 9.66, `ChiarezzaFoschia`, `VeloFoschia`, `ZoneChiarezza`, `ProgrammaChiarezza`, `CopiaPiccola`, `FileChiarezza`; `RegolazioneLivelli.Sotto` con un ritaglio su una regolazione (§ 9.64); § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Colore e vividezza: § 9.65, `ColoreVividezza`, `ProgrammaColore`, `FileColore`, `VividezzaColori.Vivi`; §§ 9.47 e 9.52, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Luce: § 9.64, `LuceImmagine`, `ContoLuce`, `ScenaLuce`, `ProgrammaLuce`, `Fusione.ConLuci`, `RegolazioneLivelli.Converti`, `Applica(colori, quadro)`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Colore selettivo: § 9.63, `ColoreSelettivo`, `InchiostriColore`, `SelettivoRegolazioneViewModel`, `FileSelettivo`, blocco `selc` del PSD; § 9.47, mappa dei file e prefissi aggiornati. |

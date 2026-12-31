@@ -85,7 +85,7 @@ public sealed partial class MainWindowViewModel
 
       if (regolazione.Parte is not ParteRegolazioneViewModel toni)
       {
-         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Colore selettivo o Colore e vividezza");
+         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Colore selettivo, Colore e vividezza o Chiarezza e rimozione foschia");
          return;
       }
 
@@ -261,6 +261,9 @@ public sealed partial class MainWindowViewModel
             case ColoreVividezza colore:
                Metti(o.PredefinitiColore, PredefinitoColore.Di(nome, colore), p => p.Nome);
                break;
+            case ChiarezzaFoschia chiarezza:
+               Metti(o.PredefinitiChiarezza, PredefinitoChiarezza.Di(nome, chiarezza), p => p.Nome);
+               break;
             case RicercaColore ricerca:
                ArchivioTabelle.Aggiorna(o.PredefinitiRicerca, () => Metti(o.PredefinitiRicerca, PredefinitoRicerca.Di(nome, ricerca), p => p.Nome));
                break;
@@ -305,6 +308,7 @@ public sealed partial class MainWindowViewModel
             MiscelatoreCanale => o.PredefinitiMiscela.RemoveAll(p => p.Nome == nome),
             ColoreSelettivo => o.PredefinitiSelettivo.RemoveAll(p => p.Nome == nome),
             ColoreVividezza => o.PredefinitiColore.RemoveAll(p => p.Nome == nome),
+            ChiarezzaFoschia => o.PredefinitiChiarezza.RemoveAll(p => p.Nome == nome),
             RicercaColore => TogliTabella(o, nome),
             _ => o.PredefinitiToni.RemoveAll(p => p.Nome == nome)
          });

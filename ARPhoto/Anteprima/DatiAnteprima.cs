@@ -268,6 +268,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Una chiarezza e rimozione foschia nel pannello Proprietà</summary>
+   public static ChiarezzaRegolazioneViewModel ChiarezzaRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => new ChiarezzaFoschia(25, 40));
+         return regolazione.Chiarezza;
+      }
+   }
+
    /// <summary>Una ricerca colore nel pannello Proprietà</summary>
    public static RicercaRegolazioneViewModel RicercaRegolazione
    {

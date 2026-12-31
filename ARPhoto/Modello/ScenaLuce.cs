@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace ARPhoto.Modello;
 
 /// <summary>
-/// Com'è l'immagine sotto una regolazione <see cref="LuceImmagine"/>: quanto è chiara, quanto è varia, e i punti intorno a ognuno senza i particolari. Si misura su una copia piccola, sempre la stessa:
+/// Com'è l'immagine sotto una regolazione <see cref="LuceImmagine"/> o <see cref="ChiarezzaFoschia"/>: quanto è chiara, quanto è varia, e i punti intorno a ognuno senza i particolari. Si misura su una copia piccola, sempre la stessa:
 /// così l'immagine intera, le sue strisce e le miniature danno gli stessi colori
 /// </summary>
 internal sealed class ScenaLuce
@@ -34,6 +34,7 @@ internal sealed class ScenaLuce
    {
       double nero = Tono(m.Posti[1]), campo = Math.Max(Tono(m.Posti[5]) - nero, 0.05);
       _misure = m;
+      (_zoneSu, _zoneGiu) = (new(() => ZoneChiarezza.Di(Copia!, su: true)), new(() => ZoneChiarezza.Di(Copia!, su: false)));
       //Una scena si guarda fra il suo tono più scuro e il più chiaro: è lì che sta la sua metà
       Perno = Math.Clamp(-5.1915 + (4.051 * Math.Clamp((m.Medio - nero) / campo, 0, 1)) - (1.4927 * Tono(m.Posti[3])), -6, -2);
       ForzaBianchi = Math.Exp(Math.Clamp(-1.8348 - (0.5823 * m.Posti[5]) + (2.4214 * m.Colore), -3, 1.6));
@@ -71,6 +72,14 @@ internal sealed class ScenaLuce
    /// <summary>Per ogni zona i due numeri che da un punto danno quello che ha intorno: rosso per gli stop del punto, più verde. null = ogni punto fa da solo</summary>
    public SKImage? Vicini { get; private init; }
 
+   /// <summary>La copia piccola da cui viene. null = non si sa com'è l'immagine</summary>
+   public CopiaPiccola? Copia { get; private init; }
+
+   private readonly Lazy<ZoneChiarezza> _zoneSu, _zoneGiu;
+
+   /// <summary>Che cosa fa la chiarezza in ogni zona, sull'immagine com'è: si calcola una volta sola per verso. Serve la <see cref="Copia"/></summary>
+   public ZoneChiarezza Zone(bool su) => (su ? _zoneSu : _zoneGiu).Value;
+
    /// <summary>La scena di un'immagine di cui si sa solo quanti punti ha ogni grigio</summary>
    public static ScenaLuce DaIstogramma(IReadOnlyList<double> pesi)
    {
@@ -107,6 +116,7 @@ internal sealed class ScenaLuce
 
       List<Punto> punti = [];
       double[] stop = new double[w * h];
+      double[][] canali = [new double[w * h], new double[w * h], new double[w * h]];
       for (int i = 0; i < peso.Length; i++)
       {
          if (peso[i] > 0)
@@ -114,22 +124,23 @@ internal sealed class ScenaLuce
             (double r, double g, double b) = (rossi[i] / peso[i], verdi[i] / peso[i], blu[i] / peso[i]);
             double[] largo = ProgrammaLuce.InLarghi(r, g, b);
             double luce = (Pesi[0] * largo[0]) + (Pesi[1] * largo[1]) + (Pesi[2] * largo[2]);
+            (canali[0][i], canali[1][i], canali[2][i]) = (Math.Max(largo[0], 0), Math.Max(largo[1], 0), Math.Max(largo[2], 0));
             stop[i] = Math.Max(ContoLuce.InStop(luce), ContoLuce.Nero);
             punti.Add(new(luce, Math.Max(largo.Min(), 0), largo.Max(), peso[i]));
          }
       }
 
-      return punti.Count == 0 ? Media : Di(punti, Dintorni(stop, peso, w, h));
+      return punti.Count == 0 ? Media : Di(punti, Dintorni(stop, peso, w, h), new(w, h, peso, canali));
 
       static int Intero(int valore, int alfa) => alfa == 255 ? valore : Math.Min(255, ((valore * 255) + (alfa / 2)) / alfa);
    }
 
-   private static ScenaLuce Di(List<Punto> punti, SKImage? vicini)
+   private static ScenaLuce Di(List<Punto> punti, SKImage? vicini, CopiaPiccola? copia = null)
    {
       double tutti = punti.Sum(p => p.Peso);
       List<(double Stop, double Peso)> stop = Ordinati(p => p.Luce);
       return new(new([.. _parti.Select(parte => Posto(stop, parte))], Posto(Ordinati(p => p.Scuro), 0.01), Media(p => ContoLuce.InTono(p.Luce)),
-         Media(p => ContoLuce.InTono(p.Chiaro) - ContoLuce.InTono(p.Scuro)), stop.Where(p => p.Stop < -5).Sum(p => p.Peso) / tutti)) { Vicini = vicini };
+         Media(p => ContoLuce.InTono(p.Chiaro) - ContoLuce.InTono(p.Scuro)), stop.Where(p => p.Stop < -5).Sum(p => p.Peso) / tutti)) { Vicini = vicini, Copia = copia };
 
       double Media(Func<Punto, double> che) => punti.Sum(p => p.Peso * che(p)) / tutti;
 
@@ -175,32 +186,7 @@ internal sealed class ScenaLuce
 
       return ProgrammaLuce.Numeri(numeri, w, h);
 
-      //La somma intorno a ogni punto, senza uscire dall'immagine
-      double[] Somme(double[] di)
-      {
-         double[] tutte = new double[(w + 1) * (h + 1)], somme = new double[w * h];
-         for (int y = 0; y < h; y++)
-         {
-            double riga = 0;
-            for (int x = 0; x < w; x++)
-            {
-               riga += di[(y * w) + x];
-               tutte[((y + 1) * (w + 1)) + x + 1] = tutte[(y * (w + 1)) + x + 1] + riga;
-            }
-         }
-
-         for (int y = 0; y < h; y++)
-         {
-            int su = Math.Max(0, y - mezza) * (w + 1), giu = Math.Min(h, y + mezza + 1) * (w + 1);
-            for (int x = 0; x < w; x++)
-            {
-               int da = Math.Max(0, x - mezza), a = Math.Min(w, x + mezza + 1);
-               somme[(y * w) + x] = Math.Max(0, tutte[giu + a] - tutte[su + a] - tutte[giu + da] + tutte[su + da]);
-            }
-         }
-
-         return somme;
-      }
+      double[] Somme(double[] di) => CopiaPiccola.Somme(di, w, h, mezza);
    }
 
    #region Le scene già misurate
