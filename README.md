@@ -7,7 +7,7 @@
 **A layer-based image editor for Windows and Linux, written in C# with Avalonia.**<br>
 Everything stays on your computer: no account, no images sent over the network.
 
-![Version](https://img.shields.io/badge/version-0.6.0-4FB3FF)
+![Version](https://img.shields.io/badge/version-0.7.0-4FB3FF)
 ![Status](https://img.shields.io/badge/status-in%20development-F2A33A)
 ![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
@@ -27,7 +27,7 @@ Everything stays on your computer: no account, no images sent over the network.
 ARPhoto grows **one feature at a time**, and each one is finished with all its options before the next one starts. The goal is a complete editor that can also host personal, made-to-measure features.
 
 > [!NOTE]
-> ARPhoto is at version 0.6.0. Today it handles documents, layers, the first eight adjustments, history and saving; **selections, brushes, text, filters and the other adjustments are not there yet**. They already appear in the menus, and choosing one tells you which phase it will arrive in.
+> ARPhoto is at version 0.7.0. Today it handles documents, layers, twenty-one adjustments, history and saving; **selections, brushes, text and filters are not there yet**. They already appear in the menus, and choosing one tells you which phase it will arrive in.
 
 The interface is available in English and Italian. The screenshots on this page show the Italian one.
 
@@ -73,6 +73,12 @@ The interface is available in English and Italian. The screenshots on this page 
 - **Posterize** the picture into flat areas of color, like a poster: choose how many levels to keep and how smooth the steps between them are, while a strip shows the result.
 - **Reduce the picture to pure black and white** with a threshold, to clean up drawings and scans: a histogram shows where they split, you see how much turns black, and *Auto* finds the right spot.
 - **Recolor a picture with a gradient**, from shadows to highlights: try every gradient in the list one after another, a histogram shows which color each tone takes, and *Auto* stretches the gradient over the tones that are really there.
+- Change **one group of colors at a time** with **Selective Color**: a deeper sky without touching the skin, whites with no yellow in them, fuller blacks. Click or drag a color directly on the image, and *Auto* removes a color cast from whites, neutrals and blacks. There are presets you can save, and `.asv` files.
+- Fix a photo that is too dark, too bright or has a washed-out sky with **Light**: exposure, contrast, highlights, shadows, whites and blacks in a single layer, which looks at the picture and keeps its details. *Auto* picks all six values.
+- Remove the yellow of a lamp or warm up a sunset with **Color and Vibrance**: temperature, tint, vibrance and saturation together. Click a point that should be gray, or let *Auto* do it.
+- Bring out details and lift the veil from distant landscapes with **Clarity and Dehaze**, or soften a portrait and add fog.
+- Add the **Grain** of photographic film, to give a photo character or hide banding in a sky. It stays the same on the canvas, in the saved file and when you reopen the document.
+- Take colors from one space to another with an **OpenColorIO Transform**, used in film and 3D graphics: three configurations included, more to load from `.ocio` and `.ocioz` files, and CDL corrections. In PSD files it becomes a *Color Lookup* layer.
 - **Replace an adjustment** with another one and keep its mask, blend mode, effects and position, even on several layers at once.
 - Collect layers in groups, even nested ones, with the group's own blend mode, opacity, color label and locks.
 - Link layers, even across groups, to select them together with one click.
@@ -164,14 +170,14 @@ The catalog lists 1435 features, and as of January 2027, 336 are ready. The app 
 | 2 | Document and workspace — **in progress** | 90 / 171 |
 | 3 | Selections and transformations | 5 / 104 |
 | 4 | Painting and color | 0 / 107 |
-| 5 | Advanced layers | 202 / 274 |
+| 5 | Advanced layers | 209 / 281 |
 | 6 | Adjustments and filters | 3 / 191 |
 | 7 | Retouching and smart features, with local models | 0 / 59 |
 | 8 | Text, paths and shapes | 0 / 212 |
-| 9 | Formats, color and printing | 0 / 130 |
+| 9 | Formats, color and printing | 0 / 129 |
 | 10 | Automation | 0 / 101 |
 
-Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. All twenty-one adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance, Hue/Saturation, Color Balance, Black & White, Photo Filter, Channel Mixer, Color Lookup, Invert, Posterize, Threshold, Gradient Map, Selective Color, Light, Color and Vibrance, Clarity and Dehaze, Grain and OpenColorIO Transform, are here, and you can switch a layer from one to another. The rest come next.
+Every layer effect is in place. Some can be used several times on the same layer, and all of them can be copied, moved, scaled, turned into layers and collected into styles. Solid color, gradient and pattern fill layers have arrived. All twenty-one adjustment layers, Brightness/Contrast, Levels, Curves, Exposure, Vibrance, Hue/Saturation, Color Balance, Black & White, Photo Filter, Channel Mixer, Color Lookup, Invert, Posterize, Threshold, Gradient Map, Selective Color, Light, Color and Vibrance, Clarity and Dehaze, Grain and OpenColorIO Transform, are here, and you can switch a layer from one to another.
 
 ## Manuals
 

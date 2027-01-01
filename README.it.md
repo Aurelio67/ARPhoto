@@ -7,7 +7,7 @@
 **Un editor di immagini a livelli per Windows e Linux, scritto in C# con Avalonia.**<br>
 Tutto resta sul tuo computer: nessun account, nessuna immagine inviata in rete.
 
-![Versione](https://img.shields.io/badge/versione-0.6.0-4FB3FF)
+![Versione](https://img.shields.io/badge/versione-0.7.0-4FB3FF)
 ![Stato](https://img.shields.io/badge/stato-in%20sviluppo-F2A33A)
 ![.NET](https://img.shields.io/badge/.NET-10-7B4DFF)
 ![Avalonia](https://img.shields.io/badge/Avalonia-12-7B4DFF)
@@ -27,7 +27,7 @@ Tutto resta sul tuo computer: nessun account, nessuna immagine inviata in rete.
 ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte le sue opzioni prima di passare alla successiva. L'obiettivo è un editor completo che possa ospitare anche funzioni personali, create su misura.
 
 > [!NOTE]
-> ARPhoto è alla versione 0.6.0. Oggi gestisce documenti, livelli, le prime otto regolazioni, cronologia e salvataggio; **selezioni, pennelli, testo, filtri e le altre regolazioni non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
+> ARPhoto è alla versione 0.7.0. Oggi gestisce documenti, livelli, ventuno regolazioni, cronologia e salvataggio; **selezioni, pennelli, testo e filtri non ci sono ancora**. Le loro voci si vedono già nei menu, e se le scegli ti dicono in quale fase arriveranno.
 
 ## Cosa sa fare
 
@@ -71,6 +71,12 @@ ARPhoto cresce **una funzione alla volta**, e ognuna viene completata in tutte l
 - **Posterizzare** l'immagine, che diventa a campiture piatte come un manifesto: si sceglie quanti livelli lasciare e quanto è morbido il passaggio dall'uno all'altro, e una striscia mostra il risultato.
 - **Ridurre l'immagine a bianco e nero netti** con una soglia, per ripulire disegni e scansioni: un istogramma mostra dove si dividono, si vede quanta parte diventa nera, e *Auto* trova il punto giusto.
 - **Ricolorare un'immagine con una sfumatura**, dalle ombre alle luci: si provano una dopo l'altra tutte quelle dell'elenco, l'istogramma mostra quale colore prende ogni tono, e *Auto* stende la sfumatura sui toni che ci sono davvero.
+- Cambiare **un gruppo di colori alla volta** con **Colore selettivo**: il cielo più profondo senza toccare la pelle, i bianchi senza giallo, i neri più pieni. Si clicca o si trascina un colore direttamente sull'immagine, e *Auto* toglie una dominante da bianchi, neutri e neri. Ci sono valori pronti da salvare e i file `.asv`.
+- Sistemare una fotografia troppo buia, troppo chiara o con il cielo slavato con **Luce**: esposizione, contrasto, luci, ombre, bianchi e neri in un solo livello, che guarda com'è l'immagine e ne conserva i particolari. *Auto* sceglie tutti e sei i valori.
+- Togliere il giallo di una lampada o scaldare un tramonto con **Colore e vividezza**: temperatura, tinta, vividezza e saturazione insieme. Basta cliccare un punto che dovrebbe essere grigio, o lasciar fare ad *Auto*.
+- Dare rilievo ai particolari e togliere il velo dai paesaggi lontani con **Chiarezza e rimozione foschia**, o ammorbidire un ritratto e aggiungere nebbia.
+- Aggiungere la **Grana** di una pellicola, per dare carattere a una foto o nascondere le fasce di un cielo. Resta uguale sul quadro, nel file salvato e quando si riapre il documento.
+- Portare i colori da uno spazio a un altro con una **Trasformazione OpenColorIO**, usata nel cinema e nella grafica 3D: tre configurazioni incluse, altre da caricare dai file `.ocio` e `.ocioz`, e le correzioni CDL. Nei PSD diventa un livello *Ricerca colore*.
 - **Sostituire una regolazione** con un'altra senza perdere maschera, metodo, effetti e posto, anche su più livelli insieme.
 - Riunirli in gruppi, anche uno dentro l'altro, con metodo, opacità, colore e blocchi del gruppo.
 - Collegarli fra loro, anche in gruppi diversi, per selezionarli insieme con un clic.
@@ -162,14 +168,14 @@ Il catalogo contiene 1435 funzioni, e a gennaio 2027 ne sono pronte 336. Lo stat
 | 2 | Documento e area di lavoro — **in corso** | 90 / 171 |
 | 3 | Selezioni e trasformazioni | 5 / 104 |
 | 4 | Pittura e colore | 0 / 107 |
-| 5 | Livelli avanzati | 202 / 274 |
+| 5 | Livelli avanzati | 209 / 281 |
 | 6 | Regolazioni e filtri | 3 / 191 |
 | 7 | Ritocco e funzioni intelligenti, con modelli locali | 0 / 59 |
 | 8 | Testo, tracciati e forme | 0 / 212 |
-| 9 | Formati, colore e stampa | 0 / 130 |
+| 9 | Formati, colore e stampa | 0 / 129 |
 | 10 | Automazione | 0 / 101 |
 
-Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli, Curve, Esposizione, Vividezza, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Inverti, Posterizza, Soglia, Mappa sfumatura, Colore selettivo, Luce, Colore e vividezza, Chiarezza e rimozione foschia, Grana e Trasformazione OpenColorIO, e si può passare dall'uno all'altro; seguono gli altri.
+Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. I livelli di regolazione ci sono tutti e ventuno: Luminosità/contrasto, Livelli, Curve, Esposizione, Vividezza, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Inverti, Posterizza, Soglia, Mappa sfumatura, Colore selettivo, Luce, Colore e vividezza, Chiarezza e rimozione foschia, Grana e Trasformazione OpenColorIO; si può passare dall'uno all'altro.
 
 ## Manuali
 

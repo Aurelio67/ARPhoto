@@ -12,7 +12,7 @@
 
 <br>
 
-**Versione 0.6.0** · Edizione di dicembre 2026
+**Versione 0.7.0** · Edizione di gennaio 2027
 
 <br><br>
 
@@ -24,7 +24,7 @@
 
 *ARPhoto — Manuale dell'utente*<br>
 Prima edizione, dicembre 2026<br>
-Riferita alla versione 0.6.0 dell'applicazione
+Riferita alla versione 0.7.0 dell'applicazione
 
 </div>
 
@@ -4493,6 +4493,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Gennaio 2027 | 0.7.0 | Sessantottesima edizione: versione 0.7.0. |
 | Gennaio 2027 | 0.6.0 | Sessantasettesima edizione: la regolazione Trasformazione OpenColorIO (§ 15.61, figura 15.113); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantaseiesima edizione: la regolazione Grana (§ 15.60, figura 15.112); §§ 15.40 e 15.42, limiti e dati conservati aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantacinquesima edizione: la regolazione Chiarezza e rimozione foschia (§ 15.59, figura 15.111); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
