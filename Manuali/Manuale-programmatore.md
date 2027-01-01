@@ -2793,7 +2793,7 @@ public static SKPointI Origine(StesuraPattern stesura, MascheraLivello? maschera
 
 ### 9.47 I livelli di regolazione: Luminosità/contrasto (fase 5)
 
-**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64, Colore e vividezza nel § 9.65, Chiarezza e rimozione foschia nel § 9.66, Grana nel § 9.67.
+**ID:** `layer.newAdjustmentLayer.luminositaContrasto`, `layer.setAdjustment`, `layer.adjustment.auto`, `.reset`, `.legacy`, `.autoSelect`, `window.panel.regolazioni`, `adjustment.addMask`, `.clip`, `.listView`. Restano da fare `adjustment.presets.*`. La regolazione Livelli è nel § 9.48, il cambio di tipo nel § 9.49, le Curve nel § 9.50, l'Esposizione nel § 9.51, la Vividezza nel § 9.52, Tonalità/saturazione nel § 9.53, Bilanciamento colore nel § 9.54, Bianco e nero nel § 9.55, il Filtro fotografico nel § 9.56, il Miscelatore canale nel § 9.57, Ricerca colore nel § 9.58, Inverti nel § 9.59, Posterizza nel § 9.60, Soglia nel § 9.61, Mappa sfumatura nel § 9.62, Colore selettivo nel § 9.63, Luce nel § 9.64, Colore e vividezza nel § 9.65, Chiarezza e rimozione foschia nel § 9.66, Grana nel § 9.67, Trasformazione OpenColorIO nel § 9.68.
 
 **File:**
 
@@ -3823,6 +3823,66 @@ protected override RegolazioneLivello DaSalvato(RegolazioneLivello adesso, Regol
 > [!TIP]
 > Due immagini a caso non si confrontano punto per punto. Si disegna la propria con molti semi, si calcolano media e scarto di ogni punto, e si guarda se l'altra ci sta dentro come ci sta un seme in più.
 
+### 9.68 La regolazione Trasformazione OpenColorIO (fase 5)
+
+**ID:** `layer.newAdjustmentLayer.openColorIO` e, nel gruppo *Pannello Trasformazione OpenColorIO*, `layer.adjustment.ocio.flip`, `.dither`, `.loadConfig`, `.defaultConfig`, `.loadCdl` e `.exportCdl`. *Ripristina*, valori pronti e file sono quelli di tutte le regolazioni (§§ 9.47 e 9.48). *Auto* e contagocce non ne ha.
+
+**File:**
+
+| File | Cosa fa |
+|---|---|
+| `Modello/TrasformazioneOcio.cs`, `Modello/ValoriCdl.cs`, `Enums/TipoTrasformazione.cs` | La regolazione: configurazione, tipo e scelte di ogni tipo, valori pronti |
+| `Modello/Ocio/NodoYaml.cs`, `ConfigurazioneColore.cs`, `ErroreConfigurazione.cs` | Leggono una configurazione: il testo YAML, poi spazi, ruoli, schermi, visioni, aspetti e trasformazioni con nome |
+| `Modello/Ocio/CatenaColore.cs` | Scioglie una scelta in operazioni da fare una dopo l'altra |
+| `Modello/Ocio/OperazioneColore.cs`, `OperazioneCurva.cs`, `FunzioniAces.cs`, `UscitaAces.cs` | Le operazioni: matrici, limiti, logaritmi, curve, griglie, rese ACES 1.x e 2.0. Ognuna sa dare il suo contrario |
+| `Modello/Ocio/TrasformazioniPronte.cs`, `Assets/Ocio/` | Le trasformazioni che una configurazione chiama per nome, e le tre configurazioni incluse |
+| `Modello/Ocio/ContoPronto.cs`, `ProgrammaOcio.cs` | Gli stessi conti ridotti a pochi passi, e il programma per Skia |
+| `Servizi/FileConfigurazioni.cs`, `FileTrasformazioni.cs`, `FileOcio.cs`, `Modello/PredefinitoOcio.cs` | File `.ocio` e `.ocioz`, tabelle e correzioni CDL, valori `.arox`, valori salvati |
+| `ViewModels/Pannelli/OcioRegolazioneViewModel.cs`, `SceltaOcio.cs`, `Views/Pannelli/OcioRegolazioneView.axaml`, `ViewModels/MainWindowViewModel.Ocio.cs` | Le Proprietà e i comandi |
+
+**Nessuna libreria nativa.** I conti sono scritti in C#: lo stesso codice va su Windows e su Linux, e il pacchetto non cresce. Il prezzo è che un tipo di trasformazione mai scritto qui dà `TipoErrore.TrasformazioneSconosciuta`, e il pannello lo dice. Per aggiungerne uno: un'operazione nuova che deriva da `OperazioneColore`, con il suo `Inversa`, e un ramo in `CatenaColore`.
+
+**Dalla configurazione ai colori.** Ogni scelta passa per tre forme:
+
+```text
+TrasformazioneOcio  →  CatenaColore        →  ContoPronto           →  ProgrammaOcio
+le scelte              tutte le operazioni    pochi passi, pronti      il filtro di Skia
+```
+
+Una catena può avere venti operazioni, e qualcuna (le rese ACES) è troppo lunga da rifare per ogni punto. `ContoPronto.Di` la accorcia così:
+
+1. Le operazioni si dividono, dove si può, in matrici e curve per canale (`Semplici`): queste restano **esatte**.
+2. Si cerca l'ultima operazione che mescola i canali senza essere una matrice. Se non c'è, il conto è finito: matrici di seguito diventano una, e così le curve.
+3. Se c'è, tutto quello che sta prima, lei compresa, diventa una **griglia** di 86 nodi per lato: un valore a 8 bit su tre cade su un nodo. I nodi si scrivono con una radice, scelta fra tre provandole su 3.000 colori.
+
+```csharp
+int primo = Array.FindLastIndex(tutte, o => !o.PerCanale && o is not OperazioneMatrice) + 1;
+```
+
+I punti delle curve stanno fitti vicino allo zero, dove le curve degli schermi sono più ripide: una tabella a passi uguali lì sbagliava anche di decine di livelli.
+
+**Il contrario di una griglia** non ha una formula: `OperazioneGriglia.Cerca` parte dall'ingresso che dà il colore più vicino (`Partenze`, un indice preparato una volta) e ci si avvicina a passi. Una tabella intera può volere alcuni secondi; per questo il pannello prepara i conti in un altro thread, e dopo 700 ms lo scrive nella barra di stato.
+
+**Due memorie.** `TrasformazioneOcio` tiene gli ultimi conti pronti. La chiave contiene solo le scelte del suo tipo: cambiare *Visione* mentre il tipo è *Spazio di colore* non fa rifare niente.
+
+**I nomi negli elenchi** possono avere trattini bassi, che in un menu sottolineano la lettera dopo e spariscono. Un nome scritto da altri passa sempre da `VoceMenu.Letterale`.
+
+**Nel PSD** non esiste un blocco per questa regolazione: si scrive una *Ricerca colore* (`InTabella`, § 9.58) con una griglia di 65 nodi, come profilo device link. Il file cube, che ripeterebbe gli stessi numeri in testo, non c'è: il blocco occupa un terzo.
+
+> [!NOTE]
+> **Confronto con la libreria ufficiale**, dove è stata presa anche la tabella delle trasformazioni pronte. 1.204 catene con le trasformazioni pronte, nei due versi: 1.135 hanno uno scarto sotto un millesimo; le altre sono vicino allo zero o contrari di valori HDR estremi. 319 catene con configurazioni scritte a mano, che usano ogni tipo di file e di trasformazione: 299 sotto un decimillesimo; le altre 20 sono contrari di tabelle a tre dimensioni con colori che la tabella non dà mai, dove non c'è una risposta giusta. ARPhoto prende il più vicino.
+>
+> Il filtro e i conti differiscono al massimo di 2 livelli, su 595 trasformazioni di 65.536 colori e nello 0,003% dei punti. Una resa ACES, che passa per la griglia, di solito è entro 1 o 2 livelli dal conto intero; al contrario lo 0,3–1,2% dei colori, quelli che lo schermo non può mostrare, se ne allontana di più.
+>
+> 585 PSD e 74 PSB fatti rileggere e ridisegnare da un programma esterno, con 799 regolazioni: tipo, metodo e tabella riletti uguali in tutte, PSB uguali ai PSD punto per punto. Con una sola trasformazione lo scarto dalla tabella scritta nel file è al massimo di 1 livello, di 4 con una maschera o un ritaglio. In tutto 394 PSD sono entro 4 livelli e 460 entro 8. Spostando di ±1 i colori che entrano in ogni regolazione resta fuori lo 0,9% dei punti: quasi tutti nei file con *Dissolvi*, che sorteggia, o con *Miscela dura*, *Colore più scuro* e *Colore più chiaro*, dove si passa una soglia; negli altri 511 file sono lo 0,28%.
+>
+> La tabella con 65 nodi, rispetto ai conti esatti di ARPhoto, sbaglia in media di 0,1 livelli. Nei casi peggiori (da ACEScct, ACEScc o ADX16 a sRGB, e le rese al contrario) l'1–1,5% dei colori se ne allontana più di 2 livelli, con punti isolati molto più lontani.
+>
+> 4.800 documenti a caso senza regolazioni danno gli stessi byte di prima. A 21 megapixel una trasformazione costa da 130 a 530 ms secondo i passi che ha, tre circa 720 (6 il solo Sfondo).
+
+> [!WARNING]
+> Un file `.ocioz` è un archivio scritto da altri. `FileConfigurazioni` lo apre solo dentro la sua cartella: una voce che cerca di uscirne fa rifiutare tutto il file.
+
 <div style="page-break-after: always;"></div>
 
 # Parte IV — Il metodo
@@ -4126,6 +4186,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `ARPhoto/Modello/ColoreVividezza.cs`, `Modello/ProgrammaColore.cs`, `Modello/PredefinitoColore.cs`, `Servizi/FileColore.cs`, `ViewModels/MainWindowViewModel.Colore.cs`, `ViewModels/Pannelli/ColoreRegolazioneViewModel.cs`, `Views/Pannelli/ColoreRegolazioneView.axaml` | La regolazione Colore e vividezza (§ 9.65) |
 | `ARPhoto/Modello/ChiarezzaFoschia.cs`, `Modello/VeloFoschia.cs`, `Modello/ZoneChiarezza.cs`, `Modello/ProgrammaChiarezza.cs`, `Modello/CopiaPiccola.cs`, `Modello/PredefinitoChiarezza.cs`, `Servizi/FileChiarezza.cs`, `ViewModels/Pannelli/ChiarezzaRegolazioneViewModel.cs`, `Views/Pannelli/ChiarezzaRegolazioneView.axaml` | La regolazione Chiarezza e rimozione foschia (§ 9.66) |
 | `ARPhoto/Modello/GranaImmagine.cs`, `Modello/TesseraGrana.cs`, `Modello/ProgrammaGrana.cs`, `Modello/PredefinitoGrana.cs`, `Servizi/FileGrana.cs`, `ViewModels/Pannelli/GranaRegolazioneViewModel.cs`, `Views/Pannelli/GranaRegolazioneView.axaml` | La regolazione Grana (§ 9.67) |
+| `ARPhoto/Modello/TrasformazioneOcio.cs`, `Modello/ValoriCdl.cs`, `Modello/PredefinitoOcio.cs`, `Modello/Ocio/`, `Enums/TipoTrasformazione.cs`, `Assets/Ocio/`, `Servizi/FileConfigurazioni.cs`, `FileTrasformazioni.cs`, `FileOcio.cs`, `ViewModels/MainWindowViewModel.Ocio.cs`, `ViewModels/Pannelli/OcioRegolazioneViewModel.cs`, `SceltaOcio.cs`, `Views/Pannelli/OcioRegolazioneView.axaml` | La regolazione Trasformazione OpenColorIO (§ 9.68) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Tonalita.cs`, `ViewModels/Pannelli/TonalitaRegolazioneViewModel.cs`, `VoceFascia.cs`, `Views/BarraTinte.cs`, `Views/Pannelli/TonalitaRegolazioneView.axaml` | La regolazione Tonalità/saturazione: comandi, Proprietà, barra dei limiti (§ 9.53) |
 | `ARPhoto/Modello/CurvaCanale.cs`, `CurveTonali.cs`, `PredefinitoCurve.cs`, `PuntiTagliati.cs`, `Servizi/FileCurve.cs` | La regolazione Curve: valori, valori pronti, file `.acv` e `.amp` (§ 9.50) |
 | `ARPhoto/ViewModels/MainWindowViewModel.Curve.cs`, `ViewModels/Pannelli/CurveRegolazioneViewModel.cs`, `OpzioniCurve.cs`, `Views/GraficoCurve.cs`, `Views/Pannelli/CurveRegolazioneView.axaml` | La regolazione Curve: comandi, Proprietà, grafico (§ 9.50) |
@@ -4174,7 +4235,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 | `sfumatura.<chiave>`, `sfumature.<chiave>` | Sfumature: nomi di quelle incluse; elenco, gruppi, finestra che le modifica |
 | `patternIncluso.<chiave>`, `patterns.<chiave>` | Pattern: nomi di quelli inclusi; elenco e gruppi |
 | `stileIncluso.<chiave>`, `stili.<chiave>` | Stili: nomi di quelli inclusi; elenco, gruppi e finestra Nuovo stile |
-| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce, `regolazione.colore.` per Colore e vividezza, `regolazione.chiarezza.` per Chiarezza e rimozione foschia, `regolazione.grana.` per Grana); pannello Regolazioni |
+| `regolazione.<chiave>`, `regolazioni.<chiave>` | Livelli di regolazione nelle Proprietà (`regolazione.livelli.` per i Livelli e per i testi in comune, `regolazione.curve.` per le Curve, `regolazione.esposizione.` per l'Esposizione, `regolazione.vividezza` e `regolazione.saturazione.` per la Vividezza, `regolazione.tonalita.` per Tonalità/saturazione, `regolazione.bilanciamento.` per Bilanciamento colore, `regolazione.biancoNero.` per Bianco e nero, `regolazione.filtro.` per il Filtro fotografico, `regolazione.miscelatore.` per il Miscelatore canale, `regolazione.ricerca.` per Ricerca colore, `regolazione.inverti.` per Inverti, `regolazione.posterizza.` per Posterizza, `regolazione.soglia.` per Soglia, `regolazione.mappa.` per Mappa sfumatura, `regolazione.selettivo.` per Colore selettivo, `regolazione.luce.` per Luce, `regolazione.colore.` per Colore e vividezza, `regolazione.chiarezza.` per Chiarezza e rimozione foschia, `regolazione.grana.` per Grana, `regolazione.ocio.` per Trasformazione OpenColorIO); pannello Regolazioni |
 | `opzioniToni.<chiave>` | Finestra Opzioni dei valori automatici |
 | `riempimento.<chiave>` | Livelli di riempimento: nomi, scelta del colore, messaggi |
 | `stileLivello.<chiave>`, `livelli.stile.<chiave>` | Finestra Stile livello; pulsante Stile del pannello |
@@ -4209,6 +4270,7 @@ I manuali sono scritti come libri: frontespizio, indice con collegamenti, parti 
 
 | Edizione | Novità del manuale |
 |---|---|
+| Gennaio 2027 | La regolazione Trasformazione OpenColorIO: § 9.68, cartella `Modello/Ocio`, `TrasformazioneOcio`, `FileConfigurazioni`, `FileTrasformazioni`, `FileOcio`, `VoceMenu.Letterale`; § 9.47, mappa dei file, licenze e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Grana: § 9.67, `GranaImmagine`, `TesseraGrana`, `ProgrammaGrana`, `FileGrana`, `ParteRegolazioneViewModel.DaSalvato`; § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Chiarezza e rimozione foschia: § 9.66, `ChiarezzaFoschia`, `VeloFoschia`, `ZoneChiarezza`, `ProgrammaChiarezza`, `CopiaPiccola`, `FileChiarezza`; `RegolazioneLivelli.Sotto` con un ritaglio su una regolazione (§ 9.64); § 9.47, mappa dei file e prefissi aggiornati. |
 | Dicembre 2026 | La regolazione Colore e vividezza: § 9.65, `ColoreVividezza`, `ProgrammaColore`, `FileColore`, `VividezzaColori.Vivi`; §§ 9.47 e 9.52, mappa dei file e prefissi aggiornati. |

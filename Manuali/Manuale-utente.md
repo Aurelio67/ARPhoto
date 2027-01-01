@@ -3038,7 +3038,7 @@ Un **livello di regolazione** cambia i colori di tutto quello che ha sotto, ma n
 
 | Da dove | Che cosa succede |
 |---|---|
-| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo**, **Luce**, **Colore e vividezza**, **Chiarezza e rimozione foschia** o **Grana** | Il livello nasce subito, sopra quello attivo |
+| Pannello **Regolazioni** › **Luminosità/contrasto**, **Livelli**, **Curve**, **Esposizione**, **Vividezza**, **Tonalità/saturazione**, **Bilanciamento colore**, **Bianco e nero**, **Filtro fotografico**, **Miscelatore canale**, **Ricerca colore**, **Inverti**, **Posterizza**, **Soglia**, **Mappa sfumatura**, **Colore selettivo**, **Luce**, **Colore e vividezza**, **Chiarezza e rimozione foschia**, **Grana** o **Trasformazione OpenColorIO** | Il livello nasce subito, sopra quello attivo |
 | Il **cerchio a metà** in basso nei Livelli | Lo stesso |
 | <kbd>Alt</kbd>+clic, in tutti e due | Prima la finestra con nome, etichetta, ritaglio, metodo, opacità e posizione |
 | **Livello › Nuovo livello di regolazione** | Prima la finestra; con <kbd>Alt</kbd>, subito il livello |
@@ -3171,7 +3171,7 @@ I contagocce scrivono nei canali rosso, verde e blu. Un doppio clic su uno scegl
 
 ### 15.42 Sostituire una regolazione con un'altra
 
-**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo*, *Luce*, *Colore e vividezza*, *Chiarezza e rimozione foschia* o *Grana*, o il contrario, senza rifare la maschera e senza spostare niente.
+**Sostituisci regolazione** cambia il tipo di un livello di regolazione che c'è già: una *Luminosità/contrasto* diventa *Livelli*, *Curve*, *Esposizione*, *Vividezza*, *Tonalità/saturazione*, *Bilanciamento colore*, *Bianco e nero*, *Filtro fotografico*, *Miscelatore canale*, *Ricerca colore*, *Inverti*, *Posterizza*, *Soglia*, *Mappa sfumatura*, *Colore selettivo*, *Luce*, *Colore e vividezza*, *Chiarezza e rimozione foschia*, *Grana* o *Trasformazione OpenColorIO*, o il contrario, senza rifare la maschera e senza spostare niente.
 
 Si trova in due posti, e le voci sono le stesse:
 
@@ -4102,6 +4102,73 @@ I valori sono numeri interi. Nei campi le frecce e la rotellina cambiano di uno,
 > [!TIP]
 > Metti la grana per ultima, sopra a tutto. Le altre regolazioni, se le stanno sopra, cambiano anche i punti: un contrasto forte la rende molto più dura.
 
+### 15.61 La regolazione Trasformazione OpenColorIO
+
+**Trasformazione OpenColorIO** porta i colori da un modo di scriverli a un altro: dai colori di una macchina da presa a quelli dello schermo, da quelli di un programma 3D a quelli di un'immagine normale, e il contrario. Le regole le dice una **configurazione**, un file che chi fa film, effetti e grafica 3D si passa per avere tutti gli stessi colori. ARPhoto ne ha già tre dentro. Si crea, si ritaglia e si elimina come le altre regolazioni (§ 15.40).
+
+<p align="center">
+  <img src="immagini/regolazione-opencolorio.png" width="95%" alt="Il paesaggio diviso a metà, prima e dopo Trasformazione OpenColorIO, accanto alle sue Proprietà">
+  <br><em>Figura 15.113 — A sinistra com'era; a destra il valore pronto Resa da cinema. Le luci si abbassano e i colori si calmano, come in un film.</em>
+</p>
+
+Appena creata non cambia niente: prima si sceglie che cosa fare.
+
+| Opzione | Che cosa fa |
+|---|---|
+| **Predefinito** | I valori pronti: *Da ACEScct a sRGB*, *Da ACEScg a sRGB*, *Da lineare a sRGB*, *Resa da cinema*, *Togli la resa da cinema*, *Correzione calda*, *Correzione fredda*, *Più contrasto* e *Sbiadito*, e quelli salvati da te |
+| **Configurazione** | Da dove vengono spazi, schermi e trasformazioni: una delle tre incluse, una delle ultime che hai caricato, o *Carica configurazione…* |
+| **Tipo** | *Spazio di colore*, *Schermo*, *Correzione CDL* o *Trasformazione con nome*: le opzioni sotto cambiano |
+| **Dithering** | Mescola un po' i punti vicini, così le sfumature lente non diventano a strisce |
+
+**Le configurazioni incluse**
+
+| Nome | Per che cosa |
+|---|---|
+| `cg-config-v4.0.0` | Grafica: gli spazi che servono più spesso, con ACES 2.0 |
+| `studio-config-v4.0.0` | Anche gli spazi delle macchine da presa, con ACES 2.0 |
+| `studio-config-v2.2.0` | Anche gli spazi delle macchine da presa, con ACES 1.3. È quella di partenza |
+
+*Carica configurazione…* apre un file `.ocio`, oppure `.ocioz`, che è una configurazione con dentro tutti i suoi file. *Usa per i livelli nuovi* la fa diventare quella di partenza.
+
+**I quattro tipi**
+
+| Tipo | Opzioni | Quando serve |
+|---|---|---|
+| **Spazio di colore** | **Da** e **A**, e **Scambia** per tornare indietro | Un'immagine è scritta in un altro spazio e sullo schermo sembra grigia o slavata |
+| **Schermo** | **Spazio**, **Schermo**, **Visione** e **Al contrario** | Vuoi vedere l'immagine come su un certo schermo, con la resa di un film |
+| **Correzione CDL** | **Correzione**, **Spazio**, **RGB/R/G/B**, **Pendenza**, **Somma**, **Potenza** e **Saturazione** | Vuoi correggere i colori, o usare la correzione fatta sul set |
+| **Trasformazione con nome** | **Nome** e **Al contrario** | La configurazione ha già una trasformazione pronta |
+
+Negli elenchi degli spazi ci sono prima i **ruoli**, cioè gli spazi consigliati per un certo lavoro, per esempio `scene_linear (ACEScg)`; poi tutti gli altri, divisi in famiglie.
+
+**La correzione CDL** è il modo in cui si passano le correzioni fra il set e chi monta il film: sono dieci numeri, sempre quelli.
+
+| Valore | Limiti | Che cosa fa |
+|---|---|---|
+| **Pendenza** | da 0 a 4, parte da 1 | Moltiplica i colori: agisce di più sulle luci |
+| **Somma** | da −0,2 a 0,2, parte da 0 | Aggiunge ai colori: agisce su tutti i toni |
+| **Potenza** | da 0 a 4, parte da 1 | Sopra 1 scurisce, sotto schiarisce: agisce di più sui mezzi toni |
+| **Saturazione** | da 0 a 4, parte da 1 | Quanto sono vivi i colori; a 0 l'immagine è in grigio |
+
+I valori hanno tre decimali. Nei campi le frecce e la rotellina cambiano di 0,001, con <kbd>Shift</kbd> di 0,01; si trascinano anche i cursori e le etichette (§ 15.22). Con **RGB** si cambiano i tre canali insieme: se sono diversi si vede la loro media, e cambiandola restano lontani fra loro come prima.
+
+*Carica correzione CDL…* legge i file `.cc`, `.ccc` e `.cdl`. Se nel file ce n'è più di una si usa la prima, e le altre restano nell'elenco **Correzione**. *Salva correzione CDL…* scrive un file `.cc`.
+
+**Da sapere**
+
+- I colori del documento sono intesi come **sRGB**. Per questo i valori pronti partono da lì, o ci arrivano.
+- Se una configurazione chiede un file che manca, o una trasformazione che ARPhoto non conosce, lo dice una **scritta arancione** sotto le opzioni; i colori intanto restano com'erano.
+- Scegliendo un'altra configurazione resta quello che c'è anche lì; il resto torna *Da scegliere…*.
+- Le trasformazioni **al contrario** recuperano quello che si può: un colore che lo schermo aveva tagliato non torna.
+- Il contrario di una tabella a tre dimensioni può volere qualche secondo. Nella barra di stato compare *Preparo la trasformazione…*, e intanto si può continuare a lavorare.
+- *Auto* è spento: i colori li dice la configurazione, non si ricavano dall'immagine.
+- *Salva predefinito…*, *Elimina predefinito* e le voci dei file funzionano come nei *Livelli* (§ 15.41). I file hanno estensione `.arox`. Dentro c'è il nome della configurazione, non la configurazione: se ne usi una tua, tienila nello stesso posto.
+- Con **più livelli selezionati** ogni scelta vale per tutti; un trattino dice che sono diversi fra loro.
+- In **PSD** e **PSB** diventa un livello *Ricerca colore* (§ 15.51) con una tabella che dà quasi gli stessi colori: di solito non si distinguono, ma in qualche colore molto scuro o molto vivo la differenza può vedersi. Ogni livello aggiunge circa 3 MB al file. L'immagine unita dentro il file è quella che vedi in ARPhoto.
+
+> [!TIP]
+> Un'immagine che arriva da una macchina da presa o da un programma 3D e sembra grigia di solito è solo scritta in un altro spazio. Prova *Da ACEScct a sRGB* o *Da lineare a sRGB* prima di correggerla a mano.
+
 <div style="page-break-after: always;"></div>
 
 # Appendici
@@ -4331,6 +4398,9 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Chiarezza e rimozione foschia | da −100 a 100 tutte e due |
 | Quantità, dimensione e ruvidità di Grana | da 0 a 100 |
 | Disegno di Grana | da 1 a 65.535 |
+| Pendenza, potenza e saturazione di una correzione CDL | da 0 a 4 |
+| Somma di una correzione CDL | da −0,2 a 0,2 |
+| Configurazioni OpenColorIO ricordate nell'elenco | le ultime 8 |
 | Tabella di Ricerca colore | fino a 256 colori per lato |
 | Grandezza di un pattern | 67 milioni di pixel |
 | File recenti | 20 |
@@ -4343,7 +4413,8 @@ La risoluzione si legge da PNG, JPEG e BMP e si scrive in tutti i formati che la
 | Cosa | Dove |
 |---|---|
 | Impostazioni (lingua, tema, modo schermo, colori del tavolo, ultima cartella, opzioni dei formati, formati di Nuovo, opzioni della cronologia, opzioni del pannello Livelli, scelte di Pulizia livelli, scelta degli aggiornamenti, file recenti) | `%APPDATA%\ARPhoto\impostazioni.json` |
-| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore*, di *Colore selettivo*, di *Colore e vividezza*, di *Chiarezza e rimozione foschia* e di *Grana* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
+| Stili aggiunti all'elenco, valori pronti salvati dei *Livelli*, delle *Curve*, dell'*Esposizione*, di *Tonalità/saturazione*, di *Bilanciamento colore*, di *Bianco e nero*, del *Filtro fotografico*, del *Miscelatore canale*, di *Ricerca colore*, di *Colore selettivo*, di *Colore e vividezza*, di *Chiarezza e rimozione foschia*, di *Grana* e di *Trasformazione OpenColorIO* | in `impostazioni.json`; le tabelle di *Ricerca colore* caricate da un file e salvate, nella cartella `Tabelle` lì accanto |
+| Configurazioni OpenColorIO `.ocioz` aperte | nella cartella `Configurazioni`, in `%LOCALAPPDATA%\ARPhoto`; di quelle `.ocio` si ricorda solo dov'è il file |
 | Pattern aggiunti all'elenco, o usati dai propri stili | `%APPDATA%\ARPhoto\Pattern` |
 | Miniature dei file recenti | `%LOCALAPPDATA%\ARPhoto\Miniature` |
 | Versioni nuove scaricate, fino all'installazione | `%LOCALAPPDATA%\ARPhoto\Aggiornamenti` |
@@ -4363,7 +4434,9 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 | **Documento** | L'immagine su cui si lavora, con le sue dimensioni, la risoluzione e i livelli. |
 | **Livello** | Uno strato di pixel del documento; i livelli si sovrappongono dal basso verso l'alto. |
 | **Livello di riempimento** | Un livello che copre il quadro con un contenuto da cambiare quando si vuole: una tinta unita (§ 15.37), una sfumatura (§ 15.38) o un pattern (§ 15.39). |
-| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.60). |
+| **Livello di regolazione** | Un livello che cambia i colori di quelli sotto senza toccarne i pixel, e si può correggere, sostituire o togliere quando si vuole (§§ 15.40–15.61). |
+| **Configurazione OpenColorIO** | Un file che elenca spazi di colore, schermi e trasformazioni, così programmi diversi danno gli stessi colori (§ 15.61). |
+| **CDL** | Una correzione dei colori fatta di dieci numeri: pendenza, somma e potenza di ogni canale, e saturazione (§ 15.61). |
 | **Inchiostri** | Ciano, magenta, giallo e nero, i colori della stampa. Aggiungerne uno toglie luce: il ciano toglie rosso, il magenta toglie verde, il giallo toglie blu, il nero scurisce tutto (§ 15.56). |
 | **Curva** | Il grafico che dice che cosa diventa ogni tono: sopra la diagonale schiarisce, sotto scurisce (§ 15.43). |
 | **Stop** | La misura della luce in fotografia: uno stop in più è il doppio della luce, uno in meno la metà (§ 15.44). |
@@ -4420,6 +4493,7 @@ Se all'avvio il file è rovinato, ARPhoto parte con le impostazioni iniziali e n
 
 | Edizione | Versione | Novità del manuale |
 |---|---|---|
+| Gennaio 2027 | 0.6.0 | Sessantasettesima edizione: la regolazione Trasformazione OpenColorIO (§ 15.61, figura 15.113); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantaseiesima edizione: la regolazione Grana (§ 15.60, figura 15.112); §§ 15.40 e 15.42, limiti e dati conservati aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantacinquesima edizione: la regolazione Chiarezza e rimozione foschia (§ 15.59, figura 15.111); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |
 | Dicembre 2026 | 0.6.0 | Sessantaquattresima edizione: la regolazione Colore e vividezza (§ 15.58, figura 15.110) e la *Versione del colore* di Vividezza (§ 15.45); §§ 15.40 e 15.42, limiti, dati conservati e glossario aggiornati; figure 15.90 e 15.93 rifatte. |

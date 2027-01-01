@@ -1,0 +1,143 @@
+<UserControl x:Class="ARPhoto.Views.Pannelli.OcioRegolazioneView"
+   xmlns="https://github.com/avaloniaui"
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   xmlns:ant="using:ARPhoto.Anteprima"
+   xmlns:loc="using:ARPhoto.Localizzazione"
+   xmlns:mi="using:Material.Icons.Avalonia"
+   xmlns:pan="using:ARPhoto.Views.Pannelli"
+   xmlns:vm="using:ARPhoto.ViewModels.Pannelli"
+   x:DataType="vm:OcioRegolazioneViewModel">
+   <!--  Solo per l'anteprima dell'IDE: dati di esempio  -->
+   <Design.DataContext>
+      <x:Static Member="ant:DatiAnteprima.OcioRegolazione" />
+   </Design.DataContext>
+
+   <UserControl.Styles>
+      <Style Selector="Button">
+         <Setter Property="Height" Value="26" />
+         <Setter Property="MinHeight" Value="26" />
+         <Setter Property="Padding" Value="8,0" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="FontWeight" Value="Normal" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+         <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+      </Style>
+      <Style Selector="Button.scelta">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+         <Setter Property="HorizontalAlignment" Value="Stretch" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      </Style>
+      <Style Selector="CheckBox">
+         <Setter Property="MinHeight" Value="22" />
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="ToolTip.Placement" Value="Left" />
+      </Style>
+      <Style Selector="RadioButton">
+         <Setter Property="MinHeight" Value="22" />
+         <Setter Property="FontSize" Value="12" />
+      </Style>
+      <Style Selector="TextBlock.nota">
+         <Setter Property="FontSize" Value="12" />
+         <Setter Property="TextWrapping" Value="Wrap" />
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}" />
+      </Style>
+      <Style Selector="TextBlock.nota.errore">
+         <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+      </Style>
+   </UserControl.Styles>
+
+   <UserControl.DataTemplates>
+      <!--  Il nome e, accanto, quello che si è scelto: premendo si apre il menu  -->
+      <DataTemplate x:DataType="vm:SceltaOcio">
+         <Grid Margin="0,0,0,4" ColumnDefinitions="94,*">
+            <TextBlock VerticalAlignment="Center"
+               FontSize="12"
+               Text="{Binding Etichetta}"
+               TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="1"
+               AutomationProperties.Name="{Binding Etichetta}"
+               Classes="scelta"
+               Click="Scelta_Click"
+               IsEnabled="{Binding Attiva}"
+               ToolTip.Tip="{Binding Suggerimento}">
+               <DockPanel>
+                  <mi:MaterialIcon Width="14"
+                     Height="14"
+                     DockPanel.Dock="Right"
+                     Kind="ChevronDown" />
+                  <TextBlock Text="{Binding Testo}" TextTrimming="CharacterEllipsis" />
+               </DockPanel>
+            </Button>
+         </Grid>
+      </DataTemplate>
+   </UserControl.DataTemplates>
+
+   <StackPanel Spacing="4">
+      <!--  Trasformazioni pronte e salvate  -->
+      <pan:CanaliRegolazioneView x:Name="Comuni" />
+
+      <StackPanel>
+         <ContentControl Content="{Binding Configurazione}" />
+         <ContentControl Content="{Binding Tipo}" />
+         <!--  Quelle del tipo scelto  -->
+         <ItemsControl ItemsSource="{Binding Scelte}" />
+      </StackPanel>
+
+      <Button HorizontalAlignment="Right"
+         Command="{Binding InvertiCommand}"
+         IsEnabled="{Binding PuoInvertire}"
+         IsVisible="{Binding ConSpazi}"
+         ToolTip.Tip="{loc:T regolazione.ocio.scambia.suggerimento}">
+         <StackPanel Orientation="Horizontal" Spacing="6">
+            <mi:MaterialIcon Width="16" Height="16" Kind="SwapVertical" />
+            <TextBlock VerticalAlignment="Center" Text="{loc:T regolazione.ocio.scambia}" />
+         </StackPanel>
+      </Button>
+
+      <CheckBox Content="{loc:T regolazione.ocio.contraria}"
+         IsChecked="{Binding Contraria}"
+         IsEnabled="{Binding Puo}"
+         IsVisible="{Binding ConVerso}"
+         ToolTip.Tip="{loc:T regolazione.ocio.contraria.suggerimento}" />
+
+      <!--  I numeri della correzione, per tutti i canali o per uno  -->
+      <StackPanel IsVisible="{Binding ConCdl}" Spacing="4">
+         <StackPanel Background="Transparent"
+            Orientation="Horizontal"
+            Spacing="12"
+            ToolTip.Placement="Left"
+            ToolTip.Tip="{loc:T regolazione.ocio.canale.suggerimento}">
+            <RadioButton Content="RGB"
+               GroupName="canaleCdl"
+               IsChecked="{Binding CanaleRgb}" />
+            <RadioButton AutomationProperties.Name="{loc:T stileLivello.rosso}"
+               Content="R"
+               GroupName="canaleCdl"
+               IsChecked="{Binding CanaleRosso}" />
+            <RadioButton AutomationProperties.Name="{loc:T stileLivello.verde}"
+               Content="G"
+               GroupName="canaleCdl"
+               IsChecked="{Binding CanaleVerde}" />
+            <RadioButton AutomationProperties.Name="{loc:T stileLivello.blu}"
+               Content="B"
+               GroupName="canaleCdl"
+               IsChecked="{Binding CanaleBlu}" />
+         </StackPanel>
+         <pan:CampoNumericoView x:Name="Pendenza" DataContext="{Binding Pendenza}" />
+         <pan:CampoNumericoView x:Name="Somma" DataContext="{Binding Somma}" />
+         <pan:CampoNumericoView x:Name="Potenza" DataContext="{Binding Potenza}" />
+         <pan:CampoNumericoView x:Name="Saturazione" DataContext="{Binding Saturazione}" />
+      </StackPanel>
+
+      <CheckBox Content="{loc:T regolazione.ricerca.dithering}"
+         IsChecked="{Binding Dithering}"
+         IsEnabled="{Binding Puo}"
+         ToolTip.Tip="{loc:T regolazione.ricerca.dithering.suggerimento}" />
+
+      <!--  Che cosa manca, o che cosa non va  -->
+      <TextBlock Classes="nota"
+         Classes.errore="{Binding ConErrore}"
+         IsVisible="{Binding ConNota}"
+         Text="{Binding Nota}" />
+   </StackPanel>
+</UserControl>

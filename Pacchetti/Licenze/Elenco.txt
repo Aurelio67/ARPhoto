@@ -21,6 +21,7 @@ Apache 2.0 (testo in Apache-2.0.txt)
 
 BSD
   ANGLE ............................... ANGLE.txt
+  OpenColorIO, configurazioni ACES .... OpenColorIO.txt
   XmpCore ............................. XmpCore.txt
 
 SIL Open Font License 1.1

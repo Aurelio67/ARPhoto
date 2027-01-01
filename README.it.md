@@ -153,7 +153,7 @@ Ogni formato con opzioni ha la sua finestra, che mostra anche il peso del file p
 
 ## A che punto è
 
-Il catalogo contiene 1429 funzioni, e a dicembre 2026 ne sono pronte 329. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
+Il catalogo contiene 1435 funzioni, e a gennaio 2027 ne sono pronte 336. Lo stato di ognuna si vede nell'app, in **Aiuto › Roadmap funzioni**.
 
 | Fase | Contenuto | Pronte |
 |---|---|--:|
@@ -169,7 +169,7 @@ Il catalogo contiene 1429 funzioni, e a dicembre 2026 ne sono pronte 329. Lo sta
 | 9 | Formati, colore e stampa | 0 / 130 |
 | 10 | Automazione | 0 / 101 |
 
-Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli, Curve, Esposizione, Vividezza, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Inverti, Posterizza, Soglia, Mappa sfumatura, Colore selettivo, Luce, Colore e vividezza, Chiarezza e rimozione foschia e Grana, e si può passare dall'uno all'altro; seguono gli altri.
+Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sullo stesso livello: si copiano, si spostano, si scalano, si trasformano in livelli e si raccolgono in stili. Fra i livelli di riempimento ci sono la tinta unita, la sfumatura e il pattern. Dei livelli di regolazione ci sono Luminosità/contrasto, Livelli, Curve, Esposizione, Vividezza, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Inverti, Posterizza, Soglia, Mappa sfumatura, Colore selettivo, Luce, Colore e vividezza, Chiarezza e rimozione foschia, Grana e Trasformazione OpenColorIO, e si può passare dall'uno all'altro; seguono gli altri.
 
 ## Manuali
 
@@ -186,7 +186,7 @@ Gli effetti di livello ci sono tutti, e alcuni si possono mettere più volte sul
 | `ARPhoto/ViewModels`, `ARPhoto/Views` | L'interfaccia |
 | `ARPhoto/Lingue` | I testi in italiano e in inglese |
 
-Si appoggia a queste librerie: [Avalonia](https://avaloniaui.net), [SkiaSharp](https://github.com/mono/SkiaSharp), [Semi.Avalonia](https://github.com/irihitech/Semi.Avalonia), [Semi.Avalonia.Dock](https://www.nuget.org/packages/Semi.Avalonia.Dock), [Dock](https://github.com/wieslawsoltes/Dock), [Material.Icons.Avalonia](https://github.com/SKProCH/Material.Icons), [Magick.NET](https://github.com/dlemstra/Magick.NET), [MetadataExtractor](https://github.com/drewnoakes/metadata-extractor-dotnet), [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) e [Serilog](https://serilog.net).
+Si appoggia a queste librerie: [Avalonia](https://avaloniaui.net), [SkiaSharp](https://github.com/mono/SkiaSharp), [Semi.Avalonia](https://github.com/irihitech/Semi.Avalonia), [Semi.Avalonia.Dock](https://www.nuget.org/packages/Semi.Avalonia.Dock), [Dock](https://github.com/wieslawsoltes/Dock), [Material.Icons.Avalonia](https://github.com/SKProCH/Material.Icons), [Magick.NET](https://github.com/dlemstra/Magick.NET), [MetadataExtractor](https://github.com/drewnoakes/metadata-extractor-dotnet), [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) e [Serilog](https://serilog.net). Le configurazioni dei colori incluse vengono da [OpenColorIO](https://opencolorio.org).
 
 ## Segnalazioni
 

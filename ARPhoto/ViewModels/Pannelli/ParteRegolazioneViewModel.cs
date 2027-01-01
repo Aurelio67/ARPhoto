@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace ARPhoto.ViewModels.Pannelli;
 
 /// <summary>
-/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico, miscelatore canale, ricerca colore, colore selettivo, colore e vividezza, chiarezza e rimozione foschia, grana): i valori pronti e salvati, i loro file
+/// Quello che le Proprietà hanno in comune per le regolazioni con valori pronti e contagocce (livelli tonali, curve, esposizione, tonalità/saturazione, bilanciamento colore, bianco e nero, filtro fotografico, miscelatore canale, ricerca colore, colore selettivo, colore e vividezza, chiarezza e rimozione foschia, grana, trasformazione OpenColorIO): i valori pronti e salvati, i loro file
 /// e i contagocce, che prendono i colori dal quadro
 /// </summary>
 public abstract partial class ParteRegolazioneViewModel : ObservableObject, IScelteSulQuadro
@@ -145,7 +145,7 @@ public abstract partial class ParteRegolazioneViewModel : ObservableObject, ISce
 
       VoceMenu Uno(string nome, RegolazioneLivello valori, bool pronti) => new()
       {
-         Titolo = nome, Tinta = CampioneDi(valori), Attiva = Puo, Comando = new RelayCommand(() => Usa(r => pronti ? DaPronto(r, valori) : DaSalvato(r, valori))),
+         Titolo = VoceMenu.Letterale(nome), Tinta = CampioneDi(valori), Attiva = Puo, Comando = new RelayCommand(() => Usa(r => pronti ? DaPronto(r, valori) : DaSalvato(r, valori))),
          Spuntata = adesso is not null && (Stessi(valori, adesso) || (pronti && Salvato is null && StessiPronti(valori, adesso)))
       };
    }

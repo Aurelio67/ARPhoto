@@ -46,6 +46,9 @@ public partial class ProprietaRegolazioneView : UserControl
       Chiarezza.Pronti += pulsante => Pronti?.Invoke(pulsante);
       Grana.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
       Grana.Pronti += pulsante => Pronti?.Invoke(pulsante);
+      Ocio.Finito += (_, _) => Finito?.Invoke(this, EventArgs.Empty);
+      Ocio.Pronti += pulsante => Pronti?.Invoke(pulsante);
+      Ocio.Scelta += (pulsante, voci) => Scelta?.Invoke(pulsante, voci);
       Ricerca.Pronti += pulsante => Pronti?.Invoke(pulsante);
       //Il clic non dice i tasti: si guardano quando si preme e quando si lascia
       Auto.AddHandler(PointerReleasedEvent, (_, e) => _alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt), RoutingStrategies.Tunnel);
@@ -67,6 +70,9 @@ public partial class ProprietaRegolazioneView : UserControl
 
    /// <summary>Si è premuto l'elenco dei valori pronti: il menu lo apre il pannello</summary>
    public event Action<Control>? Pronti;
+
+   /// <summary>Si è premuta una scelta con un menu suo: lo apre il pannello</summary>
+   public event Action<Control, IReadOnlyList<ARPhoto.ViewModels.VoceMenu>>? Scelta;
 
    private bool _alt;
 

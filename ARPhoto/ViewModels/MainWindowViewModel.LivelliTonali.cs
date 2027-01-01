@@ -85,7 +85,7 @@ public sealed partial class MainWindowViewModel
 
       if (regolazione.Parte is not ParteRegolazioneViewModel toni)
       {
-         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Colore selettivo, Colore e vividezza, Chiarezza e rimozione foschia o Grana");
+         Messaggio = Lingua.Istanza.T("regolazione.parte.nessuna", "Serve un livello di regolazione Livelli, Curve, Esposizione, Tonalità/saturazione, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Ricerca colore, Colore selettivo, Colore e vividezza, Chiarezza e rimozione foschia, Grana o Trasformazione OpenColorIO");
          return;
       }
 
@@ -267,6 +267,9 @@ public sealed partial class MainWindowViewModel
             case GranaImmagine grana:
                Metti(o.PredefinitiGrana, PredefinitoGrana.Di(nome, grana), p => p.Nome);
                break;
+            case TrasformazioneOcio ocio:
+               Metti(o.PredefinitiOcio, PredefinitoOcio.Di(nome, ocio), p => p.Nome);
+               break;
             case RicercaColore ricerca:
                ArchivioTabelle.Aggiorna(o.PredefinitiRicerca, () => Metti(o.PredefinitiRicerca, PredefinitoRicerca.Di(nome, ricerca), p => p.Nome));
                break;
@@ -313,6 +316,7 @@ public sealed partial class MainWindowViewModel
             ColoreVividezza => o.PredefinitiColore.RemoveAll(p => p.Nome == nome),
             ChiarezzaFoschia => o.PredefinitiChiarezza.RemoveAll(p => p.Nome == nome),
             GranaImmagine => o.PredefinitiGrana.RemoveAll(p => p.Nome == nome),
+            TrasformazioneOcio => o.PredefinitiOcio.RemoveAll(p => p.Nome == nome),
             RicercaColore => TogliTabella(o, nome),
             _ => o.PredefinitiToni.RemoveAll(p => p.Nome == nome)
          });
@@ -339,6 +343,11 @@ public sealed partial class MainWindowViewModel
       {
          toni.Usa(toni.Leggi(percorso));
          Messaggio = Lingua.Istanza.F("regolazione.livelli.carica.fatto", Path.GetFileName(percorso));
+      }
+      catch (FileNotFoundException ex) when (toni.Attuali is TrasformazioneOcio && ex.FileName is string configurazione)
+      {
+         Log.Warning(ex, "Manca la configurazione di {File}", percorso);
+         Avviso?.Invoke(titolo, Lingua.Istanza.F("regolazione.ocio.carica.manca", Path.GetFileName(percorso), configurazione));
       }
       catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
       {

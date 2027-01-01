@@ -194,6 +194,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaGradiente -= ModificaGradiente;
          _viewModel.RichiestaNomeToni -= ChiediNomeToni;
          _viewModel.RichiestaFileToni -= ScegliFileToni;
+         _viewModel.RichiestaFileOcio -= ScegliFile;
          _viewModel.RichiestaScalaEffetti -= MostraScalaEffetti;
          _viewModel.RichiestaContorni -= MostraContorni;
          _viewModel.RichiestaElenco -= MostraElenco;
@@ -239,6 +240,7 @@ public partial class MainWindow : Window
          _viewModel.RichiestaGradiente += ModificaGradiente;
          _viewModel.RichiestaNomeToni += ChiediNomeToni;
          _viewModel.RichiestaFileToni += ScegliFileToni;
+         _viewModel.RichiestaFileOcio += ScegliFile;
          _viewModel.RichiestaScalaEffetti += MostraScalaEffetti;
          _viewModel.RichiestaContorni += MostraContorni;
          _viewModel.RichiestaElenco += MostraElenco;
@@ -461,12 +463,25 @@ public partial class MainWindow : Window
          FileTypeChoices = [.. regolazione.Estensioni.OrderBy(e => e != prima).Select(e => Tipo(testo, e))], ShowOverwritePrompt = true
       });
       return scelto?.TryGetLocalPath();
+   }
 
-      static FilePickerFileType Tipo(string testo, params string[] estensioni)
+   /// <summary>Un file di un tipo solo, da leggere o (con <paramref name="nome"/>) da scrivere</summary>
+   private async Task<string?> ScegliFile(string titolo, string? nome, string testo, IReadOnlyList<string> estensioni)
+   {
+      FilePickerFileType[] tipi = [Tipo(testo, [.. estensioni])];
+      if (nome is null)
       {
-         string[] modelli = [.. estensioni.Select(e => "*." + e)];
-         return new(testo + " (" + string.Join(", ", modelli) + ")") { Patterns = modelli };
+         IReadOnlyList<IStorageFile> scelti = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = titolo, FileTypeFilter = tipi });
+         return scelti.Count == 0 ? null : scelti[0].TryGetLocalPath();
       }
+
+      return (await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = titolo, SuggestedFileName = nome, DefaultExtension = estensioni[0], FileTypeChoices = tipi, ShowOverwritePrompt = true }))?.TryGetLocalPath();
+   }
+
+   private static FilePickerFileType Tipo(string testo, params string[] estensioni)
+   {
+      string[] modelli = [.. estensioni.Select(e => "*." + e)];
+      return new(testo + " (" + string.Join(", ", modelli) + ")") { Patterns = modelli };
    }
 
    private Task<bool> MostraScalaEffetti(ScalaEffettiViewModel scala) => ScalaEffettiWindow.Mostra(this, scala);

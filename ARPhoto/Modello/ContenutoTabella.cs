@@ -72,6 +72,9 @@ public sealed record ContenutoTabella(int Lato, float[] Nodi, float[][]? Ingress
       return datiBgr ? (b, g, r) : (r, g, b);
    }
 
+   /// <summary>Il colore fra i nodi, senza le curve e senza tagliare quello che esce da 0–1</summary>
+   internal (double R, double G, double B) Nodo(double r, double g, double b) => Fra(Limita(r), Limita(g), Limita(b));
+
    private static double Limita(double v) => v > 0 ? Math.Min(v, 1) : 0;
 
    private static double Leggi(float[] curva, double v)

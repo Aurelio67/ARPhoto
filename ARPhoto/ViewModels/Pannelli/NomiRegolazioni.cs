@@ -59,6 +59,7 @@ internal static class NomiRegolazioni
       ColoreVividezza => _icone["colorVibrance"],
       ChiarezzaFoschia => _icone["clarityDehaze"],
       GranaImmagine => _icone["grain"],
+      TrasformazioneOcio => _icone["openColorIO"],
       _ => MaterialIconKind.Tune
    };
 
@@ -84,6 +85,7 @@ internal static class NomiRegolazioni
       ColoreVividezza => Lingua.Istanza.T("regolazione.colore", "Colore e vividezza"),
       ChiarezzaFoschia => Lingua.Istanza.T("regolazione.chiarezza", "Chiarezza e rimozione foschia"),
       GranaImmagine => Lingua.Istanza.T("regolazione.grana", "Grana"),
+      TrasformazioneOcio => Lingua.Istanza.T("regolazione.ocio", "Trasformazione OpenColorIO"),
       _ => string.Empty
    };
 
@@ -110,6 +112,7 @@ internal static class NomiRegolazioni
       "layer.newAdjustmentLayer.colorVibrance" => ColoreVividezza.Neutri,
       "layer.newAdjustmentLayer.clarityDehaze" => ChiarezzaFoschia.Neutri,
       "layer.newAdjustmentLayer.grain" => GranaImmagine.Nuova(),
+      "layer.newAdjustmentLayer.openColorIO" => TrasformazioneOcio.Nuova(Modello.Ocio.ConfigurazioniIncluse.PerLeNuove),
       _ => null
    };
 
@@ -166,6 +169,7 @@ internal static class NomiRegolazioni
       ColoreVividezza => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Colore e vividezza {0}", "Color and Vibrance {0}"),
       ChiarezzaFoschia => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Chiarezza e rimozione foschia {0}", "Clarity and Dehaze {0}"),
       GranaImmagine => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Grana {0}", "Grain {0}"),
+      TrasformazioneOcio => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Trasformazione OpenColorIO {0}", "OpenColorIO Transform {0}"),
       _ => NomiLivelli.Automatico(nome, NomeLivello(regolazione), "Luminosità/contrasto {0}", "Brightness/Contrast {0}")
    };
 
@@ -241,6 +245,9 @@ internal static class NomiRegolazioni
       }.OfType<string>()),
       GranaImmagine { Neutra: true } => Lingua.Istanza.T("regolazione.grana.neutra", "Grana: nessuna"),
       GranaImmagine grana => Lingua.Istanza.F("regolazione.grana.valori", grana.Quantita, grana.Dimensione, grana.Ruvidita),
+      TrasformazioneOcio { Errore: not null } => Lingua.Istanza.T("regolazione.ocio.inErrore", "Trasformazione OpenColorIO: non si può fare"),
+      TrasformazioneOcio { Neutra: true } => Lingua.Istanza.T("regolazione.ocio.neutra", "Trasformazione OpenColorIO: nessuna"),
+      TrasformazioneOcio ocio => Valori(ocio),
       _ => Nome(regolazione)
    };
 
@@ -266,6 +273,7 @@ internal static class NomiRegolazioni
       ColoreVividezza => Lingua.Istanza.T("regolazione.colore.nome", "Colore e vividezza {0}"),
       ChiarezzaFoschia => Lingua.Istanza.T("regolazione.chiarezza.nome", "Chiarezza e rimozione foschia {0}"),
       GranaImmagine => Lingua.Istanza.T("regolazione.grana.nome", "Grana {0}"),
+      TrasformazioneOcio => Lingua.Istanza.T("regolazione.ocio.nome", "Trasformazione OpenColorIO {0}"),
       _ => Lingua.Istanza.T("regolazione.luminosita.nome", "Luminosità/contrasto {0}")
    };
 
@@ -291,6 +299,7 @@ internal static class NomiRegolazioni
       ColoreVividezza => Lingua.Istanza.T("cronologia.nuovoColoreVividezza", "Nuovo colore e vividezza"),
       ChiarezzaFoschia => Lingua.Istanza.T("cronologia.nuovaChiarezza", "Nuova chiarezza e rimozione foschia"),
       GranaImmagine => Lingua.Istanza.T("cronologia.nuovaGrana", "Nuova grana"),
+      TrasformazioneOcio => Lingua.Istanza.T("cronologia.nuovaOcio", "Nuova trasformazione OpenColorIO"),
       _ => Lingua.Istanza.T("cronologia.nuovaLuminosita", "Nuova luminosità/contrasto")
    };
 
@@ -316,6 +325,7 @@ internal static class NomiRegolazioni
       ColoreVividezza => Lingua.Istanza.T("cronologia.modificaColoreVividezza", "Modifica colore e vividezza"),
       ChiarezzaFoschia => Lingua.Istanza.T("cronologia.modificaChiarezza", "Modifica chiarezza e rimozione foschia"),
       GranaImmagine => Lingua.Istanza.T("cronologia.modificaGrana", "Modifica grana"),
+      TrasformazioneOcio => Lingua.Istanza.T("cronologia.modificaOcio", "Modifica trasformazione OpenColorIO"),
       _ => Lingua.Istanza.T("cronologia.modificaLuminosita", "Modifica luminosità/contrasto")
    };
 
@@ -344,6 +354,21 @@ internal static class NomiRegolazioni
    {
       ("regolazione.selettivo.valori.ciano", i.Ciano), ("regolazione.selettivo.valori.magenta", i.Magenta), ("regolazione.selettivo.valori.giallo", i.Giallo), ("regolazione.selettivo.valori.nero", i.Nero)
    }.Where(v => v.Item2 != 0).Select(v => Lingua.Istanza.F(v.Item1, v.Item2))));
+
+   //"ACEScct → sRGB", "sRGB - Display, Video, al contrario" o i numeri di una correzione
+   private static string Valori(TrasformazioneOcio o)
+   {
+      string contraria = ", " + Lingua.Istanza.T("regolazione.ocio.valori.contraria", "al contrario");
+      return o.Tipo switch
+      {
+         TipoTrasformazione.Schermo => o.Schermo + ", " + o.Visione + (o.SchermoContrario ? contraria : string.Empty),
+         TipoTrasformazione.Nominata => o.Nominata + (o.NominataContraria ? contraria : string.Empty),
+         TipoTrasformazione.Cdl => Lingua.Istanza.F("regolazione.ocio.valori.cdl", Tre(o.Cdl.Pendenza), Tre(o.Cdl.Somma), Tre(o.Cdl.Potenza), Numero(o.Cdl.Saturazione, ValoriCdl.Decimali)),
+         _ => o.Ingresso + " → " + o.Uscita
+      };
+
+      static string Tre(Modello.Ocio.Colore c) => c.R == c.G && c.G == c.B ? Numero(c.R, ValoriCdl.Decimali) : string.Join(" / ", new[] { c.R, c.G, c.B }.Select(v => Numero(v, ValoriCdl.Decimali)));
+   }
 
    private static string Numero(double valore, int decimali) => valore.ToString("F" + decimali, CultureInfo.CurrentCulture);
 

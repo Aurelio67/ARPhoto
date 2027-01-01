@@ -59,5 +59,8 @@ public sealed partial class VoceMenu : ObservableObject
    /// <summary>Voce non ancora realizzata: resta cliccabile (spiega in che fase arriva) ma si vede attenuata</summary>
    public bool DaFare => Funzione is not null && Funzione.Stato != StatoFunzione.Completata;
 
+   /// <summary>Un nome scritto da altri com'è: in un menu un trattino basso da solo sparirebbe</summary>
+   public static string Letterale(string nome) => nome.Replace("_", "__", StringComparison.Ordinal);
+
    public static VoceMenu Separatore { get; } = new() { Titolo = "-" };
 }

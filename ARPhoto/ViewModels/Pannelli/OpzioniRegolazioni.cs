@@ -62,6 +62,15 @@ public sealed class OpzioniRegolazioni
    /// <summary>I valori di Grana salvati dall'utente</summary>
    public List<PredefinitoGrana> PredefinitiGrana { get; set; } = [];
 
+   /// <summary>Le trasformazioni OpenColorIO salvate dall'utente</summary>
+   public List<PredefinitoOcio> PredefinitiOcio { get; set; } = [];
+
+   /// <summary>I file di configurazione OpenColorIO usati per ultimi</summary>
+   public List<string> ConfigurazioniOcio { get; set; } = [];
+
+   /// <summary>La configurazione delle trasformazioni OpenColorIO nuove: il nome di una inclusa o un file; null = quella di partenza</summary>
+   public string? ConfigurazioneOcio { get; set; }
+
    /// <summary>Selezionando un Bianco e nero si accende subito lo strumento che lo regola sull'immagine</summary>
    public bool BiancoENeroSullImmagine { get; set; }
 

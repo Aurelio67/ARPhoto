@@ -421,6 +421,13 @@ internal static partial class FormatoPsd
          return;
       }
 
+      if (regolazione is TrasformazioneOcio ocio)
+      {
+         //Solo i documenti gestiti con una configurazione hanno questa regolazione: negli altri ci sta la tabella dei suoi colori
+         Tabella(e, ocio.Neutra ? RicercaColore.Neutri : new RicercaColore(ocio.InTabella(NomeTabella(ocio)), ocio.Dithering));
+         return;
+      }
+
       if (regolazione is GranaImmagine grana)
       {
          //I valori di partenza non ci sono. Il disegno c'è sempre: senza, chi riapre il file ne sceglierebbe uno
@@ -572,6 +579,9 @@ internal static partial class FormatoPsd
       e.U32((uint)blocco.Length);
       e.Byte(blocco.ToArray());
    }
+
+   //Un nome di file, perché così lo leggono
+   private static string NomeTabella(RegolazioneLivello regolazione) => string.Concat(ViewModels.Pannelli.NomiRegolazioni.Descrizione(regolazione).Replace(" → ", " - ").Split(Path.GetInvalidFileNameChars()));
 
    //Una ricerca colore: il file da cui viene la tabella e il suo profilo, che è quello che si applica. I file che non tutti leggono si riscrivono come cube.
    //Del percorso resta solo il nome

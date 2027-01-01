@@ -23,6 +23,7 @@ public partial class ProprietaView : UserControl
       Regolazione.Finito += (_, _) => _ = Focus();
       Regolazione.Menu += pulsante => MostraMenu(pulsante, ViewModel?.VociRegolazione());
       Regolazione.Pronti += pulsante => MostraMenu(pulsante, ViewModel?.VociToniPronti(), PlacementMode.BottomEdgeAlignedLeft);
+      Regolazione.Scelta += (pulsante, voci) => MostraMenu(pulsante, voci, PlacementMode.BottomEdgeAlignedLeft);
       Focusable = true;
    }
 

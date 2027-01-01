@@ -290,6 +290,17 @@ public static class DatiAnteprima
       }
    }
 
+   /// <summary>Una trasformazione OpenColorIO nel pannello Proprietà</summary>
+   public static OcioRegolazioneViewModel OcioRegolazione
+   {
+      get
+      {
+         ProprietaRegolazioneViewModel regolazione = ProprietaRegolazione;
+         regolazione.Cambia(_ => TrasformazioneOcio.Nuova(Modello.Ocio.ConfigurazioniIncluse.PerLeNuove) with { Tipo = TipoTrasformazione.Cdl });
+         return regolazione.Ocio;
+      }
+   }
+
    /// <summary>Una ricerca colore nel pannello Proprietà</summary>
    public static RicercaRegolazioneViewModel RicercaRegolazione
    {
